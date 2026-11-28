@@ -74,6 +74,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unset one as `*`. Such a `*` now drops the entity as `unclassified`, as in
   any other attribute, and a `$` in the OPTIONAL description, which used to
   drop the entity, reads as unset and writes as `$`.
+- A simple `CHARACTERIZED_REPRESENTATION` keeps its representation's name.
+  It derives only the characterized object's name and description, but the
+  representation's name was taken as derived too: a value read as `*`,
+  noted as `derived attribute reset to *`, and written as `*`. A `*` there,
+  as `add_characterized_representation` wrote it, now drops the entity as
+  `unclassified`. `CharacterizedRepresentation` gains `name`, and
+  `Ap242Author::add_characterized_representation` takes it.
 - `Ap242Author::add_complex` refuses parts with one leaf
   (`InvalidComplex`), as Part 21 writes them as the simple entity of that
   leaf: the leaf's own constructor adds it. It used to write them as a

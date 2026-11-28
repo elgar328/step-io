@@ -1004,3 +1004,43 @@ fn a_part_not_read_leaves_the_derived_attributes_alone() {
     assert_eq!(ids, [1], "{:?}", r.dropped);
     assert_eq!(dropped_kind(&r, 1), Some(&DropKind::Unimplemented));
 }
+
+/// A characterized representation derives a characterized object's name and
+/// description, not the representation's own name, which keeps its value,
+/// simple or written as its one-leaf complex form. A `*` there drops it.
+#[test]
+fn a_characterized_representation_keeps_its_name() {
+    let body = "#1=REPRESENTATION_CONTEXT('','');\n\
+                #2=CARTESIAN_POINT('',(0.,0.,0.));\n\
+                #3=CHARACTERIZED_REPRESENTATION('MBD_A',(#2),#1,*,*);\n\
+                #4=(CHARACTERIZED_OBJECT(*,*)CHARACTERIZED_REPRESENTATION()\
+                REPRESENTATION('MBD_B',(#2),#1));\n";
+    let r = read_body(body);
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(
+        r.normalized,
+        [(
+            4,
+            "complex entity with one leaf rewritten as a simple entity"
+        )]
+    );
+    let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
+    let text = common::text(&model);
+    let point = id_of(&text, "CARTESIAN_POINT(");
+    let context = id_of(&text, "REPRESENTATION_CONTEXT(");
+    for name in ["MBD_A", "MBD_B"] {
+        let line = format!("CHARACTERIZED_REPRESENTATION('{name}',({point}),{context},*,*);");
+        assert!(text.lines().any(|l| l.ends_with(&line)), "{line}: {text}");
+    }
+
+    let again = read(text.as_bytes()).expect("written text parses").1;
+    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
+    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
+
+    let r = read_body(
+        "#1=REPRESENTATION_CONTEXT('','');\n\
+         #2=CARTESIAN_POINT('',(0.,0.,0.));\n\
+         #3=CHARACTERIZED_REPRESENTATION(*,(#2),#1,*,*);\n",
+    );
+    assert_eq!(dropped_kind(&r, 3), Some(&DropKind::Unclassified));
+}

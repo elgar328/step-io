@@ -4584,7 +4584,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 k: Sk::Str,
                 req: true,
                 opt: false,
-                der: true,
+                der: false,
                 swire: None,
                 r3: 0,
                 set: false,

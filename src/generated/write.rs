@@ -29630,7 +29630,7 @@ impl<'a> Writer<'a> {
                 let n = self.get_id(any).expect("id assigned");
                 let kw = Self::name_of(any);
                 let attrs: Vec<String> = vec![
-                    "*".to_string(),
+                    step_str(self.model.text(it.name)),
                     format!(
                         "({})",
                         it.items

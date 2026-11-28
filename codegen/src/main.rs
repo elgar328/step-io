@@ -65,7 +65,7 @@ fn main() {
     //    SELF\named_unit.dimensions → named_unit.dimensions), in any edition.
     //    Keyed by P. Only in-closure derivers count: an attr only an entity
     //    out of scope derives stays a plain field.
-    let mut derived: std::collections::BTreeMap<String, Vec<String>> =
+    let mut derived: std::collections::BTreeMap<String, Vec<(String, String)>> =
         std::collections::BTreeMap::new();
     let mut derivable: std::collections::BTreeMap<String, BTreeSet<String>> =
         std::collections::BTreeMap::new();
@@ -108,7 +108,8 @@ fn main() {
     }
     for (name, ent) in &schema.entity {
         for d in &ent.derives {
-            let attr = d.rsplit_once('.').map_or(d.as_str(), |(_, a)| a);
+            // An attribute without `super.` is one the entity itself adds.
+            let (owner, attr) = d.rsplit_once('.').unwrap_or((name.as_str(), d.as_str()));
             // hard derived: in E's OWN (simple) form the attr is always `*`
             // (E computes it) — applies regardless of E being a complex part too
             // (a complex part may also appear standalone). Only affects E's
@@ -117,7 +118,7 @@ fn main() {
             derived
                 .entry(name.clone())
                 .or_default()
-                .push(attr.to_string());
+                .push((owner.to_string(), attr.to_string()));
         }
     }
 

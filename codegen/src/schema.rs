@@ -77,6 +77,14 @@ impl Schema {
     /// type overrides, each on the attribute its `owner` declares; a nearer
     /// one (applied later) narrows a farther one.
     pub fn flattened_attrs(&self, ent_name: &str) -> Vec<Attr> {
+        self.flattened_attrs_with_origin(ent_name)
+            .into_iter()
+            .map(|(_, a)| a)
+            .collect()
+    }
+
+    /// [`Self::flattened_attrs`], each with the entity that declares it.
+    pub fn flattened_attrs_with_origin(&self, ent_name: &str) -> Vec<(String, Attr)> {
         let mut out: Vec<(&str, Attr)> = Vec::new();
         let mut redeclared: Vec<(&str, &Attr)> = Vec::new();
         let mut visited = BTreeSet::new();
@@ -102,7 +110,9 @@ impl Schema {
                 by[i] = Some(redeclarer);
             }
         }
-        out.into_iter().map(|(_, a)| a).collect()
+        out.into_iter()
+            .map(|(origin, a)| (origin.to_string(), a))
+            .collect()
     }
 
     /// Whether `entity` is `ty` or one of its subtypes.

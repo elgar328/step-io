@@ -364,7 +364,7 @@ impl ModelIr {
         res: &Resolver,
         closure: &BTreeSet<String>,
         complex_parts: &BTreeSet<String>,
-        derived: &BTreeMap<String, Vec<String>>,
+        derived: &BTreeMap<String, Vec<(String, String)>>,
         derivable: &BTreeMap<String, BTreeSet<String>>,
     ) -> ModelIr {
         let children = build_children(schema);
@@ -549,14 +549,14 @@ fn build_fields(
     schema: &Schema,
     res: &Resolver,
     name: &str,
-    derived: &BTreeMap<String, Vec<String>>,
+    derived: &BTreeMap<String, Vec<(String, String)>>,
     derivable: &BTreeSet<String>,
 ) -> Vec<Field> {
     let dset = derived_set(schema, derived, name, /*flattened=*/ true);
     schema
-        .flattened_attrs(name)
+        .flattened_attrs_with_origin(name)
         .iter()
-        .map(|a| make_field(res, a, &dset, derivable))
+        .map(|(origin, a)| make_field(res, a, is_derived(schema, &dset, origin, a), derivable))
         .collect()
 }
 
@@ -564,26 +564,40 @@ fn build_own_fields(
     schema: &Schema,
     res: &Resolver,
     name: &str,
-    derived: &BTreeMap<String, Vec<String>>,
+    derived: &BTreeMap<String, Vec<(String, String)>>,
     derivable: &BTreeSet<String>,
 ) -> Vec<Field> {
     let dset = derived_set(schema, derived, name, /*flattened=*/ false);
     schema
         .own_attrs(name)
         .iter()
-        .map(|a| make_field(res, a, &dset, derivable))
+        .map(|a| make_field(res, a, is_derived(schema, &dset, name, a), derivable))
         .collect()
 }
 
-/// Collect the derived (`*`) attr names that apply to an entity. For flattened
-/// (simple) entities, also pull in ancestors' derived hints.
+/// Whether a DERIVE in `dset` covers attribute `a` that `origin` declares:
+/// the DERIVE names it through `origin` or a subtype inheriting it, so an
+/// attribute of the same name from another supertype stays explicit.
+fn is_derived(
+    schema: &Schema,
+    dset: &BTreeSet<(String, String)>,
+    origin: &str,
+    a: &crate::schema::Attr,
+) -> bool {
+    dset.iter()
+        .any(|(owner, attr)| *attr == a.name && schema.is_a(owner, origin))
+}
+
+/// Collect the derived (`*`) attributes, as (owner, name), that apply to an
+/// entity. For flattened (simple) entities, also pull in ancestors' derived
+/// hints.
 fn derived_set(
     schema: &Schema,
-    derived: &BTreeMap<String, Vec<String>>,
+    derived: &BTreeMap<String, Vec<(String, String)>>,
     name: &str,
     flattened: bool,
-) -> BTreeSet<String> {
-    let mut out: BTreeSet<String> = BTreeSet::new();
+) -> BTreeSet<(String, String)> {
+    let mut out: BTreeSet<(String, String)> = BTreeSet::new();
     if let Some(ds) = derived.get(name) {
         out.extend(ds.iter().cloned());
     }
@@ -611,14 +625,13 @@ fn derived_set(
 fn make_field(
     res: &Resolver,
     a: &crate::schema::Attr,
-    dset: &BTreeSet<String>,
+    hard: bool,
     derivable: &BTreeSet<String>,
 ) -> Field {
     let (optional, kind) = res.classify_attr(&a.ty);
     // A flat `[derived]` entry hard-drops the slot; a complex-case `derived`
     // entry makes it conditionally `*` (kept as Option). The latter only
     // applies when not already a hard drop.
-    let hard = dset.contains(&a.name);
     let ty = aggregate_repr(res.schema, crate::schema::strip_optional(&a.ty).1);
     let (min, max) = crate::schema::agg_bounds(ty).unwrap_or((0, None));
     let keyword = crate::schema::agg_keyword(ty);

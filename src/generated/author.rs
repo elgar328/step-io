@@ -3118,6 +3118,7 @@ impl Ap242Author {
     /// `CHARACTERIZED_REPRESENTATION` — strict AP242 constructor.
     pub fn add_characterized_representation(
         &mut self,
+        name: &str,
         items: Vec<RepresentationItemRef>,
         context_of_items: RepresentationContextRef,
     ) -> Result<CharacterizedRepresentationId, AuthorError> {
@@ -3137,10 +3138,15 @@ impl Ap242Author {
             check_representation_item_ref(&self.model, e0)?;
         }
         check_representation_context_ref(&self.model, &context_of_items)?;
+        let name = {
+            let v = name;
+            self.text(v)
+        };
         Ok(CharacterizedRepresentationId(
             self.model
                 .characterized_representation_arena
                 .push(CharacterizedRepresentation {
+                    name,
                     items,
                     context_of_items,
                 }),

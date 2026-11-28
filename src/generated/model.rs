@@ -20155,6 +20155,7 @@ pub struct CharacterizedObject {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct CharacterizedRepresentation {
+    pub name: Text,
     pub items: Vec<RepresentationItemRef>,
     pub context_of_items: RepresentationContextRef,
 }

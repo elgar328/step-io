@@ -25985,6 +25985,11 @@ fn build_characterized_representation_arena(
     tt: &mut TextIn<'_>,
 ) -> Result<CharacterizedRepresentation, String> {
     Ok(CharacterizedRepresentation {
+        name: (as_text(
+            req(attributes, 0, "CHARACTERIZED_REPRESENTATION.name")?,
+            "CHARACTERIZED_REPRESENTATION.name",
+            tt,
+        ))?,
         items: Vec::new(),
         context_of_items: RepresentationContextRef::GeometricRepresentationContext(
             GeometricRepresentationContextId(u32::MAX),

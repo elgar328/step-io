@@ -469,6 +469,36 @@ fn a_characterized_object_follows_the_parts_beside_it() {
     assert!(report.normalized.is_empty(), "{:?}", report.normalized);
 }
 
+/// A simple characterized representation takes the representation's name;
+/// the characterized object's name and description it derives are `*`.
+#[test]
+fn a_characterized_representation_takes_its_name() {
+    let mut a = Ap242Author::new();
+    let ctx = a.add_representation_context("", "").expect("context");
+    let point = a
+        .add_cartesian_point("", [0.0, 0.0, 0.0].into())
+        .expect("point");
+    a.add_characterized_representation(
+        "MBD_A",
+        vec![m::RepresentationItemRef::CartesianPoint(point)],
+        m::RepresentationContextRef::RepresentationContext(ctx),
+    )
+    .expect("characterized representation");
+
+    let text = common::text(&a.finish());
+    let line = text
+        .lines()
+        .find(|l| l.contains("CHARACTERIZED_REPRESENTATION("))
+        .unwrap_or_else(|| panic!("no characterized representation: {text}"));
+    assert!(
+        line.contains("CHARACTERIZED_REPRESENTATION('MBD_A',(#") && line.ends_with(",*,*);"),
+        "{line}"
+    );
+    let (_model, report) = read(text.as_bytes()).expect("authored text parses");
+    assert!(report.dropped.is_empty(), "{:?}", report.dropped);
+    assert!(report.normalized.is_empty(), "{:?}", report.normalized);
+}
+
 #[test]
 fn self_referencing_entity_round_trips_with_zero_drops() {
     let mut a = Ap242Author::new();
