@@ -813,10 +813,14 @@ fn edition_1_area_and_volume_units_are_read() {
         r.normalized,
         [(
             6,
-            "complex entity with one leaf rewritten as a simple entity"
+            "complex entity with one leaf read the same as its simple form"
         )]
     );
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
+    // Either form is held as the complex entity of its parts.
+    assert_eq!(model.all::<step_io::model::AreaUnit>().len(), 0);
+    assert_eq!(model.all::<step_io::model::VolumeUnit>().len(), 0);
+    assert_eq!(model.all::<step_io::model::ComplexEntity>().len(), 3);
     let text = common::text(&model);
     let dims = id_of(&text, "DIMENSIONAL_EXPONENTS(");
     assert_eq!(
@@ -903,12 +907,12 @@ fn a_star_no_part_derives_drops_the_entity() {
     assert_eq!(dropped_kind(&r, 3), Some(&DropKind::NonstandardValue));
     assert_eq!(detail(2), Some("via-* for an attribute no part derives"));
     assert_eq!(detail(4), Some("via-* for an attribute no part derives"));
-    // AP203 edition 1's area unit form stays complex, and is noted as such.
+    // AP203 edition 1's area unit form stays complex, like its simple form.
     assert_eq!(
         r.normalized,
         [(
             3,
-            "complex entity with one leaf rewritten as a simple entity"
+            "complex entity with one leaf read the same as its simple form"
         )]
     );
 }
