@@ -15,7 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `SET_REPRESENTATION_ITEM`), other than an empty OPTIONAL one (see
   Changed). Such a list used to pass unnoticed. It stays in the model, since
   dropping it would drop what it belongs to (a sphere's face with no bounds,
-  and the solid with it).
+  and the solid with it). A list of at most three reals, such as a point's
+  coordinates, given more still drops the entity as a `nonstandard value`,
+  as before.
 - `AuthorError::DerivedAttribute`: an attribute a subtype may derive is given
   a value although a part beside it derives it, or is left unset although
   nothing derives it and it is not OPTIONAL (see Fixed).
@@ -43,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   used to stay complex. An AP203 edition 1 area or volume unit in that form
   stays complex in the model, which has no simple entity of edition 1's form,
   and is written in its simple form (see Fixed).
+- `CharacterizedRepresentation` gains `name`, its representation's name, and
+  `Ap242Author::add_characterized_representation` takes it (see Fixed).
 
 ### Fixed
 
@@ -61,8 +65,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     `*`, noted in `Report::normalized`. A value used to stay in the model,
     and a `$` to drop the entity as `unclassified`.
   - A `*` that no part beside it derives in any edition drops the entity as a
-    `nonstandard value`. AP214 edition 3 derives a conversion-based unit's
-    dimensions, so its `*` still reads.
+    `nonstandard value`, or as `unclassified` where the complex entity has
+    one leaf and so reads as a simple entity (see Changed). AP214 edition 3
+    derives a conversion-based unit's dimensions, so its `*` still reads.
   - Where no part beside it derives it, it reads as any other attribute: a
     `$` in an OPTIONAL one (a characterized object's description) reads as
     unset and writes back as `$`, and a `$` in a required one follows the
@@ -79,8 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   representation's name was taken as derived too: a value read as `*`,
   noted as `derived attribute reset to *`, and written as `*`. A `*` there,
   as `add_characterized_representation` wrote it, now drops the entity as
-  `unclassified`. `CharacterizedRepresentation` gains `name`, and
-  `Ap242Author::add_characterized_representation` takes it.
+  `unclassified` (see Changed).
 - `Ap242Author::add_complex` refuses parts with one leaf
   (`InvalidComplex`), as Part 21 writes them as the simple entity of that
   leaf: the leaf's own constructor adds it. It used to write them as a
