@@ -471,11 +471,47 @@ pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
     }
     writeln!(s, "        }}\n    }}\n").unwrap();
 
+    // EntityKey::from_kind_index: the inverse of kind_index, for a kind below
+    // KINDS (StepModel::keys).
+    writeln!(
+        s,
+        "    /// The key of kind `kind` (numbered as [`Self::kind_index`]) at arena index `i`.\n    \
+         pub(crate) fn from_kind_index(kind: usize, i: u32) -> EntityKey {{\n        match kind {{"
+    )
+    .unwrap();
+    for (k, se) in ir.simples.iter().enumerate() {
+        writeln!(
+            s,
+            "            {k} => EntityKey::{}({}Id(i)),",
+            se.rust, se.rust
+        )
+        .unwrap();
+    }
+    if ir.has_part_bag {
+        writeln!(
+            s,
+            "            {} => EntityKey::ComplexEntity(ComplexEntityId(i)),",
+            ir.simples.len()
+        )
+        .unwrap();
+    }
+    writeln!(
+        s,
+        "            _ => unreachable!(\"kind {{kind}} out of range\"),\n        }}\n    }}\n"
+    )
+    .unwrap();
+
     // EntityKey::keyword: the STEP name of the key's entity type.
+    let complex_note = if ir.has_part_bag {
+        "`None` for a complex instance, which joins\n    \
+         /// several; [`PartialEntity::keyword`] names each of its parts."
+    } else {
+        "`None` for a complex instance, which joins several."
+    };
     writeln!(
         s,
         "    /// The STEP keyword of the entity type this key names\n    \
-         /// (`ADVANCED_FACE`); `None` for a complex instance, which joins several.\n    \
+         /// (`ADVANCED_FACE`); {complex_note}\n    \
          #[must_use]\n    \
          pub fn keyword(self) -> Option<&'static str> {{\n        match self {{"
     )
@@ -543,6 +579,27 @@ pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
             }
         }
         writeln!(s, "}}\n").unwrap();
+        // PartialEntity::keyword: the part's STEP keyword (a unit variant iff the
+        // part has no stored fields, as above).
+        writeln!(
+            s,
+            "impl PartialEntity {{\n    \
+             /// The STEP keyword of the entity type this part is (`B_SPLINE_CURVE`).\n    \
+             #[must_use]\n    \
+             pub fn keyword(&self) -> &'static str {{\n        match self {{"
+        )
+        .unwrap();
+        for p in &ir.parts {
+            let unit = idents(&p.fields).iter().all(|(_, f)| f.derived);
+            let pat = if unit { "" } else { " { .. }" };
+            writeln!(
+                s,
+                "            PartialEntity::{}{pat} => \"{}\",",
+                p.rust, p.name
+            )
+            .unwrap();
+        }
+        writeln!(s, "        }}\n    }}\n}}\n").unwrap();
         writeln!(
             s,
             "/// A complex entity instance: one `#id` that combines several entity\n\
@@ -603,33 +660,34 @@ pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
     s
 }
 
-/// Emit `walk.rs`: a generic entity walker over every arena, mirroring the
-/// `StepModel` arena set above. It is the substrate for reverse-reference
-/// indexing (see step-io's `RefGraph`) — calling `f` with each entity's `EntityKey`.
+/// Emit `walk.rs`: `kind_len`, each kind's entity count, over every arena of
+/// the `StepModel` above — the substrate of step-io's `StepModel::keys` and
+/// `RefGraph`, so no entity type is missed.
 pub fn emit_walk(ir: &ModelIr) -> String {
     let mut s = String::from(HEADER);
     s.push_str("use super::model::*;\n\n");
     s.push_str(
-        "/// Call `f` once with the `EntityKey` of every entity in the model. The arena\n\
-         /// set matches `StepModel` exactly, so the walk is total.\n\
-         pub fn for_each_entity(model: &StepModel, mut f: impl FnMut(EntityKey)) {\n",
+        "/// How many entities of kind `kind` (numbered as `EntityKey::kind_index`) the\n\
+         /// model holds; 0 for a kind out of range.\n\
+         pub fn kind_len(model: &StepModel, kind: usize) -> usize {\n    match kind {\n",
     );
-    for se in &ir.simples {
+    for (k, se) in ir.simples.iter().enumerate() {
         writeln!(
             s,
-            "    for i in 0..model.{}.items.len() as u32 {{ f(EntityKey::{}({}Id(i))); }}",
-            arena_field(&se.rust),
-            se.rust,
-            se.rust
+            "        {k} => model.{}.items.len(),",
+            arena_field(&se.rust)
         )
         .unwrap();
     }
     if ir.has_part_bag {
-        s.push_str(
-            "    for i in 0..model.complex_entity_arena.items.len() as u32 { f(EntityKey::ComplexEntity(ComplexEntityId(i))); }\n",
-        );
+        writeln!(
+            s,
+            "        {} => model.complex_entity_arena.items.len(),",
+            ir.simples.len()
+        )
+        .unwrap();
     }
-    s.push_str("}\n");
+    s.push_str("        _ => 0,\n    }\n}\n");
     s
 }
 
@@ -3725,14 +3783,14 @@ impl Ap242Author {
     /// finite reals, narrowings); parts are stored in Part 21 order
     /// (alphabetical).
     pub fn add_complex(&mut self, mut parts: Vec<PartialEntity>) -> Result<ComplexEntityId, AuthorError> {
-        let names: Vec<&'static str> = parts.iter().map(part_name).collect();
+        let names: Vec<&'static str> = parts.iter().map(PartialEntity::keyword).collect();
         complex_rule(&names)?;
         check_complex_derived(&parts)?;
         for p in &parts {
             check_partial_entity(&self.model, p)?;
         }
         check_complex_narrowings(&self.model, &parts)?;
-        parts.sort_by(|a, b| part_name(a).cmp(part_name(b)));
+        parts.sort_by(|a, b| a.keyword().cmp(b.keyword()));
         Ok(ComplexEntityId(self.model.complex_entity_arena.push(ComplexEntity { parts })))
     }
 "#,
@@ -3777,7 +3835,7 @@ pub(crate) fn kind_hits(ir: &ModelIr, k: &Kind, rust: &str) -> bool {
     }
 }
 
-/// The complex-assembler support items for `author.rs`: `part_name`, the
+/// The complex-assembler support items for `author.rs`: the
 /// `PART_INFO` / `ONEOF_GROUPS` static tables, the name-set rule
 /// `complex_rule`, and the per-part reference check `check_partial_entity`.
 fn emit_author_complex(
@@ -3788,24 +3846,6 @@ fn emit_author_complex(
     narrowing: &crate::author_narrow::AuthorNarrowing,
     s: &mut String,
 ) {
-    // part_name: PartialEntity variant -> UPPER STEP keyword (mirrors the model's
-    // unit-vs-struct variant shape: unit iff no non-derived fields).
-    s.push_str("fn part_name(p: &PartialEntity) -> &'static str {\n    match p {\n");
-    for p in &ir.parts {
-        let unit = idents(&p.fields).iter().all(|(_, f)| f.derived);
-        if unit {
-            writeln!(s, "        PartialEntity::{} => \"{}\",", p.rust, p.name).unwrap();
-        } else {
-            writeln!(
-                s,
-                "        PartialEntity::{} {{ .. }} => \"{}\",",
-                p.rust, p.name
-            )
-            .unwrap();
-        }
-    }
-    s.push_str("    }\n}\n\n");
-
     // PART_INFO: sorted by UPPER part name -> (AP242-legal, ABSTRACT in
     // AP242, transitive supertypes UPPER). Ancestors are the full
     // universal-schema parent closure — a complex instance must carry every
@@ -4118,7 +4158,7 @@ fn narrowed_match(
         .collect();
     let complex = if wide.has_complex {
         format!(
-            "{w}::Complex(i) => {{ if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| [{}].contains(&part_name(p))){part_conds}) {{ {err} }} }}\n",
+            "{w}::Complex(i) => {{ if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| [{}].contains(&p.keyword())){part_conds}) {{ {err} }} }}\n",
             fits.join(", ")
         )
     } else {
@@ -4160,7 +4200,7 @@ fn narrowed_match(
 fn any_part_in(parts: &std::collections::BTreeSet<String>) -> String {
     let parts: Vec<String> = parts.iter().map(|p| format!("{p:?}")).collect();
     format!(
-        "c.parts.iter().any(|p| [{}].contains(&part_name(p)))",
+        "c.parts.iter().any(|p| [{}].contains(&p.keyword()))",
         parts.join(", ")
     )
 }
@@ -4175,7 +4215,7 @@ fn groups_held(groups: &[std::collections::BTreeSet<String>]) -> String {
         })
         .collect();
     format!(
-        "[{}].iter().filter(|g| c.parts.iter().any(|p| g.contains(&part_name(p)))).count()",
+        "[{}].iter().filter(|g| c.parts.iter().any(|p| g.contains(&p.keyword()))).count()",
         groups.join(", ")
     )
 }
@@ -4226,7 +4266,7 @@ fn emit_complex_derived(ir: &ModelIr, s: &mut String) {
         "/// Each part attribute a part may derive is unset (`None`) where a part\n\
          /// beside it derives it, and given where none does unless OPTIONAL.\n\
          fn check_complex_derived(parts: &[PartialEntity]) -> Result<(), AuthorError> {\n    \
-         let has = |ds: &[&str]| parts.iter().any(|p| ds.contains(&part_name(p)));\n    \
+         let has = |ds: &[&str]| parts.iter().any(|p| ds.contains(&p.keyword()));\n    \
          for p in parts {\n        match p {\n",
     );
     for p in &ir.parts {
@@ -4427,7 +4467,7 @@ fn emit_author_ref_checks(
                 .join(", ");
             writeln!(
                 s,
-                "        {r}::Complex(i) => {{ let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {{ return Err(AuthorError::DanglingRef {{ entity: \"COMPLEX\" }}); }}; if !c.parts.iter().any(|p| [{fits}].contains(&part_name(p))) {{ return Err(AuthorError::InvalidComplex {{ reason: {reason:?} }}); }} }}"
+                "        {r}::Complex(i) => {{ let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {{ return Err(AuthorError::DanglingRef {{ entity: \"COMPLEX\" }}); }}; if !c.parts.iter().any(|p| [{fits}].contains(&p.keyword())) {{ return Err(AuthorError::InvalidComplex {{ reason: {reason:?} }}); }} }}"
             )
             .unwrap();
         }

@@ -3965,8 +3965,629 @@ impl EntityKey {
         }
     }
 
+    /// The key of kind `kind` (numbered as [`Self::kind_index`]) at arena index `i`.
+    pub(crate) fn from_kind_index(kind: usize, i: u32) -> EntityKey {
+        match kind {
+            0 => EntityKey::Action(ActionId(i)),
+            1 => EntityKey::ActionAssignment(ActionAssignmentId(i)),
+            2 => EntityKey::ActionDirective(ActionDirectiveId(i)),
+            3 => EntityKey::ActionMethod(ActionMethodId(i)),
+            4 => EntityKey::ActionMethodRelationship(ActionMethodRelationshipId(i)),
+            5 => EntityKey::ActionProperty(ActionPropertyId(i)),
+            6 => EntityKey::ActionRelationship(ActionRelationshipId(i)),
+            7 => EntityKey::ActionRequestAssignment(ActionRequestAssignmentId(i)),
+            8 => EntityKey::ActionRequestSolution(ActionRequestSolutionId(i)),
+            9 => EntityKey::ActionResource(ActionResourceId(i)),
+            10 => EntityKey::ActionResourceRelationship(ActionResourceRelationshipId(i)),
+            11 => EntityKey::ActionResourceRequirement(ActionResourceRequirementId(i)),
+            12 => EntityKey::ActionResourceRequirementRelationship(
+                ActionResourceRequirementRelationshipId(i),
+            ),
+            13 => EntityKey::ActionResourceType(ActionResourceTypeId(i)),
+            14 => EntityKey::Address(AddressId(i)),
+            15 => EntityKey::AdvancedBrepShapeRepresentation(AdvancedBrepShapeRepresentationId(i)),
+            16 => EntityKey::AdvancedFace(AdvancedFaceId(i)),
+            17 => EntityKey::AllAroundShapeAspect(AllAroundShapeAspectId(i)),
+            18 => EntityKey::AngularLocation(AngularLocationId(i)),
+            19 => EntityKey::AngularSize(AngularSizeId(i)),
+            20 => EntityKey::AngularityTolerance(AngularityToleranceId(i)),
+            21 => EntityKey::AnnotationCurveOccurrence(AnnotationCurveOccurrenceId(i)),
+            22 => EntityKey::AnnotationOccurrence(AnnotationOccurrenceId(i)),
+            23 => {
+                EntityKey::AnnotationOccurrenceAssociativity(AnnotationOccurrenceAssociativityId(i))
+            }
+            24 => {
+                EntityKey::AnnotationOccurrenceRelationship(AnnotationOccurrenceRelationshipId(i))
+            }
+            25 => EntityKey::AnnotationPlaceholderLeaderLine(AnnotationPlaceholderLeaderLineId(i)),
+            26 => EntityKey::AnnotationPlaceholderOccurrence(AnnotationPlaceholderOccurrenceId(i)),
+            27 => EntityKey::AnnotationPlaceholderOccurrenceWithLeaderLine(
+                AnnotationPlaceholderOccurrenceWithLeaderLineId(i),
+            ),
+            28 => EntityKey::AnnotationPlane(AnnotationPlaneId(i)),
+            29 => EntityKey::AnnotationSymbolOccurrence(AnnotationSymbolOccurrenceId(i)),
+            30 => EntityKey::AnnotationText(AnnotationTextId(i)),
+            31 => EntityKey::AnnotationTextCharacter(AnnotationTextCharacterId(i)),
+            32 => EntityKey::AnnotationTextOccurrence(AnnotationTextOccurrenceId(i)),
+            33 => {
+                EntityKey::AnnotationToAnnotationLeaderLine(AnnotationToAnnotationLeaderLineId(i))
+            }
+            34 => EntityKey::AnnotationToModelLeaderLine(AnnotationToModelLeaderLineId(i)),
+            35 => EntityKey::ApllPoint(ApllPointId(i)),
+            36 => EntityKey::ApllPointWithSurface(ApllPointWithSurfaceId(i)),
+            37 => EntityKey::ApplicationContext(ApplicationContextId(i)),
+            38 => EntityKey::ApplicationContextElement(ApplicationContextElementId(i)),
+            39 => EntityKey::ApplicationProtocolDefinition(ApplicationProtocolDefinitionId(i)),
+            40 => EntityKey::AppliedApprovalAssignment(AppliedApprovalAssignmentId(i)),
+            41 => EntityKey::AppliedDateAndTimeAssignment(AppliedDateAndTimeAssignmentId(i)),
+            42 => EntityKey::AppliedDocumentReference(AppliedDocumentReferenceId(i)),
+            43 => EntityKey::AppliedExternalIdentificationAssignment(
+                AppliedExternalIdentificationAssignmentId(i),
+            ),
+            44 => EntityKey::AppliedGroupAssignment(AppliedGroupAssignmentId(i)),
+            45 => EntityKey::AppliedPersonAndOrganizationAssignment(
+                AppliedPersonAndOrganizationAssignmentId(i),
+            ),
+            46 => EntityKey::AppliedPresentedItem(AppliedPresentedItemId(i)),
+            47 => EntityKey::AppliedSecurityClassificationAssignment(
+                AppliedSecurityClassificationAssignmentId(i),
+            ),
+            48 => EntityKey::Approval(ApprovalId(i)),
+            49 => EntityKey::ApprovalAssignment(ApprovalAssignmentId(i)),
+            50 => EntityKey::ApprovalDateTime(ApprovalDateTimeId(i)),
+            51 => EntityKey::ApprovalPersonOrganization(ApprovalPersonOrganizationId(i)),
+            52 => EntityKey::ApprovalRole(ApprovalRoleId(i)),
+            53 => EntityKey::ApprovalStatus(ApprovalStatusId(i)),
+            54 => EntityKey::ApproximationTolerance(ApproximationToleranceId(i)),
+            55 => EntityKey::ApproximationToleranceDeviation(ApproximationToleranceDeviationId(i)),
+            56 => EntityKey::ApproximationToleranceParameter(ApproximationToleranceParameterId(i)),
+            57 => EntityKey::AreaInSet(AreaInSetId(i)),
+            58 => EntityKey::AreaUnit(AreaUnitId(i)),
+            59 => EntityKey::AscribableState(AscribableStateId(i)),
+            60 => EntityKey::AscribableStateRelationship(AscribableStateRelationshipId(i)),
+            61 => EntityKey::AssemblyComponentUsage(AssemblyComponentUsageId(i)),
+            62 => EntityKey::AuxiliaryLeaderLine(AuxiliaryLeaderLineId(i)),
+            63 => EntityKey::Axis1Placement(Axis1PlacementId(i)),
+            64 => EntityKey::Axis2Placement2d(Axis2Placement2dId(i)),
+            65 => EntityKey::Axis2Placement3d(Axis2Placement3dId(i)),
+            66 => EntityKey::BSplineCurve(BSplineCurveId(i)),
+            67 => EntityKey::BSplineCurveWithKnots(BSplineCurveWithKnotsId(i)),
+            68 => EntityKey::BSplineSurface(BSplineSurfaceId(i)),
+            69 => EntityKey::BSplineSurfaceWithKnots(BSplineSurfaceWithKnotsId(i)),
+            70 => EntityKey::BasicRoundHole(BasicRoundHoleId(i)),
+            71 => EntityKey::BezierCurve(BezierCurveId(i)),
+            72 => EntityKey::BezierSurface(BezierSurfaceId(i)),
+            73 => EntityKey::BoundedCurve(BoundedCurveId(i)),
+            74 => EntityKey::BoundedPcurve(BoundedPcurveId(i)),
+            75 => EntityKey::BoundedSurface(BoundedSurfaceId(i)),
+            76 => EntityKey::BoundedSurfaceCurve(BoundedSurfaceCurveId(i)),
+            77 => EntityKey::BrepWithVoids(BrepWithVoidsId(i)),
+            78 => EntityKey::CalendarDate(CalendarDateId(i)),
+            79 => EntityKey::CameraImage(CameraImageId(i)),
+            80 => EntityKey::CameraImage3dWithScale(CameraImage3dWithScaleId(i)),
+            81 => EntityKey::CameraModel(CameraModelId(i)),
+            82 => EntityKey::CameraModelD3(CameraModelD3Id(i)),
+            83 => EntityKey::CameraModelD3MultiClipping(CameraModelD3MultiClippingId(i)),
+            84 => EntityKey::CameraModelD3WithHlhsr(CameraModelD3WithHlhsrId(i)),
+            85 => EntityKey::CameraUsage(CameraUsageId(i)),
+            86 => EntityKey::CartesianPoint(CartesianPointId(i)),
+            87 => EntityKey::CcDesignApproval(CcDesignApprovalId(i)),
+            88 => EntityKey::CcDesignDateAndTimeAssignment(CcDesignDateAndTimeAssignmentId(i)),
+            89 => EntityKey::CcDesignPersonAndOrganizationAssignment(
+                CcDesignPersonAndOrganizationAssignmentId(i),
+            ),
+            90 => EntityKey::CcDesignSecurityClassification(CcDesignSecurityClassificationId(i)),
+            91 => EntityKey::CentreOfSymmetry(CentreOfSymmetryId(i)),
+            92 => EntityKey::Certification(CertificationId(i)),
+            93 => EntityKey::CertificationType(CertificationTypeId(i)),
+            94 => EntityKey::Change(ChangeId(i)),
+            95 => EntityKey::ChangeRequest(ChangeRequestId(i)),
+            96 => EntityKey::CharacterGlyphStyleOutline(CharacterGlyphStyleOutlineId(i)),
+            97 => EntityKey::CharacterGlyphStyleStroke(CharacterGlyphStyleStrokeId(i)),
+            98 => EntityKey::CharacterizedItemWithinRepresentation(
+                CharacterizedItemWithinRepresentationId(i),
+            ),
+            99 => EntityKey::CharacterizedObject(CharacterizedObjectId(i)),
+            100 => EntityKey::CharacterizedRepresentation(CharacterizedRepresentationId(i)),
+            101 => EntityKey::Circle(CircleId(i)),
+            102 => EntityKey::CircularRunoutTolerance(CircularRunoutToleranceId(i)),
+            103 => EntityKey::ClosedShell(ClosedShellId(i)),
+            104 => EntityKey::CoaxialityTolerance(CoaxialityToleranceId(i)),
+            105 => EntityKey::Colour(ColourId(i)),
+            106 => EntityKey::ColourRgb(ColourRgbId(i)),
+            107 => EntityKey::ColourSpecification(ColourSpecificationId(i)),
+            108 => EntityKey::CommonDatum(CommonDatumId(i)),
+            109 => EntityKey::ComplexTriangulatedFace(ComplexTriangulatedFaceId(i)),
+            110 => EntityKey::ComplexTriangulatedSurfaceSet(ComplexTriangulatedSurfaceSetId(i)),
+            111 => EntityKey::CompositeCurve(CompositeCurveId(i)),
+            112 => EntityKey::CompositeCurveSegment(CompositeCurveSegmentId(i)),
+            113 => EntityKey::CompositeGroupShapeAspect(CompositeGroupShapeAspectId(i)),
+            114 => EntityKey::CompositeHole(CompositeHoleId(i)),
+            115 => EntityKey::CompositeShapeAspect(CompositeShapeAspectId(i)),
+            116 => EntityKey::CompositeText(CompositeTextId(i)),
+            117 => EntityKey::CompoundFeature(CompoundFeatureId(i)),
+            118 => EntityKey::CompoundRepresentationItem(CompoundRepresentationItemId(i)),
+            119 => EntityKey::ConcentricityTolerance(ConcentricityToleranceId(i)),
+            120 => EntityKey::ConfigurationDesign(ConfigurationDesignId(i)),
+            121 => EntityKey::ConfigurationEffectivity(ConfigurationEffectivityId(i)),
+            122 => EntityKey::ConfigurationItem(ConfigurationItemId(i)),
+            123 => EntityKey::Conic(ConicId(i)),
+            124 => EntityKey::ConicalSurface(ConicalSurfaceId(i)),
+            125 => EntityKey::ConnectedFaceSet(ConnectedFaceSetId(i)),
+            126 => EntityKey::ConstructiveGeometryRepresentation(
+                ConstructiveGeometryRepresentationId(i),
+            ),
+            127 => EntityKey::ConstructiveGeometryRepresentationRelationship(
+                ConstructiveGeometryRepresentationRelationshipId(i),
+            ),
+            128 => EntityKey::ContextDependentOverRidingStyledItem(
+                ContextDependentOverRidingStyledItemId(i),
+            ),
+            129 => EntityKey::ContextDependentShapeRepresentation(
+                ContextDependentShapeRepresentationId(i),
+            ),
+            130 => EntityKey::ContextDependentUnit(ContextDependentUnitId(i)),
+            131 => EntityKey::ContinuousShapeAspect(ContinuousShapeAspectId(i)),
+            132 => EntityKey::Contract(ContractId(i)),
+            133 => EntityKey::ContractType(ContractTypeId(i)),
+            134 => EntityKey::ConversionBasedUnit(ConversionBasedUnitId(i)),
+            135 => EntityKey::CoordinatedUniversalTimeOffset(CoordinatedUniversalTimeOffsetId(i)),
+            136 => EntityKey::CoordinatesList(CoordinatesListId(i)),
+            137 => EntityKey::CounterboreHoleDefinition(CounterboreHoleDefinitionId(i)),
+            138 => EntityKey::CounterdrillHoleDefinition(CounterdrillHoleDefinitionId(i)),
+            139 => EntityKey::CountersinkHoleDefinition(CountersinkHoleDefinitionId(i)),
+            140 => EntityKey::Curve(CurveId(i)),
+            141 => EntityKey::CurveStyle(CurveStyleId(i)),
+            142 => EntityKey::CurveStyleFont(CurveStyleFontId(i)),
+            143 => EntityKey::CurveStyleFontAndScaling(CurveStyleFontAndScalingId(i)),
+            144 => EntityKey::CurveStyleFontPattern(CurveStyleFontPatternId(i)),
+            145 => EntityKey::CurveStyleRendering(CurveStyleRenderingId(i)),
+            146 => EntityKey::CylindricalSurface(CylindricalSurfaceId(i)),
+            147 => EntityKey::CylindricityTolerance(CylindricityToleranceId(i)),
+            148 => EntityKey::Date(DateId(i)),
+            149 => EntityKey::DateAndTime(DateAndTimeId(i)),
+            150 => EntityKey::DateAndTimeAssignment(DateAndTimeAssignmentId(i)),
+            151 => EntityKey::DateRole(DateRoleId(i)),
+            152 => EntityKey::DateTimeRole(DateTimeRoleId(i)),
+            153 => EntityKey::Datum(DatumId(i)),
+            154 => EntityKey::DatumFeature(DatumFeatureId(i)),
+            155 => EntityKey::DatumReference(DatumReferenceId(i)),
+            156 => EntityKey::DatumReferenceCompartment(DatumReferenceCompartmentId(i)),
+            157 => EntityKey::DatumReferenceElement(DatumReferenceElementId(i)),
+            158 => EntityKey::DatumReferenceModifierWithValue(DatumReferenceModifierWithValueId(i)),
+            159 => EntityKey::DatumSystem(DatumSystemId(i)),
+            160 => EntityKey::DatumTarget(DatumTargetId(i)),
+            161 => EntityKey::DefaultModelGeometricView(DefaultModelGeometricViewId(i)),
+            162 => EntityKey::DefinedCharacterGlyph(DefinedCharacterGlyphId(i)),
+            163 => EntityKey::DefinedSymbol(DefinedSymbolId(i)),
+            164 => EntityKey::DefinitionalRepresentation(DefinitionalRepresentationId(i)),
+            165 => EntityKey::DefinitionalRepresentationRelationship(
+                DefinitionalRepresentationRelationshipId(i),
+            ),
+            166 => EntityKey::DefinitionalRepresentationRelationshipWithSameContext(
+                DefinitionalRepresentationRelationshipWithSameContextId(i),
+            ),
+            167 => EntityKey::DegenerateToroidalSurface(DegenerateToroidalSurfaceId(i)),
+            168 => EntityKey::DerivedShapeAspect(DerivedShapeAspectId(i)),
+            169 => EntityKey::DerivedUnit(DerivedUnitId(i)),
+            170 => EntityKey::DerivedUnitElement(DerivedUnitElementId(i)),
+            171 => EntityKey::DescriptionAttribute(DescriptionAttributeId(i)),
+            172 => EntityKey::DescriptiveRepresentationItem(DescriptiveRepresentationItemId(i)),
+            173 => EntityKey::DesignContext(DesignContextId(i)),
+            174 => EntityKey::DimensionalCharacteristicRepresentation(
+                DimensionalCharacteristicRepresentationId(i),
+            ),
+            175 => EntityKey::DimensionalExponents(DimensionalExponentsId(i)),
+            176 => EntityKey::DimensionalLocation(DimensionalLocationId(i)),
+            177 => EntityKey::DimensionalLocationWithPath(DimensionalLocationWithPathId(i)),
+            178 => EntityKey::DimensionalSize(DimensionalSizeId(i)),
+            179 => EntityKey::DimensionalSizeWithDatumFeature(DimensionalSizeWithDatumFeatureId(i)),
+            180 => EntityKey::DimensionalSizeWithPath(DimensionalSizeWithPathId(i)),
+            181 => EntityKey::DirectedDimensionalLocation(DirectedDimensionalLocationId(i)),
+            182 => EntityKey::Direction(DirectionId(i)),
+            183 => EntityKey::Document(DocumentId(i)),
+            184 => EntityKey::DocumentFile(DocumentFileId(i)),
+            185 => EntityKey::DocumentProductAssociation(DocumentProductAssociationId(i)),
+            186 => EntityKey::DocumentProductEquivalence(DocumentProductEquivalenceId(i)),
+            187 => EntityKey::DocumentReference(DocumentReferenceId(i)),
+            188 => EntityKey::DocumentRepresentationType(DocumentRepresentationTypeId(i)),
+            189 => EntityKey::DocumentType(DocumentTypeId(i)),
+            190 => EntityKey::DraughtingAnnotationOccurrence(DraughtingAnnotationOccurrenceId(i)),
+            191 => EntityKey::DraughtingCallout(DraughtingCalloutId(i)),
+            192 => EntityKey::DraughtingCalloutRelationship(DraughtingCalloutRelationshipId(i)),
+            193 => EntityKey::DraughtingModel(DraughtingModelId(i)),
+            194 => EntityKey::DraughtingModelItemAssociation(DraughtingModelItemAssociationId(i)),
+            195 => EntityKey::DraughtingModelItemAssociationWithPlaceholder(
+                DraughtingModelItemAssociationWithPlaceholderId(i),
+            ),
+            196 => EntityKey::DraughtingPreDefinedColour(DraughtingPreDefinedColourId(i)),
+            197 => EntityKey::DraughtingPreDefinedCurveFont(DraughtingPreDefinedCurveFontId(i)),
+            198 => EntityKey::DraughtingPreDefinedTextFont(DraughtingPreDefinedTextFontId(i)),
+            199 => EntityKey::Edge(EdgeId(i)),
+            200 => EntityKey::EdgeCurve(EdgeCurveId(i)),
+            201 => EntityKey::EdgeLoop(EdgeLoopId(i)),
+            202 => EntityKey::Effectivity(EffectivityId(i)),
+            203 => EntityKey::ElementarySurface(ElementarySurfaceId(i)),
+            204 => EntityKey::Ellipse(EllipseId(i)),
+            205 => EntityKey::ExplicitCompositeHole(ExplicitCompositeHoleId(i)),
+            206 => EntityKey::ExplicitRoundHole(ExplicitRoundHoleId(i)),
+            207 => EntityKey::Expression(ExpressionId(i)),
+            208 => {
+                EntityKey::ExternalIdentificationAssignment(ExternalIdentificationAssignmentId(i))
+            }
+            209 => EntityKey::ExternalImagePlacementInCallout(ExternalImagePlacementInCalloutId(i)),
+            210 => EntityKey::ExternalSource(ExternalSourceId(i)),
+            211 => EntityKey::ExternallyDefinedCharacterGlyph(ExternallyDefinedCharacterGlyphId(i)),
+            212 => EntityKey::ExternallyDefinedCurveFont(ExternallyDefinedCurveFontId(i)),
+            213 => EntityKey::ExternallyDefinedHatchStyle(ExternallyDefinedHatchStyleId(i)),
+            214 => EntityKey::ExternallyDefinedItem(ExternallyDefinedItemId(i)),
+            215 => EntityKey::ExternallyDefinedStyle(ExternallyDefinedStyleId(i)),
+            216 => EntityKey::ExternallyDefinedSymbol(ExternallyDefinedSymbolId(i)),
+            217 => EntityKey::ExternallyDefinedTextFont(ExternallyDefinedTextFontId(i)),
+            218 => EntityKey::ExternallyDefinedTile(ExternallyDefinedTileId(i)),
+            219 => EntityKey::ExternallyDefinedTileStyle(ExternallyDefinedTileStyleId(i)),
+            220 => EntityKey::Face(FaceId(i)),
+            221 => EntityKey::FaceBound(FaceBoundId(i)),
+            222 => EntityKey::FaceOuterBound(FaceOuterBoundId(i)),
+            223 => EntityKey::FaceSurface(FaceSurfaceId(i)),
+            224 => EntityKey::FeatureDefinition(FeatureDefinitionId(i)),
+            225 => {
+                EntityKey::FeatureForDatumTargetRelationship(FeatureForDatumTargetRelationshipId(i))
+            }
+            226 => EntityKey::FillAreaStyle(FillAreaStyleId(i)),
+            227 => EntityKey::FillAreaStyleColour(FillAreaStyleColourId(i)),
+            228 => EntityKey::FillAreaStyleHatching(FillAreaStyleHatchingId(i)),
+            229 => EntityKey::FillAreaStyleTileColouredRegion(FillAreaStyleTileColouredRegionId(i)),
+            230 => EntityKey::FillAreaStyleTileCurveWithStyle(FillAreaStyleTileCurveWithStyleId(i)),
+            231 => {
+                EntityKey::FillAreaStyleTileSymbolWithStyle(FillAreaStyleTileSymbolWithStyleId(i))
+            }
+            232 => EntityKey::FillAreaStyleTiles(FillAreaStyleTilesId(i)),
+            233 => EntityKey::FlatnessTolerance(FlatnessToleranceId(i)),
+            234 => EntityKey::FoundedItem(FoundedItemId(i)),
+            235 => {
+                EntityKey::FunctionallyDefinedTransformation(FunctionallyDefinedTransformationId(i))
+            }
+            236 => EntityKey::GeneralDatumReference(GeneralDatumReferenceId(i)),
+            237 => EntityKey::GeneralProperty(GeneralPropertyId(i)),
+            238 => EntityKey::GeneralPropertyAssociation(GeneralPropertyAssociationId(i)),
+            239 => EntityKey::GenericExpression(GenericExpressionId(i)),
+            240 => EntityKey::GenericLiteral(GenericLiteralId(i)),
+            241 => {
+                EntityKey::GenericProductDefinitionReference(GenericProductDefinitionReferenceId(i))
+            }
+            242 => EntityKey::GeometricCurveSet(GeometricCurveSetId(i)),
+            243 => EntityKey::GeometricItemSpecificUsage(GeometricItemSpecificUsageId(i)),
+            244 => EntityKey::GeometricRepresentationContext(GeometricRepresentationContextId(i)),
+            245 => EntityKey::GeometricRepresentationItem(GeometricRepresentationItemId(i)),
+            246 => EntityKey::GeometricSet(GeometricSetId(i)),
+            247 => EntityKey::GeometricTolerance(GeometricToleranceId(i)),
+            248 => EntityKey::GeometricToleranceRelationship(GeometricToleranceRelationshipId(i)),
+            249 => EntityKey::GeometricToleranceWithDatumReference(
+                GeometricToleranceWithDatumReferenceId(i),
+            ),
+            250 => EntityKey::GeometricToleranceWithDefinedAreaUnit(
+                GeometricToleranceWithDefinedAreaUnitId(i),
+            ),
+            251 => {
+                EntityKey::GeometricToleranceWithDefinedUnit(GeometricToleranceWithDefinedUnitId(i))
+            }
+            252 => EntityKey::GeometricToleranceWithMaximumTolerance(
+                GeometricToleranceWithMaximumToleranceId(i),
+            ),
+            253 => EntityKey::GeometricToleranceWithModifiers(GeometricToleranceWithModifiersId(i)),
+            254 => EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(
+                GeometricallyBoundedSurfaceShapeRepresentationId(i),
+            ),
+            255 => EntityKey::GeometricallyBoundedWireframeShapeRepresentation(
+                GeometricallyBoundedWireframeShapeRepresentationId(i),
+            ),
+            256 => {
+                EntityKey::GlobalUncertaintyAssignedContext(GlobalUncertaintyAssignedContextId(i))
+            }
+            257 => EntityKey::GlobalUnitAssignedContext(GlobalUnitAssignedContextId(i)),
+            258 => EntityKey::Group(GroupId(i)),
+            259 => EntityKey::GroupAssignment(GroupAssignmentId(i)),
+            260 => EntityKey::Hyperbola(HyperbolaId(i)),
+            261 => EntityKey::IdAttribute(IdAttributeId(i)),
+            262 => EntityKey::IdentificationAssignment(IdentificationAssignmentId(i)),
+            263 => EntityKey::IdentificationRole(IdentificationRoleId(i)),
+            264 => EntityKey::IntLiteral(IntLiteralId(i)),
+            265 => EntityKey::IntegerRepresentationItem(IntegerRepresentationItemId(i)),
+            266 => EntityKey::IntersectionCurve(IntersectionCurveId(i)),
+            267 => EntityKey::Invisibility(InvisibilityId(i)),
+            268 => EntityKey::ItemDefinedTransformation(ItemDefinedTransformationId(i)),
+            269 => {
+                EntityKey::ItemIdentifiedRepresentationUsage(ItemIdentifiedRepresentationUsageId(i))
+            }
+            270 => EntityKey::LeaderCurve(LeaderCurveId(i)),
+            271 => EntityKey::LeaderDirectedCallout(LeaderDirectedCalloutId(i)),
+            272 => EntityKey::LeaderTerminator(LeaderTerminatorId(i)),
+            273 => EntityKey::LengthMeasureWithUnit(LengthMeasureWithUnitId(i)),
+            274 => EntityKey::LengthUnit(LengthUnitId(i)),
+            275 => EntityKey::LimitsAndFits(LimitsAndFitsId(i)),
+            276 => EntityKey::Line(LineId(i)),
+            277 => EntityKey::LineProfileTolerance(LineProfileToleranceId(i)),
+            278 => EntityKey::LiteralNumber(LiteralNumberId(i)),
+            279 => EntityKey::LocalTime(LocalTimeId(i)),
+            280 => EntityKey::Loop(LoopId(i)),
+            281 => EntityKey::MakeFromUsageOption(MakeFromUsageOptionId(i)),
+            282 => EntityKey::ManifoldSolidBrep(ManifoldSolidBrepId(i)),
+            283 => EntityKey::ManifoldSurfaceShapeRepresentation(
+                ManifoldSurfaceShapeRepresentationId(i),
+            ),
+            284 => EntityKey::MappedItem(MappedItemId(i)),
+            285 => EntityKey::MassMeasureWithUnit(MassMeasureWithUnitId(i)),
+            286 => EntityKey::MassUnit(MassUnitId(i)),
+            287 => EntityKey::MeasureQualification(MeasureQualificationId(i)),
+            288 => EntityKey::MeasureRepresentationItem(MeasureRepresentationItemId(i)),
+            289 => EntityKey::MeasureWithUnit(MeasureWithUnitId(i)),
+            290 => EntityKey::MechanicalContext(MechanicalContextId(i)),
+            291 => EntityKey::MechanicalDesignAndDraughtingRelationship(
+                MechanicalDesignAndDraughtingRelationshipId(i),
+            ),
+            292 => EntityKey::MechanicalDesignGeometricPresentationRepresentation(
+                MechanicalDesignGeometricPresentationRepresentationId(i),
+            ),
+            293 => EntityKey::MechanicalDesignPresentationRepresentationWithDraughting(
+                MechanicalDesignPresentationRepresentationWithDraughtingId(i),
+            ),
+            294 => EntityKey::MechanicalDesignShadedPresentationRepresentation(
+                MechanicalDesignShadedPresentationRepresentationId(i),
+            ),
+            295 => EntityKey::ModelGeometricView(ModelGeometricViewId(i)),
+            296 => EntityKey::ModifiedGeometricTolerance(ModifiedGeometricToleranceId(i)),
+            297 => EntityKey::NameAttribute(NameAttributeId(i)),
+            298 => EntityKey::NamedUnit(NamedUnitId(i)),
+            299 => EntityKey::NextAssemblyUsageOccurrence(NextAssemblyUsageOccurrenceId(i)),
+            300 => EntityKey::NumericExpression(NumericExpressionId(i)),
+            301 => EntityKey::ObjectRole(ObjectRoleId(i)),
+            302 => EntityKey::OffsetSurface(OffsetSurfaceId(i)),
+            303 => EntityKey::OneDirectionRepeatFactor(OneDirectionRepeatFactorId(i)),
+            304 => EntityKey::OpenShell(OpenShellId(i)),
+            305 => EntityKey::Organization(OrganizationId(i)),
+            306 => EntityKey::OrganizationRelationship(OrganizationRelationshipId(i)),
+            307 => EntityKey::OrganizationRole(OrganizationRoleId(i)),
+            308 => EntityKey::OrganizationType(OrganizationTypeId(i)),
+            309 => EntityKey::OrganizationTypeRole(OrganizationTypeRoleId(i)),
+            310 => EntityKey::OrganizationalAddress(OrganizationalAddressId(i)),
+            311 => EntityKey::OrganizationalProject(OrganizationalProjectId(i)),
+            312 => {
+                EntityKey::OrganizationalProjectRelationship(OrganizationalProjectRelationshipId(i))
+            }
+            313 => EntityKey::OrganizationalProjectRole(OrganizationalProjectRoleId(i)),
+            314 => EntityKey::OrientedClosedShell(OrientedClosedShellId(i)),
+            315 => EntityKey::OrientedEdge(OrientedEdgeId(i)),
+            316 => EntityKey::OverRidingStyledItem(OverRidingStyledItemId(i)),
+            317 => EntityKey::Parabola(ParabolaId(i)),
+            318 => EntityKey::ParallelismTolerance(ParallelismToleranceId(i)),
+            319 => EntityKey::ParametricRepresentationContext(ParametricRepresentationContextId(i)),
+            320 => EntityKey::Path(PathId(i)),
+            321 => EntityKey::Pcurve(PcurveId(i)),
+            322 => EntityKey::PerpendicularityTolerance(PerpendicularityToleranceId(i)),
+            323 => EntityKey::Person(PersonId(i)),
+            324 => EntityKey::PersonAndOrganization(PersonAndOrganizationId(i)),
+            325 => EntityKey::PersonAndOrganizationAddress(PersonAndOrganizationAddressId(i)),
+            326 => EntityKey::PersonAndOrganizationAssignment(PersonAndOrganizationAssignmentId(i)),
+            327 => EntityKey::PersonAndOrganizationRole(PersonAndOrganizationRoleId(i)),
+            328 => EntityKey::PersonalAddress(PersonalAddressId(i)),
+            329 => EntityKey::PlacedDatumTargetFeature(PlacedDatumTargetFeatureId(i)),
+            330 => EntityKey::Placement(PlacementId(i)),
+            331 => EntityKey::PlanarBox(PlanarBoxId(i)),
+            332 => EntityKey::PlanarExtent(PlanarExtentId(i)),
+            333 => EntityKey::Plane(PlaneId(i)),
+            334 => EntityKey::PlaneAngleMeasureWithUnit(PlaneAngleMeasureWithUnitId(i)),
+            335 => EntityKey::PlaneAngleUnit(PlaneAngleUnitId(i)),
+            336 => EntityKey::PlusMinusTolerance(PlusMinusToleranceId(i)),
+            337 => EntityKey::Point(PointId(i)),
+            338 => EntityKey::PointStyle(PointStyleId(i)),
+            339 => EntityKey::PolyLoop(PolyLoopId(i)),
+            340 => EntityKey::Polyline(PolylineId(i)),
+            341 => EntityKey::PositionTolerance(PositionToleranceId(i)),
+            342 => EntityKey::PositiveLengthMeasureWithUnit(PositiveLengthMeasureWithUnitId(i)),
+            343 => {
+                EntityKey::PositivePlaneAngleMeasureWithUnit(PositivePlaneAngleMeasureWithUnitId(i))
+            }
+            344 => EntityKey::PreDefinedCharacterGlyph(PreDefinedCharacterGlyphId(i)),
+            345 => EntityKey::PreDefinedColour(PreDefinedColourId(i)),
+            346 => EntityKey::PreDefinedCurveFont(PreDefinedCurveFontId(i)),
+            347 => EntityKey::PreDefinedItem(PreDefinedItemId(i)),
+            348 => EntityKey::PreDefinedMarker(PreDefinedMarkerId(i)),
+            349 => EntityKey::PreDefinedPointMarkerSymbol(PreDefinedPointMarkerSymbolId(i)),
+            350 => EntityKey::PreDefinedPresentationStyle(PreDefinedPresentationStyleId(i)),
+            351 => EntityKey::PreDefinedSurfaceSideStyle(PreDefinedSurfaceSideStyleId(i)),
+            352 => EntityKey::PreDefinedSymbol(PreDefinedSymbolId(i)),
+            353 => EntityKey::PreDefinedTerminatorSymbol(PreDefinedTerminatorSymbolId(i)),
+            354 => EntityKey::PreDefinedTextFont(PreDefinedTextFontId(i)),
+            355 => EntityKey::PreDefinedTile(PreDefinedTileId(i)),
+            356 => EntityKey::PrecisionQualifier(PrecisionQualifierId(i)),
+            357 => EntityKey::PresentationArea(PresentationAreaId(i)),
+            358 => EntityKey::PresentationLayerAssignment(PresentationLayerAssignmentId(i)),
+            359 => EntityKey::PresentationRepresentation(PresentationRepresentationId(i)),
+            360 => EntityKey::PresentationSet(PresentationSetId(i)),
+            361 => EntityKey::PresentationSize(PresentationSizeId(i)),
+            362 => EntityKey::PresentationStyleAssignment(PresentationStyleAssignmentId(i)),
+            363 => EntityKey::PresentationStyleByContext(PresentationStyleByContextId(i)),
+            364 => EntityKey::PresentationView(PresentationViewId(i)),
+            365 => EntityKey::PresentedItem(PresentedItemId(i)),
+            366 => EntityKey::PresentedItemRepresentation(PresentedItemRepresentationId(i)),
+            367 => EntityKey::Product(ProductId(i)),
+            368 => EntityKey::ProductCategory(ProductCategoryId(i)),
+            369 => EntityKey::ProductCategoryRelationship(ProductCategoryRelationshipId(i)),
+            370 => EntityKey::ProductConcept(ProductConceptId(i)),
+            371 => EntityKey::ProductConceptContext(ProductConceptContextId(i)),
+            372 => EntityKey::ProductConceptFeature(ProductConceptFeatureId(i)),
+            373 => EntityKey::ProductConceptFeatureCategory(ProductConceptFeatureCategoryId(i)),
+            374 => EntityKey::ProductContext(ProductContextId(i)),
+            375 => EntityKey::ProductDefinition(ProductDefinitionId(i)),
+            376 => EntityKey::ProductDefinitionContext(ProductDefinitionContextId(i)),
+            377 => EntityKey::ProductDefinitionContextAssociation(
+                ProductDefinitionContextAssociationId(i),
+            ),
+            378 => EntityKey::ProductDefinitionContextRole(ProductDefinitionContextRoleId(i)),
+            379 => EntityKey::ProductDefinitionEffectivity(ProductDefinitionEffectivityId(i)),
+            380 => EntityKey::ProductDefinitionFormation(ProductDefinitionFormationId(i)),
+            381 => EntityKey::ProductDefinitionFormationWithSpecifiedSource(
+                ProductDefinitionFormationWithSpecifiedSourceId(i),
+            ),
+            382 => EntityKey::ProductDefinitionOccurrence(ProductDefinitionOccurrenceId(i)),
+            383 => EntityKey::ProductDefinitionRelationship(ProductDefinitionRelationshipId(i)),
+            384 => EntityKey::ProductDefinitionRelationshipRelationship(
+                ProductDefinitionRelationshipRelationshipId(i),
+            ),
+            385 => EntityKey::ProductDefinitionShape(ProductDefinitionShapeId(i)),
+            386 => EntityKey::ProductDefinitionSubstitute(ProductDefinitionSubstituteId(i)),
+            387 => EntityKey::ProductDefinitionUsage(ProductDefinitionUsageId(i)),
+            388 => EntityKey::ProductDefinitionWithAssociatedDocuments(
+                ProductDefinitionWithAssociatedDocumentsId(i),
+            ),
+            389 => EntityKey::ProductRelatedProductCategory(ProductRelatedProductCategoryId(i)),
+            390 => EntityKey::ProjectedZoneDefinition(ProjectedZoneDefinitionId(i)),
+            391 => EntityKey::PropertyDefinition(PropertyDefinitionId(i)),
+            392 => EntityKey::PropertyDefinitionRelationship(PropertyDefinitionRelationshipId(i)),
+            393 => {
+                EntityKey::PropertyDefinitionRepresentation(PropertyDefinitionRepresentationId(i))
+            }
+            394 => EntityKey::QualifiedRepresentationItem(QualifiedRepresentationItemId(i)),
+            395 => EntityKey::QuasiUniformCurve(QuasiUniformCurveId(i)),
+            396 => EntityKey::QuasiUniformSurface(QuasiUniformSurfaceId(i)),
+            397 => EntityKey::RatioMeasureWithUnit(RatioMeasureWithUnitId(i)),
+            398 => EntityKey::RatioUnit(RatioUnitId(i)),
+            399 => EntityKey::RationalBSplineCurve(RationalBSplineCurveId(i)),
+            400 => EntityKey::RationalBSplineSurface(RationalBSplineSurfaceId(i)),
+            401 => EntityKey::RealLiteral(RealLiteralId(i)),
+            402 => EntityKey::RealRepresentationItem(RealRepresentationItemId(i)),
+            403 => EntityKey::RepositionedTessellatedItem(RepositionedTessellatedItemId(i)),
+            404 => EntityKey::Representation(RepresentationId(i)),
+            405 => EntityKey::RepresentationContext(RepresentationContextId(i)),
+            406 => EntityKey::RepresentationContextReference(RepresentationContextReferenceId(i)),
+            407 => EntityKey::RepresentationItem(RepresentationItemId(i)),
+            408 => EntityKey::RepresentationMap(RepresentationMapId(i)),
+            409 => EntityKey::RepresentationReference(RepresentationReferenceId(i)),
+            410 => EntityKey::RepresentationRelationship(RepresentationRelationshipId(i)),
+            411 => EntityKey::RepresentationRelationshipWithTransformation(
+                RepresentationRelationshipWithTransformationId(i),
+            ),
+            412 => EntityKey::ResourceProperty(ResourcePropertyId(i)),
+            413 => EntityKey::ResourceRequirementType(ResourceRequirementTypeId(i)),
+            414 => EntityKey::RoleAssociation(RoleAssociationId(i)),
+            415 => EntityKey::RoundHole(RoundHoleId(i)),
+            416 => EntityKey::RoundHoleBottomCondition(RoundHoleBottomConditionId(i)),
+            417 => EntityKey::RoundnessTolerance(RoundnessToleranceId(i)),
+            418 => EntityKey::SeamCurve(SeamCurveId(i)),
+            419 => EntityKey::SecurityClassification(SecurityClassificationId(i)),
+            420 => {
+                EntityKey::SecurityClassificationAssignment(SecurityClassificationAssignmentId(i))
+            }
+            421 => EntityKey::SecurityClassificationLevel(SecurityClassificationLevelId(i)),
+            422 => EntityKey::ShapeAspect(ShapeAspectId(i)),
+            423 => EntityKey::ShapeAspectAssociativity(ShapeAspectAssociativityId(i)),
+            424 => EntityKey::ShapeAspectDerivingRelationship(ShapeAspectDerivingRelationshipId(i)),
+            425 => EntityKey::ShapeAspectRelationship(ShapeAspectRelationshipId(i)),
+            426 => EntityKey::ShapeDefinitionRepresentation(ShapeDefinitionRepresentationId(i)),
+            427 => EntityKey::ShapeDimensionRepresentation(ShapeDimensionRepresentationId(i)),
+            428 => EntityKey::ShapeRepresentation(ShapeRepresentationId(i)),
+            429 => EntityKey::ShapeRepresentationRelationship(ShapeRepresentationRelationshipId(i)),
+            430 => {
+                EntityKey::ShapeRepresentationWithParameters(ShapeRepresentationWithParametersId(i))
+            }
+            431 => EntityKey::ShellBasedSurfaceModel(ShellBasedSurfaceModelId(i)),
+            432 => EntityKey::SiUnit(SiUnitId(i)),
+            433 => EntityKey::SimpleGenericExpression(SimpleGenericExpressionId(i)),
+            434 => EntityKey::SimpleNumericExpression(SimpleNumericExpressionId(i)),
+            435 => EntityKey::SolidAngleUnit(SolidAngleUnitId(i)),
+            436 => EntityKey::SolidModel(SolidModelId(i)),
+            437 => EntityKey::SphericalSurface(SphericalSurfaceId(i)),
+            438 => EntityKey::StartRequest(StartRequestId(i)),
+            439 => EntityKey::StartWork(StartWorkId(i)),
+            440 => EntityKey::StateObserved(StateObservedId(i)),
+            441 => EntityKey::StateType(StateTypeId(i)),
+            442 => EntityKey::StraightnessTolerance(StraightnessToleranceId(i)),
+            443 => EntityKey::StyledItem(StyledItemId(i)),
+            444 => EntityKey::Surface(SurfaceId(i)),
+            445 => EntityKey::SurfaceCurve(SurfaceCurveId(i)),
+            446 => EntityKey::SurfaceOfLinearExtrusion(SurfaceOfLinearExtrusionId(i)),
+            447 => EntityKey::SurfaceOfRevolution(SurfaceOfRevolutionId(i)),
+            448 => EntityKey::SurfaceProfileTolerance(SurfaceProfileToleranceId(i)),
+            449 => EntityKey::SurfaceRenderingProperties(SurfaceRenderingPropertiesId(i)),
+            450 => EntityKey::SurfaceSideStyle(SurfaceSideStyleId(i)),
+            451 => EntityKey::SurfaceStyleBoundary(SurfaceStyleBoundaryId(i)),
+            452 => EntityKey::SurfaceStyleControlGrid(SurfaceStyleControlGridId(i)),
+            453 => EntityKey::SurfaceStyleFillArea(SurfaceStyleFillAreaId(i)),
+            454 => EntityKey::SurfaceStyleParameterLine(SurfaceStyleParameterLineId(i)),
+            455 => EntityKey::SurfaceStyleReflectanceAmbient(SurfaceStyleReflectanceAmbientId(i)),
+            456 => EntityKey::SurfaceStyleRendering(SurfaceStyleRenderingId(i)),
+            457 => EntityKey::SurfaceStyleRenderingWithProperties(
+                SurfaceStyleRenderingWithPropertiesId(i),
+            ),
+            458 => EntityKey::SurfaceStyleSegmentationCurve(SurfaceStyleSegmentationCurveId(i)),
+            459 => EntityKey::SurfaceStyleSilhouette(SurfaceStyleSilhouetteId(i)),
+            460 => EntityKey::SurfaceStyleTransparent(SurfaceStyleTransparentId(i)),
+            461 => EntityKey::SurfaceStyleUsage(SurfaceStyleUsageId(i)),
+            462 => EntityKey::SweptSurface(SweptSurfaceId(i)),
+            463 => EntityKey::SymbolColour(SymbolColourId(i)),
+            464 => EntityKey::SymbolRepresentation(SymbolRepresentationId(i)),
+            465 => EntityKey::SymbolStyle(SymbolStyleId(i)),
+            466 => EntityKey::SymbolTarget(SymbolTargetId(i)),
+            467 => EntityKey::SymmetryTolerance(SymmetryToleranceId(i)),
+            468 => EntityKey::TerminatorSymbol(TerminatorSymbolId(i)),
+            469 => EntityKey::TessellatedAnnotationOccurrence(TessellatedAnnotationOccurrenceId(i)),
+            470 => EntityKey::TessellatedCurveSet(TessellatedCurveSetId(i)),
+            471 => EntityKey::TessellatedFace(TessellatedFaceId(i)),
+            472 => EntityKey::TessellatedGeometricSet(TessellatedGeometricSetId(i)),
+            473 => EntityKey::TessellatedItem(TessellatedItemId(i)),
+            474 => EntityKey::TessellatedShapeRepresentation(TessellatedShapeRepresentationId(i)),
+            475 => EntityKey::TessellatedShell(TessellatedShellId(i)),
+            476 => EntityKey::TessellatedSolid(TessellatedSolidId(i)),
+            477 => EntityKey::TessellatedStructuredItem(TessellatedStructuredItemId(i)),
+            478 => EntityKey::TessellatedSurfaceSet(TessellatedSurfaceSetId(i)),
+            479 => EntityKey::TextFont(TextFontId(i)),
+            480 => EntityKey::TextLiteral(TextLiteralId(i)),
+            481 => EntityKey::TextStyle(TextStyleId(i)),
+            482 => EntityKey::TextStyleForDefinedFont(TextStyleForDefinedFontId(i)),
+            483 => EntityKey::TextStyleWithBoxCharacteristics(TextStyleWithBoxCharacteristicsId(i)),
+            484 => EntityKey::TextureStyleSpecification(TextureStyleSpecificationId(i)),
+            485 => EntityKey::TextureStyleTessellationSpecification(
+                TextureStyleTessellationSpecificationId(i),
+            ),
+            486 => EntityKey::TimeUnit(TimeUnitId(i)),
+            487 => EntityKey::ToleranceValue(ToleranceValueId(i)),
+            488 => EntityKey::ToleranceZone(ToleranceZoneId(i)),
+            489 => EntityKey::ToleranceZoneDefinition(ToleranceZoneDefinitionId(i)),
+            490 => EntityKey::ToleranceZoneForm(ToleranceZoneFormId(i)),
+            491 => EntityKey::ToleranceZoneWithDatum(ToleranceZoneWithDatumId(i)),
+            492 => EntityKey::TopologicalRepresentationItem(TopologicalRepresentationItemId(i)),
+            493 => EntityKey::ToroidalSurface(ToroidalSurfaceId(i)),
+            494 => EntityKey::TotalRunoutTolerance(TotalRunoutToleranceId(i)),
+            495 => EntityKey::TrimmedCurve(TrimmedCurveId(i)),
+            496 => EntityKey::TwoDirectionRepeatFactor(TwoDirectionRepeatFactorId(i)),
+            497 => EntityKey::TypeQualifier(TypeQualifierId(i)),
+            498 => EntityKey::UncertaintyMeasureWithUnit(UncertaintyMeasureWithUnitId(i)),
+            499 => EntityKey::UncertaintyQualifier(UncertaintyQualifierId(i)),
+            500 => EntityKey::UnequallyDisposedGeometricTolerance(
+                UnequallyDisposedGeometricToleranceId(i),
+            ),
+            501 => EntityKey::UniformCurve(UniformCurveId(i)),
+            502 => EntityKey::UniformSurface(UniformSurfaceId(i)),
+            503 => EntityKey::ValueFormatTypeQualifier(ValueFormatTypeQualifierId(i)),
+            504 => EntityKey::ValueRepresentationItem(ValueRepresentationItemId(i)),
+            505 => EntityKey::Vector(VectorId(i)),
+            506 => EntityKey::VersionedActionRequest(VersionedActionRequestId(i)),
+            507 => EntityKey::Vertex(VertexId(i)),
+            508 => EntityKey::VertexLoop(VertexLoopId(i)),
+            509 => EntityKey::VertexPoint(VertexPointId(i)),
+            510 => EntityKey::VertexShell(VertexShellId(i)),
+            511 => EntityKey::ViewVolume(ViewVolumeId(i)),
+            512 => EntityKey::VolumeUnit(VolumeUnitId(i)),
+            513 => EntityKey::WireShell(WireShellId(i)),
+            514 => EntityKey::ComplexEntity(ComplexEntityId(i)),
+            _ => unreachable!("kind {kind} out of range"),
+        }
+    }
+
     /// The STEP keyword of the entity type this key names
-    /// (`ADVANCED_FACE`); `None` for a complex instance, which joins several.
+    /// (`ADVANCED_FACE`); `None` for a complex instance, which joins
+    /// several; [`PartialEntity::keyword`] names each of its parts.
     #[must_use]
     pub fn keyword(self) -> Option<&'static str> {
         match self {
@@ -24278,6 +24899,581 @@ pub enum PartialEntity {
     WireShell {
         wire_shell_extent: Vec<LoopRef>,
     },
+}
+
+impl PartialEntity {
+    /// The STEP keyword of the entity type this part is (`B_SPLINE_CURVE`).
+    #[must_use]
+    pub fn keyword(&self) -> &'static str {
+        match self {
+            PartialEntity::Action { .. } => "ACTION",
+            PartialEntity::ActionAssignment { .. } => "ACTION_ASSIGNMENT",
+            PartialEntity::ActionMethod { .. } => "ACTION_METHOD",
+            PartialEntity::ActionMethodRelationship { .. } => "ACTION_METHOD_RELATIONSHIP",
+            PartialEntity::ActionRelationship { .. } => "ACTION_RELATIONSHIP",
+            PartialEntity::ActionRequestAssignment { .. } => "ACTION_REQUEST_ASSIGNMENT",
+            PartialEntity::ActionResource { .. } => "ACTION_RESOURCE",
+            PartialEntity::ActionResourceRequirement { .. } => "ACTION_RESOURCE_REQUIREMENT",
+            PartialEntity::Address { .. } => "ADDRESS",
+            PartialEntity::AdvancedBrepShapeRepresentation => "ADVANCED_BREP_SHAPE_REPRESENTATION",
+            PartialEntity::AdvancedFace => "ADVANCED_FACE",
+            PartialEntity::AllAroundShapeAspect => "ALL_AROUND_SHAPE_ASPECT",
+            PartialEntity::AngularLocation { .. } => "ANGULAR_LOCATION",
+            PartialEntity::AngularSize { .. } => "ANGULAR_SIZE",
+            PartialEntity::AngularityTolerance => "ANGULARITY_TOLERANCE",
+            PartialEntity::AnnotationCurveOccurrence => "ANNOTATION_CURVE_OCCURRENCE",
+            PartialEntity::AnnotationOccurrence => "ANNOTATION_OCCURRENCE",
+            PartialEntity::AnnotationOccurrenceAssociativity => {
+                "ANNOTATION_OCCURRENCE_ASSOCIATIVITY"
+            }
+            PartialEntity::AnnotationOccurrenceRelationship { .. } => {
+                "ANNOTATION_OCCURRENCE_RELATIONSHIP"
+            }
+            PartialEntity::AnnotationPlaceholderLeaderLine { .. } => {
+                "ANNOTATION_PLACEHOLDER_LEADER_LINE"
+            }
+            PartialEntity::AnnotationPlaceholderOccurrence { .. } => {
+                "ANNOTATION_PLACEHOLDER_OCCURRENCE"
+            }
+            PartialEntity::AnnotationPlaceholderOccurrenceWithLeaderLine { .. } => {
+                "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE"
+            }
+            PartialEntity::AnnotationPlane { .. } => "ANNOTATION_PLANE",
+            PartialEntity::AnnotationSymbolOccurrence => "ANNOTATION_SYMBOL_OCCURRENCE",
+            PartialEntity::AnnotationText => "ANNOTATION_TEXT",
+            PartialEntity::AnnotationTextCharacter { .. } => "ANNOTATION_TEXT_CHARACTER",
+            PartialEntity::AnnotationTextOccurrence => "ANNOTATION_TEXT_OCCURRENCE",
+            PartialEntity::AnnotationToAnnotationLeaderLine => {
+                "ANNOTATION_TO_ANNOTATION_LEADER_LINE"
+            }
+            PartialEntity::AnnotationToModelLeaderLine => "ANNOTATION_TO_MODEL_LEADER_LINE",
+            PartialEntity::ApllPoint { .. } => "APLL_POINT",
+            PartialEntity::ApllPointWithSurface { .. } => "APLL_POINT_WITH_SURFACE",
+            PartialEntity::ApplicationContextElement { .. } => "APPLICATION_CONTEXT_ELEMENT",
+            PartialEntity::AppliedApprovalAssignment { .. } => "APPLIED_APPROVAL_ASSIGNMENT",
+            PartialEntity::AppliedDateAndTimeAssignment { .. } => {
+                "APPLIED_DATE_AND_TIME_ASSIGNMENT"
+            }
+            PartialEntity::AppliedDocumentReference { .. } => "APPLIED_DOCUMENT_REFERENCE",
+            PartialEntity::AppliedExternalIdentificationAssignment { .. } => {
+                "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT"
+            }
+            PartialEntity::AppliedGroupAssignment { .. } => "APPLIED_GROUP_ASSIGNMENT",
+            PartialEntity::AppliedPersonAndOrganizationAssignment { .. } => {
+                "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT"
+            }
+            PartialEntity::AppliedPresentedItem { .. } => "APPLIED_PRESENTED_ITEM",
+            PartialEntity::AppliedSecurityClassificationAssignment { .. } => {
+                "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT"
+            }
+            PartialEntity::ApprovalAssignment { .. } => "APPROVAL_ASSIGNMENT",
+            PartialEntity::ApproximationTolerance { .. } => "APPROXIMATION_TOLERANCE",
+            PartialEntity::ApproximationToleranceDeviation { .. } => {
+                "APPROXIMATION_TOLERANCE_DEVIATION"
+            }
+            PartialEntity::ApproximationToleranceParameter { .. } => {
+                "APPROXIMATION_TOLERANCE_PARAMETER"
+            }
+            PartialEntity::AreaInSet { .. } => "AREA_IN_SET",
+            PartialEntity::AreaUnit => "AREA_UNIT",
+            PartialEntity::AscribableStateRelationship { .. } => "ASCRIBABLE_STATE_RELATIONSHIP",
+            PartialEntity::AssemblyComponentUsage { .. } => "ASSEMBLY_COMPONENT_USAGE",
+            PartialEntity::AuxiliaryLeaderLine { .. } => "AUXILIARY_LEADER_LINE",
+            PartialEntity::Axis1Placement { .. } => "AXIS1_PLACEMENT",
+            PartialEntity::Axis2Placement2d { .. } => "AXIS2_PLACEMENT_2D",
+            PartialEntity::Axis2Placement3d { .. } => "AXIS2_PLACEMENT_3D",
+            PartialEntity::BSplineCurve { .. } => "B_SPLINE_CURVE",
+            PartialEntity::BSplineCurveWithKnots { .. } => "B_SPLINE_CURVE_WITH_KNOTS",
+            PartialEntity::BSplineSurface { .. } => "B_SPLINE_SURFACE",
+            PartialEntity::BSplineSurfaceWithKnots { .. } => "B_SPLINE_SURFACE_WITH_KNOTS",
+            PartialEntity::BasicRoundHole { .. } => "BASIC_ROUND_HOLE",
+            PartialEntity::BezierCurve => "BEZIER_CURVE",
+            PartialEntity::BezierSurface => "BEZIER_SURFACE",
+            PartialEntity::BoundedCurve => "BOUNDED_CURVE",
+            PartialEntity::BoundedPcurve => "BOUNDED_PCURVE",
+            PartialEntity::BoundedSurface => "BOUNDED_SURFACE",
+            PartialEntity::BoundedSurfaceCurve => "BOUNDED_SURFACE_CURVE",
+            PartialEntity::BrepWithVoids { .. } => "BREP_WITH_VOIDS",
+            PartialEntity::CalendarDate { .. } => "CALENDAR_DATE",
+            PartialEntity::CameraImage => "CAMERA_IMAGE",
+            PartialEntity::CameraImage3dWithScale => "CAMERA_IMAGE_3D_WITH_SCALE",
+            PartialEntity::CameraModel => "CAMERA_MODEL",
+            PartialEntity::CameraModelD3 { .. } => "CAMERA_MODEL_D3",
+            PartialEntity::CameraModelD3MultiClipping { .. } => "CAMERA_MODEL_D3_MULTI_CLIPPING",
+            PartialEntity::CameraModelD3WithHlhsr { .. } => "CAMERA_MODEL_D3_WITH_HLHSR",
+            PartialEntity::CameraUsage => "CAMERA_USAGE",
+            PartialEntity::CartesianPoint { .. } => "CARTESIAN_POINT",
+            PartialEntity::CcDesignApproval { .. } => "CC_DESIGN_APPROVAL",
+            PartialEntity::CcDesignDateAndTimeAssignment { .. } => {
+                "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT"
+            }
+            PartialEntity::CcDesignPersonAndOrganizationAssignment { .. } => {
+                "CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT"
+            }
+            PartialEntity::CcDesignSecurityClassification { .. } => {
+                "CC_DESIGN_SECURITY_CLASSIFICATION"
+            }
+            PartialEntity::CentreOfSymmetry => "CENTRE_OF_SYMMETRY",
+            PartialEntity::Change { .. } => "CHANGE",
+            PartialEntity::ChangeRequest { .. } => "CHANGE_REQUEST",
+            PartialEntity::CharacterGlyphStyleOutline { .. } => "CHARACTER_GLYPH_STYLE_OUTLINE",
+            PartialEntity::CharacterGlyphStyleStroke { .. } => "CHARACTER_GLYPH_STYLE_STROKE",
+            PartialEntity::CharacterizedItemWithinRepresentation { .. } => {
+                "CHARACTERIZED_ITEM_WITHIN_REPRESENTATION"
+            }
+            PartialEntity::CharacterizedObject { .. } => "CHARACTERIZED_OBJECT",
+            PartialEntity::CharacterizedRepresentation => "CHARACTERIZED_REPRESENTATION",
+            PartialEntity::Circle { .. } => "CIRCLE",
+            PartialEntity::CircularRunoutTolerance => "CIRCULAR_RUNOUT_TOLERANCE",
+            PartialEntity::ClosedShell => "CLOSED_SHELL",
+            PartialEntity::CoaxialityTolerance => "COAXIALITY_TOLERANCE",
+            PartialEntity::Colour => "COLOUR",
+            PartialEntity::ColourRgb { .. } => "COLOUR_RGB",
+            PartialEntity::ColourSpecification { .. } => "COLOUR_SPECIFICATION",
+            PartialEntity::CommonDatum => "COMMON_DATUM",
+            PartialEntity::ComplexTriangulatedFace { .. } => "COMPLEX_TRIANGULATED_FACE",
+            PartialEntity::ComplexTriangulatedSurfaceSet { .. } => {
+                "COMPLEX_TRIANGULATED_SURFACE_SET"
+            }
+            PartialEntity::CompositeCurve { .. } => "COMPOSITE_CURVE",
+            PartialEntity::CompositeCurveSegment { .. } => "COMPOSITE_CURVE_SEGMENT",
+            PartialEntity::CompositeGroupShapeAspect => "COMPOSITE_GROUP_SHAPE_ASPECT",
+            PartialEntity::CompositeHole => "COMPOSITE_HOLE",
+            PartialEntity::CompositeShapeAspect => "COMPOSITE_SHAPE_ASPECT",
+            PartialEntity::CompositeText { .. } => "COMPOSITE_TEXT",
+            PartialEntity::CompoundFeature => "COMPOUND_FEATURE",
+            PartialEntity::CompoundRepresentationItem { .. } => "COMPOUND_REPRESENTATION_ITEM",
+            PartialEntity::ConcentricityTolerance => "CONCENTRICITY_TOLERANCE",
+            PartialEntity::ConfigurationEffectivity { .. } => "CONFIGURATION_EFFECTIVITY",
+            PartialEntity::ConfigurationItem { .. } => "CONFIGURATION_ITEM",
+            PartialEntity::Conic { .. } => "CONIC",
+            PartialEntity::ConicalSurface { .. } => "CONICAL_SURFACE",
+            PartialEntity::ConnectedFaceSet { .. } => "CONNECTED_FACE_SET",
+            PartialEntity::ConstructiveGeometryRepresentation => {
+                "CONSTRUCTIVE_GEOMETRY_REPRESENTATION"
+            }
+            PartialEntity::ConstructiveGeometryRepresentationRelationship => {
+                "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP"
+            }
+            PartialEntity::ContextDependentOverRidingStyledItem { .. } => {
+                "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM"
+            }
+            PartialEntity::ContextDependentUnit { .. } => "CONTEXT_DEPENDENT_UNIT",
+            PartialEntity::ContinuousShapeAspect => "CONTINUOUS_SHAPE_ASPECT",
+            PartialEntity::ConversionBasedUnit { .. } => "CONVERSION_BASED_UNIT",
+            PartialEntity::CoordinatesList { .. } => "COORDINATES_LIST",
+            PartialEntity::CounterboreHoleDefinition { .. } => "COUNTERBORE_HOLE_DEFINITION",
+            PartialEntity::CounterdrillHoleDefinition { .. } => "COUNTERDRILL_HOLE_DEFINITION",
+            PartialEntity::CountersinkHoleDefinition { .. } => "COUNTERSINK_HOLE_DEFINITION",
+            PartialEntity::Curve => "CURVE",
+            PartialEntity::CurveStyle { .. } => "CURVE_STYLE",
+            PartialEntity::CurveStyleFont { .. } => "CURVE_STYLE_FONT",
+            PartialEntity::CurveStyleFontAndScaling { .. } => "CURVE_STYLE_FONT_AND_SCALING",
+            PartialEntity::CurveStyleFontPattern { .. } => "CURVE_STYLE_FONT_PATTERN",
+            PartialEntity::CylindricalSurface { .. } => "CYLINDRICAL_SURFACE",
+            PartialEntity::CylindricityTolerance => "CYLINDRICITY_TOLERANCE",
+            PartialEntity::Date { .. } => "DATE",
+            PartialEntity::DateAndTime { .. } => "DATE_AND_TIME",
+            PartialEntity::DateAndTimeAssignment { .. } => "DATE_AND_TIME_ASSIGNMENT",
+            PartialEntity::Datum { .. } => "DATUM",
+            PartialEntity::DatumFeature => "DATUM_FEATURE",
+            PartialEntity::DatumReference { .. } => "DATUM_REFERENCE",
+            PartialEntity::DatumReferenceCompartment => "DATUM_REFERENCE_COMPARTMENT",
+            PartialEntity::DatumReferenceElement => "DATUM_REFERENCE_ELEMENT",
+            PartialEntity::DatumSystem { .. } => "DATUM_SYSTEM",
+            PartialEntity::DatumTarget { .. } => "DATUM_TARGET",
+            PartialEntity::DefaultModelGeometricView => "DEFAULT_MODEL_GEOMETRIC_VIEW",
+            PartialEntity::DefinedCharacterGlyph { .. } => "DEFINED_CHARACTER_GLYPH",
+            PartialEntity::DefinedSymbol { .. } => "DEFINED_SYMBOL",
+            PartialEntity::DefinitionalRepresentation => "DEFINITIONAL_REPRESENTATION",
+            PartialEntity::DefinitionalRepresentationRelationship => {
+                "DEFINITIONAL_REPRESENTATION_RELATIONSHIP"
+            }
+            PartialEntity::DefinitionalRepresentationRelationshipWithSameContext => {
+                "DEFINITIONAL_REPRESENTATION_RELATIONSHIP_WITH_SAME_CONTEXT"
+            }
+            PartialEntity::DegenerateToroidalSurface { .. } => "DEGENERATE_TOROIDAL_SURFACE",
+            PartialEntity::DerivedShapeAspect => "DERIVED_SHAPE_ASPECT",
+            PartialEntity::DerivedUnit { .. } => "DERIVED_UNIT",
+            PartialEntity::DescriptiveRepresentationItem { .. } => {
+                "DESCRIPTIVE_REPRESENTATION_ITEM"
+            }
+            PartialEntity::DesignContext => "DESIGN_CONTEXT",
+            PartialEntity::DimensionalCharacteristicRepresentation { .. } => {
+                "DIMENSIONAL_CHARACTERISTIC_REPRESENTATION"
+            }
+            PartialEntity::DimensionalLocation => "DIMENSIONAL_LOCATION",
+            PartialEntity::DimensionalLocationWithPath { .. } => "DIMENSIONAL_LOCATION_WITH_PATH",
+            PartialEntity::DimensionalSize { .. } => "DIMENSIONAL_SIZE",
+            PartialEntity::DimensionalSizeWithDatumFeature => "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+            PartialEntity::DimensionalSizeWithPath { .. } => "DIMENSIONAL_SIZE_WITH_PATH",
+            PartialEntity::DirectedDimensionalLocation => "DIRECTED_DIMENSIONAL_LOCATION",
+            PartialEntity::Direction { .. } => "DIRECTION",
+            PartialEntity::Document { .. } => "DOCUMENT",
+            PartialEntity::DocumentFile => "DOCUMENT_FILE",
+            PartialEntity::DocumentProductAssociation { .. } => "DOCUMENT_PRODUCT_ASSOCIATION",
+            PartialEntity::DocumentProductEquivalence => "DOCUMENT_PRODUCT_EQUIVALENCE",
+            PartialEntity::DocumentReference { .. } => "DOCUMENT_REFERENCE",
+            PartialEntity::DraughtingAnnotationOccurrence => "DRAUGHTING_ANNOTATION_OCCURRENCE",
+            PartialEntity::DraughtingCallout { .. } => "DRAUGHTING_CALLOUT",
+            PartialEntity::DraughtingCalloutRelationship { .. } => {
+                "DRAUGHTING_CALLOUT_RELATIONSHIP"
+            }
+            PartialEntity::DraughtingModel => "DRAUGHTING_MODEL",
+            PartialEntity::DraughtingModelItemAssociation => "DRAUGHTING_MODEL_ITEM_ASSOCIATION",
+            PartialEntity::DraughtingModelItemAssociationWithPlaceholder { .. } => {
+                "DRAUGHTING_MODEL_ITEM_ASSOCIATION_WITH_PLACEHOLDER"
+            }
+            PartialEntity::DraughtingPreDefinedColour => "DRAUGHTING_PRE_DEFINED_COLOUR",
+            PartialEntity::DraughtingPreDefinedCurveFont => "DRAUGHTING_PRE_DEFINED_CURVE_FONT",
+            PartialEntity::DraughtingPreDefinedTextFont => "DRAUGHTING_PRE_DEFINED_TEXT_FONT",
+            PartialEntity::Edge { .. } => "EDGE",
+            PartialEntity::EdgeCurve { .. } => "EDGE_CURVE",
+            PartialEntity::EdgeLoop => "EDGE_LOOP",
+            PartialEntity::Effectivity { .. } => "EFFECTIVITY",
+            PartialEntity::ElementarySurface { .. } => "ELEMENTARY_SURFACE",
+            PartialEntity::Ellipse { .. } => "ELLIPSE",
+            PartialEntity::ExplicitCompositeHole { .. } => "EXPLICIT_COMPOSITE_HOLE",
+            PartialEntity::ExplicitRoundHole { .. } => "EXPLICIT_ROUND_HOLE",
+            PartialEntity::Expression => "EXPRESSION",
+            PartialEntity::ExternalIdentificationAssignment { .. } => {
+                "EXTERNAL_IDENTIFICATION_ASSIGNMENT"
+            }
+            PartialEntity::ExternalImagePlacementInCallout { .. } => {
+                "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT"
+            }
+            PartialEntity::ExternalSource { .. } => "EXTERNAL_SOURCE",
+            PartialEntity::ExternallyDefinedCharacterGlyph => "EXTERNALLY_DEFINED_CHARACTER_GLYPH",
+            PartialEntity::ExternallyDefinedCurveFont => "EXTERNALLY_DEFINED_CURVE_FONT",
+            PartialEntity::ExternallyDefinedHatchStyle => "EXTERNALLY_DEFINED_HATCH_STYLE",
+            PartialEntity::ExternallyDefinedItem { .. } => "EXTERNALLY_DEFINED_ITEM",
+            PartialEntity::ExternallyDefinedStyle => "EXTERNALLY_DEFINED_STYLE",
+            PartialEntity::ExternallyDefinedSymbol => "EXTERNALLY_DEFINED_SYMBOL",
+            PartialEntity::ExternallyDefinedTextFont => "EXTERNALLY_DEFINED_TEXT_FONT",
+            PartialEntity::ExternallyDefinedTile => "EXTERNALLY_DEFINED_TILE",
+            PartialEntity::ExternallyDefinedTileStyle => "EXTERNALLY_DEFINED_TILE_STYLE",
+            PartialEntity::Face { .. } => "FACE",
+            PartialEntity::FaceBound { .. } => "FACE_BOUND",
+            PartialEntity::FaceOuterBound => "FACE_OUTER_BOUND",
+            PartialEntity::FaceSurface { .. } => "FACE_SURFACE",
+            PartialEntity::FeatureDefinition => "FEATURE_DEFINITION",
+            PartialEntity::FeatureForDatumTargetRelationship => {
+                "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP"
+            }
+            PartialEntity::FillAreaStyle { .. } => "FILL_AREA_STYLE",
+            PartialEntity::FillAreaStyleHatching { .. } => "FILL_AREA_STYLE_HATCHING",
+            PartialEntity::FillAreaStyleTileColouredRegion { .. } => {
+                "FILL_AREA_STYLE_TILE_COLOURED_REGION"
+            }
+            PartialEntity::FillAreaStyleTileCurveWithStyle { .. } => {
+                "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE"
+            }
+            PartialEntity::FillAreaStyleTileSymbolWithStyle { .. } => {
+                "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE"
+            }
+            PartialEntity::FillAreaStyleTiles { .. } => "FILL_AREA_STYLE_TILES",
+            PartialEntity::FlatnessTolerance => "FLATNESS_TOLERANCE",
+            PartialEntity::FoundedItem => "FOUNDED_ITEM",
+            PartialEntity::FunctionallyDefinedTransformation { .. } => {
+                "FUNCTIONALLY_DEFINED_TRANSFORMATION"
+            }
+            PartialEntity::GeneralDatumReference { .. } => "GENERAL_DATUM_REFERENCE",
+            PartialEntity::GeneralProperty { .. } => "GENERAL_PROPERTY",
+            PartialEntity::GenericExpression => "GENERIC_EXPRESSION",
+            PartialEntity::GenericLiteral => "GENERIC_LITERAL",
+            PartialEntity::GenericProductDefinitionReference { .. } => {
+                "GENERIC_PRODUCT_DEFINITION_REFERENCE"
+            }
+            PartialEntity::GeometricCurveSet => "GEOMETRIC_CURVE_SET",
+            PartialEntity::GeometricItemSpecificUsage => "GEOMETRIC_ITEM_SPECIFIC_USAGE",
+            PartialEntity::GeometricRepresentationContext { .. } => {
+                "GEOMETRIC_REPRESENTATION_CONTEXT"
+            }
+            PartialEntity::GeometricRepresentationItem => "GEOMETRIC_REPRESENTATION_ITEM",
+            PartialEntity::GeometricSet { .. } => "GEOMETRIC_SET",
+            PartialEntity::GeometricTolerance { .. } => "GEOMETRIC_TOLERANCE",
+            PartialEntity::GeometricToleranceWithDatumReference { .. } => {
+                "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE"
+            }
+            PartialEntity::GeometricToleranceWithDefinedAreaUnit { .. } => {
+                "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT"
+            }
+            PartialEntity::GeometricToleranceWithDefinedUnit { .. } => {
+                "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT"
+            }
+            PartialEntity::GeometricToleranceWithMaximumTolerance { .. } => {
+                "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE"
+            }
+            PartialEntity::GeometricToleranceWithModifiers { .. } => {
+                "GEOMETRIC_TOLERANCE_WITH_MODIFIERS"
+            }
+            PartialEntity::GeometricallyBoundedSurfaceShapeRepresentation => {
+                "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION"
+            }
+            PartialEntity::GeometricallyBoundedWireframeShapeRepresentation => {
+                "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION"
+            }
+            PartialEntity::GlobalUncertaintyAssignedContext { .. } => {
+                "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT"
+            }
+            PartialEntity::GlobalUnitAssignedContext { .. } => "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+            PartialEntity::Group { .. } => "GROUP",
+            PartialEntity::GroupAssignment { .. } => "GROUP_ASSIGNMENT",
+            PartialEntity::Hyperbola { .. } => "HYPERBOLA",
+            PartialEntity::IdentificationAssignment { .. } => "IDENTIFICATION_ASSIGNMENT",
+            PartialEntity::IntLiteral => "INT_LITERAL",
+            PartialEntity::IntegerRepresentationItem => "INTEGER_REPRESENTATION_ITEM",
+            PartialEntity::IntersectionCurve => "INTERSECTION_CURVE",
+            PartialEntity::Invisibility { .. } => "INVISIBILITY",
+            PartialEntity::ItemDefinedTransformation { .. } => "ITEM_DEFINED_TRANSFORMATION",
+            PartialEntity::ItemIdentifiedRepresentationUsage { .. } => {
+                "ITEM_IDENTIFIED_REPRESENTATION_USAGE"
+            }
+            PartialEntity::LeaderCurve => "LEADER_CURVE",
+            PartialEntity::LeaderDirectedCallout => "LEADER_DIRECTED_CALLOUT",
+            PartialEntity::LeaderTerminator => "LEADER_TERMINATOR",
+            PartialEntity::LengthMeasureWithUnit => "LENGTH_MEASURE_WITH_UNIT",
+            PartialEntity::LengthUnit => "LENGTH_UNIT",
+            PartialEntity::Line { .. } => "LINE",
+            PartialEntity::LineProfileTolerance => "LINE_PROFILE_TOLERANCE",
+            PartialEntity::LiteralNumber { .. } => "LITERAL_NUMBER",
+            PartialEntity::Loop => "LOOP",
+            PartialEntity::MakeFromUsageOption { .. } => "MAKE_FROM_USAGE_OPTION",
+            PartialEntity::ManifoldSolidBrep { .. } => "MANIFOLD_SOLID_BREP",
+            PartialEntity::ManifoldSurfaceShapeRepresentation => {
+                "MANIFOLD_SURFACE_SHAPE_REPRESENTATION"
+            }
+            PartialEntity::MappedItem { .. } => "MAPPED_ITEM",
+            PartialEntity::MassMeasureWithUnit => "MASS_MEASURE_WITH_UNIT",
+            PartialEntity::MassUnit => "MASS_UNIT",
+            PartialEntity::MeasureRepresentationItem => "MEASURE_REPRESENTATION_ITEM",
+            PartialEntity::MeasureWithUnit { .. } => "MEASURE_WITH_UNIT",
+            PartialEntity::MechanicalContext => "MECHANICAL_CONTEXT",
+            PartialEntity::MechanicalDesignAndDraughtingRelationship => {
+                "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP"
+            }
+            PartialEntity::MechanicalDesignGeometricPresentationRepresentation => {
+                "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION"
+            }
+            PartialEntity::MechanicalDesignPresentationRepresentationWithDraughting => {
+                "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING"
+            }
+            PartialEntity::MechanicalDesignShadedPresentationRepresentation => {
+                "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION"
+            }
+            PartialEntity::ModelGeometricView => "MODEL_GEOMETRIC_VIEW",
+            PartialEntity::ModifiedGeometricTolerance { .. } => "MODIFIED_GEOMETRIC_TOLERANCE",
+            PartialEntity::NamedUnit { .. } => "NAMED_UNIT",
+            PartialEntity::NextAssemblyUsageOccurrence => "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
+            PartialEntity::NumericExpression => "NUMERIC_EXPRESSION",
+            PartialEntity::OffsetSurface { .. } => "OFFSET_SURFACE",
+            PartialEntity::OneDirectionRepeatFactor { .. } => "ONE_DIRECTION_REPEAT_FACTOR",
+            PartialEntity::OpenShell => "OPEN_SHELL",
+            PartialEntity::OrganizationalAddress { .. } => "ORGANIZATIONAL_ADDRESS",
+            PartialEntity::OrientedClosedShell { .. } => "ORIENTED_CLOSED_SHELL",
+            PartialEntity::OrientedEdge { .. } => "ORIENTED_EDGE",
+            PartialEntity::OverRidingStyledItem { .. } => "OVER_RIDING_STYLED_ITEM",
+            PartialEntity::Parabola { .. } => "PARABOLA",
+            PartialEntity::ParallelismTolerance => "PARALLELISM_TOLERANCE",
+            PartialEntity::ParametricRepresentationContext => "PARAMETRIC_REPRESENTATION_CONTEXT",
+            PartialEntity::Path { .. } => "PATH",
+            PartialEntity::Pcurve { .. } => "PCURVE",
+            PartialEntity::PerpendicularityTolerance => "PERPENDICULARITY_TOLERANCE",
+            PartialEntity::PersonAndOrganizationAddress => "PERSON_AND_ORGANIZATION_ADDRESS",
+            PartialEntity::PersonAndOrganizationAssignment { .. } => {
+                "PERSON_AND_ORGANIZATION_ASSIGNMENT"
+            }
+            PartialEntity::PersonalAddress { .. } => "PERSONAL_ADDRESS",
+            PartialEntity::PlacedDatumTargetFeature => "PLACED_DATUM_TARGET_FEATURE",
+            PartialEntity::Placement { .. } => "PLACEMENT",
+            PartialEntity::PlanarBox { .. } => "PLANAR_BOX",
+            PartialEntity::PlanarExtent { .. } => "PLANAR_EXTENT",
+            PartialEntity::Plane => "PLANE",
+            PartialEntity::PlaneAngleMeasureWithUnit => "PLANE_ANGLE_MEASURE_WITH_UNIT",
+            PartialEntity::PlaneAngleUnit => "PLANE_ANGLE_UNIT",
+            PartialEntity::Point => "POINT",
+            PartialEntity::PointStyle { .. } => "POINT_STYLE",
+            PartialEntity::PolyLoop { .. } => "POLY_LOOP",
+            PartialEntity::Polyline { .. } => "POLYLINE",
+            PartialEntity::PositionTolerance => "POSITION_TOLERANCE",
+            PartialEntity::PositiveLengthMeasureWithUnit => "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
+            PartialEntity::PositivePlaneAngleMeasureWithUnit => {
+                "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT"
+            }
+            PartialEntity::PreDefinedCharacterGlyph => "PRE_DEFINED_CHARACTER_GLYPH",
+            PartialEntity::PreDefinedColour => "PRE_DEFINED_COLOUR",
+            PartialEntity::PreDefinedCurveFont => "PRE_DEFINED_CURVE_FONT",
+            PartialEntity::PreDefinedItem { .. } => "PRE_DEFINED_ITEM",
+            PartialEntity::PreDefinedMarker => "PRE_DEFINED_MARKER",
+            PartialEntity::PreDefinedPointMarkerSymbol => "PRE_DEFINED_POINT_MARKER_SYMBOL",
+            PartialEntity::PreDefinedPresentationStyle => "PRE_DEFINED_PRESENTATION_STYLE",
+            PartialEntity::PreDefinedSurfaceSideStyle => "PRE_DEFINED_SURFACE_SIDE_STYLE",
+            PartialEntity::PreDefinedSymbol => "PRE_DEFINED_SYMBOL",
+            PartialEntity::PreDefinedTerminatorSymbol => "PRE_DEFINED_TERMINATOR_SYMBOL",
+            PartialEntity::PreDefinedTextFont => "PRE_DEFINED_TEXT_FONT",
+            PartialEntity::PreDefinedTile => "PRE_DEFINED_TILE",
+            PartialEntity::PresentationArea => "PRESENTATION_AREA",
+            PartialEntity::PresentationRepresentation => "PRESENTATION_REPRESENTATION",
+            PartialEntity::PresentationSet => "PRESENTATION_SET",
+            PartialEntity::PresentationStyleAssignment { .. } => "PRESENTATION_STYLE_ASSIGNMENT",
+            PartialEntity::PresentationStyleByContext { .. } => "PRESENTATION_STYLE_BY_CONTEXT",
+            PartialEntity::PresentationView => "PRESENTATION_VIEW",
+            PartialEntity::PresentedItem => "PRESENTED_ITEM",
+            PartialEntity::Product { .. } => "PRODUCT",
+            PartialEntity::ProductCategory { .. } => "PRODUCT_CATEGORY",
+            PartialEntity::ProductConcept { .. } => "PRODUCT_CONCEPT",
+            PartialEntity::ProductConceptFeature { .. } => "PRODUCT_CONCEPT_FEATURE",
+            PartialEntity::ProductConceptFeatureCategory => "PRODUCT_CONCEPT_FEATURE_CATEGORY",
+            PartialEntity::ProductContext { .. } => "PRODUCT_CONTEXT",
+            PartialEntity::ProductDefinition { .. } => "PRODUCT_DEFINITION",
+            PartialEntity::ProductDefinitionContext { .. } => "PRODUCT_DEFINITION_CONTEXT",
+            PartialEntity::ProductDefinitionEffectivity { .. } => "PRODUCT_DEFINITION_EFFECTIVITY",
+            PartialEntity::ProductDefinitionFormation { .. } => "PRODUCT_DEFINITION_FORMATION",
+            PartialEntity::ProductDefinitionFormationWithSpecifiedSource { .. } => {
+                "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE"
+            }
+            PartialEntity::ProductDefinitionOccurrence { .. } => "PRODUCT_DEFINITION_OCCURRENCE",
+            PartialEntity::ProductDefinitionRelationship { .. } => {
+                "PRODUCT_DEFINITION_RELATIONSHIP"
+            }
+            PartialEntity::ProductDefinitionRelationshipRelationship { .. } => {
+                "PRODUCT_DEFINITION_RELATIONSHIP_RELATIONSHIP"
+            }
+            PartialEntity::ProductDefinitionShape => "PRODUCT_DEFINITION_SHAPE",
+            PartialEntity::ProductDefinitionUsage => "PRODUCT_DEFINITION_USAGE",
+            PartialEntity::ProductDefinitionWithAssociatedDocuments { .. } => {
+                "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS"
+            }
+            PartialEntity::ProductRelatedProductCategory { .. } => {
+                "PRODUCT_RELATED_PRODUCT_CATEGORY"
+            }
+            PartialEntity::ProjectedZoneDefinition { .. } => "PROJECTED_ZONE_DEFINITION",
+            PartialEntity::PropertyDefinition { .. } => "PROPERTY_DEFINITION",
+            PartialEntity::PropertyDefinitionRepresentation { .. } => {
+                "PROPERTY_DEFINITION_REPRESENTATION"
+            }
+            PartialEntity::QualifiedRepresentationItem { .. } => "QUALIFIED_REPRESENTATION_ITEM",
+            PartialEntity::QuasiUniformCurve => "QUASI_UNIFORM_CURVE",
+            PartialEntity::QuasiUniformSurface => "QUASI_UNIFORM_SURFACE",
+            PartialEntity::RatioMeasureWithUnit => "RATIO_MEASURE_WITH_UNIT",
+            PartialEntity::RatioUnit => "RATIO_UNIT",
+            PartialEntity::RationalBSplineCurve { .. } => "RATIONAL_B_SPLINE_CURVE",
+            PartialEntity::RationalBSplineSurface { .. } => "RATIONAL_B_SPLINE_SURFACE",
+            PartialEntity::RealLiteral => "REAL_LITERAL",
+            PartialEntity::RealRepresentationItem => "REAL_REPRESENTATION_ITEM",
+            PartialEntity::RepositionedTessellatedItem { .. } => "REPOSITIONED_TESSELLATED_ITEM",
+            PartialEntity::Representation { .. } => "REPRESENTATION",
+            PartialEntity::RepresentationContext { .. } => "REPRESENTATION_CONTEXT",
+            PartialEntity::RepresentationItem { .. } => "REPRESENTATION_ITEM",
+            PartialEntity::RepresentationMap { .. } => "REPRESENTATION_MAP",
+            PartialEntity::RepresentationReference { .. } => "REPRESENTATION_REFERENCE",
+            PartialEntity::RepresentationRelationship { .. } => "REPRESENTATION_RELATIONSHIP",
+            PartialEntity::RepresentationRelationshipWithTransformation { .. } => {
+                "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION"
+            }
+            PartialEntity::RoundHole => "ROUND_HOLE",
+            PartialEntity::RoundnessTolerance => "ROUNDNESS_TOLERANCE",
+            PartialEntity::SeamCurve => "SEAM_CURVE",
+            PartialEntity::SecurityClassificationAssignment { .. } => {
+                "SECURITY_CLASSIFICATION_ASSIGNMENT"
+            }
+            PartialEntity::ShapeAspect { .. } => "SHAPE_ASPECT",
+            PartialEntity::ShapeAspectAssociativity => "SHAPE_ASPECT_ASSOCIATIVITY",
+            PartialEntity::ShapeAspectDerivingRelationship => "SHAPE_ASPECT_DERIVING_RELATIONSHIP",
+            PartialEntity::ShapeAspectRelationship { .. } => "SHAPE_ASPECT_RELATIONSHIP",
+            PartialEntity::ShapeDefinitionRepresentation => "SHAPE_DEFINITION_REPRESENTATION",
+            PartialEntity::ShapeDimensionRepresentation => "SHAPE_DIMENSION_REPRESENTATION",
+            PartialEntity::ShapeRepresentation => "SHAPE_REPRESENTATION",
+            PartialEntity::ShapeRepresentationRelationship => "SHAPE_REPRESENTATION_RELATIONSHIP",
+            PartialEntity::ShapeRepresentationWithParameters => {
+                "SHAPE_REPRESENTATION_WITH_PARAMETERS"
+            }
+            PartialEntity::ShellBasedSurfaceModel { .. } => "SHELL_BASED_SURFACE_MODEL",
+            PartialEntity::SiUnit { .. } => "SI_UNIT",
+            PartialEntity::SimpleGenericExpression => "SIMPLE_GENERIC_EXPRESSION",
+            PartialEntity::SimpleNumericExpression => "SIMPLE_NUMERIC_EXPRESSION",
+            PartialEntity::SolidAngleUnit => "SOLID_ANGLE_UNIT",
+            PartialEntity::SolidModel => "SOLID_MODEL",
+            PartialEntity::SphericalSurface { .. } => "SPHERICAL_SURFACE",
+            PartialEntity::StartRequest { .. } => "START_REQUEST",
+            PartialEntity::StartWork { .. } => "START_WORK",
+            PartialEntity::StateObserved { .. } => "STATE_OBSERVED",
+            PartialEntity::StateType { .. } => "STATE_TYPE",
+            PartialEntity::StraightnessTolerance => "STRAIGHTNESS_TOLERANCE",
+            PartialEntity::StyledItem { .. } => "STYLED_ITEM",
+            PartialEntity::Surface => "SURFACE",
+            PartialEntity::SurfaceCurve { .. } => "SURFACE_CURVE",
+            PartialEntity::SurfaceOfLinearExtrusion { .. } => "SURFACE_OF_LINEAR_EXTRUSION",
+            PartialEntity::SurfaceOfRevolution { .. } => "SURFACE_OF_REVOLUTION",
+            PartialEntity::SurfaceProfileTolerance => "SURFACE_PROFILE_TOLERANCE",
+            PartialEntity::SurfaceSideStyle { .. } => "SURFACE_SIDE_STYLE",
+            PartialEntity::SurfaceStyleBoundary { .. } => "SURFACE_STYLE_BOUNDARY",
+            PartialEntity::SurfaceStyleControlGrid { .. } => "SURFACE_STYLE_CONTROL_GRID",
+            PartialEntity::SurfaceStyleFillArea { .. } => "SURFACE_STYLE_FILL_AREA",
+            PartialEntity::SurfaceStyleParameterLine { .. } => "SURFACE_STYLE_PARAMETER_LINE",
+            PartialEntity::SurfaceStyleReflectanceAmbient { .. } => {
+                "SURFACE_STYLE_REFLECTANCE_AMBIENT"
+            }
+            PartialEntity::SurfaceStyleRendering { .. } => "SURFACE_STYLE_RENDERING",
+            PartialEntity::SurfaceStyleRenderingWithProperties { .. } => {
+                "SURFACE_STYLE_RENDERING_WITH_PROPERTIES"
+            }
+            PartialEntity::SurfaceStyleSegmentationCurve { .. } => {
+                "SURFACE_STYLE_SEGMENTATION_CURVE"
+            }
+            PartialEntity::SurfaceStyleSilhouette { .. } => "SURFACE_STYLE_SILHOUETTE",
+            PartialEntity::SurfaceStyleUsage { .. } => "SURFACE_STYLE_USAGE",
+            PartialEntity::SweptSurface { .. } => "SWEPT_SURFACE",
+            PartialEntity::SymbolRepresentation => "SYMBOL_REPRESENTATION",
+            PartialEntity::SymbolStyle { .. } => "SYMBOL_STYLE",
+            PartialEntity::SymbolTarget { .. } => "SYMBOL_TARGET",
+            PartialEntity::SymmetryTolerance => "SYMMETRY_TOLERANCE",
+            PartialEntity::TerminatorSymbol { .. } => "TERMINATOR_SYMBOL",
+            PartialEntity::TessellatedAnnotationOccurrence => "TESSELLATED_ANNOTATION_OCCURRENCE",
+            PartialEntity::TessellatedCurveSet { .. } => "TESSELLATED_CURVE_SET",
+            PartialEntity::TessellatedFace { .. } => "TESSELLATED_FACE",
+            PartialEntity::TessellatedGeometricSet { .. } => "TESSELLATED_GEOMETRIC_SET",
+            PartialEntity::TessellatedItem => "TESSELLATED_ITEM",
+            PartialEntity::TessellatedShapeRepresentation => "TESSELLATED_SHAPE_REPRESENTATION",
+            PartialEntity::TessellatedShell { .. } => "TESSELLATED_SHELL",
+            PartialEntity::TessellatedSolid { .. } => "TESSELLATED_SOLID",
+            PartialEntity::TessellatedStructuredItem => "TESSELLATED_STRUCTURED_ITEM",
+            PartialEntity::TessellatedSurfaceSet { .. } => "TESSELLATED_SURFACE_SET",
+            PartialEntity::TextLiteral { .. } => "TEXT_LITERAL",
+            PartialEntity::TextStyle { .. } => "TEXT_STYLE",
+            PartialEntity::TextStyleWithBoxCharacteristics { .. } => {
+                "TEXT_STYLE_WITH_BOX_CHARACTERISTICS"
+            }
+            PartialEntity::TextureStyleSpecification => "TEXTURE_STYLE_SPECIFICATION",
+            PartialEntity::TextureStyleTessellationSpecification => {
+                "TEXTURE_STYLE_TESSELLATION_SPECIFICATION"
+            }
+            PartialEntity::TimeUnit => "TIME_UNIT",
+            PartialEntity::ToleranceZone { .. } => "TOLERANCE_ZONE",
+            PartialEntity::ToleranceZoneDefinition { .. } => "TOLERANCE_ZONE_DEFINITION",
+            PartialEntity::ToleranceZoneWithDatum { .. } => "TOLERANCE_ZONE_WITH_DATUM",
+            PartialEntity::TopologicalRepresentationItem => "TOPOLOGICAL_REPRESENTATION_ITEM",
+            PartialEntity::ToroidalSurface { .. } => "TOROIDAL_SURFACE",
+            PartialEntity::TotalRunoutTolerance => "TOTAL_RUNOUT_TOLERANCE",
+            PartialEntity::TrimmedCurve { .. } => "TRIMMED_CURVE",
+            PartialEntity::TwoDirectionRepeatFactor { .. } => "TWO_DIRECTION_REPEAT_FACTOR",
+            PartialEntity::UncertaintyMeasureWithUnit { .. } => "UNCERTAINTY_MEASURE_WITH_UNIT",
+            PartialEntity::UnequallyDisposedGeometricTolerance { .. } => {
+                "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE"
+            }
+            PartialEntity::UniformCurve => "UNIFORM_CURVE",
+            PartialEntity::UniformSurface => "UNIFORM_SURFACE",
+            PartialEntity::ValueRepresentationItem { .. } => "VALUE_REPRESENTATION_ITEM",
+            PartialEntity::Vector { .. } => "VECTOR",
+            PartialEntity::Vertex => "VERTEX",
+            PartialEntity::VertexLoop { .. } => "VERTEX_LOOP",
+            PartialEntity::VertexPoint { .. } => "VERTEX_POINT",
+            PartialEntity::VertexShell { .. } => "VERTEX_SHELL",
+            PartialEntity::ViewVolume { .. } => "VIEW_VOLUME",
+            PartialEntity::VolumeUnit => "VOLUME_UNIT",
+            PartialEntity::WireShell { .. } => "WIRE_SHELL",
+        }
+    }
 }
 
 /// A complex entity instance: one `#id` that combines several entity

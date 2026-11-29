@@ -783,7 +783,7 @@ impl Ap242Author {
         check_curve_or_curve_set_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, CurveOrCurveSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, CurveOrCurveSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ANNOTATION_CURVE_OCCURRENCE",
@@ -815,7 +815,7 @@ impl Ap242Author {
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ANNOTATION_OCCURRENCE",
@@ -916,7 +916,7 @@ impl Ap242Author {
         check_geometric_set_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, GeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, GeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ANNOTATION_PLACEHOLDER_OCCURRENCE",
@@ -963,7 +963,7 @@ impl Ap242Author {
         check_geometric_set_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, GeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, GeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE",
@@ -1024,7 +1024,7 @@ impl Ap242Author {
         check_plane_or_planar_box_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, PlaneOrPlanarBoxRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, PlaneOrPlanarBoxRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ANNOTATION_PLANE",
@@ -1075,7 +1075,7 @@ impl Ap242Author {
         check_annotation_symbol_occurrence_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, AnnotationSymbolOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, AnnotationSymbolOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ANNOTATION_SYMBOL_OCCURRENCE",
@@ -1159,7 +1159,7 @@ impl Ap242Author {
         check_annotation_text_occurrence_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, AnnotationTextOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, AnnotationTextOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ANNOTATION_TEXT_OCCURRENCE",
@@ -2500,7 +2500,7 @@ impl Ap242Author {
         check_ap242_bounded_surface_curve_curve3d_ref(&self.model, &curve_3d)?;
         {
             let x = &curve_3d;
-            if matches!(x, Ap242BoundedSurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))))
+            if matches!(x, Ap242BoundedSurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "BOUNDED_SURFACE_CURVE",
@@ -2734,7 +2734,7 @@ impl Ap242Author {
         check_ap242_camera_usage_mapped_representation_ref(&self.model, &mapped_representation)?;
         {
             let x = &mapped_representation;
-            if matches!(x, Ap242CameraUsageMappedRepresentationRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW"].contains(&part_name(p)))))
+            if matches!(x, Ap242CameraUsageMappedRepresentationRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "CAMERA_USAGE",
@@ -4044,7 +4044,7 @@ impl Ap242Author {
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM",
@@ -5726,7 +5726,7 @@ impl Ap242Author {
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "DRAUGHTING_ANNOTATION_OCCURRENCE",
@@ -6194,7 +6194,7 @@ impl Ap242Author {
         check_geometric_set_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, GeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, GeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT",
@@ -7221,7 +7221,7 @@ impl Ap242Author {
         {
             let x = &items;
             for v in x.iter() {
-                if matches!(v, Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| [&["GEOMETRIC_CURVE_SET", "GEOMETRIC_SET"][..], &["ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "MAPPED_ITEM"][..], &["AXIS2_PLACEMENT_3D"][..]].iter().filter(|g| c.parts.iter().any(|p| g.contains(&part_name(p)))).count() != 1))
+                if matches!(v, Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| [&["GEOMETRIC_CURVE_SET", "GEOMETRIC_SET"][..], &["ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "MAPPED_ITEM"][..], &["AXIS2_PLACEMENT_3D"][..]].iter().filter(|g| c.parts.iter().any(|p| g.contains(&p.keyword()))).count() != 1))
                 {
                     return Err(AuthorError::NarrowedReference {
                         entity: "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION",
@@ -7274,7 +7274,7 @@ impl Ap242Author {
         {
             let x = &items;
             for v in x.iter() {
-                if matches!(v, Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| [&["GEOMETRIC_CURVE_SET"][..], &["AXIS2_PLACEMENT_3D"][..], &["ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "MAPPED_ITEM"][..]].iter().filter(|g| c.parts.iter().any(|p| g.contains(&part_name(p)))).count() != 1))
+                if matches!(v, Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| [&["GEOMETRIC_CURVE_SET"][..], &["AXIS2_PLACEMENT_3D"][..], &["ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "MAPPED_ITEM"][..]].iter().filter(|g| c.parts.iter().any(|p| g.contains(&p.keyword()))).count() != 1))
                 {
                     return Err(AuthorError::NarrowedReference {
                         entity: "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
@@ -7502,7 +7502,7 @@ impl Ap242Author {
         check_ap242_surface_curve_curve3d_ref(&self.model, &curve_3d)?;
         {
             let x = &curve_3d;
-            if matches!(x, Ap242SurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))))
+            if matches!(x, Ap242SurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "INTERSECTION_CURVE",
@@ -7636,7 +7636,7 @@ impl Ap242Author {
         check_curve_or_curve_set_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, CurveOrCurveSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, CurveOrCurveSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "LEADER_CURVE",
@@ -7701,7 +7701,7 @@ impl Ap242Author {
         check_annotation_symbol_occurrence_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, AnnotationSymbolOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, AnnotationSymbolOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "LEADER_TERMINATOR",
@@ -8042,7 +8042,7 @@ impl Ap242Author {
         check_ap242_measure_qualification_qualified_measure_ref(&self.model, &qualified_measure)?;
         {
             let x = &qualified_measure;
-            if matches!(x, Ap242MeasureQualificationQualifiedMeasureRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&part_name(p)))))
+            if matches!(x, Ap242MeasureQualificationQualifiedMeasureRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "MEASURE_QUALIFICATION",
@@ -8822,7 +8822,7 @@ impl Ap242Author {
         )?;
         {
             let x = &closed_shell_element;
-            if matches!(x, Ap242OrientedClosedShellClosedShellElementRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ORIENTED_CLOSED_SHELL"].contains(&part_name(p)))))
+            if matches!(x, Ap242OrientedClosedShellClosedShellElementRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ORIENTED_CLOSED_SHELL"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ORIENTED_CLOSED_SHELL",
@@ -8855,7 +8855,7 @@ impl Ap242Author {
         check_ap242_oriented_edge_edge_element_ref(&self.model, &edge_element)?;
         {
             let x = &edge_element;
-            if matches!(x, Ap242OrientedEdgeEdgeElementRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ORIENTED_EDGE"].contains(&part_name(p)))))
+            if matches!(x, Ap242OrientedEdgeEdgeElementRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ORIENTED_EDGE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "ORIENTED_EDGE",
@@ -8890,7 +8890,7 @@ impl Ap242Author {
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "OVER_RIDING_STYLED_ITEM",
@@ -10529,7 +10529,7 @@ impl Ap242Author {
             check_ap242_product_definition_occurrence_definition_ref(&self.model, x)?;
         }
         if let Some(x) = &definition {
-            if matches!(x, Ap242ProductDefinitionOccurrenceDefinitionRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["PRODUCT_DEFINITION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, Ap242ProductDefinitionOccurrenceDefinitionRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["PRODUCT_DEFINITION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "PRODUCT_DEFINITION_OCCURRENCE",
@@ -11623,7 +11623,7 @@ impl Ap242Author {
         check_ap242_surface_curve_curve3d_ref(&self.model, &curve_3d)?;
         {
             let x = &curve_3d;
-            if matches!(x, Ap242SurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))))
+            if matches!(x, Ap242SurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "SEAM_CURVE",
@@ -12205,7 +12205,7 @@ impl Ap242Author {
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, Ap242StyledItemItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "STYLED_ITEM",
@@ -12246,7 +12246,7 @@ impl Ap242Author {
         check_ap242_surface_curve_curve3d_ref(&self.model, &curve_3d)?;
         {
             let x = &curve_3d;
-            if matches!(x, Ap242SurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))))
+            if matches!(x, Ap242SurfaceCurveCurve3dRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "SURFACE_CURVE",
@@ -12789,7 +12789,7 @@ impl Ap242Author {
         check_annotation_symbol_occurrence_item_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, AnnotationSymbolOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, AnnotationSymbolOccurrenceItemRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "TERMINATOR_SYMBOL",
@@ -12825,7 +12825,7 @@ impl Ap242Author {
         check_tessellated_geometric_set_ref(&self.model, &item)?;
         {
             let x = &item;
-            if matches!(x, TessellatedGeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))))
+            if matches!(x, TessellatedGeometricSetRef::Complex(i) if self.model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))))
             {
                 return Err(AuthorError::NarrowedReference {
                     entity: "TESSELLATED_ANNOTATION_OCCURRENCE",
@@ -14414,14 +14414,14 @@ impl Ap242Author {
         &mut self,
         mut parts: Vec<PartialEntity>,
     ) -> Result<ComplexEntityId, AuthorError> {
-        let names: Vec<&'static str> = parts.iter().map(part_name).collect();
+        let names: Vec<&'static str> = parts.iter().map(PartialEntity::keyword).collect();
         complex_rule(&names)?;
         check_complex_derived(&parts)?;
         for p in &parts {
             check_partial_entity(&self.model, p)?;
         }
         check_complex_narrowings(&self.model, &parts)?;
-        parts.sort_by(|a, b| part_name(a).cmp(part_name(b)));
+        parts.sort_by(|a, b| a.keyword().cmp(b.keyword()));
         Ok(ComplexEntityId(
             self.model
                 .complex_entity_arena
@@ -14446,7 +14446,7 @@ fn cyclic_check_annotation_plane(model: &StepModel, id: u32) -> Result<(), Autho
                     .is_some_and(|c| {
                         c.parts
                             .iter()
-                            .any(|p| ["PLANAR_BOX", "PLANE"].contains(&part_name(p)))
+                            .any(|p| ["PLANAR_BOX", "PLANE"].contains(&p.keyword()))
                             && !c.parts.iter().any(|p| {
                                 [
                                     "ANNOTATION_CURVE_OCCURRENCE",
@@ -14466,7 +14466,7 @@ fn cyclic_check_annotation_plane(model: &StepModel, id: u32) -> Result<(), Autho
                                     "TERMINATOR_SYMBOL",
                                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                                 ]
-                                .contains(&part_name(p))
+                                .contains(&p.keyword())
                             })
                     })
                 {
@@ -14693,11 +14693,11 @@ fn cyclic_check_bounded_surface_curve(model: &StepModel, id: u32) -> Result<(), 
                                 "TRIMMED_CURVE",
                                 "UNIFORM_CURVE",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         }) && !c
                             .parts
                             .iter()
-                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))
+                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))
                     })
                 {
                     return Err(AuthorError::NarrowedReference {
@@ -15070,7 +15070,7 @@ fn cyclic_check_compound_representation_item(
                                             "VERTEX_SHELL",
                                             "WIRE_SHELL",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -15391,7 +15391,7 @@ fn cyclic_check_compound_representation_item(
                                             "VERTEX_SHELL",
                                             "WIRE_SHELL",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -15409,7 +15409,7 @@ fn cyclic_check_compound_representation_item(
                     .complex_entity_arena
                     .items
                     .get(i.0 as usize)
-                    .is_some_and(|c| c.parts.iter().any(|p| [].contains(&part_name(p))))
+                    .is_some_and(|c| c.parts.iter().any(|p| [].contains(&p.keyword())))
                 {
                     return Err(AuthorError::NarrowedReference {
                         entity: "COMPOUND_REPRESENTATION_ITEM",
@@ -15783,7 +15783,7 @@ fn cyclic_check_context_dependent_over_riding_styled_item(
                                             "VECTOR",
                                             "VERTEX_POINT",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -15918,7 +15918,7 @@ fn cyclic_check_context_dependent_over_riding_styled_item(
                                 "VECTOR",
                                 "VERTEX_POINT",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         }) && !c.parts.iter().any(|p| {
                             [
                                 "ANNOTATION_CURVE_OCCURRENCE",
@@ -15938,7 +15938,7 @@ fn cyclic_check_context_dependent_over_riding_styled_item(
                                 "TERMINATOR_SYMBOL",
                                 "TESSELLATED_ANNOTATION_OCCURRENCE",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         })
                     })
                 {
@@ -16004,9 +16004,9 @@ fn cyclic_check_datum_reference_element(model: &StepModel, id: u32) -> Result<()
                                 .items
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
-                                    c.parts.iter().any(|p| {
-                                        ["DATUM_REFERENCE_ELEMENT"].contains(&part_name(p))
-                                    })
+                                    c.parts
+                                        .iter()
+                                        .any(|p| ["DATUM_REFERENCE_ELEMENT"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -16026,7 +16026,7 @@ fn cyclic_check_datum_reference_element(model: &StepModel, id: u32) -> Result<()
                     .is_some_and(|c| {
                         c.parts
                             .iter()
-                            .any(|p| ["COMMON_DATUM", "DATUM"].contains(&part_name(p)))
+                            .any(|p| ["COMMON_DATUM", "DATUM"].contains(&p.keyword()))
                     })
                 {
                     return Err(AuthorError::NarrowedReference {
@@ -16136,11 +16136,11 @@ fn cyclic_check_intersection_curve(model: &StepModel, id: u32) -> Result<(), Aut
                                 "TRIMMED_CURVE",
                                 "UNIFORM_CURVE",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         }) && !c
                             .parts
                             .iter()
-                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))
+                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))
                     })
                 {
                     return Err(AuthorError::NarrowedReference {
@@ -16556,7 +16556,7 @@ fn cyclic_check_over_riding_styled_item(model: &StepModel, id: u32) -> Result<()
                                             "VECTOR",
                                             "VERTEX_POINT",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -16691,7 +16691,7 @@ fn cyclic_check_over_riding_styled_item(model: &StepModel, id: u32) -> Result<()
                                 "VECTOR",
                                 "VERTEX_POINT",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         }) && !c.parts.iter().any(|p| {
                             [
                                 "ANNOTATION_CURVE_OCCURRENCE",
@@ -16711,7 +16711,7 @@ fn cyclic_check_over_riding_styled_item(model: &StepModel, id: u32) -> Result<()
                                 "TERMINATOR_SYMBOL",
                                 "TESSELLATED_ANNOTATION_OCCURRENCE",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         })
                     })
                 {
@@ -16795,11 +16795,11 @@ fn cyclic_check_seam_curve(model: &StepModel, id: u32) -> Result<(), AuthorError
                                 "TRIMMED_CURVE",
                                 "UNIFORM_CURVE",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         }) && !c
                             .parts
                             .iter()
-                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))
+                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))
                     })
                 {
                     return Err(AuthorError::NarrowedReference {
@@ -16890,11 +16890,11 @@ fn cyclic_check_surface_curve(model: &StepModel, id: u32) -> Result<(), AuthorEr
                                 "TRIMMED_CURVE",
                                 "UNIFORM_CURVE",
                             ]
-                            .contains(&part_name(p))
+                            .contains(&p.keyword())
                         }) && !c
                             .parts
                             .iter()
-                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p)))
+                            .any(|p| ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword()))
                     })
                 {
                     return Err(AuthorError::NarrowedReference {
@@ -16988,545 +16988,6 @@ fn cyclic_check_trimmed_curve(model: &StepModel, id: u32) -> Result<(), AuthorEr
         check_trimming_select_ref(model, e0)?;
     }
     Ok(())
-}
-
-fn part_name(p: &PartialEntity) -> &'static str {
-    match p {
-        PartialEntity::Action { .. } => "ACTION",
-        PartialEntity::ActionAssignment { .. } => "ACTION_ASSIGNMENT",
-        PartialEntity::ActionMethod { .. } => "ACTION_METHOD",
-        PartialEntity::ActionMethodRelationship { .. } => "ACTION_METHOD_RELATIONSHIP",
-        PartialEntity::ActionRelationship { .. } => "ACTION_RELATIONSHIP",
-        PartialEntity::ActionRequestAssignment { .. } => "ACTION_REQUEST_ASSIGNMENT",
-        PartialEntity::ActionResource { .. } => "ACTION_RESOURCE",
-        PartialEntity::ActionResourceRequirement { .. } => "ACTION_RESOURCE_REQUIREMENT",
-        PartialEntity::Address { .. } => "ADDRESS",
-        PartialEntity::AdvancedBrepShapeRepresentation => "ADVANCED_BREP_SHAPE_REPRESENTATION",
-        PartialEntity::AdvancedFace => "ADVANCED_FACE",
-        PartialEntity::AllAroundShapeAspect => "ALL_AROUND_SHAPE_ASPECT",
-        PartialEntity::AngularLocation { .. } => "ANGULAR_LOCATION",
-        PartialEntity::AngularSize { .. } => "ANGULAR_SIZE",
-        PartialEntity::AngularityTolerance => "ANGULARITY_TOLERANCE",
-        PartialEntity::AnnotationCurveOccurrence => "ANNOTATION_CURVE_OCCURRENCE",
-        PartialEntity::AnnotationOccurrence => "ANNOTATION_OCCURRENCE",
-        PartialEntity::AnnotationOccurrenceAssociativity => "ANNOTATION_OCCURRENCE_ASSOCIATIVITY",
-        PartialEntity::AnnotationOccurrenceRelationship { .. } => {
-            "ANNOTATION_OCCURRENCE_RELATIONSHIP"
-        }
-        PartialEntity::AnnotationPlaceholderLeaderLine { .. } => {
-            "ANNOTATION_PLACEHOLDER_LEADER_LINE"
-        }
-        PartialEntity::AnnotationPlaceholderOccurrence { .. } => {
-            "ANNOTATION_PLACEHOLDER_OCCURRENCE"
-        }
-        PartialEntity::AnnotationPlaceholderOccurrenceWithLeaderLine { .. } => {
-            "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE"
-        }
-        PartialEntity::AnnotationPlane { .. } => "ANNOTATION_PLANE",
-        PartialEntity::AnnotationSymbolOccurrence => "ANNOTATION_SYMBOL_OCCURRENCE",
-        PartialEntity::AnnotationText => "ANNOTATION_TEXT",
-        PartialEntity::AnnotationTextCharacter { .. } => "ANNOTATION_TEXT_CHARACTER",
-        PartialEntity::AnnotationTextOccurrence => "ANNOTATION_TEXT_OCCURRENCE",
-        PartialEntity::AnnotationToAnnotationLeaderLine => "ANNOTATION_TO_ANNOTATION_LEADER_LINE",
-        PartialEntity::AnnotationToModelLeaderLine => "ANNOTATION_TO_MODEL_LEADER_LINE",
-        PartialEntity::ApllPoint { .. } => "APLL_POINT",
-        PartialEntity::ApllPointWithSurface { .. } => "APLL_POINT_WITH_SURFACE",
-        PartialEntity::ApplicationContextElement { .. } => "APPLICATION_CONTEXT_ELEMENT",
-        PartialEntity::AppliedApprovalAssignment { .. } => "APPLIED_APPROVAL_ASSIGNMENT",
-        PartialEntity::AppliedDateAndTimeAssignment { .. } => "APPLIED_DATE_AND_TIME_ASSIGNMENT",
-        PartialEntity::AppliedDocumentReference { .. } => "APPLIED_DOCUMENT_REFERENCE",
-        PartialEntity::AppliedExternalIdentificationAssignment { .. } => {
-            "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT"
-        }
-        PartialEntity::AppliedGroupAssignment { .. } => "APPLIED_GROUP_ASSIGNMENT",
-        PartialEntity::AppliedPersonAndOrganizationAssignment { .. } => {
-            "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT"
-        }
-        PartialEntity::AppliedPresentedItem { .. } => "APPLIED_PRESENTED_ITEM",
-        PartialEntity::AppliedSecurityClassificationAssignment { .. } => {
-            "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT"
-        }
-        PartialEntity::ApprovalAssignment { .. } => "APPROVAL_ASSIGNMENT",
-        PartialEntity::ApproximationTolerance { .. } => "APPROXIMATION_TOLERANCE",
-        PartialEntity::ApproximationToleranceDeviation { .. } => {
-            "APPROXIMATION_TOLERANCE_DEVIATION"
-        }
-        PartialEntity::ApproximationToleranceParameter { .. } => {
-            "APPROXIMATION_TOLERANCE_PARAMETER"
-        }
-        PartialEntity::AreaInSet { .. } => "AREA_IN_SET",
-        PartialEntity::AreaUnit => "AREA_UNIT",
-        PartialEntity::AscribableStateRelationship { .. } => "ASCRIBABLE_STATE_RELATIONSHIP",
-        PartialEntity::AssemblyComponentUsage { .. } => "ASSEMBLY_COMPONENT_USAGE",
-        PartialEntity::AuxiliaryLeaderLine { .. } => "AUXILIARY_LEADER_LINE",
-        PartialEntity::Axis1Placement { .. } => "AXIS1_PLACEMENT",
-        PartialEntity::Axis2Placement2d { .. } => "AXIS2_PLACEMENT_2D",
-        PartialEntity::Axis2Placement3d { .. } => "AXIS2_PLACEMENT_3D",
-        PartialEntity::BSplineCurve { .. } => "B_SPLINE_CURVE",
-        PartialEntity::BSplineCurveWithKnots { .. } => "B_SPLINE_CURVE_WITH_KNOTS",
-        PartialEntity::BSplineSurface { .. } => "B_SPLINE_SURFACE",
-        PartialEntity::BSplineSurfaceWithKnots { .. } => "B_SPLINE_SURFACE_WITH_KNOTS",
-        PartialEntity::BasicRoundHole { .. } => "BASIC_ROUND_HOLE",
-        PartialEntity::BezierCurve => "BEZIER_CURVE",
-        PartialEntity::BezierSurface => "BEZIER_SURFACE",
-        PartialEntity::BoundedCurve => "BOUNDED_CURVE",
-        PartialEntity::BoundedPcurve => "BOUNDED_PCURVE",
-        PartialEntity::BoundedSurface => "BOUNDED_SURFACE",
-        PartialEntity::BoundedSurfaceCurve => "BOUNDED_SURFACE_CURVE",
-        PartialEntity::BrepWithVoids { .. } => "BREP_WITH_VOIDS",
-        PartialEntity::CalendarDate { .. } => "CALENDAR_DATE",
-        PartialEntity::CameraImage => "CAMERA_IMAGE",
-        PartialEntity::CameraImage3dWithScale => "CAMERA_IMAGE_3D_WITH_SCALE",
-        PartialEntity::CameraModel => "CAMERA_MODEL",
-        PartialEntity::CameraModelD3 { .. } => "CAMERA_MODEL_D3",
-        PartialEntity::CameraModelD3MultiClipping { .. } => "CAMERA_MODEL_D3_MULTI_CLIPPING",
-        PartialEntity::CameraModelD3WithHlhsr { .. } => "CAMERA_MODEL_D3_WITH_HLHSR",
-        PartialEntity::CameraUsage => "CAMERA_USAGE",
-        PartialEntity::CartesianPoint { .. } => "CARTESIAN_POINT",
-        PartialEntity::CcDesignApproval { .. } => "CC_DESIGN_APPROVAL",
-        PartialEntity::CcDesignDateAndTimeAssignment { .. } => "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
-        PartialEntity::CcDesignPersonAndOrganizationAssignment { .. } => {
-            "CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT"
-        }
-        PartialEntity::CcDesignSecurityClassification { .. } => "CC_DESIGN_SECURITY_CLASSIFICATION",
-        PartialEntity::CentreOfSymmetry => "CENTRE_OF_SYMMETRY",
-        PartialEntity::Change { .. } => "CHANGE",
-        PartialEntity::ChangeRequest { .. } => "CHANGE_REQUEST",
-        PartialEntity::CharacterGlyphStyleOutline { .. } => "CHARACTER_GLYPH_STYLE_OUTLINE",
-        PartialEntity::CharacterGlyphStyleStroke { .. } => "CHARACTER_GLYPH_STYLE_STROKE",
-        PartialEntity::CharacterizedItemWithinRepresentation { .. } => {
-            "CHARACTERIZED_ITEM_WITHIN_REPRESENTATION"
-        }
-        PartialEntity::CharacterizedObject { .. } => "CHARACTERIZED_OBJECT",
-        PartialEntity::CharacterizedRepresentation => "CHARACTERIZED_REPRESENTATION",
-        PartialEntity::Circle { .. } => "CIRCLE",
-        PartialEntity::CircularRunoutTolerance => "CIRCULAR_RUNOUT_TOLERANCE",
-        PartialEntity::ClosedShell => "CLOSED_SHELL",
-        PartialEntity::CoaxialityTolerance => "COAXIALITY_TOLERANCE",
-        PartialEntity::Colour => "COLOUR",
-        PartialEntity::ColourRgb { .. } => "COLOUR_RGB",
-        PartialEntity::ColourSpecification { .. } => "COLOUR_SPECIFICATION",
-        PartialEntity::CommonDatum => "COMMON_DATUM",
-        PartialEntity::ComplexTriangulatedFace { .. } => "COMPLEX_TRIANGULATED_FACE",
-        PartialEntity::ComplexTriangulatedSurfaceSet { .. } => "COMPLEX_TRIANGULATED_SURFACE_SET",
-        PartialEntity::CompositeCurve { .. } => "COMPOSITE_CURVE",
-        PartialEntity::CompositeCurveSegment { .. } => "COMPOSITE_CURVE_SEGMENT",
-        PartialEntity::CompositeGroupShapeAspect => "COMPOSITE_GROUP_SHAPE_ASPECT",
-        PartialEntity::CompositeHole => "COMPOSITE_HOLE",
-        PartialEntity::CompositeShapeAspect => "COMPOSITE_SHAPE_ASPECT",
-        PartialEntity::CompositeText { .. } => "COMPOSITE_TEXT",
-        PartialEntity::CompoundFeature => "COMPOUND_FEATURE",
-        PartialEntity::CompoundRepresentationItem { .. } => "COMPOUND_REPRESENTATION_ITEM",
-        PartialEntity::ConcentricityTolerance => "CONCENTRICITY_TOLERANCE",
-        PartialEntity::ConfigurationEffectivity { .. } => "CONFIGURATION_EFFECTIVITY",
-        PartialEntity::ConfigurationItem { .. } => "CONFIGURATION_ITEM",
-        PartialEntity::Conic { .. } => "CONIC",
-        PartialEntity::ConicalSurface { .. } => "CONICAL_SURFACE",
-        PartialEntity::ConnectedFaceSet { .. } => "CONNECTED_FACE_SET",
-        PartialEntity::ConstructiveGeometryRepresentation => "CONSTRUCTIVE_GEOMETRY_REPRESENTATION",
-        PartialEntity::ConstructiveGeometryRepresentationRelationship => {
-            "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP"
-        }
-        PartialEntity::ContextDependentOverRidingStyledItem { .. } => {
-            "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM"
-        }
-        PartialEntity::ContextDependentUnit { .. } => "CONTEXT_DEPENDENT_UNIT",
-        PartialEntity::ContinuousShapeAspect => "CONTINUOUS_SHAPE_ASPECT",
-        PartialEntity::ConversionBasedUnit { .. } => "CONVERSION_BASED_UNIT",
-        PartialEntity::CoordinatesList { .. } => "COORDINATES_LIST",
-        PartialEntity::CounterboreHoleDefinition { .. } => "COUNTERBORE_HOLE_DEFINITION",
-        PartialEntity::CounterdrillHoleDefinition { .. } => "COUNTERDRILL_HOLE_DEFINITION",
-        PartialEntity::CountersinkHoleDefinition { .. } => "COUNTERSINK_HOLE_DEFINITION",
-        PartialEntity::Curve => "CURVE",
-        PartialEntity::CurveStyle { .. } => "CURVE_STYLE",
-        PartialEntity::CurveStyleFont { .. } => "CURVE_STYLE_FONT",
-        PartialEntity::CurveStyleFontAndScaling { .. } => "CURVE_STYLE_FONT_AND_SCALING",
-        PartialEntity::CurveStyleFontPattern { .. } => "CURVE_STYLE_FONT_PATTERN",
-        PartialEntity::CylindricalSurface { .. } => "CYLINDRICAL_SURFACE",
-        PartialEntity::CylindricityTolerance => "CYLINDRICITY_TOLERANCE",
-        PartialEntity::Date { .. } => "DATE",
-        PartialEntity::DateAndTime { .. } => "DATE_AND_TIME",
-        PartialEntity::DateAndTimeAssignment { .. } => "DATE_AND_TIME_ASSIGNMENT",
-        PartialEntity::Datum { .. } => "DATUM",
-        PartialEntity::DatumFeature => "DATUM_FEATURE",
-        PartialEntity::DatumReference { .. } => "DATUM_REFERENCE",
-        PartialEntity::DatumReferenceCompartment => "DATUM_REFERENCE_COMPARTMENT",
-        PartialEntity::DatumReferenceElement => "DATUM_REFERENCE_ELEMENT",
-        PartialEntity::DatumSystem { .. } => "DATUM_SYSTEM",
-        PartialEntity::DatumTarget { .. } => "DATUM_TARGET",
-        PartialEntity::DefaultModelGeometricView => "DEFAULT_MODEL_GEOMETRIC_VIEW",
-        PartialEntity::DefinedCharacterGlyph { .. } => "DEFINED_CHARACTER_GLYPH",
-        PartialEntity::DefinedSymbol { .. } => "DEFINED_SYMBOL",
-        PartialEntity::DefinitionalRepresentation => "DEFINITIONAL_REPRESENTATION",
-        PartialEntity::DefinitionalRepresentationRelationship => {
-            "DEFINITIONAL_REPRESENTATION_RELATIONSHIP"
-        }
-        PartialEntity::DefinitionalRepresentationRelationshipWithSameContext => {
-            "DEFINITIONAL_REPRESENTATION_RELATIONSHIP_WITH_SAME_CONTEXT"
-        }
-        PartialEntity::DegenerateToroidalSurface { .. } => "DEGENERATE_TOROIDAL_SURFACE",
-        PartialEntity::DerivedShapeAspect => "DERIVED_SHAPE_ASPECT",
-        PartialEntity::DerivedUnit { .. } => "DERIVED_UNIT",
-        PartialEntity::DescriptiveRepresentationItem { .. } => "DESCRIPTIVE_REPRESENTATION_ITEM",
-        PartialEntity::DesignContext => "DESIGN_CONTEXT",
-        PartialEntity::DimensionalCharacteristicRepresentation { .. } => {
-            "DIMENSIONAL_CHARACTERISTIC_REPRESENTATION"
-        }
-        PartialEntity::DimensionalLocation => "DIMENSIONAL_LOCATION",
-        PartialEntity::DimensionalLocationWithPath { .. } => "DIMENSIONAL_LOCATION_WITH_PATH",
-        PartialEntity::DimensionalSize { .. } => "DIMENSIONAL_SIZE",
-        PartialEntity::DimensionalSizeWithDatumFeature => "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
-        PartialEntity::DimensionalSizeWithPath { .. } => "DIMENSIONAL_SIZE_WITH_PATH",
-        PartialEntity::DirectedDimensionalLocation => "DIRECTED_DIMENSIONAL_LOCATION",
-        PartialEntity::Direction { .. } => "DIRECTION",
-        PartialEntity::Document { .. } => "DOCUMENT",
-        PartialEntity::DocumentFile => "DOCUMENT_FILE",
-        PartialEntity::DocumentProductAssociation { .. } => "DOCUMENT_PRODUCT_ASSOCIATION",
-        PartialEntity::DocumentProductEquivalence => "DOCUMENT_PRODUCT_EQUIVALENCE",
-        PartialEntity::DocumentReference { .. } => "DOCUMENT_REFERENCE",
-        PartialEntity::DraughtingAnnotationOccurrence => "DRAUGHTING_ANNOTATION_OCCURRENCE",
-        PartialEntity::DraughtingCallout { .. } => "DRAUGHTING_CALLOUT",
-        PartialEntity::DraughtingCalloutRelationship { .. } => "DRAUGHTING_CALLOUT_RELATIONSHIP",
-        PartialEntity::DraughtingModel => "DRAUGHTING_MODEL",
-        PartialEntity::DraughtingModelItemAssociation => "DRAUGHTING_MODEL_ITEM_ASSOCIATION",
-        PartialEntity::DraughtingModelItemAssociationWithPlaceholder { .. } => {
-            "DRAUGHTING_MODEL_ITEM_ASSOCIATION_WITH_PLACEHOLDER"
-        }
-        PartialEntity::DraughtingPreDefinedColour => "DRAUGHTING_PRE_DEFINED_COLOUR",
-        PartialEntity::DraughtingPreDefinedCurveFont => "DRAUGHTING_PRE_DEFINED_CURVE_FONT",
-        PartialEntity::DraughtingPreDefinedTextFont => "DRAUGHTING_PRE_DEFINED_TEXT_FONT",
-        PartialEntity::Edge { .. } => "EDGE",
-        PartialEntity::EdgeCurve { .. } => "EDGE_CURVE",
-        PartialEntity::EdgeLoop => "EDGE_LOOP",
-        PartialEntity::Effectivity { .. } => "EFFECTIVITY",
-        PartialEntity::ElementarySurface { .. } => "ELEMENTARY_SURFACE",
-        PartialEntity::Ellipse { .. } => "ELLIPSE",
-        PartialEntity::ExplicitCompositeHole { .. } => "EXPLICIT_COMPOSITE_HOLE",
-        PartialEntity::ExplicitRoundHole { .. } => "EXPLICIT_ROUND_HOLE",
-        PartialEntity::Expression => "EXPRESSION",
-        PartialEntity::ExternalIdentificationAssignment { .. } => {
-            "EXTERNAL_IDENTIFICATION_ASSIGNMENT"
-        }
-        PartialEntity::ExternalImagePlacementInCallout { .. } => {
-            "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT"
-        }
-        PartialEntity::ExternalSource { .. } => "EXTERNAL_SOURCE",
-        PartialEntity::ExternallyDefinedCharacterGlyph => "EXTERNALLY_DEFINED_CHARACTER_GLYPH",
-        PartialEntity::ExternallyDefinedCurveFont => "EXTERNALLY_DEFINED_CURVE_FONT",
-        PartialEntity::ExternallyDefinedHatchStyle => "EXTERNALLY_DEFINED_HATCH_STYLE",
-        PartialEntity::ExternallyDefinedItem { .. } => "EXTERNALLY_DEFINED_ITEM",
-        PartialEntity::ExternallyDefinedStyle => "EXTERNALLY_DEFINED_STYLE",
-        PartialEntity::ExternallyDefinedSymbol => "EXTERNALLY_DEFINED_SYMBOL",
-        PartialEntity::ExternallyDefinedTextFont => "EXTERNALLY_DEFINED_TEXT_FONT",
-        PartialEntity::ExternallyDefinedTile => "EXTERNALLY_DEFINED_TILE",
-        PartialEntity::ExternallyDefinedTileStyle => "EXTERNALLY_DEFINED_TILE_STYLE",
-        PartialEntity::Face { .. } => "FACE",
-        PartialEntity::FaceBound { .. } => "FACE_BOUND",
-        PartialEntity::FaceOuterBound => "FACE_OUTER_BOUND",
-        PartialEntity::FaceSurface { .. } => "FACE_SURFACE",
-        PartialEntity::FeatureDefinition => "FEATURE_DEFINITION",
-        PartialEntity::FeatureForDatumTargetRelationship => "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP",
-        PartialEntity::FillAreaStyle { .. } => "FILL_AREA_STYLE",
-        PartialEntity::FillAreaStyleHatching { .. } => "FILL_AREA_STYLE_HATCHING",
-        PartialEntity::FillAreaStyleTileColouredRegion { .. } => {
-            "FILL_AREA_STYLE_TILE_COLOURED_REGION"
-        }
-        PartialEntity::FillAreaStyleTileCurveWithStyle { .. } => {
-            "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE"
-        }
-        PartialEntity::FillAreaStyleTileSymbolWithStyle { .. } => {
-            "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE"
-        }
-        PartialEntity::FillAreaStyleTiles { .. } => "FILL_AREA_STYLE_TILES",
-        PartialEntity::FlatnessTolerance => "FLATNESS_TOLERANCE",
-        PartialEntity::FoundedItem => "FOUNDED_ITEM",
-        PartialEntity::FunctionallyDefinedTransformation { .. } => {
-            "FUNCTIONALLY_DEFINED_TRANSFORMATION"
-        }
-        PartialEntity::GeneralDatumReference { .. } => "GENERAL_DATUM_REFERENCE",
-        PartialEntity::GeneralProperty { .. } => "GENERAL_PROPERTY",
-        PartialEntity::GenericExpression => "GENERIC_EXPRESSION",
-        PartialEntity::GenericLiteral => "GENERIC_LITERAL",
-        PartialEntity::GenericProductDefinitionReference { .. } => {
-            "GENERIC_PRODUCT_DEFINITION_REFERENCE"
-        }
-        PartialEntity::GeometricCurveSet => "GEOMETRIC_CURVE_SET",
-        PartialEntity::GeometricItemSpecificUsage => "GEOMETRIC_ITEM_SPECIFIC_USAGE",
-        PartialEntity::GeometricRepresentationContext { .. } => "GEOMETRIC_REPRESENTATION_CONTEXT",
-        PartialEntity::GeometricRepresentationItem => "GEOMETRIC_REPRESENTATION_ITEM",
-        PartialEntity::GeometricSet { .. } => "GEOMETRIC_SET",
-        PartialEntity::GeometricTolerance { .. } => "GEOMETRIC_TOLERANCE",
-        PartialEntity::GeometricToleranceWithDatumReference { .. } => {
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE"
-        }
-        PartialEntity::GeometricToleranceWithDefinedAreaUnit { .. } => {
-            "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT"
-        }
-        PartialEntity::GeometricToleranceWithDefinedUnit { .. } => {
-            "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT"
-        }
-        PartialEntity::GeometricToleranceWithMaximumTolerance { .. } => {
-            "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE"
-        }
-        PartialEntity::GeometricToleranceWithModifiers { .. } => {
-            "GEOMETRIC_TOLERANCE_WITH_MODIFIERS"
-        }
-        PartialEntity::GeometricallyBoundedSurfaceShapeRepresentation => {
-            "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION"
-        }
-        PartialEntity::GeometricallyBoundedWireframeShapeRepresentation => {
-            "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION"
-        }
-        PartialEntity::GlobalUncertaintyAssignedContext { .. } => {
-            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT"
-        }
-        PartialEntity::GlobalUnitAssignedContext { .. } => "GLOBAL_UNIT_ASSIGNED_CONTEXT",
-        PartialEntity::Group { .. } => "GROUP",
-        PartialEntity::GroupAssignment { .. } => "GROUP_ASSIGNMENT",
-        PartialEntity::Hyperbola { .. } => "HYPERBOLA",
-        PartialEntity::IdentificationAssignment { .. } => "IDENTIFICATION_ASSIGNMENT",
-        PartialEntity::IntLiteral => "INT_LITERAL",
-        PartialEntity::IntegerRepresentationItem => "INTEGER_REPRESENTATION_ITEM",
-        PartialEntity::IntersectionCurve => "INTERSECTION_CURVE",
-        PartialEntity::Invisibility { .. } => "INVISIBILITY",
-        PartialEntity::ItemDefinedTransformation { .. } => "ITEM_DEFINED_TRANSFORMATION",
-        PartialEntity::ItemIdentifiedRepresentationUsage { .. } => {
-            "ITEM_IDENTIFIED_REPRESENTATION_USAGE"
-        }
-        PartialEntity::LeaderCurve => "LEADER_CURVE",
-        PartialEntity::LeaderDirectedCallout => "LEADER_DIRECTED_CALLOUT",
-        PartialEntity::LeaderTerminator => "LEADER_TERMINATOR",
-        PartialEntity::LengthMeasureWithUnit => "LENGTH_MEASURE_WITH_UNIT",
-        PartialEntity::LengthUnit => "LENGTH_UNIT",
-        PartialEntity::Line { .. } => "LINE",
-        PartialEntity::LineProfileTolerance => "LINE_PROFILE_TOLERANCE",
-        PartialEntity::LiteralNumber { .. } => "LITERAL_NUMBER",
-        PartialEntity::Loop => "LOOP",
-        PartialEntity::MakeFromUsageOption { .. } => "MAKE_FROM_USAGE_OPTION",
-        PartialEntity::ManifoldSolidBrep { .. } => "MANIFOLD_SOLID_BREP",
-        PartialEntity::ManifoldSurfaceShapeRepresentation => {
-            "MANIFOLD_SURFACE_SHAPE_REPRESENTATION"
-        }
-        PartialEntity::MappedItem { .. } => "MAPPED_ITEM",
-        PartialEntity::MassMeasureWithUnit => "MASS_MEASURE_WITH_UNIT",
-        PartialEntity::MassUnit => "MASS_UNIT",
-        PartialEntity::MeasureRepresentationItem => "MEASURE_REPRESENTATION_ITEM",
-        PartialEntity::MeasureWithUnit { .. } => "MEASURE_WITH_UNIT",
-        PartialEntity::MechanicalContext => "MECHANICAL_CONTEXT",
-        PartialEntity::MechanicalDesignAndDraughtingRelationship => {
-            "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP"
-        }
-        PartialEntity::MechanicalDesignGeometricPresentationRepresentation => {
-            "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION"
-        }
-        PartialEntity::MechanicalDesignPresentationRepresentationWithDraughting => {
-            "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING"
-        }
-        PartialEntity::MechanicalDesignShadedPresentationRepresentation => {
-            "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION"
-        }
-        PartialEntity::ModelGeometricView => "MODEL_GEOMETRIC_VIEW",
-        PartialEntity::ModifiedGeometricTolerance { .. } => "MODIFIED_GEOMETRIC_TOLERANCE",
-        PartialEntity::NamedUnit { .. } => "NAMED_UNIT",
-        PartialEntity::NextAssemblyUsageOccurrence => "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
-        PartialEntity::NumericExpression => "NUMERIC_EXPRESSION",
-        PartialEntity::OffsetSurface { .. } => "OFFSET_SURFACE",
-        PartialEntity::OneDirectionRepeatFactor { .. } => "ONE_DIRECTION_REPEAT_FACTOR",
-        PartialEntity::OpenShell => "OPEN_SHELL",
-        PartialEntity::OrganizationalAddress { .. } => "ORGANIZATIONAL_ADDRESS",
-        PartialEntity::OrientedClosedShell { .. } => "ORIENTED_CLOSED_SHELL",
-        PartialEntity::OrientedEdge { .. } => "ORIENTED_EDGE",
-        PartialEntity::OverRidingStyledItem { .. } => "OVER_RIDING_STYLED_ITEM",
-        PartialEntity::Parabola { .. } => "PARABOLA",
-        PartialEntity::ParallelismTolerance => "PARALLELISM_TOLERANCE",
-        PartialEntity::ParametricRepresentationContext => "PARAMETRIC_REPRESENTATION_CONTEXT",
-        PartialEntity::Path { .. } => "PATH",
-        PartialEntity::Pcurve { .. } => "PCURVE",
-        PartialEntity::PerpendicularityTolerance => "PERPENDICULARITY_TOLERANCE",
-        PartialEntity::PersonAndOrganizationAddress => "PERSON_AND_ORGANIZATION_ADDRESS",
-        PartialEntity::PersonAndOrganizationAssignment { .. } => {
-            "PERSON_AND_ORGANIZATION_ASSIGNMENT"
-        }
-        PartialEntity::PersonalAddress { .. } => "PERSONAL_ADDRESS",
-        PartialEntity::PlacedDatumTargetFeature => "PLACED_DATUM_TARGET_FEATURE",
-        PartialEntity::Placement { .. } => "PLACEMENT",
-        PartialEntity::PlanarBox { .. } => "PLANAR_BOX",
-        PartialEntity::PlanarExtent { .. } => "PLANAR_EXTENT",
-        PartialEntity::Plane => "PLANE",
-        PartialEntity::PlaneAngleMeasureWithUnit => "PLANE_ANGLE_MEASURE_WITH_UNIT",
-        PartialEntity::PlaneAngleUnit => "PLANE_ANGLE_UNIT",
-        PartialEntity::Point => "POINT",
-        PartialEntity::PointStyle { .. } => "POINT_STYLE",
-        PartialEntity::PolyLoop { .. } => "POLY_LOOP",
-        PartialEntity::Polyline { .. } => "POLYLINE",
-        PartialEntity::PositionTolerance => "POSITION_TOLERANCE",
-        PartialEntity::PositiveLengthMeasureWithUnit => "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
-        PartialEntity::PositivePlaneAngleMeasureWithUnit => {
-            "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT"
-        }
-        PartialEntity::PreDefinedCharacterGlyph => "PRE_DEFINED_CHARACTER_GLYPH",
-        PartialEntity::PreDefinedColour => "PRE_DEFINED_COLOUR",
-        PartialEntity::PreDefinedCurveFont => "PRE_DEFINED_CURVE_FONT",
-        PartialEntity::PreDefinedItem { .. } => "PRE_DEFINED_ITEM",
-        PartialEntity::PreDefinedMarker => "PRE_DEFINED_MARKER",
-        PartialEntity::PreDefinedPointMarkerSymbol => "PRE_DEFINED_POINT_MARKER_SYMBOL",
-        PartialEntity::PreDefinedPresentationStyle => "PRE_DEFINED_PRESENTATION_STYLE",
-        PartialEntity::PreDefinedSurfaceSideStyle => "PRE_DEFINED_SURFACE_SIDE_STYLE",
-        PartialEntity::PreDefinedSymbol => "PRE_DEFINED_SYMBOL",
-        PartialEntity::PreDefinedTerminatorSymbol => "PRE_DEFINED_TERMINATOR_SYMBOL",
-        PartialEntity::PreDefinedTextFont => "PRE_DEFINED_TEXT_FONT",
-        PartialEntity::PreDefinedTile => "PRE_DEFINED_TILE",
-        PartialEntity::PresentationArea => "PRESENTATION_AREA",
-        PartialEntity::PresentationRepresentation => "PRESENTATION_REPRESENTATION",
-        PartialEntity::PresentationSet => "PRESENTATION_SET",
-        PartialEntity::PresentationStyleAssignment { .. } => "PRESENTATION_STYLE_ASSIGNMENT",
-        PartialEntity::PresentationStyleByContext { .. } => "PRESENTATION_STYLE_BY_CONTEXT",
-        PartialEntity::PresentationView => "PRESENTATION_VIEW",
-        PartialEntity::PresentedItem => "PRESENTED_ITEM",
-        PartialEntity::Product { .. } => "PRODUCT",
-        PartialEntity::ProductCategory { .. } => "PRODUCT_CATEGORY",
-        PartialEntity::ProductConcept { .. } => "PRODUCT_CONCEPT",
-        PartialEntity::ProductConceptFeature { .. } => "PRODUCT_CONCEPT_FEATURE",
-        PartialEntity::ProductConceptFeatureCategory => "PRODUCT_CONCEPT_FEATURE_CATEGORY",
-        PartialEntity::ProductContext { .. } => "PRODUCT_CONTEXT",
-        PartialEntity::ProductDefinition { .. } => "PRODUCT_DEFINITION",
-        PartialEntity::ProductDefinitionContext { .. } => "PRODUCT_DEFINITION_CONTEXT",
-        PartialEntity::ProductDefinitionEffectivity { .. } => "PRODUCT_DEFINITION_EFFECTIVITY",
-        PartialEntity::ProductDefinitionFormation { .. } => "PRODUCT_DEFINITION_FORMATION",
-        PartialEntity::ProductDefinitionFormationWithSpecifiedSource { .. } => {
-            "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE"
-        }
-        PartialEntity::ProductDefinitionOccurrence { .. } => "PRODUCT_DEFINITION_OCCURRENCE",
-        PartialEntity::ProductDefinitionRelationship { .. } => "PRODUCT_DEFINITION_RELATIONSHIP",
-        PartialEntity::ProductDefinitionRelationshipRelationship { .. } => {
-            "PRODUCT_DEFINITION_RELATIONSHIP_RELATIONSHIP"
-        }
-        PartialEntity::ProductDefinitionShape => "PRODUCT_DEFINITION_SHAPE",
-        PartialEntity::ProductDefinitionUsage => "PRODUCT_DEFINITION_USAGE",
-        PartialEntity::ProductDefinitionWithAssociatedDocuments { .. } => {
-            "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS"
-        }
-        PartialEntity::ProductRelatedProductCategory { .. } => "PRODUCT_RELATED_PRODUCT_CATEGORY",
-        PartialEntity::ProjectedZoneDefinition { .. } => "PROJECTED_ZONE_DEFINITION",
-        PartialEntity::PropertyDefinition { .. } => "PROPERTY_DEFINITION",
-        PartialEntity::PropertyDefinitionRepresentation { .. } => {
-            "PROPERTY_DEFINITION_REPRESENTATION"
-        }
-        PartialEntity::QualifiedRepresentationItem { .. } => "QUALIFIED_REPRESENTATION_ITEM",
-        PartialEntity::QuasiUniformCurve => "QUASI_UNIFORM_CURVE",
-        PartialEntity::QuasiUniformSurface => "QUASI_UNIFORM_SURFACE",
-        PartialEntity::RatioMeasureWithUnit => "RATIO_MEASURE_WITH_UNIT",
-        PartialEntity::RatioUnit => "RATIO_UNIT",
-        PartialEntity::RationalBSplineCurve { .. } => "RATIONAL_B_SPLINE_CURVE",
-        PartialEntity::RationalBSplineSurface { .. } => "RATIONAL_B_SPLINE_SURFACE",
-        PartialEntity::RealLiteral => "REAL_LITERAL",
-        PartialEntity::RealRepresentationItem => "REAL_REPRESENTATION_ITEM",
-        PartialEntity::RepositionedTessellatedItem { .. } => "REPOSITIONED_TESSELLATED_ITEM",
-        PartialEntity::Representation { .. } => "REPRESENTATION",
-        PartialEntity::RepresentationContext { .. } => "REPRESENTATION_CONTEXT",
-        PartialEntity::RepresentationItem { .. } => "REPRESENTATION_ITEM",
-        PartialEntity::RepresentationMap { .. } => "REPRESENTATION_MAP",
-        PartialEntity::RepresentationReference { .. } => "REPRESENTATION_REFERENCE",
-        PartialEntity::RepresentationRelationship { .. } => "REPRESENTATION_RELATIONSHIP",
-        PartialEntity::RepresentationRelationshipWithTransformation { .. } => {
-            "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION"
-        }
-        PartialEntity::RoundHole => "ROUND_HOLE",
-        PartialEntity::RoundnessTolerance => "ROUNDNESS_TOLERANCE",
-        PartialEntity::SeamCurve => "SEAM_CURVE",
-        PartialEntity::SecurityClassificationAssignment { .. } => {
-            "SECURITY_CLASSIFICATION_ASSIGNMENT"
-        }
-        PartialEntity::ShapeAspect { .. } => "SHAPE_ASPECT",
-        PartialEntity::ShapeAspectAssociativity => "SHAPE_ASPECT_ASSOCIATIVITY",
-        PartialEntity::ShapeAspectDerivingRelationship => "SHAPE_ASPECT_DERIVING_RELATIONSHIP",
-        PartialEntity::ShapeAspectRelationship { .. } => "SHAPE_ASPECT_RELATIONSHIP",
-        PartialEntity::ShapeDefinitionRepresentation => "SHAPE_DEFINITION_REPRESENTATION",
-        PartialEntity::ShapeDimensionRepresentation => "SHAPE_DIMENSION_REPRESENTATION",
-        PartialEntity::ShapeRepresentation => "SHAPE_REPRESENTATION",
-        PartialEntity::ShapeRepresentationRelationship => "SHAPE_REPRESENTATION_RELATIONSHIP",
-        PartialEntity::ShapeRepresentationWithParameters => "SHAPE_REPRESENTATION_WITH_PARAMETERS",
-        PartialEntity::ShellBasedSurfaceModel { .. } => "SHELL_BASED_SURFACE_MODEL",
-        PartialEntity::SiUnit { .. } => "SI_UNIT",
-        PartialEntity::SimpleGenericExpression => "SIMPLE_GENERIC_EXPRESSION",
-        PartialEntity::SimpleNumericExpression => "SIMPLE_NUMERIC_EXPRESSION",
-        PartialEntity::SolidAngleUnit => "SOLID_ANGLE_UNIT",
-        PartialEntity::SolidModel => "SOLID_MODEL",
-        PartialEntity::SphericalSurface { .. } => "SPHERICAL_SURFACE",
-        PartialEntity::StartRequest { .. } => "START_REQUEST",
-        PartialEntity::StartWork { .. } => "START_WORK",
-        PartialEntity::StateObserved { .. } => "STATE_OBSERVED",
-        PartialEntity::StateType { .. } => "STATE_TYPE",
-        PartialEntity::StraightnessTolerance => "STRAIGHTNESS_TOLERANCE",
-        PartialEntity::StyledItem { .. } => "STYLED_ITEM",
-        PartialEntity::Surface => "SURFACE",
-        PartialEntity::SurfaceCurve { .. } => "SURFACE_CURVE",
-        PartialEntity::SurfaceOfLinearExtrusion { .. } => "SURFACE_OF_LINEAR_EXTRUSION",
-        PartialEntity::SurfaceOfRevolution { .. } => "SURFACE_OF_REVOLUTION",
-        PartialEntity::SurfaceProfileTolerance => "SURFACE_PROFILE_TOLERANCE",
-        PartialEntity::SurfaceSideStyle { .. } => "SURFACE_SIDE_STYLE",
-        PartialEntity::SurfaceStyleBoundary { .. } => "SURFACE_STYLE_BOUNDARY",
-        PartialEntity::SurfaceStyleControlGrid { .. } => "SURFACE_STYLE_CONTROL_GRID",
-        PartialEntity::SurfaceStyleFillArea { .. } => "SURFACE_STYLE_FILL_AREA",
-        PartialEntity::SurfaceStyleParameterLine { .. } => "SURFACE_STYLE_PARAMETER_LINE",
-        PartialEntity::SurfaceStyleReflectanceAmbient { .. } => "SURFACE_STYLE_REFLECTANCE_AMBIENT",
-        PartialEntity::SurfaceStyleRendering { .. } => "SURFACE_STYLE_RENDERING",
-        PartialEntity::SurfaceStyleRenderingWithProperties { .. } => {
-            "SURFACE_STYLE_RENDERING_WITH_PROPERTIES"
-        }
-        PartialEntity::SurfaceStyleSegmentationCurve { .. } => "SURFACE_STYLE_SEGMENTATION_CURVE",
-        PartialEntity::SurfaceStyleSilhouette { .. } => "SURFACE_STYLE_SILHOUETTE",
-        PartialEntity::SurfaceStyleUsage { .. } => "SURFACE_STYLE_USAGE",
-        PartialEntity::SweptSurface { .. } => "SWEPT_SURFACE",
-        PartialEntity::SymbolRepresentation => "SYMBOL_REPRESENTATION",
-        PartialEntity::SymbolStyle { .. } => "SYMBOL_STYLE",
-        PartialEntity::SymbolTarget { .. } => "SYMBOL_TARGET",
-        PartialEntity::SymmetryTolerance => "SYMMETRY_TOLERANCE",
-        PartialEntity::TerminatorSymbol { .. } => "TERMINATOR_SYMBOL",
-        PartialEntity::TessellatedAnnotationOccurrence => "TESSELLATED_ANNOTATION_OCCURRENCE",
-        PartialEntity::TessellatedCurveSet { .. } => "TESSELLATED_CURVE_SET",
-        PartialEntity::TessellatedFace { .. } => "TESSELLATED_FACE",
-        PartialEntity::TessellatedGeometricSet { .. } => "TESSELLATED_GEOMETRIC_SET",
-        PartialEntity::TessellatedItem => "TESSELLATED_ITEM",
-        PartialEntity::TessellatedShapeRepresentation => "TESSELLATED_SHAPE_REPRESENTATION",
-        PartialEntity::TessellatedShell { .. } => "TESSELLATED_SHELL",
-        PartialEntity::TessellatedSolid { .. } => "TESSELLATED_SOLID",
-        PartialEntity::TessellatedStructuredItem => "TESSELLATED_STRUCTURED_ITEM",
-        PartialEntity::TessellatedSurfaceSet { .. } => "TESSELLATED_SURFACE_SET",
-        PartialEntity::TextLiteral { .. } => "TEXT_LITERAL",
-        PartialEntity::TextStyle { .. } => "TEXT_STYLE",
-        PartialEntity::TextStyleWithBoxCharacteristics { .. } => {
-            "TEXT_STYLE_WITH_BOX_CHARACTERISTICS"
-        }
-        PartialEntity::TextureStyleSpecification => "TEXTURE_STYLE_SPECIFICATION",
-        PartialEntity::TextureStyleTessellationSpecification => {
-            "TEXTURE_STYLE_TESSELLATION_SPECIFICATION"
-        }
-        PartialEntity::TimeUnit => "TIME_UNIT",
-        PartialEntity::ToleranceZone { .. } => "TOLERANCE_ZONE",
-        PartialEntity::ToleranceZoneDefinition { .. } => "TOLERANCE_ZONE_DEFINITION",
-        PartialEntity::ToleranceZoneWithDatum { .. } => "TOLERANCE_ZONE_WITH_DATUM",
-        PartialEntity::TopologicalRepresentationItem => "TOPOLOGICAL_REPRESENTATION_ITEM",
-        PartialEntity::ToroidalSurface { .. } => "TOROIDAL_SURFACE",
-        PartialEntity::TotalRunoutTolerance => "TOTAL_RUNOUT_TOLERANCE",
-        PartialEntity::TrimmedCurve { .. } => "TRIMMED_CURVE",
-        PartialEntity::TwoDirectionRepeatFactor { .. } => "TWO_DIRECTION_REPEAT_FACTOR",
-        PartialEntity::UncertaintyMeasureWithUnit { .. } => "UNCERTAINTY_MEASURE_WITH_UNIT",
-        PartialEntity::UnequallyDisposedGeometricTolerance { .. } => {
-            "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE"
-        }
-        PartialEntity::UniformCurve => "UNIFORM_CURVE",
-        PartialEntity::UniformSurface => "UNIFORM_SURFACE",
-        PartialEntity::ValueRepresentationItem { .. } => "VALUE_REPRESENTATION_ITEM",
-        PartialEntity::Vector { .. } => "VECTOR",
-        PartialEntity::Vertex => "VERTEX",
-        PartialEntity::VertexLoop { .. } => "VERTEX_LOOP",
-        PartialEntity::VertexPoint { .. } => "VERTEX_POINT",
-        PartialEntity::VertexShell { .. } => "VERTEX_SHELL",
-        PartialEntity::ViewVolume { .. } => "VIEW_VOLUME",
-        PartialEntity::VolumeUnit => "VOLUME_UNIT",
-        PartialEntity::WireShell { .. } => "WIRE_SHELL",
-    }
 }
 
 /// `(part, AP242-legal, ABSTRACT in AP242, transitive supertypes)`,
@@ -23183,7 +22644,7 @@ fn check_complex_narrowings(model: &StepModel, parts: &[PartialEntity]) -> Resul
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["LEADER_CURVE"].contains(&part_name(p)))
+                                        .any(|p| ["LEADER_CURVE"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -23239,7 +22700,7 @@ fn check_complex_narrowings(model: &StepModel, parts: &[PartialEntity]) -> Resul
                                                 "START_REQUEST",
                                                 "START_WORK",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -23287,7 +22748,7 @@ fn check_complex_narrowings(model: &StepModel, parts: &[PartialEntity]) -> Resul
                                             "CAMERA_MODEL_D3_MULTI_CLIPPING",
                                             "CAMERA_MODEL_D3_WITH_HLHSR",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -23326,7 +22787,7 @@ fn check_complex_narrowings(model: &StepModel, parts: &[PartialEntity]) -> Resul
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["DRAUGHTING_MODEL"].contains(&part_name(p)))
+                                        .any(|p| ["DRAUGHTING_MODEL"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -23388,7 +22849,7 @@ fn check_complex_narrowings(model: &StepModel, parts: &[PartialEntity]) -> Resul
                                             "TRIMMED_CURVE",
                                             "UNIFORM_CURVE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -23422,7 +22883,7 @@ fn check_complex_narrowings(model: &StepModel, parts: &[PartialEntity]) -> Resul
                             for e in es.iter() {
                                 match e {
 RepresentationItemRef::AdvancedFace(_) | RepresentationItemRef::AnnotationCurveOccurrence(_) | RepresentationItemRef::AnnotationOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderLeaderLine(_) | RepresentationItemRef::AnnotationPlaceholderOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | RepresentationItemRef::AnnotationPlane(_) | RepresentationItemRef::AnnotationSymbolOccurrence(_) | RepresentationItemRef::AnnotationText(_) | RepresentationItemRef::AnnotationTextCharacter(_) | RepresentationItemRef::AnnotationTextOccurrence(_) | RepresentationItemRef::AnnotationToAnnotationLeaderLine(_) | RepresentationItemRef::AnnotationToModelLeaderLine(_) | RepresentationItemRef::ApllPoint(_) | RepresentationItemRef::ApllPointWithSurface(_) | RepresentationItemRef::AuxiliaryLeaderLine(_) | RepresentationItemRef::Axis1Placement(_) | RepresentationItemRef::Axis2Placement2d(_) | RepresentationItemRef::Axis2Placement3d(_) | RepresentationItemRef::BSplineCurve(_) | RepresentationItemRef::BSplineCurveWithKnots(_) | RepresentationItemRef::BSplineSurface(_) | RepresentationItemRef::BSplineSurfaceWithKnots(_) | RepresentationItemRef::BezierCurve(_) | RepresentationItemRef::BezierSurface(_) | RepresentationItemRef::BoundedCurve(_) | RepresentationItemRef::BoundedPcurve(_) | RepresentationItemRef::BoundedSurface(_) | RepresentationItemRef::BoundedSurfaceCurve(_) | RepresentationItemRef::BrepWithVoids(_) | RepresentationItemRef::CameraImage(_) | RepresentationItemRef::CameraImage3dWithScale(_) | RepresentationItemRef::CameraModel(_) | RepresentationItemRef::CameraModelD3(_) | RepresentationItemRef::CameraModelD3MultiClipping(_) | RepresentationItemRef::CameraModelD3WithHlhsr(_) | RepresentationItemRef::CartesianPoint(_) | RepresentationItemRef::Circle(_) | RepresentationItemRef::ClosedShell(_) | RepresentationItemRef::ComplexTriangulatedFace(_) | RepresentationItemRef::ComplexTriangulatedSurfaceSet(_) | RepresentationItemRef::CompositeCurve(_) | RepresentationItemRef::CompositeText(_) | RepresentationItemRef::CompoundRepresentationItem(_) | RepresentationItemRef::Conic(_) | RepresentationItemRef::ConicalSurface(_) | RepresentationItemRef::ConnectedFaceSet(_) | RepresentationItemRef::ContextDependentOverRidingStyledItem(_) | RepresentationItemRef::CoordinatesList(_) | RepresentationItemRef::Curve(_) | RepresentationItemRef::CylindricalSurface(_) | RepresentationItemRef::DefinedCharacterGlyph(_) | RepresentationItemRef::DefinedSymbol(_) | RepresentationItemRef::DegenerateToroidalSurface(_) | RepresentationItemRef::DescriptiveRepresentationItem(_) | RepresentationItemRef::Direction(_) | RepresentationItemRef::DraughtingAnnotationOccurrence(_) | RepresentationItemRef::DraughtingCallout(_) | RepresentationItemRef::Edge(_) | RepresentationItemRef::EdgeCurve(_) | RepresentationItemRef::EdgeLoop(_) | RepresentationItemRef::ElementarySurface(_) | RepresentationItemRef::Ellipse(_) | RepresentationItemRef::ExternalImagePlacementInCallout(_) | RepresentationItemRef::ExternallyDefinedHatchStyle(_) | RepresentationItemRef::ExternallyDefinedTileStyle(_) | RepresentationItemRef::Face(_) | RepresentationItemRef::FaceBound(_) | RepresentationItemRef::FaceOuterBound(_) | RepresentationItemRef::FaceSurface(_) | RepresentationItemRef::FillAreaStyleHatching(_) | RepresentationItemRef::FillAreaStyleTileColouredRegion(_) | RepresentationItemRef::FillAreaStyleTileCurveWithStyle(_) | RepresentationItemRef::FillAreaStyleTileSymbolWithStyle(_) | RepresentationItemRef::FillAreaStyleTiles(_) | RepresentationItemRef::GeometricCurveSet(_) | RepresentationItemRef::GeometricRepresentationItem(_) | RepresentationItemRef::GeometricSet(_) | RepresentationItemRef::Hyperbola(_) | RepresentationItemRef::IntegerRepresentationItem(_) | RepresentationItemRef::IntersectionCurve(_) | RepresentationItemRef::LeaderCurve(_) | RepresentationItemRef::LeaderDirectedCallout(_) | RepresentationItemRef::LeaderTerminator(_) | RepresentationItemRef::Line(_) | RepresentationItemRef::Loop(_) | RepresentationItemRef::ManifoldSolidBrep(_) | RepresentationItemRef::MappedItem(_) | RepresentationItemRef::MeasureRepresentationItem(_) | RepresentationItemRef::OffsetSurface(_) | RepresentationItemRef::OneDirectionRepeatFactor(_) | RepresentationItemRef::OpenShell(_) | RepresentationItemRef::OrientedClosedShell(_) | RepresentationItemRef::OrientedEdge(_) | RepresentationItemRef::OverRidingStyledItem(_) | RepresentationItemRef::Parabola(_) | RepresentationItemRef::Path(_) | RepresentationItemRef::Pcurve(_) | RepresentationItemRef::Placement(_) | RepresentationItemRef::PlanarBox(_) | RepresentationItemRef::PlanarExtent(_) | RepresentationItemRef::Plane(_) | RepresentationItemRef::Point(_) | RepresentationItemRef::PolyLoop(_) | RepresentationItemRef::Polyline(_) | RepresentationItemRef::QualifiedRepresentationItem(_) | RepresentationItemRef::QuasiUniformCurve(_) | RepresentationItemRef::QuasiUniformSurface(_) | RepresentationItemRef::RationalBSplineCurve(_) | RepresentationItemRef::RationalBSplineSurface(_) | RepresentationItemRef::RealRepresentationItem(_) | RepresentationItemRef::RepositionedTessellatedItem(_) | RepresentationItemRef::RepresentationItem(_) | RepresentationItemRef::SeamCurve(_) | RepresentationItemRef::ShellBasedSurfaceModel(_) | RepresentationItemRef::SolidModel(_) | RepresentationItemRef::SphericalSurface(_) | RepresentationItemRef::StyledItem(_) | RepresentationItemRef::Surface(_) | RepresentationItemRef::SurfaceCurve(_) | RepresentationItemRef::SurfaceOfLinearExtrusion(_) | RepresentationItemRef::SurfaceOfRevolution(_) | RepresentationItemRef::SweptSurface(_) | RepresentationItemRef::SymbolTarget(_) | RepresentationItemRef::TerminatorSymbol(_) | RepresentationItemRef::TessellatedAnnotationOccurrence(_) | RepresentationItemRef::TessellatedCurveSet(_) | RepresentationItemRef::TessellatedFace(_) | RepresentationItemRef::TessellatedGeometricSet(_) | RepresentationItemRef::TessellatedItem(_) | RepresentationItemRef::TessellatedShell(_) | RepresentationItemRef::TessellatedSolid(_) | RepresentationItemRef::TessellatedStructuredItem(_) | RepresentationItemRef::TessellatedSurfaceSet(_) | RepresentationItemRef::TextLiteral(_) | RepresentationItemRef::TopologicalRepresentationItem(_) | RepresentationItemRef::ToroidalSurface(_) | RepresentationItemRef::TrimmedCurve(_) | RepresentationItemRef::TwoDirectionRepeatFactor(_) | RepresentationItemRef::UniformCurve(_) | RepresentationItemRef::UniformSurface(_) | RepresentationItemRef::ValueRepresentationItem(_) | RepresentationItemRef::Vector(_) | RepresentationItemRef::Vertex(_) | RepresentationItemRef::VertexLoop(_) | RepresentationItemRef::VertexPoint(_) | RepresentationItemRef::VertexShell(_) | RepresentationItemRef::WireShell(_) => {}
-RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "COMPOUND_REPRESENTATION_ITEM", attribute: "item_element" }) } }
+RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "COMPOUND_REPRESENTATION_ITEM", attribute: "item_element" }) } }
 }
                             }
                         }
@@ -23430,7 +22891,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                             for e in es.iter() {
                                 match e {
 RepresentationItemRef::AdvancedFace(_) | RepresentationItemRef::AnnotationCurveOccurrence(_) | RepresentationItemRef::AnnotationOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderLeaderLine(_) | RepresentationItemRef::AnnotationPlaceholderOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | RepresentationItemRef::AnnotationPlane(_) | RepresentationItemRef::AnnotationSymbolOccurrence(_) | RepresentationItemRef::AnnotationText(_) | RepresentationItemRef::AnnotationTextCharacter(_) | RepresentationItemRef::AnnotationTextOccurrence(_) | RepresentationItemRef::AnnotationToAnnotationLeaderLine(_) | RepresentationItemRef::AnnotationToModelLeaderLine(_) | RepresentationItemRef::ApllPoint(_) | RepresentationItemRef::ApllPointWithSurface(_) | RepresentationItemRef::AuxiliaryLeaderLine(_) | RepresentationItemRef::Axis1Placement(_) | RepresentationItemRef::Axis2Placement2d(_) | RepresentationItemRef::Axis2Placement3d(_) | RepresentationItemRef::BSplineCurve(_) | RepresentationItemRef::BSplineCurveWithKnots(_) | RepresentationItemRef::BSplineSurface(_) | RepresentationItemRef::BSplineSurfaceWithKnots(_) | RepresentationItemRef::BezierCurve(_) | RepresentationItemRef::BezierSurface(_) | RepresentationItemRef::BoundedCurve(_) | RepresentationItemRef::BoundedPcurve(_) | RepresentationItemRef::BoundedSurface(_) | RepresentationItemRef::BoundedSurfaceCurve(_) | RepresentationItemRef::BrepWithVoids(_) | RepresentationItemRef::CameraImage(_) | RepresentationItemRef::CameraImage3dWithScale(_) | RepresentationItemRef::CameraModel(_) | RepresentationItemRef::CameraModelD3(_) | RepresentationItemRef::CameraModelD3MultiClipping(_) | RepresentationItemRef::CameraModelD3WithHlhsr(_) | RepresentationItemRef::CartesianPoint(_) | RepresentationItemRef::Circle(_) | RepresentationItemRef::ClosedShell(_) | RepresentationItemRef::ComplexTriangulatedFace(_) | RepresentationItemRef::ComplexTriangulatedSurfaceSet(_) | RepresentationItemRef::CompositeCurve(_) | RepresentationItemRef::CompositeText(_) | RepresentationItemRef::CompoundRepresentationItem(_) | RepresentationItemRef::Conic(_) | RepresentationItemRef::ConicalSurface(_) | RepresentationItemRef::ConnectedFaceSet(_) | RepresentationItemRef::ContextDependentOverRidingStyledItem(_) | RepresentationItemRef::CoordinatesList(_) | RepresentationItemRef::Curve(_) | RepresentationItemRef::CylindricalSurface(_) | RepresentationItemRef::DefinedCharacterGlyph(_) | RepresentationItemRef::DefinedSymbol(_) | RepresentationItemRef::DegenerateToroidalSurface(_) | RepresentationItemRef::DescriptiveRepresentationItem(_) | RepresentationItemRef::Direction(_) | RepresentationItemRef::DraughtingAnnotationOccurrence(_) | RepresentationItemRef::DraughtingCallout(_) | RepresentationItemRef::Edge(_) | RepresentationItemRef::EdgeCurve(_) | RepresentationItemRef::EdgeLoop(_) | RepresentationItemRef::ElementarySurface(_) | RepresentationItemRef::Ellipse(_) | RepresentationItemRef::ExternalImagePlacementInCallout(_) | RepresentationItemRef::ExternallyDefinedHatchStyle(_) | RepresentationItemRef::ExternallyDefinedTileStyle(_) | RepresentationItemRef::Face(_) | RepresentationItemRef::FaceBound(_) | RepresentationItemRef::FaceOuterBound(_) | RepresentationItemRef::FaceSurface(_) | RepresentationItemRef::FillAreaStyleHatching(_) | RepresentationItemRef::FillAreaStyleTileColouredRegion(_) | RepresentationItemRef::FillAreaStyleTileCurveWithStyle(_) | RepresentationItemRef::FillAreaStyleTileSymbolWithStyle(_) | RepresentationItemRef::FillAreaStyleTiles(_) | RepresentationItemRef::GeometricCurveSet(_) | RepresentationItemRef::GeometricRepresentationItem(_) | RepresentationItemRef::GeometricSet(_) | RepresentationItemRef::Hyperbola(_) | RepresentationItemRef::IntegerRepresentationItem(_) | RepresentationItemRef::IntersectionCurve(_) | RepresentationItemRef::LeaderCurve(_) | RepresentationItemRef::LeaderDirectedCallout(_) | RepresentationItemRef::LeaderTerminator(_) | RepresentationItemRef::Line(_) | RepresentationItemRef::Loop(_) | RepresentationItemRef::ManifoldSolidBrep(_) | RepresentationItemRef::MappedItem(_) | RepresentationItemRef::MeasureRepresentationItem(_) | RepresentationItemRef::OffsetSurface(_) | RepresentationItemRef::OneDirectionRepeatFactor(_) | RepresentationItemRef::OpenShell(_) | RepresentationItemRef::OrientedClosedShell(_) | RepresentationItemRef::OrientedEdge(_) | RepresentationItemRef::OverRidingStyledItem(_) | RepresentationItemRef::Parabola(_) | RepresentationItemRef::Path(_) | RepresentationItemRef::Pcurve(_) | RepresentationItemRef::Placement(_) | RepresentationItemRef::PlanarBox(_) | RepresentationItemRef::PlanarExtent(_) | RepresentationItemRef::Plane(_) | RepresentationItemRef::Point(_) | RepresentationItemRef::PolyLoop(_) | RepresentationItemRef::Polyline(_) | RepresentationItemRef::QualifiedRepresentationItem(_) | RepresentationItemRef::QuasiUniformCurve(_) | RepresentationItemRef::QuasiUniformSurface(_) | RepresentationItemRef::RationalBSplineCurve(_) | RepresentationItemRef::RationalBSplineSurface(_) | RepresentationItemRef::RealRepresentationItem(_) | RepresentationItemRef::RepositionedTessellatedItem(_) | RepresentationItemRef::RepresentationItem(_) | RepresentationItemRef::SeamCurve(_) | RepresentationItemRef::ShellBasedSurfaceModel(_) | RepresentationItemRef::SolidModel(_) | RepresentationItemRef::SphericalSurface(_) | RepresentationItemRef::StyledItem(_) | RepresentationItemRef::Surface(_) | RepresentationItemRef::SurfaceCurve(_) | RepresentationItemRef::SurfaceOfLinearExtrusion(_) | RepresentationItemRef::SurfaceOfRevolution(_) | RepresentationItemRef::SweptSurface(_) | RepresentationItemRef::SymbolTarget(_) | RepresentationItemRef::TerminatorSymbol(_) | RepresentationItemRef::TessellatedAnnotationOccurrence(_) | RepresentationItemRef::TessellatedCurveSet(_) | RepresentationItemRef::TessellatedFace(_) | RepresentationItemRef::TessellatedGeometricSet(_) | RepresentationItemRef::TessellatedItem(_) | RepresentationItemRef::TessellatedShell(_) | RepresentationItemRef::TessellatedSolid(_) | RepresentationItemRef::TessellatedStructuredItem(_) | RepresentationItemRef::TessellatedSurfaceSet(_) | RepresentationItemRef::TextLiteral(_) | RepresentationItemRef::TopologicalRepresentationItem(_) | RepresentationItemRef::ToroidalSurface(_) | RepresentationItemRef::TrimmedCurve(_) | RepresentationItemRef::TwoDirectionRepeatFactor(_) | RepresentationItemRef::UniformCurve(_) | RepresentationItemRef::UniformSurface(_) | RepresentationItemRef::ValueRepresentationItem(_) | RepresentationItemRef::Vector(_) | RepresentationItemRef::Vertex(_) | RepresentationItemRef::VertexLoop(_) | RepresentationItemRef::VertexPoint(_) | RepresentationItemRef::VertexShell(_) | RepresentationItemRef::WireShell(_) => {}
-RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "COMPOUND_REPRESENTATION_ITEM", attribute: "item_element" }) } }
+RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "COMPOUND_REPRESENTATION_ITEM", attribute: "item_element" }) } }
 }
                             }
                         }
@@ -23439,7 +22900,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                                 .complex_entity_arena
                                 .items
                                 .get(i.0 as usize)
-                                .is_some_and(|c| c.parts.iter().any(|p| [].contains(&part_name(p))))
+                                .is_some_and(|c| c.parts.iter().any(|p| [].contains(&p.keyword())))
                             {
                                 return Err(AuthorError::NarrowedReference {
                                     entity: "COMPOUND_REPRESENTATION_ITEM",
@@ -23508,7 +22969,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                                             "TOROIDAL_SURFACE",
                                             "UNIFORM_SURFACE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -23552,7 +23013,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                                             .is_some_and(|c| {
                                                 c.parts.iter().any(|p| {
                                                     ["DATUM_REFERENCE_ELEMENT"]
-                                                        .contains(&part_name(p))
+                                                        .contains(&p.keyword())
                                                 })
                                             })
                                         {
@@ -23573,7 +23034,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["COMMON_DATUM", "DATUM"].contains(&part_name(p)))
+                                        .any(|p| ["COMMON_DATUM", "DATUM"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -23666,7 +23127,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                                                 "TRIMMED_CURVE",
                                                 "UNIFORM_CURVE",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -23709,7 +23170,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                                             "LENGTH_MEASURE_WITH_UNIT",
                                             "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -23756,7 +23217,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                                             "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
                                             "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -23787,7 +23248,7 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                     let x = definition;
                     match x {
 ItemIdentifiedRepresentationUsageDefinitionRef::AllAroundShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularSize(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedApprovalAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedDateAndTimeAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedDocumentReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedExternalIdentificationAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedGroupAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedPersonAndOrganizationAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AssemblyComponentUsage(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CentreOfSymmetry(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CircularRunoutTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CoaxialityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CommonDatum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeGroupShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ConcentricityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ContinuousShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CylindricityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::Datum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceCompartment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceElement(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumSystem(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumTarget(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DefaultModelGeometricView(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DerivedShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocationWithPath(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSize(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSizeWithDatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSizeWithPath(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DirectedDimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::FeatureForDatumTargetRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::FlatnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeneralDatumReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDatumReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDefinedAreaUnit(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDefinedUnit(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithMaximumTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithModifiers(_) | ItemIdentifiedRepresentationUsageDefinitionRef::LineProfileTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::MakeFromUsageOption(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ModifiedGeometricTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::NextAssemblyUsageOccurrence(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ParallelismTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PerpendicularityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PlacedDatumTargetFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PositionTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionShape(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionUsage(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PropertyDefinition(_) | ItemIdentifiedRepresentationUsageDefinitionRef::RoundnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectAssociativity(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectDerivingRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::StraightnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::SurfaceProfileTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::SymmetryTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZone(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZoneWithDatum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::TotalRunoutTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::UnequallyDisposedGeometricTolerance(_) => {}
-ItemIdentifiedRepresentationUsageDefinitionRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ALL_AROUND_SHAPE_ASPECT", "ANGULARITY_TOLERANCE", "ANGULAR_LOCATION", "ANGULAR_SIZE", "APPLIED_APPROVAL_ASSIGNMENT", "APPLIED_DATE_AND_TIME_ASSIGNMENT", "APPLIED_DOCUMENT_REFERENCE", "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT", "APPLIED_GROUP_ASSIGNMENT", "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT", "ASSEMBLY_COMPONENT_USAGE", "CENTRE_OF_SYMMETRY", "CIRCULAR_RUNOUT_TOLERANCE", "COAXIALITY_TOLERANCE", "COMMON_DATUM", "COMPOSITE_GROUP_SHAPE_ASPECT", "COMPOSITE_SHAPE_ASPECT", "CONCENTRICITY_TOLERANCE", "CONTINUOUS_SHAPE_ASPECT", "CYLINDRICITY_TOLERANCE", "DATUM", "DATUM_FEATURE", "DATUM_REFERENCE_COMPARTMENT", "DATUM_REFERENCE_ELEMENT", "DATUM_SYSTEM", "DATUM_TARGET", "DEFAULT_MODEL_GEOMETRIC_VIEW", "DERIVED_SHAPE_ASPECT", "DIMENSIONAL_LOCATION", "DIMENSIONAL_LOCATION_WITH_PATH", "DIMENSIONAL_SIZE", "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE", "DIMENSIONAL_SIZE_WITH_PATH", "DIRECTED_DIMENSIONAL_LOCATION", "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP", "FLATNESS_TOLERANCE", "GENERAL_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT", "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT", "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_MODIFIERS", "LINE_PROFILE_TOLERANCE", "MAKE_FROM_USAGE_OPTION", "MODIFIED_GEOMETRIC_TOLERANCE", "NEXT_ASSEMBLY_USAGE_OCCURRENCE", "PARALLELISM_TOLERANCE", "PERPENDICULARITY_TOLERANCE", "PLACED_DATUM_TARGET_FEATURE", "POSITION_TOLERANCE", "PRODUCT_DEFINITION_RELATIONSHIP", "PRODUCT_DEFINITION_SHAPE", "PRODUCT_DEFINITION_USAGE", "PROPERTY_DEFINITION", "ROUNDNESS_TOLERANCE", "SHAPE_ASPECT", "SHAPE_ASPECT_ASSOCIATIVITY", "SHAPE_ASPECT_DERIVING_RELATIONSHIP", "SHAPE_ASPECT_RELATIONSHIP", "STRAIGHTNESS_TOLERANCE", "SURFACE_PROFILE_TOLERANCE", "SYMMETRY_TOLERANCE", "TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM", "TOTAL_RUNOUT_TOLERANCE", "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "definition" }) } }
+ItemIdentifiedRepresentationUsageDefinitionRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ALL_AROUND_SHAPE_ASPECT", "ANGULARITY_TOLERANCE", "ANGULAR_LOCATION", "ANGULAR_SIZE", "APPLIED_APPROVAL_ASSIGNMENT", "APPLIED_DATE_AND_TIME_ASSIGNMENT", "APPLIED_DOCUMENT_REFERENCE", "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT", "APPLIED_GROUP_ASSIGNMENT", "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT", "ASSEMBLY_COMPONENT_USAGE", "CENTRE_OF_SYMMETRY", "CIRCULAR_RUNOUT_TOLERANCE", "COAXIALITY_TOLERANCE", "COMMON_DATUM", "COMPOSITE_GROUP_SHAPE_ASPECT", "COMPOSITE_SHAPE_ASPECT", "CONCENTRICITY_TOLERANCE", "CONTINUOUS_SHAPE_ASPECT", "CYLINDRICITY_TOLERANCE", "DATUM", "DATUM_FEATURE", "DATUM_REFERENCE_COMPARTMENT", "DATUM_REFERENCE_ELEMENT", "DATUM_SYSTEM", "DATUM_TARGET", "DEFAULT_MODEL_GEOMETRIC_VIEW", "DERIVED_SHAPE_ASPECT", "DIMENSIONAL_LOCATION", "DIMENSIONAL_LOCATION_WITH_PATH", "DIMENSIONAL_SIZE", "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE", "DIMENSIONAL_SIZE_WITH_PATH", "DIRECTED_DIMENSIONAL_LOCATION", "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP", "FLATNESS_TOLERANCE", "GENERAL_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT", "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT", "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_MODIFIERS", "LINE_PROFILE_TOLERANCE", "MAKE_FROM_USAGE_OPTION", "MODIFIED_GEOMETRIC_TOLERANCE", "NEXT_ASSEMBLY_USAGE_OCCURRENCE", "PARALLELISM_TOLERANCE", "PERPENDICULARITY_TOLERANCE", "PLACED_DATUM_TARGET_FEATURE", "POSITION_TOLERANCE", "PRODUCT_DEFINITION_RELATIONSHIP", "PRODUCT_DEFINITION_SHAPE", "PRODUCT_DEFINITION_USAGE", "PROPERTY_DEFINITION", "ROUNDNESS_TOLERANCE", "SHAPE_ASPECT", "SHAPE_ASPECT_ASSOCIATIVITY", "SHAPE_ASPECT_DERIVING_RELATIONSHIP", "SHAPE_ASPECT_RELATIONSHIP", "STRAIGHTNESS_TOLERANCE", "SURFACE_PROFILE_TOLERANCE", "SYMMETRY_TOLERANCE", "TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM", "TOTAL_RUNOUT_TOLERANCE", "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "definition" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "definition" }),
 }
                 }
@@ -23804,7 +23265,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_
                     let x = definition;
                     match x {
 ItemIdentifiedRepresentationUsageDefinitionRef::AllAroundShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CentreOfSymmetry(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CommonDatum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeGroupShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ContinuousShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::Datum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceCompartment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceElement(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumSystem(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumTarget(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DefaultModelGeometricView(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DerivedShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocationWithPath(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSizeWithDatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DirectedDimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::FeatureForDatumTargetRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeneralDatumReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PlacedDatumTargetFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectAssociativity(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectDerivingRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZone(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZoneWithDatum(_) => {}
-ItemIdentifiedRepresentationUsageDefinitionRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ALL_AROUND_SHAPE_ASPECT", "ANGULAR_LOCATION", "CENTRE_OF_SYMMETRY", "COMMON_DATUM", "COMPOSITE_GROUP_SHAPE_ASPECT", "COMPOSITE_SHAPE_ASPECT", "CONTINUOUS_SHAPE_ASPECT", "DATUM", "DATUM_FEATURE", "DATUM_REFERENCE_COMPARTMENT", "DATUM_REFERENCE_ELEMENT", "DATUM_SYSTEM", "DATUM_TARGET", "DEFAULT_MODEL_GEOMETRIC_VIEW", "DERIVED_SHAPE_ASPECT", "DIMENSIONAL_LOCATION", "DIMENSIONAL_LOCATION_WITH_PATH", "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE", "DIRECTED_DIMENSIONAL_LOCATION", "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP", "GENERAL_DATUM_REFERENCE", "PLACED_DATUM_TARGET_FEATURE", "SHAPE_ASPECT", "SHAPE_ASPECT_ASSOCIATIVITY", "SHAPE_ASPECT_DERIVING_RELATIONSHIP", "SHAPE_ASPECT_RELATIONSHIP", "TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFIC_USAGE", attribute: "definition" }) } }
+ItemIdentifiedRepresentationUsageDefinitionRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ALL_AROUND_SHAPE_ASPECT", "ANGULAR_LOCATION", "CENTRE_OF_SYMMETRY", "COMMON_DATUM", "COMPOSITE_GROUP_SHAPE_ASPECT", "COMPOSITE_SHAPE_ASPECT", "CONTINUOUS_SHAPE_ASPECT", "DATUM", "DATUM_FEATURE", "DATUM_REFERENCE_COMPARTMENT", "DATUM_REFERENCE_ELEMENT", "DATUM_SYSTEM", "DATUM_TARGET", "DEFAULT_MODEL_GEOMETRIC_VIEW", "DERIVED_SHAPE_ASPECT", "DIMENSIONAL_LOCATION", "DIMENSIONAL_LOCATION_WITH_PATH", "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE", "DIRECTED_DIMENSIONAL_LOCATION", "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP", "GENERAL_DATUM_REFERENCE", "PLACED_DATUM_TARGET_FEATURE", "SHAPE_ASPECT", "SHAPE_ASPECT_ASSOCIATIVITY", "SHAPE_ASPECT_DERIVING_RELATIONSHIP", "SHAPE_ASPECT_RELATIONSHIP", "TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFIC_USAGE", attribute: "definition" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFIC_USAGE", attribute: "definition" }),
 }
                 }
@@ -23841,7 +23302,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                             "PRESENTATION_VIEW",
                                             "SYMBOL_REPRESENTATION",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -23886,7 +23347,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["DRAUGHTING_MODEL"].contains(&part_name(p)))
+                                        .any(|p| ["DRAUGHTING_MODEL"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -23946,7 +23407,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                             "SHAPE_REPRESENTATION_WITH_PARAMETERS",
                                             "TESSELLATED_SHAPE_REPRESENTATION",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -23980,7 +23441,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                     let x = identified_item;
                     match x {
 ItemIdentifiedRepresentationUsageSelectRef::AnnotationCurveOccurrence(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationOccurrence(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationPlaceholderOccurrence(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationPlane(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationSymbolOccurrence(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationTextOccurrence(_) | ItemIdentifiedRepresentationUsageSelectRef::DraughtingAnnotationOccurrence(_) | ItemIdentifiedRepresentationUsageSelectRef::DraughtingCallout(_) | ItemIdentifiedRepresentationUsageSelectRef::ExternalImagePlacementInCallout(_) | ItemIdentifiedRepresentationUsageSelectRef::LeaderCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::LeaderDirectedCallout(_) | ItemIdentifiedRepresentationUsageSelectRef::LeaderTerminator(_) | ItemIdentifiedRepresentationUsageSelectRef::TerminatorSymbol(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedAnnotationOccurrence(_) => {}
-ItemIdentifiedRepresentationUsageSelectRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "identified_item" }) } }
+ItemIdentifiedRepresentationUsageSelectRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "identified_item" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "identified_item" }),
 }
                 }
@@ -24011,7 +23472,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["DRAUGHTING_CALLOUT", "LEADER_DIRECTED_CALLOUT"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24045,7 +23506,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_
                     let x = identified_item;
                     match x {
 ItemIdentifiedRepresentationUsageSelectRef::AdvancedFace(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationPlaceholderLeaderLine(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationPlaceholderOccurrence(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationPlane(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationToAnnotationLeaderLine(_) | ItemIdentifiedRepresentationUsageSelectRef::AnnotationToModelLeaderLine(_) | ItemIdentifiedRepresentationUsageSelectRef::ApllPoint(_) | ItemIdentifiedRepresentationUsageSelectRef::ApllPointWithSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::AuxiliaryLeaderLine(_) | ItemIdentifiedRepresentationUsageSelectRef::Axis1Placement(_) | ItemIdentifiedRepresentationUsageSelectRef::Axis2Placement2d(_) | ItemIdentifiedRepresentationUsageSelectRef::Axis2Placement3d(_) | ItemIdentifiedRepresentationUsageSelectRef::BSplineCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::BSplineCurveWithKnots(_) | ItemIdentifiedRepresentationUsageSelectRef::BSplineSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::BSplineSurfaceWithKnots(_) | ItemIdentifiedRepresentationUsageSelectRef::BezierCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::BezierSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::BoundedCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::BoundedPcurve(_) | ItemIdentifiedRepresentationUsageSelectRef::BoundedSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::BoundedSurfaceCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::BrepWithVoids(_) | ItemIdentifiedRepresentationUsageSelectRef::CameraModel(_) | ItemIdentifiedRepresentationUsageSelectRef::CameraModelD3(_) | ItemIdentifiedRepresentationUsageSelectRef::CameraModelD3MultiClipping(_) | ItemIdentifiedRepresentationUsageSelectRef::CameraModelD3WithHlhsr(_) | ItemIdentifiedRepresentationUsageSelectRef::CartesianPoint(_) | ItemIdentifiedRepresentationUsageSelectRef::Circle(_) | ItemIdentifiedRepresentationUsageSelectRef::ClosedShell(_) | ItemIdentifiedRepresentationUsageSelectRef::ComplexTriangulatedFace(_) | ItemIdentifiedRepresentationUsageSelectRef::ComplexTriangulatedSurfaceSet(_) | ItemIdentifiedRepresentationUsageSelectRef::CompositeCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::CompositeText(_) | ItemIdentifiedRepresentationUsageSelectRef::Conic(_) | ItemIdentifiedRepresentationUsageSelectRef::ConicalSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::ConnectedFaceSet(_) | ItemIdentifiedRepresentationUsageSelectRef::CoordinatesList(_) | ItemIdentifiedRepresentationUsageSelectRef::Curve(_) | ItemIdentifiedRepresentationUsageSelectRef::CylindricalSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::DefinedCharacterGlyph(_) | ItemIdentifiedRepresentationUsageSelectRef::DefinedSymbol(_) | ItemIdentifiedRepresentationUsageSelectRef::DegenerateToroidalSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::Direction(_) | ItemIdentifiedRepresentationUsageSelectRef::DraughtingCallout(_) | ItemIdentifiedRepresentationUsageSelectRef::EdgeCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::EdgeLoop(_) | ItemIdentifiedRepresentationUsageSelectRef::ElementarySurface(_) | ItemIdentifiedRepresentationUsageSelectRef::Ellipse(_) | ItemIdentifiedRepresentationUsageSelectRef::ExternalImagePlacementInCallout(_) | ItemIdentifiedRepresentationUsageSelectRef::ExternallyDefinedHatchStyle(_) | ItemIdentifiedRepresentationUsageSelectRef::ExternallyDefinedTileStyle(_) | ItemIdentifiedRepresentationUsageSelectRef::FaceSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::FillAreaStyleHatching(_) | ItemIdentifiedRepresentationUsageSelectRef::FillAreaStyleTileColouredRegion(_) | ItemIdentifiedRepresentationUsageSelectRef::FillAreaStyleTileCurveWithStyle(_) | ItemIdentifiedRepresentationUsageSelectRef::FillAreaStyleTileSymbolWithStyle(_) | ItemIdentifiedRepresentationUsageSelectRef::FillAreaStyleTiles(_) | ItemIdentifiedRepresentationUsageSelectRef::GeometricCurveSet(_) | ItemIdentifiedRepresentationUsageSelectRef::GeometricRepresentationItem(_) | ItemIdentifiedRepresentationUsageSelectRef::GeometricSet(_) | ItemIdentifiedRepresentationUsageSelectRef::Hyperbola(_) | ItemIdentifiedRepresentationUsageSelectRef::IntersectionCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::LeaderDirectedCallout(_) | ItemIdentifiedRepresentationUsageSelectRef::Line(_) | ItemIdentifiedRepresentationUsageSelectRef::ManifoldSolidBrep(_) | ItemIdentifiedRepresentationUsageSelectRef::OffsetSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::OneDirectionRepeatFactor(_) | ItemIdentifiedRepresentationUsageSelectRef::OpenShell(_) | ItemIdentifiedRepresentationUsageSelectRef::OrientedClosedShell(_) | ItemIdentifiedRepresentationUsageSelectRef::Parabola(_) | ItemIdentifiedRepresentationUsageSelectRef::Pcurve(_) | ItemIdentifiedRepresentationUsageSelectRef::Placement(_) | ItemIdentifiedRepresentationUsageSelectRef::PlanarBox(_) | ItemIdentifiedRepresentationUsageSelectRef::PlanarExtent(_) | ItemIdentifiedRepresentationUsageSelectRef::Plane(_) | ItemIdentifiedRepresentationUsageSelectRef::Point(_) | ItemIdentifiedRepresentationUsageSelectRef::PolyLoop(_) | ItemIdentifiedRepresentationUsageSelectRef::Polyline(_) | ItemIdentifiedRepresentationUsageSelectRef::QuasiUniformCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::QuasiUniformSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::RationalBSplineCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::RationalBSplineSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::RepositionedTessellatedItem(_) | ItemIdentifiedRepresentationUsageSelectRef::SeamCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::ShellBasedSurfaceModel(_) | ItemIdentifiedRepresentationUsageSelectRef::SolidModel(_) | ItemIdentifiedRepresentationUsageSelectRef::SphericalSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::Surface(_) | ItemIdentifiedRepresentationUsageSelectRef::SurfaceCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::SurfaceOfLinearExtrusion(_) | ItemIdentifiedRepresentationUsageSelectRef::SurfaceOfRevolution(_) | ItemIdentifiedRepresentationUsageSelectRef::SweptSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::SymbolTarget(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedCurveSet(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedFace(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedGeometricSet(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedItem(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedShell(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedSolid(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedStructuredItem(_) | ItemIdentifiedRepresentationUsageSelectRef::TessellatedSurfaceSet(_) | ItemIdentifiedRepresentationUsageSelectRef::TextLiteral(_) | ItemIdentifiedRepresentationUsageSelectRef::ToroidalSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::TrimmedCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::TwoDirectionRepeatFactor(_) | ItemIdentifiedRepresentationUsageSelectRef::UniformCurve(_) | ItemIdentifiedRepresentationUsageSelectRef::UniformSurface(_) | ItemIdentifiedRepresentationUsageSelectRef::Vector(_) | ItemIdentifiedRepresentationUsageSelectRef::VertexPoint(_) => {}
-ItemIdentifiedRepresentationUsageSelectRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFIC_USAGE", attribute: "identified_item" }) } }
+ItemIdentifiedRepresentationUsageSelectRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFIC_USAGE", attribute: "identified_item" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFIC_USAGE", attribute: "identified_item" }),
 }
                 }
@@ -24070,7 +23531,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["CAMERA_USAGE"].contains(&part_name(p)))
+                                        .any(|p| ["CAMERA_USAGE"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -24109,7 +23570,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24149,7 +23610,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24188,7 +23649,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["PLANAR_BOX"].contains(&part_name(p)))
+                                        .any(|p| ["PLANAR_BOX"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -24226,7 +23687,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["LENGTH_UNIT"].contains(&part_name(p)))
+                                        .any(|p| ["LENGTH_UNIT"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -24262,9 +23723,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .items
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
-                                    c.parts
-                                        .iter()
-                                        .any(|p| ["MASS_UNIT"].contains(&part_name(p)))
+                                    c.parts.iter().any(|p| ["MASS_UNIT"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -24302,7 +23761,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["PLANE_ANGLE_UNIT"].contains(&part_name(p)))
+                                        .any(|p| ["PLANE_ANGLE_UNIT"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -24340,7 +23799,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["RATIO_UNIT"].contains(&part_name(p)))
+                                        .any(|p| ["RATIO_UNIT"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -24382,9 +23841,9 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["CLOSED_SHELL"].contains(&part_name(p)))
+                                        .any(|p| ["CLOSED_SHELL"].contains(&p.keyword()))
                                         && !c.parts.iter().any(|p| {
-                                            ["ORIENTED_CLOSED_SHELL"].contains(&part_name(p))
+                                            ["ORIENTED_CLOSED_SHELL"].contains(&p.keyword())
                                         })
                                 })
                             {
@@ -24423,11 +23882,11 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["EDGE", "EDGE_CURVE"].contains(&part_name(p)))
+                                        .any(|p| ["EDGE", "EDGE_CURVE"].contains(&p.keyword()))
                                         && !c
                                             .parts
                                             .iter()
-                                            .any(|p| ["ORIENTED_EDGE"].contains(&part_name(p)))
+                                            .any(|p| ["ORIENTED_EDGE"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -24473,7 +23932,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                                             "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
                                             "PRODUCT_DEFINITION_USAGE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24503,7 +23962,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "GEOMETRIC_ITEM_SPECIFI
                 if let Some(x) = definition {
                     match x {
 ProductDefinitionOrReferenceRef::GenericProductDefinitionReference(_) | ProductDefinitionOrReferenceRef::ProductDefinition(_) | ProductDefinitionOrReferenceRef::ProductDefinitionWithAssociatedDocuments(_) => {}
-ProductDefinitionOrReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["GENERIC_PRODUCT_DEFINITION_REFERENCE", "PRODUCT_DEFINITION", "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS"].contains(&part_name(p))) && !c.parts.iter().any(|p| ["PRODUCT_DEFINITION_OCCURRENCE"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCCURRENCE", attribute: "definition" }) } }
+ProductDefinitionOrReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["GENERIC_PRODUCT_DEFINITION_REFERENCE", "PRODUCT_DEFINITION", "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS"].contains(&p.keyword())) && !c.parts.iter().any(|p| ["PRODUCT_DEFINITION_OCCURRENCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCCURRENCE", attribute: "definition" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCCURRENCE", attribute: "definition" }),
 }
                 }
@@ -24535,7 +23994,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCC
                                             "LENGTH_MEASURE_WITH_UNIT",
                                             "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24626,7 +24085,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCC
                                             "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                                             "ROUND_HOLE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24666,7 +24125,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCC
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["PRODUCT_DEFINITION_SHAPE", "PROPERTY_DEFINITION"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24725,7 +24184,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCC
                                             "SHAPE_REPRESENTATION_WITH_PARAMETERS",
                                             "TESSELLATED_SHAPE_REPRESENTATION",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -24781,7 +24240,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCC
                                                 "MANIFOLD_SOLID_BREP",
                                                 "MAPPED_ITEM",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -24938,7 +24397,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCC
                                                 "UNIFORM_SURFACE",
                                                 "VERTEX_POINT",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -24971,7 +24430,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "PRODUCT_DEFINITION_OCC
                     for v in x.iter() {
                         match v {
 RepresentationItemRef::AnnotationCurveOccurrence(_) | RepresentationItemRef::AnnotationOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | RepresentationItemRef::AnnotationPlane(_) | RepresentationItemRef::AnnotationSymbolOccurrence(_) | RepresentationItemRef::AnnotationText(_) | RepresentationItemRef::AnnotationTextCharacter(_) | RepresentationItemRef::AnnotationTextOccurrence(_) | RepresentationItemRef::Axis2Placement2d(_) | RepresentationItemRef::Axis2Placement3d(_) | RepresentationItemRef::CameraImage(_) | RepresentationItemRef::CameraImage3dWithScale(_) | RepresentationItemRef::CameraModel(_) | RepresentationItemRef::CameraModelD3(_) | RepresentationItemRef::CameraModelD3MultiClipping(_) | RepresentationItemRef::CameraModelD3WithHlhsr(_) | RepresentationItemRef::ContextDependentOverRidingStyledItem(_) | RepresentationItemRef::DraughtingAnnotationOccurrence(_) | RepresentationItemRef::DraughtingCallout(_) | RepresentationItemRef::ExternalImagePlacementInCallout(_) | RepresentationItemRef::LeaderCurve(_) | RepresentationItemRef::LeaderDirectedCallout(_) | RepresentationItemRef::LeaderTerminator(_) | RepresentationItemRef::MappedItem(_) | RepresentationItemRef::OverRidingStyledItem(_) | RepresentationItemRef::StyledItem(_) | RepresentationItemRef::TerminatorSymbol(_) | RepresentationItemRef::TessellatedAnnotationOccurrence(_) => {}
-RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", attribute: "items" }) } }
+RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", attribute: "items" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", attribute: "items" }),
 }
                     }
@@ -25016,7 +24475,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", att
                                                 "GEOMETRIC_SET",
                                                 "MAPPED_ITEM",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         }) && [
                                             &["GEOMETRIC_CURVE_SET", "GEOMETRIC_SET"][..],
                                             &[
@@ -25030,7 +24489,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", att
                                         ]
                                         .iter()
                                         .filter(|g| {
-                                            c.parts.iter().any(|p| g.contains(&part_name(p)))
+                                            c.parts.iter().any(|p| g.contains(&p.keyword()))
                                         })
                                         .count()
                                             == 1
@@ -25089,7 +24548,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", att
                                                 "GEOMETRIC_CURVE_SET",
                                                 "MAPPED_ITEM",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         }) && [
                                             &["GEOMETRIC_CURVE_SET"][..],
                                             &["AXIS2_PLACEMENT_3D"][..],
@@ -25103,7 +24562,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", att
                                         ]
                                         .iter()
                                         .filter(|g| {
-                                            c.parts.iter().any(|p| g.contains(&part_name(p)))
+                                            c.parts.iter().any(|p| g.contains(&p.keyword()))
                                         })
                                         .count()
                                             == 1
@@ -25160,7 +24619,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", att
                                                 "MAPPED_ITEM",
                                                 "SHELL_BASED_SURFACE_MODEL",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -25195,7 +24654,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL", att
                     for v in x.iter() {
                         match v {
 RepresentationItemRef::AnnotationCurveOccurrence(_) | RepresentationItemRef::AnnotationOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | RepresentationItemRef::AnnotationPlane(_) | RepresentationItemRef::AnnotationSymbolOccurrence(_) | RepresentationItemRef::AnnotationText(_) | RepresentationItemRef::AnnotationTextCharacter(_) | RepresentationItemRef::AnnotationTextOccurrence(_) | RepresentationItemRef::Axis2Placement2d(_) | RepresentationItemRef::Axis2Placement3d(_) | RepresentationItemRef::CameraImage(_) | RepresentationItemRef::CameraImage3dWithScale(_) | RepresentationItemRef::CameraModelD3(_) | RepresentationItemRef::CameraModelD3MultiClipping(_) | RepresentationItemRef::CameraModelD3WithHlhsr(_) | RepresentationItemRef::ContextDependentOverRidingStyledItem(_) | RepresentationItemRef::DraughtingAnnotationOccurrence(_) | RepresentationItemRef::ExternalImagePlacementInCallout(_) | RepresentationItemRef::LeaderCurve(_) | RepresentationItemRef::LeaderTerminator(_) | RepresentationItemRef::MappedItem(_) | RepresentationItemRef::OverRidingStyledItem(_) | RepresentationItemRef::StyledItem(_) | RepresentationItemRef::TerminatorSymbol(_) | RepresentationItemRef::TessellatedAnnotationOccurrence(_) => {}
-RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", attribute: "items" }) } }
+RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", attribute: "items" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", attribute: "items" }),
 }
                     }
@@ -25230,7 +24689,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_GEOM
                                                 "CAMERA_MODEL_D3_MULTI_CLIPPING",
                                                 "CAMERA_MODEL_D3_WITH_HLHSR",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -25265,7 +24724,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_GEOM
                     for v in x.iter() {
                         match v {
 RepresentationItemRef::AnnotationCurveOccurrence(_) | RepresentationItemRef::AnnotationOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | RepresentationItemRef::AnnotationPlane(_) | RepresentationItemRef::AnnotationSymbolOccurrence(_) | RepresentationItemRef::AnnotationText(_) | RepresentationItemRef::AnnotationTextCharacter(_) | RepresentationItemRef::AnnotationTextOccurrence(_) | RepresentationItemRef::Axis2Placement2d(_) | RepresentationItemRef::Axis2Placement3d(_) | RepresentationItemRef::CameraImage(_) | RepresentationItemRef::CameraImage3dWithScale(_) | RepresentationItemRef::CameraModelD3(_) | RepresentationItemRef::CameraModelD3MultiClipping(_) | RepresentationItemRef::CameraModelD3WithHlhsr(_) | RepresentationItemRef::ContextDependentOverRidingStyledItem(_) | RepresentationItemRef::DraughtingAnnotationOccurrence(_) | RepresentationItemRef::ExternalImagePlacementInCallout(_) | RepresentationItemRef::LeaderCurve(_) | RepresentationItemRef::LeaderTerminator(_) | RepresentationItemRef::MappedItem(_) | RepresentationItemRef::OverRidingStyledItem(_) | RepresentationItemRef::StyledItem(_) | RepresentationItemRef::TerminatorSymbol(_) | RepresentationItemRef::TessellatedAnnotationOccurrence(_) => {}
-RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", attribute: "items" }) } }
+RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", attribute: "items" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", attribute: "items" }),
 }
                     }
@@ -25306,7 +24765,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                                                 "MEASURE_REPRESENTATION_ITEM",
                                                 "PLACEMENT",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -25361,7 +24820,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                                                 "MEASURE_REPRESENTATION_ITEM",
                                                 "PLACEMENT",
                                             ]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                         })
                                     })
                                 {
@@ -25403,7 +24862,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
-                                        ["GEOMETRIC_REPRESENTATION_CONTEXT"].contains(&part_name(p))
+                                        ["GEOMETRIC_REPRESENTATION_CONTEXT"].contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25444,8 +24903,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
-                                        ["PARAMETRIC_REPRESENTATION_CONTEXT"]
-                                            .contains(&part_name(p))
+                                        ["PARAMETRIC_REPRESENTATION_CONTEXT"].contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25486,7 +24944,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
-                                        ["GEOMETRIC_REPRESENTATION_CONTEXT"].contains(&part_name(p))
+                                        ["GEOMETRIC_REPRESENTATION_CONTEXT"].contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25527,7 +24985,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
-                                        ["GLOBAL_UNIT_ASSIGNED_CONTEXT"].contains(&part_name(p))
+                                        ["GLOBAL_UNIT_ASSIGNED_CONTEXT"].contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25574,7 +25032,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                                             "CAMERA_MODEL_D3_MULTI_CLIPPING",
                                             "CAMERA_MODEL_D3_WITH_HLHSR",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25609,7 +25067,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_SHAD
                     let x = mapped_representation;
                     match x {
 RepresentationRef::AdvancedBrepShapeRepresentation(_) | RepresentationRef::CharacterizedRepresentation(_) | RepresentationRef::ConstructiveGeometryRepresentation(_) | RepresentationRef::DefinitionalRepresentation(_) | RepresentationRef::DraughtingModel(_) | RepresentationRef::GeometricallyBoundedSurfaceShapeRepresentation(_) | RepresentationRef::GeometricallyBoundedWireframeShapeRepresentation(_) | RepresentationRef::ManifoldSurfaceShapeRepresentation(_) | RepresentationRef::MechanicalDesignGeometricPresentationRepresentation(_) | RepresentationRef::MechanicalDesignPresentationRepresentationWithDraughting(_) | RepresentationRef::MechanicalDesignShadedPresentationRepresentation(_) | RepresentationRef::Representation(_) | RepresentationRef::ShapeDimensionRepresentation(_) | RepresentationRef::ShapeRepresentation(_) | RepresentationRef::ShapeRepresentationWithParameters(_) | RepresentationRef::SymbolRepresentation(_) | RepresentationRef::TessellatedShapeRepresentation(_) => {}
-RepresentationRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CHARACTERIZED_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "DEFINITIONAL_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SYMBOL_REPRESENTATION", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&part_name(p))) && !c.parts.iter().any(|p| ["PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "CAMERA_USAGE", attribute: "mapped_representation" }) } }
+RepresentationRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CHARACTERIZED_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "DEFINITIONAL_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SYMBOL_REPRESENTATION", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&p.keyword())) && !c.parts.iter().any(|p| ["PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "CAMERA_USAGE", attribute: "mapped_representation" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "CAMERA_USAGE", attribute: "mapped_representation" }),
 }
                 }
@@ -25628,7 +25086,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "CAMERA_USAGE", attribu
                     let x = rep_1;
                     match x {
 RepresentationOrRepresentationReferenceRef::AdvancedBrepShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ConstructiveGeometryRepresentation(_) | RepresentationOrRepresentationReferenceRef::GeometricallyBoundedSurfaceShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::GeometricallyBoundedWireframeShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ManifoldSurfaceShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeDimensionRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeRepresentationWithParameters(_) | RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(_) => {}
-RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP", attribute: "rep_1" }) } }
+RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP", attribute: "rep_1" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP", attribute: "rep_1" }),
 }
                 }
@@ -25647,7 +25105,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_
                     let x = rep_1;
                     match x {
 RepresentationOrRepresentationReferenceRef::AdvancedBrepShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::DraughtingModel(_) | RepresentationOrRepresentationReferenceRef::GeometricallyBoundedSurfaceShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::GeometricallyBoundedWireframeShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ManifoldSurfaceShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::MechanicalDesignGeometricPresentationRepresentation(_) | RepresentationOrRepresentationReferenceRef::MechanicalDesignPresentationRepresentationWithDraughting(_) | RepresentationOrRepresentationReferenceRef::MechanicalDesignShadedPresentationRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeDimensionRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeRepresentationWithParameters(_) | RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(_) => {}
-RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP", attribute: "rep_1" }) } }
+RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP", attribute: "rep_1" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP", attribute: "rep_1" }),
 }
                 }
@@ -25666,7 +25124,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                     let x = rep_2;
                     match x {
 RepresentationOrRepresentationReferenceRef::ConstructiveGeometryRepresentation(_) => {}
-RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["CONSTRUCTIVE_GEOMETRY_REPRESENTATION"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP", attribute: "rep_2" }) } }
+RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["CONSTRUCTIVE_GEOMETRY_REPRESENTATION"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP", attribute: "rep_2" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP", attribute: "rep_2" }),
 }
                 }
@@ -25685,7 +25143,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "CONSTRUCTIVE_GEOMETRY_
                     let x = rep_2;
                     match x {
 RepresentationOrRepresentationReferenceRef::AdvancedBrepShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::DraughtingModel(_) | RepresentationOrRepresentationReferenceRef::GeometricallyBoundedSurfaceShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::GeometricallyBoundedWireframeShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ManifoldSurfaceShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::MechanicalDesignGeometricPresentationRepresentation(_) | RepresentationOrRepresentationReferenceRef::MechanicalDesignPresentationRepresentationWithDraughting(_) | RepresentationOrRepresentationReferenceRef::MechanicalDesignShadedPresentationRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeDimensionRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeRepresentation(_) | RepresentationOrRepresentationReferenceRef::ShapeRepresentationWithParameters(_) | RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(_) => {}
-RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP", attribute: "rep_2" }) } }
+RepresentationOrRepresentationReferenceRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP", attribute: "rep_2" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP", attribute: "rep_2" }),
 }
                 }
@@ -25721,7 +25179,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                             .is_some_and(|c| {
                                                 c.parts.iter().any(|p| {
                                                     ["ITEM_DEFINED_TRANSFORMATION"]
-                                                        .contains(&part_name(p))
+                                                        .contains(&p.keyword())
                                                 })
                                             })
                                         {
@@ -25745,7 +25203,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                             "FUNCTIONALLY_DEFINED_TRANSFORMATION",
                                             "ITEM_DEFINED_TRANSFORMATION",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25789,7 +25247,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["CENTRE_OF_SYMMETRY", "DERIVED_SHAPE_ASPECT"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25833,7 +25291,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["DATUM_TARGET", "PLACED_DATUM_TARGET_FEATURE"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25920,7 +25378,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                             "TRIMMED_CURVE",
                                             "UNIFORM_CURVE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -25960,7 +25418,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["GEOMETRIC_CURVE_SET", "GEOMETRIC_SET"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -26000,7 +25458,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["PLANAR_BOX", "PLANE"].contains(&part_name(p)))
+                                        .any(|p| ["PLANAR_BOX", "PLANE"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -26038,7 +25496,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["DEFINED_SYMBOL"].contains(&part_name(p)))
+                                        .any(|p| ["DEFINED_SYMBOL"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -26086,7 +25544,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                             "DEFINED_CHARACTER_GLYPH",
                                             "TEXT_LITERAL",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -26128,11 +25586,11 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
-                                        ["COMPOSITE_TEXT", "TEXT_LITERAL"].contains(&part_name(p))
+                                        ["COMPOSITE_TEXT", "TEXT_LITERAL"].contains(&p.keyword())
                                     }) && [&["COMPOSITE_TEXT"][..], &["TEXT_LITERAL"][..]]
                                         .iter()
                                         .filter(|g| {
-                                            c.parts.iter().any(|p| g.contains(&part_name(p)))
+                                            c.parts.iter().any(|p| g.contains(&p.keyword()))
                                         })
                                         .count()
                                         == 1
@@ -26174,7 +25632,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "MECHANICAL_DESIGN_AND_
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
                                         ["GEOMETRIC_CURVE_SET", "GEOMETRIC_SET"]
-                                            .contains(&part_name(p))
+                                            .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -26208,11 +25666,11 @@ StyledItemTargetOrRepresentationItemRef::AdvancedFace(_) | StyledItemTargetOrRep
 StyledItemTargetOrRepresentationItemRef::SetRepresentationItem(es) => { for e in es.iter() {
 match e {
 RepresentationItemRef::AdvancedFace(_) | RepresentationItemRef::AnnotationPlaceholderLeaderLine(_) | RepresentationItemRef::AnnotationPlaceholderOccurrence(_) | RepresentationItemRef::AnnotationPlaceholderOccurrenceWithLeaderLine(_) | RepresentationItemRef::AnnotationPlane(_) | RepresentationItemRef::AnnotationText(_) | RepresentationItemRef::AnnotationTextCharacter(_) | RepresentationItemRef::AnnotationToAnnotationLeaderLine(_) | RepresentationItemRef::AnnotationToModelLeaderLine(_) | RepresentationItemRef::ApllPoint(_) | RepresentationItemRef::ApllPointWithSurface(_) | RepresentationItemRef::AuxiliaryLeaderLine(_) | RepresentationItemRef::Axis1Placement(_) | RepresentationItemRef::Axis2Placement2d(_) | RepresentationItemRef::Axis2Placement3d(_) | RepresentationItemRef::BSplineCurve(_) | RepresentationItemRef::BSplineCurveWithKnots(_) | RepresentationItemRef::BSplineSurface(_) | RepresentationItemRef::BSplineSurfaceWithKnots(_) | RepresentationItemRef::BezierCurve(_) | RepresentationItemRef::BezierSurface(_) | RepresentationItemRef::BoundedCurve(_) | RepresentationItemRef::BoundedPcurve(_) | RepresentationItemRef::BoundedSurface(_) | RepresentationItemRef::BoundedSurfaceCurve(_) | RepresentationItemRef::BrepWithVoids(_) | RepresentationItemRef::CameraImage(_) | RepresentationItemRef::CameraImage3dWithScale(_) | RepresentationItemRef::CameraModel(_) | RepresentationItemRef::CameraModelD3(_) | RepresentationItemRef::CameraModelD3MultiClipping(_) | RepresentationItemRef::CameraModelD3WithHlhsr(_) | RepresentationItemRef::CartesianPoint(_) | RepresentationItemRef::Circle(_) | RepresentationItemRef::ComplexTriangulatedFace(_) | RepresentationItemRef::ComplexTriangulatedSurfaceSet(_) | RepresentationItemRef::CompositeCurve(_) | RepresentationItemRef::CompositeText(_) | RepresentationItemRef::Conic(_) | RepresentationItemRef::ConicalSurface(_) | RepresentationItemRef::CoordinatesList(_) | RepresentationItemRef::Curve(_) | RepresentationItemRef::CylindricalSurface(_) | RepresentationItemRef::DefinedCharacterGlyph(_) | RepresentationItemRef::DefinedSymbol(_) | RepresentationItemRef::DegenerateToroidalSurface(_) | RepresentationItemRef::Direction(_) | RepresentationItemRef::DraughtingCallout(_) | RepresentationItemRef::EdgeCurve(_) | RepresentationItemRef::ElementarySurface(_) | RepresentationItemRef::Ellipse(_) | RepresentationItemRef::ExternalImagePlacementInCallout(_) | RepresentationItemRef::ExternallyDefinedHatchStyle(_) | RepresentationItemRef::ExternallyDefinedTileStyle(_) | RepresentationItemRef::FaceSurface(_) | RepresentationItemRef::FillAreaStyleHatching(_) | RepresentationItemRef::FillAreaStyleTileColouredRegion(_) | RepresentationItemRef::FillAreaStyleTileCurveWithStyle(_) | RepresentationItemRef::FillAreaStyleTileSymbolWithStyle(_) | RepresentationItemRef::FillAreaStyleTiles(_) | RepresentationItemRef::GeometricCurveSet(_) | RepresentationItemRef::GeometricRepresentationItem(_) | RepresentationItemRef::GeometricSet(_) | RepresentationItemRef::Hyperbola(_) | RepresentationItemRef::IntersectionCurve(_) | RepresentationItemRef::LeaderDirectedCallout(_) | RepresentationItemRef::Line(_) | RepresentationItemRef::ManifoldSolidBrep(_) | RepresentationItemRef::MappedItem(_) | RepresentationItemRef::OffsetSurface(_) | RepresentationItemRef::OneDirectionRepeatFactor(_) | RepresentationItemRef::Parabola(_) | RepresentationItemRef::Pcurve(_) | RepresentationItemRef::Placement(_) | RepresentationItemRef::PlanarBox(_) | RepresentationItemRef::PlanarExtent(_) | RepresentationItemRef::Plane(_) | RepresentationItemRef::Point(_) | RepresentationItemRef::PolyLoop(_) | RepresentationItemRef::Polyline(_) | RepresentationItemRef::QuasiUniformCurve(_) | RepresentationItemRef::QuasiUniformSurface(_) | RepresentationItemRef::RationalBSplineCurve(_) | RepresentationItemRef::RationalBSplineSurface(_) | RepresentationItemRef::RepositionedTessellatedItem(_) | RepresentationItemRef::SeamCurve(_) | RepresentationItemRef::ShellBasedSurfaceModel(_) | RepresentationItemRef::SolidModel(_) | RepresentationItemRef::SphericalSurface(_) | RepresentationItemRef::Surface(_) | RepresentationItemRef::SurfaceCurve(_) | RepresentationItemRef::SurfaceOfLinearExtrusion(_) | RepresentationItemRef::SurfaceOfRevolution(_) | RepresentationItemRef::SweptSurface(_) | RepresentationItemRef::SymbolTarget(_) | RepresentationItemRef::TessellatedCurveSet(_) | RepresentationItemRef::TessellatedFace(_) | RepresentationItemRef::TessellatedGeometricSet(_) | RepresentationItemRef::TessellatedItem(_) | RepresentationItemRef::TessellatedShell(_) | RepresentationItemRef::TessellatedSolid(_) | RepresentationItemRef::TessellatedStructuredItem(_) | RepresentationItemRef::TessellatedSurfaceSet(_) | RepresentationItemRef::TextLiteral(_) | RepresentationItemRef::ToroidalSurface(_) | RepresentationItemRef::TrimmedCurve(_) | RepresentationItemRef::TwoDirectionRepeatFactor(_) | RepresentationItemRef::UniformCurve(_) | RepresentationItemRef::UniformSurface(_) | RepresentationItemRef::Vector(_) | RepresentationItemRef::VertexPoint(_) => {}
-RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribute: "item" }) } }
+RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribute: "item" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribute: "item" }),
 }
 } }
-StyledItemTargetOrRepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&part_name(p))) && !c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p)))) { return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribute: "item" }) } }
+StyledItemTargetOrRepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&p.keyword())) && !c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT_OCCURRENCE", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribute: "item" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribute: "item" }),
 }
                 }
@@ -26236,7 +25694,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
                                 .get(i.0 as usize)
                                 .is_some_and(|c| {
                                     c.parts.iter().any(|p| {
-                                        ["TESSELLATED_GEOMETRIC_SET"].contains(&part_name(p))
+                                        ["TESSELLATED_GEOMETRIC_SET"].contains(&p.keyword())
                                     })
                                 })
                             {
@@ -26299,7 +25757,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
                                             "TRIMMED_CURVE",
                                             "UNIFORM_CURVE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -26380,9 +25838,9 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
                                             "TRIMMED_CURVE",
                                             "UNIFORM_CURVE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     }) && !c.parts.iter().any(|p| {
-                                        ["BOUNDED_PCURVE", "PCURVE"].contains(&part_name(p))
+                                        ["BOUNDED_PCURVE", "PCURVE"].contains(&p.keyword())
                                     })
                                 })
                             {
@@ -26424,7 +25882,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
                                 .is_some_and(|c| {
                                     c.parts
                                         .iter()
-                                        .any(|p| ["LEADER_CURVE"].contains(&part_name(p)))
+                                        .any(|p| ["LEADER_CURVE"].contains(&p.keyword()))
                                 })
                             {
                                 return Err(AuthorError::NarrowedReference {
@@ -26503,7 +25961,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
                                             "TOROIDAL_SURFACE",
                                             "UNIFORM_SURFACE",
                                         ]
-                                        .contains(&part_name(p))
+                                        .contains(&p.keyword())
                                     })
                                 })
                             {
@@ -26530,7 +25988,7 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
 /// Each part attribute a part may derive is unset (`None`) where a part
 /// beside it derives it, and given where none does unless OPTIONAL.
 fn check_complex_derived(parts: &[PartialEntity]) -> Result<(), AuthorError> {
-    let has = |ds: &[&str]| parts.iter().any(|p| ds.contains(&part_name(p)));
+    let has = |ds: &[&str]| parts.iter().any(|p| ds.contains(&p.keyword()));
     for p in parts {
         match p {
             PartialEntity::CharacterizedObject {
@@ -26637,7 +26095,7 @@ fn check_action_ref(model: &StepModel, r: &ActionRef) -> Result<(), AuthorError>
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
-            if !c.parts.iter().any(|p| ["ACTION"].contains(&part_name(p))) {
+            if !c.parts.iter().any(|p| ["ACTION"].contains(&p.keyword())) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ACTION",
                 });
@@ -26662,7 +26120,7 @@ fn check_action_method_ref(model: &StepModel, r: &ActionMethodRef) -> Result<(),
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ACTION_METHOD"].contains(&part_name(p)))
+                .any(|p| ["ACTION_METHOD"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ACTION_METHOD",
@@ -26688,7 +26146,7 @@ fn check_action_resource_ref(model: &StepModel, r: &ActionResourceRef) -> Result
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ACTION_RESOURCE"].contains(&part_name(p)))
+                .any(|p| ["ACTION_RESOURCE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ACTION_RESOURCE",
@@ -26717,7 +26175,7 @@ fn check_action_resource_requirement_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ACTION_RESOURCE_REQUIREMENT"].contains(&part_name(p)))
+                .any(|p| ["ACTION_RESOURCE_REQUIREMENT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ACTION_RESOURCE_REQUIREMENT",
@@ -26768,7 +26226,7 @@ fn check_annotation_curve_occurrence_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "LEADER_CURVE"].contains(&part_name(p)))
+                .any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "LEADER_CURVE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_CURVE_OCCURRENCE",
@@ -26899,7 +26357,7 @@ fn check_annotation_occurrence_ref(
                     "TERMINATOR_SYMBOL",
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_OCCURRENCE",
@@ -26953,7 +26411,7 @@ fn check_annotation_placeholder_leader_line_ref(
                     "ANNOTATION_TO_MODEL_LEADER_LINE",
                     "AUXILIARY_LEADER_LINE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_PLACEHOLDER_LEADER_LINE",
@@ -26996,7 +26454,7 @@ fn check_annotation_placeholder_occurrence_ref(
                     "ANNOTATION_PLACEHOLDER_OCCURRENCE",
                     "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_PLACEHOLDER_OCCURRENCE",
@@ -27172,7 +26630,7 @@ fn check_annotation_plane_element_ref(
                     "TERMINATOR_SYMBOL",
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_PLANE_ELEMENT",
@@ -27226,7 +26684,7 @@ fn check_annotation_representation_select_ref(
                     "PRESENTATION_VIEW",
                     "SYMBOL_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_REPRESENTATION_SELECT",
@@ -27272,7 +26730,7 @@ fn check_annotation_symbol_occurrence_ref(
                     "LEADER_TERMINATOR",
                     "TERMINATOR_SYMBOL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_SYMBOL_OCCURRENCE",
@@ -27301,7 +26759,7 @@ fn check_annotation_symbol_occurrence_item_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DEFINED_SYMBOL"].contains(&part_name(p)))
+                .any(|p| ["DEFINED_SYMBOL"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_SYMBOL_OCCURRENCE_ITEM",
@@ -27363,7 +26821,7 @@ fn check_annotation_text_occurrence_item_ref(
                     "DEFINED_CHARACTER_GLYPH",
                     "TEXT_LITERAL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_TEXT_OCCURRENCE_ITEM",
@@ -27392,7 +26850,7 @@ fn check_annotation_to_model_leader_line_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ANNOTATION_TO_MODEL_LEADER_LINE"].contains(&part_name(p)))
+                .any(|p| ["ANNOTATION_TO_MODEL_LEADER_LINE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ANNOTATION_TO_MODEL_LEADER_LINE",
@@ -29380,7 +28838,7 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a APPROVAL_ITEM",
@@ -29536,7 +28994,7 @@ fn check_approved_item_ref(model: &StepModel, r: &ApprovedItemRef) -> Result<(),
                     "START_REQUEST",
                     "START_WORK",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a APPROVED_ITEM",
@@ -29577,7 +29035,7 @@ fn check_axis1_placement_ref(model: &StepModel, r: &Axis1PlacementRef) -> Result
             if !c
                 .parts
                 .iter()
-                .any(|p| ["AXIS1_PLACEMENT"].contains(&part_name(p)))
+                .any(|p| ["AXIS1_PLACEMENT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a AXIS1_PLACEMENT",
@@ -29610,7 +29068,7 @@ fn check_axis2_placement_ref(model: &StepModel, r: &Axis2PlacementRef) -> Result
             if !c
                 .parts
                 .iter()
-                .any(|p| ["AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D"].contains(&part_name(p)))
+                .any(|p| ["AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a AXIS2_PLACEMENT",
@@ -29639,7 +29097,7 @@ fn check_axis2_placement3d_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["AXIS2_PLACEMENT_3D"].contains(&part_name(p)))
+                .any(|p| ["AXIS2_PLACEMENT_3D"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a AXIS2_PLACEMENT_3D",
@@ -29693,7 +29151,7 @@ fn check_bottom_condition_target_ref(
                     "COUNTERDRILL_HOLE_DEFINITION",
                     "COUNTERSINK_HOLE_DEFINITION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a BOTTOM_CONDITION_TARGET",
@@ -29744,7 +29202,7 @@ fn check_camera_model_ref(model: &StepModel, r: &CameraModelRef) -> Result<(), A
                     "CAMERA_MODEL_D3_MULTI_CLIPPING",
                     "CAMERA_MODEL_D3_WITH_HLHSR",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CAMERA_MODEL",
@@ -29787,7 +29245,7 @@ fn check_camera_model_d3_ref(model: &StepModel, r: &CameraModelD3Ref) -> Result<
                     "CAMERA_MODEL_D3_MULTI_CLIPPING",
                     "CAMERA_MODEL_D3_WITH_HLHSR",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CAMERA_MODEL_D3",
@@ -29811,7 +29269,7 @@ fn check_camera_model_d3_multi_clipping_intersection_select_ref(
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
-            if !c.parts.iter().any(|p| ["PLANE"].contains(&part_name(p))) {
+            if !c.parts.iter().any(|p| ["PLANE"].contains(&p.keyword())) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CAMERA_MODEL_D3_MULTI_CLIPPING_INTERSECTION_SELECT",
                 });
@@ -29836,7 +29294,7 @@ fn check_camera_usage_ref(model: &StepModel, r: &CameraUsageRef) -> Result<(), A
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CAMERA_USAGE"].contains(&part_name(p)))
+                .any(|p| ["CAMERA_USAGE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CAMERA_USAGE",
@@ -29874,7 +29332,7 @@ fn check_cartesian_point_ref(model: &StepModel, r: &CartesianPointRef) -> Result
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
             if !c.parts.iter().any(|p| {
-                ["APLL_POINT", "APLL_POINT_WITH_SURFACE", "CARTESIAN_POINT"].contains(&part_name(p))
+                ["APLL_POINT", "APLL_POINT_WITH_SURFACE", "CARTESIAN_POINT"].contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CARTESIAN_POINT",
@@ -29933,7 +29391,7 @@ fn check_cc_classified_item_ref(
                     "PRODUCT_DEFINITION_FORMATION",
                     "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CC_CLASSIFIED_ITEM",
@@ -30053,7 +29511,7 @@ fn check_cc_person_organization_item_ref(
                     "START_REQUEST",
                     "START_WORK",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CC_PERSON_ORGANIZATION_ITEM",
@@ -30111,7 +29569,7 @@ fn check_change_request_item_ref(
                     "PRODUCT_DEFINITION_FORMATION",
                     "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CHANGE_REQUEST_ITEM",
@@ -30156,7 +29614,7 @@ fn check_character_style_select_ref(
                     "CHARACTER_GLYPH_STYLE_OUTLINE",
                     "CHARACTER_GLYPH_STYLE_STROKE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CHARACTER_STYLE_SELECT",
@@ -30208,7 +29666,7 @@ fn check_characterized_action_definition_ref(
                     "ACTION_METHOD_RELATIONSHIP",
                     "ACTION_RELATIONSHIP",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CHARACTERIZED_ACTION_DEFINITION",
@@ -30942,7 +30400,7 @@ fn check_characterized_definition_ref(
                     "TOTAL_RUNOUT_TOLERANCE",
                     "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CHARACTERIZED_DEFINITION",
@@ -30997,7 +30455,7 @@ fn check_characterized_resource_definition_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ACTION_RESOURCE", "ACTION_RESOURCE_REQUIREMENT"].contains(&part_name(p)))
+                .any(|p| ["ACTION_RESOURCE", "ACTION_RESOURCE_REQUIREMENT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CHARACTERIZED_RESOURCE_DEFINITION",
@@ -31030,7 +30488,7 @@ fn check_closed_shell_ref(model: &StepModel, r: &ClosedShellRef) -> Result<(), A
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CLOSED_SHELL", "ORIENTED_CLOSED_SHELL"].contains(&part_name(p)))
+                .any(|p| ["CLOSED_SHELL", "ORIENTED_CLOSED_SHELL"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CLOSED_SHELL",
@@ -31087,7 +30545,7 @@ fn check_colour_ref(model: &StepModel, r: &ColourRef) -> Result<(), AuthorError>
                     "DRAUGHTING_PRE_DEFINED_COLOUR",
                     "PRE_DEFINED_COLOUR",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a COLOUR",
@@ -31116,7 +30574,7 @@ fn check_composite_curve_segment_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["COMPOSITE_CURVE_SEGMENT"].contains(&part_name(p)))
+                .any(|p| ["COMPOSITE_CURVE_SEGMENT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a COMPOSITE_CURVE_SEGMENT",
@@ -32336,7 +31794,7 @@ fn check_compound_item_definition_ref(
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a COMPOUND_ITEM_DEFINITION",
@@ -32423,7 +31881,7 @@ fn check_configuration_design_item_ref(
                     "PRODUCT_DEFINITION_OCCURRENCE",
                     "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CONFIGURATION_DESIGN_ITEM",
@@ -32452,7 +31910,7 @@ fn check_configuration_item_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CONFIGURATION_ITEM"].contains(&part_name(p)))
+                .any(|p| ["CONFIGURATION_ITEM"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CONFIGURATION_ITEM",
@@ -32506,7 +31964,7 @@ fn check_connected_face_set_ref(
                     "OPEN_SHELL",
                     "ORIENTED_CLOSED_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CONNECTED_FACE_SET",
@@ -32562,7 +32020,7 @@ fn check_coordinates_list_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["COORDINATES_LIST"].contains(&part_name(p)))
+                .any(|p| ["COORDINATES_LIST"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a COORDINATES_LIST",
@@ -32749,7 +32207,7 @@ fn check_curve_ref(model: &StepModel, r: &CurveRef) -> Result<(), AuthorError> {
                     "TRIMMED_CURVE",
                     "UNIFORM_CURVE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE",
@@ -32811,7 +32269,7 @@ fn check_curve_font_or_scaled_curve_font_select_ref(
                     "EXTERNALLY_DEFINED_CURVE_FONT",
                     "PRE_DEFINED_CURVE_FONT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE_FONT_OR_SCALED_CURVE_FONT_SELECT",
@@ -33017,7 +32475,7 @@ fn check_curve_or_annotation_curve_occurrence_ref(
                     "TRIMMED_CURVE",
                     "UNIFORM_CURVE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE_OR_ANNOTATION_CURVE_OCCURRENCE",
@@ -33215,7 +32673,7 @@ fn check_curve_or_curve_set_ref(
                     "TRIMMED_CURVE",
                     "UNIFORM_CURVE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE_OR_CURVE_SET",
@@ -33248,7 +32706,7 @@ fn check_curve_or_render_ref(model: &StepModel, r: &CurveOrRenderRef) -> Result<
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CURVE_STYLE"].contains(&part_name(p)))
+                .any(|p| ["CURVE_STYLE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE_OR_RENDER",
@@ -33274,7 +32732,7 @@ fn check_curve_style_ref(model: &StepModel, r: &CurveStyleRef) -> Result<(), Aut
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CURVE_STYLE"].contains(&part_name(p)))
+                .any(|p| ["CURVE_STYLE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE_STYLE",
@@ -33303,7 +32761,7 @@ fn check_curve_style_font_pattern_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CURVE_STYLE_FONT_PATTERN"].contains(&part_name(p)))
+                .any(|p| ["CURVE_STYLE_FONT_PATTERN"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE_STYLE_FONT_PATTERN",
@@ -33357,7 +32815,7 @@ fn check_curve_style_font_select_ref(
                     "EXTERNALLY_DEFINED_CURVE_FONT",
                     "PRE_DEFINED_CURVE_FONT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CURVE_STYLE_FONT_SELECT",
@@ -33388,7 +32846,7 @@ fn check_date_ref(model: &StepModel, r: &DateRef) -> Result<(), AuthorError> {
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CALENDAR_DATE", "DATE"].contains(&part_name(p)))
+                .any(|p| ["CALENDAR_DATE", "DATE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATE",
@@ -33414,7 +32872,7 @@ fn check_date_and_time_ref(model: &StepModel, r: &DateAndTimeRef) -> Result<(), 
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DATE_AND_TIME"].contains(&part_name(p)))
+                .any(|p| ["DATE_AND_TIME"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATE_AND_TIME",
@@ -34015,7 +33473,7 @@ fn check_date_and_time_item_ref(
                     "SYMBOL_REPRESENTATION",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATE_AND_TIME_ITEM",
@@ -34111,7 +33569,7 @@ fn check_date_time_item_ref(model: &StepModel, r: &DateTimeItemRef) -> Result<()
                     "START_REQUEST",
                     "START_WORK",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATE_TIME_ITEM",
@@ -34168,7 +33626,7 @@ fn check_date_time_select_ref(model: &StepModel, r: &DateTimeSelectRef) -> Resul
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CALENDAR_DATE", "DATE", "DATE_AND_TIME"].contains(&part_name(p)))
+                .any(|p| ["CALENDAR_DATE", "DATE", "DATE_AND_TIME"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATE_TIME_SELECT",
@@ -34199,7 +33657,7 @@ fn check_datum_ref(model: &StepModel, r: &DatumRef) -> Result<(), AuthorError> {
             if !c
                 .parts
                 .iter()
-                .any(|p| ["COMMON_DATUM", "DATUM"].contains(&part_name(p)))
+                .any(|p| ["COMMON_DATUM", "DATUM"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM",
@@ -34252,7 +33710,7 @@ fn check_datum_or_common_datum_ref(
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
             if !c.parts.iter().any(|p| {
-                ["COMMON_DATUM", "DATUM", "DATUM_REFERENCE_ELEMENT"].contains(&part_name(p))
+                ["COMMON_DATUM", "DATUM", "DATUM_REFERENCE_ELEMENT"].contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM_OR_COMMON_DATUM",
@@ -34281,7 +33739,7 @@ fn check_datum_reference_compartment_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DATUM_REFERENCE_COMPARTMENT"].contains(&part_name(p)))
+                .any(|p| ["DATUM_REFERENCE_COMPARTMENT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM_REFERENCE_COMPARTMENT",
@@ -34310,7 +33768,7 @@ fn check_datum_reference_element_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DATUM_REFERENCE_ELEMENT"].contains(&part_name(p)))
+                .any(|p| ["DATUM_REFERENCE_ELEMENT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM_REFERENCE_ELEMENT",
@@ -34352,7 +33810,7 @@ fn check_datum_system_ref(model: &StepModel, r: &DatumSystemRef) -> Result<(), A
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DATUM_SYSTEM"].contains(&part_name(p)))
+                .any(|p| ["DATUM_SYSTEM"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM_SYSTEM",
@@ -34388,7 +33846,7 @@ fn check_datum_system_or_reference_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DATUM_REFERENCE", "DATUM_SYSTEM"].contains(&part_name(p)))
+                .any(|p| ["DATUM_REFERENCE", "DATUM_SYSTEM"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM_SYSTEM_OR_REFERENCE",
@@ -34421,7 +33879,7 @@ fn check_datum_target_ref(model: &StepModel, r: &DatumTargetRef) -> Result<(), A
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DATUM_TARGET", "PLACED_DATUM_TARGET_FEATURE"].contains(&part_name(p)))
+                .any(|p| ["DATUM_TARGET", "PLACED_DATUM_TARGET_FEATURE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM_TARGET",
@@ -34459,7 +33917,7 @@ fn check_defined_glyph_select_ref(
                     "EXTERNALLY_DEFINED_CHARACTER_GLYPH",
                     "PRE_DEFINED_CHARACTER_GLYPH",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DEFINED_GLYPH_SELECT",
@@ -34513,7 +33971,7 @@ fn check_defined_symbol_select_ref(
                     "PRE_DEFINED_SYMBOL",
                     "PRE_DEFINED_TERMINATOR_SYMBOL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DEFINED_SYMBOL_SELECT",
@@ -34542,7 +34000,7 @@ fn check_definitional_representation_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DEFINITIONAL_REPRESENTATION"].contains(&part_name(p)))
+                .any(|p| ["DEFINITIONAL_REPRESENTATION"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DEFINITIONAL_REPRESENTATION",
@@ -34867,7 +34325,7 @@ fn check_derived_property_select_ref(
                     "TOTAL_RUNOUT_TOLERANCE",
                     "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DERIVED_PROPERTY_SELECT",
@@ -34918,7 +34376,7 @@ fn check_des_apll_point_select_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["APLL_POINT", "APLL_POINT_WITH_SURFACE"].contains(&part_name(p)))
+                .any(|p| ["APLL_POINT", "APLL_POINT_WITH_SURFACE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DES_APLL_POINT_SELECT",
@@ -35262,7 +34720,7 @@ fn check_description_attribute_select_ref(
                     "SYMBOL_REPRESENTATION",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DESCRIPTION_ATTRIBUTE_SELECT",
@@ -35348,7 +34806,7 @@ fn check_dimensional_characteristic_ref(
                     "DIMENSIONAL_SIZE_WITH_PATH",
                     "DIRECTED_DIMENSIONAL_LOCATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DIMENSIONAL_CHARACTERISTIC",
@@ -35386,11 +34844,7 @@ fn check_direction_ref(model: &StepModel, r: &DirectionRef) -> Result<(), Author
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
-            if !c
-                .parts
-                .iter()
-                .any(|p| ["DIRECTION"].contains(&part_name(p)))
-            {
+            if !c.parts.iter().any(|p| ["DIRECTION"].contains(&p.keyword())) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DIRECTION",
                 });
@@ -35420,7 +34874,7 @@ fn check_document_ref(model: &StepModel, r: &DocumentRef) -> Result<(), AuthorEr
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DOCUMENT", "DOCUMENT_FILE"].contains(&part_name(p)))
+                .any(|p| ["DOCUMENT", "DOCUMENT_FILE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DOCUMENT",
@@ -37728,7 +37182,7 @@ fn check_document_reference_item_ref(
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DOCUMENT_REFERENCE_ITEM",
@@ -37776,7 +37230,7 @@ fn check_draughting_callout_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DRAUGHTING_CALLOUT", "LEADER_DIRECTED_CALLOUT"].contains(&part_name(p)))
+                .any(|p| ["DRAUGHTING_CALLOUT", "LEADER_DIRECTED_CALLOUT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DRAUGHTING_CALLOUT",
@@ -37883,7 +37337,7 @@ fn check_draughting_callout_element_ref(
                     "TERMINATOR_SYMBOL",
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DRAUGHTING_CALLOUT_ELEMENT",
@@ -37912,7 +37366,7 @@ fn check_draughting_model_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DRAUGHTING_MODEL"].contains(&part_name(p)))
+                .any(|p| ["DRAUGHTING_MODEL"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DRAUGHTING_MODEL",
@@ -38061,7 +37515,7 @@ fn check_draughting_model_item_association_select_ref(
                     "TERMINATOR_SYMBOL",
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DRAUGHTING_MODEL_ITEM_ASSOCIATION_SELECT",
@@ -38599,7 +38053,7 @@ fn check_draughting_model_item_definition_ref(
                     "TOTAL_RUNOUT_TOLERANCE",
                     "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DRAUGHTING_MODEL_ITEM_DEFINITION",
@@ -38637,7 +38091,7 @@ fn check_edge_ref(model: &StepModel, r: &EdgeRef) -> Result<(), AuthorError> {
             if !c
                 .parts
                 .iter()
-                .any(|p| ["EDGE", "EDGE_CURVE", "ORIENTED_EDGE"].contains(&part_name(p)))
+                .any(|p| ["EDGE", "EDGE_CURVE", "ORIENTED_EDGE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a EDGE",
@@ -38666,7 +38120,7 @@ fn check_explicit_round_hole_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["EXPLICIT_ROUND_HOLE"].contains(&part_name(p)))
+                .any(|p| ["EXPLICIT_ROUND_HOLE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a EXPLICIT_ROUND_HOLE",
@@ -40547,7 +40001,7 @@ fn check_external_identification_item_ref(
                     "VOLUME_UNIT",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a EXTERNAL_IDENTIFICATION_ITEM",
@@ -40573,7 +40027,7 @@ fn check_external_source_ref(model: &StepModel, r: &ExternalSourceRef) -> Result
             if !c
                 .parts
                 .iter()
-                .any(|p| ["EXTERNAL_SOURCE"].contains(&part_name(p)))
+                .any(|p| ["EXTERNAL_SOURCE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a EXTERNAL_SOURCE",
@@ -40611,7 +40065,7 @@ fn check_face_ref(model: &StepModel, r: &FaceRef) -> Result<(), AuthorError> {
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ADVANCED_FACE", "FACE", "FACE_SURFACE"].contains(&part_name(p)))
+                .any(|p| ["ADVANCED_FACE", "FACE", "FACE_SURFACE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FACE",
@@ -40644,7 +40098,7 @@ fn check_face_bound_ref(model: &StepModel, r: &FaceBoundRef) -> Result<(), Autho
             if !c
                 .parts
                 .iter()
-                .any(|p| ["FACE_BOUND", "FACE_OUTER_BOUND"].contains(&part_name(p)))
+                .any(|p| ["FACE_BOUND", "FACE_OUTER_BOUND"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FACE_BOUND",
@@ -40833,7 +40287,7 @@ fn check_face_or_surface_ref(model: &StepModel, r: &FaceOrSurfaceRef) -> Result<
                     "TOROIDAL_SURFACE",
                     "UNIFORM_SURFACE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FACE_OR_SURFACE",
@@ -40866,7 +40320,7 @@ fn check_face_surface_ref(model: &StepModel, r: &FaceSurfaceRef) -> Result<(), A
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ADVANCED_FACE", "FACE_SURFACE"].contains(&part_name(p)))
+                .any(|p| ["ADVANCED_FACE", "FACE_SURFACE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FACE_SURFACE",
@@ -40892,7 +40346,7 @@ fn check_fill_area_style_ref(model: &StepModel, r: &FillAreaStyleRef) -> Result<
             if !c
                 .parts
                 .iter()
-                .any(|p| ["FILL_AREA_STYLE"].contains(&part_name(p)))
+                .any(|p| ["FILL_AREA_STYLE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FILL_AREA_STYLE",
@@ -40964,7 +40418,7 @@ fn check_fill_area_style_tile_shape_select_ref(
                     "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE",
                     "PRE_DEFINED_TILE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FILL_AREA_STYLE_TILE_SHAPE_SELECT",
@@ -41046,7 +40500,7 @@ fn check_fill_style_select_ref(
                     "TEXTURE_STYLE_SPECIFICATION",
                     "TEXTURE_STYLE_TESSELLATION_SPECIFICATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FILL_STYLE_SELECT",
@@ -41096,7 +40550,7 @@ fn check_font_select_ref(model: &StepModel, r: &FontSelectRef) -> Result<(), Aut
                     "EXTERNALLY_DEFINED_TEXT_FONT",
                     "PRE_DEFINED_TEXT_FONT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FONT_SELECT",
@@ -41125,7 +40579,7 @@ fn check_general_property_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["GENERAL_PROPERTY"].contains(&part_name(p)))
+                .any(|p| ["GENERAL_PROPERTY"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GENERAL_PROPERTY",
@@ -41374,7 +40828,7 @@ fn check_geometric_item_specific_usage_select_ref(
                     "TOLERANCE_ZONE",
                     "TOLERANCE_ZONE_WITH_DATUM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GEOMETRIC_ITEM_SPECIFIC_USAGE_SELECT",
@@ -42275,7 +41729,7 @@ fn check_geometric_model_item_ref(
                     "VECTOR",
                     "VERTEX_POINT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GEOMETRIC_MODEL_ITEM",
@@ -42304,7 +41758,7 @@ fn check_geometric_representation_context_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["GEOMETRIC_REPRESENTATION_CONTEXT"].contains(&part_name(p)))
+                .any(|p| ["GEOMETRIC_REPRESENTATION_CONTEXT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GEOMETRIC_REPRESENTATION_CONTEXT",
@@ -42337,7 +41791,7 @@ fn check_geometric_set_ref(model: &StepModel, r: &GeometricSetRef) -> Result<(),
             if !c
                 .parts
                 .iter()
-                .any(|p| ["GEOMETRIC_CURVE_SET", "GEOMETRIC_SET"].contains(&part_name(p)))
+                .any(|p| ["GEOMETRIC_CURVE_SET", "GEOMETRIC_SET"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GEOMETRIC_SET",
@@ -42753,7 +42207,7 @@ fn check_geometric_set_select_ref(
                     "UNIFORM_CURVE",
                     "UNIFORM_SURFACE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GEOMETRIC_SET_SELECT",
@@ -42984,7 +42438,7 @@ fn check_geometric_tolerance_ref(
                     "TOTAL_RUNOUT_TOLERANCE",
                     "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GEOMETRIC_TOLERANCE",
@@ -43265,7 +42719,7 @@ fn check_geometric_tolerance_target_ref(
                     "TOLERANCE_ZONE",
                     "TOLERANCE_ZONE_WITH_DATUM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GEOMETRIC_TOLERANCE_TARGET",
@@ -43296,7 +42750,7 @@ fn check_group_ref(model: &StepModel, r: &GroupRef) -> Result<(), AuthorError> {
             if !c
                 .parts
                 .iter()
-                .any(|p| ["GROUP", "PRODUCT_CONCEPT_FEATURE_CATEGORY"].contains(&part_name(p)))
+                .any(|p| ["GROUP", "PRODUCT_CONCEPT_FEATURE_CATEGORY"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GROUP",
@@ -45687,7 +45141,7 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
                     "VOLUME_UNIT",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GROUPABLE_ITEM",
@@ -46636,7 +46090,7 @@ fn check_id_attribute_select_ref(
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ID_ATTRIBUTE_SELECT",
@@ -47021,7 +46475,7 @@ fn check_invisible_item_ref(model: &StepModel, r: &InvisibleItemRef) -> Result<(
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a INVISIBLE_ITEM",
@@ -47050,7 +46504,7 @@ fn check_item_defined_transformation_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ITEM_DEFINED_TRANSFORMATION"].contains(&part_name(p)))
+                .any(|p| ["ITEM_DEFINED_TRANSFORMATION"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ITEM_DEFINED_TRANSFORMATION",
@@ -47796,7 +47250,7 @@ fn check_item_identified_representation_usage_definition_ref(
                     "TOTAL_RUNOUT_TOLERANCE",
                     "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ITEM_IDENTIFIED_REPRESENTATION_USAGE_DEFINITION",
@@ -47961,7 +47415,7 @@ fn check_item_identified_representation_usage_select_ref(
         ItemIdentifiedRepresentationUsageSelectRef::WireShell(i) => { if i.0 as usize >= model.wire_shell_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "WIRE_SHELL" }); } }
         ItemIdentifiedRepresentationUsageSelectRef::ListRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "LIST_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } }
         ItemIdentifiedRepresentationUsageSelectRef::SetRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "SET_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } }
-        ItemIdentifiedRepresentationUsageSelectRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "FILL_AREA_STYLE_TILES", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLY_LOOP", "POLYLINE", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not a ITEM_IDENTIFIED_REPRESENTATION_USAGE_SELECT" }); } }
+        ItemIdentifiedRepresentationUsageSelectRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "FILL_AREA_STYLE_TILES", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLY_LOOP", "POLYLINE", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a ITEM_IDENTIFIED_REPRESENTATION_USAGE_SELECT" }); } }
     }
     Ok(())
 }
@@ -49168,7 +48622,7 @@ fn check_layered_item_ref(model: &StepModel, r: &LayeredItemRef) -> Result<(), A
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a LAYERED_ITEM",
@@ -49206,7 +48660,7 @@ fn check_length_measure_with_unit_ref(
                     "LENGTH_MEASURE_WITH_UNIT",
                     "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a LENGTH_MEASURE_WITH_UNIT",
@@ -49265,7 +48719,7 @@ fn check_length_or_plane_angle_measure_with_unit_select_ref(
                     "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
                     "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a LENGTH_OR_PLANE_ANGLE_MEASURE_WITH_UNIT_SELECT",
@@ -49322,7 +48776,7 @@ fn check_loop_ref(model: &StepModel, r: &LoopRef) -> Result<(), AuthorError> {
             if !c
                 .parts
                 .iter()
-                .any(|p| ["EDGE_LOOP", "LOOP", "POLY_LOOP", "VERTEX_LOOP"].contains(&part_name(p)))
+                .any(|p| ["EDGE_LOOP", "LOOP", "POLY_LOOP", "VERTEX_LOOP"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a LOOP",
@@ -49358,7 +48812,7 @@ fn check_manifold_solid_brep_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["BREP_WITH_VOIDS", "MANIFOLD_SOLID_BREP"].contains(&part_name(p)))
+                .any(|p| ["BREP_WITH_VOIDS", "MANIFOLD_SOLID_BREP"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a MANIFOLD_SOLID_BREP",
@@ -49390,7 +48844,7 @@ fn check_marker_select_ref(model: &StepModel, r: &MarkerSelectRef) -> Result<(),
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
             if !c.parts.iter().any(|p| {
-                ["PRE_DEFINED_MARKER", "PRE_DEFINED_POINT_MARKER_SYMBOL"].contains(&part_name(p))
+                ["PRE_DEFINED_MARKER", "PRE_DEFINED_POINT_MARKER_SYMBOL"].contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a MARKER_SELECT",
@@ -49489,7 +48943,7 @@ fn check_measure_with_unit_ref(
                     "RATIO_MEASURE_WITH_UNIT",
                     "UNCERTAINTY_MEASURE_WITH_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a MEASURE_WITH_UNIT",
@@ -49516,7 +48970,7 @@ fn check_mechanical_design_and_draughting_relationship_select_ref(
         MechanicalDesignAndDraughtingRelationshipSelectRef::ShapeRepresentation(i) => { if i.0 as usize >= model.shape_representation_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "SHAPE_REPRESENTATION" }); } }
         MechanicalDesignAndDraughtingRelationshipSelectRef::ShapeRepresentationWithParameters(i) => { if i.0 as usize >= model.shape_representation_with_parameters_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "SHAPE_REPRESENTATION_WITH_PARAMETERS" }); } }
         MechanicalDesignAndDraughtingRelationshipSelectRef::TessellatedShapeRepresentation(i) => { if i.0 as usize >= model.tessellated_shape_representation_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "TESSELLATED_SHAPE_REPRESENTATION" }); } }
-        MechanicalDesignAndDraughtingRelationshipSelectRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not a MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP_SELECT" }); } }
+        MechanicalDesignAndDraughtingRelationshipSelectRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP_SELECT" }); } }
     }
     Ok(())
 }
@@ -49687,7 +49141,7 @@ fn check_name_attribute_select_ref(
                     "SHAPE_DEFINITION_REPRESENTATION",
                     "VOLUME_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a NAME_ATTRIBUTE_SELECT",
@@ -49784,7 +49238,7 @@ fn check_named_unit_ref(model: &StepModel, r: &NamedUnitRef) -> Result<(), Autho
                     "SOLID_ANGLE_UNIT",
                     "TIME_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a NAMED_UNIT",
@@ -49831,7 +49285,7 @@ fn check_one_direction_repeat_factor_ref(
             };
             if !c.parts.iter().any(|p| {
                 ["ONE_DIRECTION_REPEAT_FACTOR", "TWO_DIRECTION_REPEAT_FACTOR"]
-                    .contains(&part_name(p))
+                    .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ONE_DIRECTION_REPEAT_FACTOR",
@@ -49887,7 +49341,7 @@ fn check_oriented_closed_shell_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ORIENTED_CLOSED_SHELL"].contains(&part_name(p)))
+                .any(|p| ["ORIENTED_CLOSED_SHELL"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ORIENTED_CLOSED_SHELL",
@@ -49913,7 +49367,7 @@ fn check_oriented_edge_ref(model: &StepModel, r: &OrientedEdgeRef) -> Result<(),
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ORIENTED_EDGE"].contains(&part_name(p)))
+                .any(|p| ["ORIENTED_EDGE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ORIENTED_EDGE",
@@ -50097,7 +49551,7 @@ fn check_pcurve_or_surface_ref(
                     "TOROIDAL_SURFACE",
                     "UNIFORM_SURFACE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PCURVE_OR_SURFACE",
@@ -50772,7 +50226,7 @@ fn check_person_and_organization_item_ref(
                     "SYMBOL_REPRESENTATION",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PERSON_AND_ORGANIZATION_ITEM",
@@ -50840,7 +50294,7 @@ fn check_planar_box_ref(model: &StepModel, r: &PlanarBoxRef) -> Result<(), Autho
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PLANAR_BOX"].contains(&part_name(p)))
+                .any(|p| ["PLANAR_BOX"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PLANAR_BOX",
@@ -50874,7 +50328,7 @@ fn check_plane_or_planar_box_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PLANAR_BOX", "PLANE"].contains(&part_name(p)))
+                .any(|p| ["PLANAR_BOX", "PLANE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PLANE_OR_PLANAR_BOX",
@@ -50923,7 +50377,7 @@ fn check_point_ref(model: &StepModel, r: &PointRef) -> Result<(), AuthorError> {
                     "CARTESIAN_POINT",
                     "POINT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a POINT",
@@ -50952,7 +50406,7 @@ fn check_positive_length_measure_with_unit_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["POSITIVE_LENGTH_MEASURE_WITH_UNIT"].contains(&part_name(p)))
+                .any(|p| ["POSITIVE_LENGTH_MEASURE_WITH_UNIT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a POSITIVE_LENGTH_MEASURE_WITH_UNIT",
@@ -50986,7 +50440,7 @@ fn check_positive_plane_angle_measure_with_unit_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT"].contains(&part_name(p)))
+                .any(|p| ["POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
@@ -51015,7 +50469,7 @@ fn check_presentation_area_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PRESENTATION_AREA"].contains(&part_name(p)))
+                .any(|p| ["PRESENTATION_AREA"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTATION_AREA",
@@ -51069,7 +50523,7 @@ fn check_presentation_representation_select_ref(
                     "PRESENTATION_SET",
                     "PRESENTATION_VIEW",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTATION_REPRESENTATION_SELECT",
@@ -51098,7 +50552,7 @@ fn check_presentation_set_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PRESENTATION_SET"].contains(&part_name(p)))
+                .any(|p| ["PRESENTATION_SET"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTATION_SET",
@@ -51139,7 +50593,7 @@ fn check_presentation_size_assignment_select_ref(
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
             if !c.parts.iter().any(|p| {
-                ["AREA_IN_SET", "PRESENTATION_AREA", "PRESENTATION_VIEW"].contains(&part_name(p))
+                ["AREA_IN_SET", "PRESENTATION_AREA", "PRESENTATION_VIEW"].contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTATION_SIZE_ASSIGNMENT_SELECT",
@@ -51177,7 +50631,7 @@ fn check_presentation_style_assignment_ref(
                     "PRESENTATION_STYLE_ASSIGNMENT",
                     "PRESENTATION_STYLE_BY_CONTEXT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTATION_STYLE_ASSIGNMENT",
@@ -51289,7 +50743,7 @@ fn check_presentation_style_select_ref(
                     "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
                     "TEXTURE_STYLE_TESSELLATION_SPECIFICATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTATION_STYLE_SELECT",
@@ -51322,7 +50776,7 @@ fn check_presented_item_ref(model: &StepModel, r: &PresentedItemRef) -> Result<(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["APPLIED_PRESENTED_ITEM", "PRESENTED_ITEM"].contains(&part_name(p)))
+                .any(|p| ["APPLIED_PRESENTED_ITEM", "PRESENTED_ITEM"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTED_ITEM",
@@ -51472,7 +50926,7 @@ fn check_presented_item_select_ref(
                     "PRODUCT_DEFINITION_USAGE",
                     "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRESENTED_ITEM_SELECT",
@@ -51493,7 +50947,7 @@ fn check_product_ref(model: &StepModel, r: &ProductRef) -> Result<(), AuthorErro
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
-            if !c.parts.iter().any(|p| ["PRODUCT"].contains(&part_name(p))) {
+            if !c.parts.iter().any(|p| ["PRODUCT"].contains(&p.keyword())) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT",
                 });
@@ -51526,7 +50980,7 @@ fn check_product_category_ref(
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
             if !c.parts.iter().any(|p| {
-                ["PRODUCT_CATEGORY", "PRODUCT_RELATED_PRODUCT_CATEGORY"].contains(&part_name(p))
+                ["PRODUCT_CATEGORY", "PRODUCT_RELATED_PRODUCT_CATEGORY"].contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_CATEGORY",
@@ -51552,7 +51006,7 @@ fn check_product_concept_ref(model: &StepModel, r: &ProductConceptRef) -> Result
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PRODUCT_CONCEPT"].contains(&part_name(p)))
+                .any(|p| ["PRODUCT_CONCEPT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_CONCEPT",
@@ -51600,7 +51054,7 @@ fn check_product_context_ref(model: &StepModel, r: &ProductContextRef) -> Result
             if !c
                 .parts
                 .iter()
-                .any(|p| ["MECHANICAL_CONTEXT", "PRODUCT_CONTEXT"].contains(&part_name(p)))
+                .any(|p| ["MECHANICAL_CONTEXT", "PRODUCT_CONTEXT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_CONTEXT",
@@ -51643,7 +51097,7 @@ fn check_product_definition_ref(
                     "PRODUCT_DEFINITION",
                     "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_DEFINITION",
@@ -51679,7 +51133,7 @@ fn check_product_definition_context_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["DESIGN_CONTEXT", "PRODUCT_DEFINITION_CONTEXT"].contains(&part_name(p)))
+                .any(|p| ["DESIGN_CONTEXT", "PRODUCT_DEFINITION_CONTEXT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_DEFINITION_CONTEXT",
@@ -51737,7 +51191,7 @@ fn check_product_definition_formation_ref(
                     "PRODUCT_DEFINITION_FORMATION",
                     "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_DEFINITION_FORMATION",
@@ -51796,7 +51250,7 @@ fn check_product_definition_or_reference_ref(
                     "PRODUCT_DEFINITION_OCCURRENCE",
                     "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_DEFINITION_OR_REFERENCE",
@@ -51858,7 +51312,7 @@ fn check_product_definition_relationship_ref(
                     "PRODUCT_DEFINITION_RELATIONSHIP",
                     "PRODUCT_DEFINITION_USAGE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_DEFINITION_RELATIONSHIP",
@@ -51887,7 +51341,7 @@ fn check_product_definition_shape_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PRODUCT_DEFINITION_SHAPE"].contains(&part_name(p)))
+                .any(|p| ["PRODUCT_DEFINITION_SHAPE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_DEFINITION_SHAPE",
@@ -51957,7 +51411,7 @@ fn check_product_or_formation_or_definition_ref(
                     "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
                     "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_OR_FORMATION_OR_DEFINITION",
@@ -51990,9 +51444,11 @@ fn check_property_definition_ref(
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
-            if !c.parts.iter().any(|p| {
-                ["PRODUCT_DEFINITION_SHAPE", "PROPERTY_DEFINITION"].contains(&part_name(p))
-            }) {
+            if !c
+                .parts
+                .iter()
+                .any(|p| ["PRODUCT_DEFINITION_SHAPE", "PROPERTY_DEFINITION"].contains(&p.keyword()))
+            {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PROPERTY_DEFINITION",
                 });
@@ -52027,7 +51483,7 @@ fn check_rendering_properties_select_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["SURFACE_STYLE_REFLECTANCE_AMBIENT"].contains(&part_name(p)))
+                .any(|p| ["SURFACE_STYLE_REFLECTANCE_AMBIENT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a RENDERING_PROPERTIES_SELECT",
@@ -52236,7 +51692,7 @@ fn check_representation_ref(model: &StepModel, r: &RepresentationRef) -> Result<
                     "SYMBOL_REPRESENTATION",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a REPRESENTATION",
@@ -52298,7 +51754,7 @@ fn check_representation_context_ref(
                     "PARAMETRIC_REPRESENTATION_CONTEXT",
                     "REPRESENTATION_CONTEXT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a REPRESENTATION_CONTEXT",
@@ -53505,7 +52961,7 @@ fn check_representation_item_ref(
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a REPRESENTATION_ITEM",
@@ -53541,7 +52997,7 @@ fn check_representation_map_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CAMERA_USAGE", "REPRESENTATION_MAP"].contains(&part_name(p)))
+                .any(|p| ["CAMERA_USAGE", "REPRESENTATION_MAP"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a REPRESENTATION_MAP",
@@ -53577,7 +53033,7 @@ fn check_representation_or_representation_reference_ref(
         RepresentationOrRepresentationReferenceRef::ShapeRepresentationWithParameters(i) => { if i.0 as usize >= model.shape_representation_with_parameters_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "SHAPE_REPRESENTATION_WITH_PARAMETERS" }); } }
         RepresentationOrRepresentationReferenceRef::SymbolRepresentation(i) => { if i.0 as usize >= model.symbol_representation_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "SYMBOL_REPRESENTATION" }); } }
         RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(i) => { if i.0 as usize >= model.tessellated_shape_representation_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "TESSELLATED_SHAPE_REPRESENTATION" }); } }
-        RepresentationOrRepresentationReferenceRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CHARACTERIZED_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "DEFINITIONAL_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW", "REPRESENTATION", "REPRESENTATION_REFERENCE", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SYMBOL_REPRESENTATION", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not a REPRESENTATION_OR_REPRESENTATION_REFERENCE" }); } }
+        RepresentationOrRepresentationReferenceRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CHARACTERIZED_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "DEFINITIONAL_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW", "REPRESENTATION", "REPRESENTATION_REFERENCE", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SYMBOL_REPRESENTATION", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a REPRESENTATION_OR_REPRESENTATION_REFERENCE" }); } }
     }
     Ok(())
 }
@@ -53851,7 +53307,7 @@ fn check_represented_definition_ref(
                     "TOLERANCE_ZONE",
                     "TOLERANCE_ZONE_WITH_DATUM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a REPRESENTED_DEFINITION",
@@ -54023,7 +53479,7 @@ fn check_role_select_ref(model: &StepModel, r: &RoleSelectRef) -> Result<(), Aut
                     "START_REQUEST",
                     "START_WORK",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ROLE_SELECT",
@@ -54517,7 +53973,7 @@ fn check_security_classification_item_ref(
                     "SYMBOL_REPRESENTATION",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SECURITY_CLASSIFICATION_ITEM",
@@ -54709,7 +54165,7 @@ fn check_shape_aspect_ref(model: &StepModel, r: &ShapeAspectRef) -> Result<(), A
                     "TOLERANCE_ZONE",
                     "TOLERANCE_ZONE_WITH_DATUM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHAPE_ASPECT",
@@ -54738,7 +54194,7 @@ fn check_shape_dimension_representation_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["SHAPE_DIMENSION_REPRESENTATION"].contains(&part_name(p)))
+                .any(|p| ["SHAPE_DIMENSION_REPRESENTATION"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHAPE_DIMENSION_REPRESENTATION",
@@ -54844,7 +54300,7 @@ fn check_shape_model_ref(model: &StepModel, r: &ShapeModelRef) -> Result<(), Aut
                     "SHAPE_REPRESENTATION_WITH_PARAMETERS",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHAPE_MODEL",
@@ -54945,7 +54401,7 @@ fn check_shape_representation_ref(
                     "SHAPE_REPRESENTATION_WITH_PARAMETERS",
                     "TESSELLATED_SHAPE_REPRESENTATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHAPE_REPRESENTATION",
@@ -54974,7 +54430,7 @@ fn check_shape_representation_relationship_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["SHAPE_REPRESENTATION_RELATIONSHIP"].contains(&part_name(p)))
+                .any(|p| ["SHAPE_REPRESENTATION_RELATIONSHIP"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHAPE_REPRESENTATION_RELATIONSHIP",
@@ -55033,7 +54489,7 @@ fn check_shell_ref(model: &StepModel, r: &ShellRef) -> Result<(), AuthorError> {
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHELL",
@@ -55138,7 +54594,7 @@ fn check_size_select_ref(model: &StepModel, r: &SizeSelectRef) -> Result<(), Aut
                     "RATIO_MEASURE_WITH_UNIT",
                     "UNCERTAINTY_MEASURE_WITH_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SIZE_SELECT",
@@ -55181,7 +54637,7 @@ fn check_start_request_item_ref(
                     "PRODUCT_DEFINITION_FORMATION",
                     "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a START_REQUEST_ITEM",
@@ -55207,7 +54663,7 @@ fn check_state_observed_ref(model: &StepModel, r: &StateObservedRef) -> Result<(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["STATE_OBSERVED"].contains(&part_name(p)))
+                .any(|p| ["STATE_OBSERVED"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a STATE_OBSERVED",
@@ -55233,7 +54689,7 @@ fn check_state_type_ref(model: &StepModel, r: &StateTypeRef) -> Result<(), Autho
             if !c
                 .parts
                 .iter()
-                .any(|p| ["STATE_TYPE"].contains(&part_name(p)))
+                .any(|p| ["STATE_TYPE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a STATE_TYPE",
@@ -56737,7 +56193,7 @@ fn check_style_context_select_ref(
                     "VERTEX_SHELL",
                     "WIRE_SHELL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a STYLE_CONTEXT_SELECT",
@@ -56894,7 +56350,7 @@ fn check_styled_item_ref(model: &StepModel, r: &StyledItemRef) -> Result<(), Aut
                     "TERMINATOR_SYMBOL",
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a STYLED_ITEM",
@@ -57079,7 +56535,7 @@ fn check_styled_item_target_or_representation_item_ref(
         StyledItemTargetOrRepresentationItemRef::VertexShell(i) => { if i.0 as usize >= model.vertex_shell_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "VERTEX_SHELL" }); } }
         StyledItemTargetOrRepresentationItemRef::WireShell(i) => { if i.0 as usize >= model.wire_shell_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "WIRE_SHELL" }); } }
         StyledItemTargetOrRepresentationItemRef::SetRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "SET_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } }
-        StyledItemTargetOrRepresentationItemRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CHARACTERIZED_REPRESENTATION", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEFINITIONAL_REPRESENTATION", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "DRAUGHTING_MODEL", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "FILL_AREA_STYLE_TILES", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLY_LOOP", "POLYLINE", "PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION", "REPRESENTATION_ITEM", "REPRESENTATION_REFERENCE", "SEAM_CURVE", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_REPRESENTATION", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHAPE_REPRESENTATION", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not a STYLED_ITEM_TARGET_OR_REPRESENTATION_ITEM" }); } }
+        StyledItemTargetOrRepresentationItemRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CHARACTERIZED_REPRESENTATION", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEFINITIONAL_REPRESENTATION", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "DRAUGHTING_MODEL", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "FILL_AREA_STYLE_TILES", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLY_LOOP", "POLYLINE", "PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION", "REPRESENTATION_ITEM", "REPRESENTATION_REFERENCE", "SEAM_CURVE", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_REPRESENTATION", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHAPE_REPRESENTATION", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a STYLED_ITEM_TARGET_OR_REPRESENTATION_ITEM" }); } }
     }
     Ok(())
 }
@@ -57111,7 +56567,7 @@ fn check_supported_item_ref(model: &StepModel, r: &SupportedItemRef) -> Result<(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["ACTION", "ACTION_METHOD"].contains(&part_name(p)))
+                .any(|p| ["ACTION", "ACTION_METHOD"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SUPPORTED_ITEM",
@@ -57278,7 +56734,7 @@ fn check_surface_ref(model: &StepModel, r: &SurfaceRef) -> Result<(), AuthorErro
                     "TOROIDAL_SURFACE",
                     "UNIFORM_SURFACE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SURFACE",
@@ -57327,7 +56783,7 @@ fn check_surface_side_style_select_ref(
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
             if !c.parts.iter().any(|p| {
-                ["PRE_DEFINED_SURFACE_SIDE_STYLE", "SURFACE_SIDE_STYLE"].contains(&part_name(p))
+                ["PRE_DEFINED_SURFACE_SIDE_STYLE", "SURFACE_SIDE_STYLE"].contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SURFACE_SIDE_STYLE_SELECT",
@@ -57418,7 +56874,7 @@ fn check_surface_style_element_select_ref(
                     "SURFACE_STYLE_SEGMENTATION_CURVE",
                     "SURFACE_STYLE_SILHOUETTE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SURFACE_STYLE_ELEMENT_SELECT",
@@ -57459,7 +56915,7 @@ fn check_symbol_target_ref(model: &StepModel, r: &SymbolTargetRef) -> Result<(),
             if !c
                 .parts
                 .iter()
-                .any(|p| ["SYMBOL_TARGET"].contains(&part_name(p)))
+                .any(|p| ["SYMBOL_TARGET"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SYMBOL_TARGET",
@@ -57488,7 +56944,7 @@ fn check_tessellated_geometric_set_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["TESSELLATED_GEOMETRIC_SET"].contains(&part_name(p)))
+                .any(|p| ["TESSELLATED_GEOMETRIC_SET"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TESSELLATED_GEOMETRIC_SET",
@@ -57606,7 +57062,7 @@ fn check_tessellated_item_ref(
                     "TESSELLATED_STRUCTURED_ITEM",
                     "TESSELLATED_SURFACE_SET",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TESSELLATED_ITEM",
@@ -57652,7 +57108,7 @@ fn check_tessellated_structured_item_ref(
                     "TESSELLATED_FACE",
                     "TESSELLATED_STRUCTURED_ITEM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TESSELLATED_STRUCTURED_ITEM",
@@ -57714,7 +57170,7 @@ fn check_text_or_character_ref(
                     "DEFINED_CHARACTER_GLYPH",
                     "TEXT_LITERAL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TEXT_OR_CHARACTER",
@@ -57770,7 +57226,7 @@ fn check_tolerance_select_ref(
                     "APPROXIMATION_TOLERANCE_DEVIATION",
                     "APPROXIMATION_TOLERANCE_PARAMETER",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TOLERANCE_SELECT",
@@ -57837,7 +57293,7 @@ fn check_tolerance_zone_ref(model: &StepModel, r: &ToleranceZoneRef) -> Result<(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM"].contains(&part_name(p)))
+                .any(|p| ["TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TOLERANCE_ZONE",
@@ -58171,7 +57627,7 @@ fn check_tolerance_zone_target_ref(
                     "TOTAL_RUNOUT_TOLERANCE",
                     "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TOLERANCE_ZONE_TARGET",
@@ -58225,7 +57681,7 @@ fn check_transformation_ref(model: &StepModel, r: &TransformationRef) -> Result<
                     "FUNCTIONALLY_DEFINED_TRANSFORMATION",
                     "ITEM_DEFINED_TRANSFORMATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TRANSFORMATION",
@@ -58271,7 +57727,7 @@ fn check_trimming_select_ref(model: &StepModel, r: &TrimmingSelectRef) -> Result
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
             if !c.parts.iter().any(|p| {
-                ["APLL_POINT", "APLL_POINT_WITH_SURFACE", "CARTESIAN_POINT"].contains(&part_name(p))
+                ["APLL_POINT", "APLL_POINT_WITH_SURFACE", "CARTESIAN_POINT"].contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TRIMMING_SELECT",
@@ -58300,7 +57756,7 @@ fn check_two_direction_repeat_factor_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["TWO_DIRECTION_REPEAT_FACTOR"].contains(&part_name(p)))
+                .any(|p| ["TWO_DIRECTION_REPEAT_FACTOR"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TWO_DIRECTION_REPEAT_FACTOR",
@@ -58329,7 +57785,7 @@ fn check_uncertainty_measure_with_unit_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["UNCERTAINTY_MEASURE_WITH_UNIT"].contains(&part_name(p)))
+                .any(|p| ["UNCERTAINTY_MEASURE_WITH_UNIT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a UNCERTAINTY_MEASURE_WITH_UNIT",
@@ -58450,7 +57906,7 @@ fn check_unit_ref(model: &StepModel, r: &UnitRef) -> Result<(), AuthorError> {
                     "TIME_UNIT",
                     "VOLUME_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a UNIT",
@@ -58504,7 +57960,7 @@ fn check_vector_ref(model: &StepModel, r: &VectorRef) -> Result<(), AuthorError>
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
-            if !c.parts.iter().any(|p| ["VECTOR"].contains(&part_name(p))) {
+            if !c.parts.iter().any(|p| ["VECTOR"].contains(&p.keyword())) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a VECTOR",
                 });
@@ -58549,7 +58005,7 @@ fn check_vertex_ref(model: &StepModel, r: &VertexRef) -> Result<(), AuthorError>
             if !c
                 .parts
                 .iter()
-                .any(|p| ["VERTEX", "VERTEX_POINT"].contains(&part_name(p)))
+                .any(|p| ["VERTEX", "VERTEX_POINT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a VERTEX",
@@ -58575,7 +58031,7 @@ fn check_vertex_loop_ref(model: &StepModel, r: &VertexLoopRef) -> Result<(), Aut
             if !c
                 .parts
                 .iter()
-                .any(|p| ["VERTEX_LOOP"].contains(&part_name(p)))
+                .any(|p| ["VERTEX_LOOP"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a VERTEX_LOOP",
@@ -58601,7 +58057,7 @@ fn check_view_volume_ref(model: &StepModel, r: &ViewVolumeRef) -> Result<(), Aut
             if !c
                 .parts
                 .iter()
-                .any(|p| ["VIEW_VOLUME"].contains(&part_name(p)))
+                .any(|p| ["VIEW_VOLUME"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a VIEW_VOLUME",
@@ -58641,7 +58097,7 @@ fn check_work_item_ref(model: &StepModel, r: &WorkItemRef) -> Result<(), AuthorE
                     "PRODUCT_DEFINITION_FORMATION",
                     "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a WORK_ITEM",
@@ -58727,7 +58183,7 @@ fn check_ap242_advanced_brep_shape_representation_items_select_ref(
                     "MANIFOLD_SOLID_BREP",
                     "MAPPED_ITEM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ADVANCED_BREP_SHAPE_REPRESENTATION_ITEMS_SELECT",
@@ -58875,7 +58331,7 @@ fn check_ap242_advanced_face_geometry_select_ref(
                     "TOROIDAL_SURFACE",
                     "UNIFORM_SURFACE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a ADVANCED_FACE_GEOMETRY_SELECT",
@@ -58904,7 +58360,7 @@ fn check_ap242_annotation_occurrence_associativity_related_annotation_occurrence
             if !c
                 .parts
                 .iter()
-                .any(|p| ["LEADER_CURVE"].contains(&part_name(p)))
+                .any(|p| ["LEADER_CURVE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in ANNOTATION_OCCURRENCE_ASSOCIATIVITY.RELATED_ANNOTATION_OCCURRENCE",
@@ -58997,7 +58453,7 @@ fn check_ap242_approved_item_ref(
                     "START_REQUEST",
                     "START_WORK",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a APPROVED_ITEM",
@@ -59113,7 +58569,7 @@ fn check_ap242_bounded_curve_ref(
                     "TRIMMED_CURVE",
                     "UNIFORM_CURVE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a BOUNDED_CURVE",
@@ -59221,7 +58677,7 @@ fn check_ap242_bounded_surface_curve_curve3d_ref(
                     "TRIMMED_CURVE",
                     "UNIFORM_CURVE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in BOUNDED_SURFACE_CURVE.CURVE_3D",
@@ -59253,7 +58709,7 @@ fn check_ap242_camera_usage_mapped_representation_ref(
         Ap242CameraUsageMappedRepresentationRef::ShapeRepresentationWithParameters(i) => { if i.0 as usize >= model.shape_representation_with_parameters_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "SHAPE_REPRESENTATION_WITH_PARAMETERS" }); } }
         Ap242CameraUsageMappedRepresentationRef::SymbolRepresentation(i) => { if i.0 as usize >= model.symbol_representation_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "SYMBOL_REPRESENTATION" }); } }
         Ap242CameraUsageMappedRepresentationRef::TessellatedShapeRepresentation(i) => { if i.0 as usize >= model.tessellated_shape_representation_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "TESSELLATED_SHAPE_REPRESENTATION" }); } }
-        Ap242CameraUsageMappedRepresentationRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CHARACTERIZED_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "DEFINITIONAL_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SYMBOL_REPRESENTATION", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not allowed in CAMERA_USAGE.MAPPED_REPRESENTATION" }); } }
+        Ap242CameraUsageMappedRepresentationRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "CHARACTERIZED_REPRESENTATION", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "DEFINITIONAL_REPRESENTATION", "DRAUGHTING_MODEL", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "REPRESENTATION", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SYMBOL_REPRESENTATION", "TESSELLATED_SHAPE_REPRESENTATION"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not allowed in CAMERA_USAGE.MAPPED_REPRESENTATION" }); } }
     }
     Ok(())
 }
@@ -59747,7 +59203,7 @@ fn check_ap242_constructive_geometry_representation_items_ref(
                     "UNIFORM_SURFACE",
                     "VERTEX_POINT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in CONSTRUCTIVE_GEOMETRY_REPRESENTATION.ITEMS",
@@ -59776,7 +59232,7 @@ fn check_ap242_constructive_geometry_representation_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CONSTRUCTIVE_GEOMETRY_REPRESENTATION"].contains(&part_name(p)))
+                .any(|p| ["CONSTRUCTIVE_GEOMETRY_REPRESENTATION"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a CONSTRUCTIVE_GEOMETRY_REPRESENTATION",
@@ -59824,7 +59280,7 @@ fn check_ap242_datum_or_common_datum_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["COMMON_DATUM", "DATUM"].contains(&part_name(p)))
+                .any(|p| ["COMMON_DATUM", "DATUM"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DATUM_OR_COMMON_DATUM",
@@ -59860,7 +59316,7 @@ fn check_ap242_derived_shape_aspect_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CENTRE_OF_SYMMETRY", "DERIVED_SHAPE_ASPECT"].contains(&part_name(p)))
+                .any(|p| ["CENTRE_OF_SYMMETRY", "DERIVED_SHAPE_ASPECT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DERIVED_SHAPE_ASPECT",
@@ -60124,7 +59580,7 @@ fn check_ap242_draughting_model_item_select_ref(
                     "TERMINATOR_SYMBOL",
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a DRAUGHTING_MODEL_ITEM_SELECT",
@@ -60310,7 +59766,7 @@ fn check_ap242_face_or_surface_ref(
                     "TOROIDAL_SURFACE",
                     "UNIFORM_SURFACE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a FACE_OR_SURFACE",
@@ -60530,7 +59986,7 @@ fn check_ap242_geometric_curve_set_elements_ref(
                     "TRIMMED_CURVE",
                     "UNIFORM_CURVE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in GEOMETRIC_CURVE_SET.ELEMENTS",
@@ -60616,7 +60072,7 @@ fn check_ap242_geometrically_bounded_surface_shape_representation_items_ref(
                     "GEOMETRIC_SET",
                     "MAPPED_ITEM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION.ITEMS",
@@ -60698,7 +60154,7 @@ fn check_ap242_geometrically_bounded_wireframe_shape_representation_items_ref(
                     "GEOMETRIC_CURVE_SET",
                     "MAPPED_ITEM",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION.ITEMS",
@@ -60727,7 +60183,7 @@ fn check_ap242_global_unit_assigned_context_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["GLOBAL_UNIT_ASSIGNED_CONTEXT"].contains(&part_name(p)))
+                .any(|p| ["GLOBAL_UNIT_ASSIGNED_CONTEXT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a GLOBAL_UNIT_ASSIGNED_CONTEXT",
@@ -60756,7 +60212,7 @@ fn check_ap242_leader_curve_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["LEADER_CURVE"].contains(&part_name(p)))
+                .any(|p| ["LEADER_CURVE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a LEADER_CURVE",
@@ -60785,7 +60241,7 @@ fn check_ap242_length_unit_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["LENGTH_UNIT"].contains(&part_name(p)))
+                .any(|p| ["LENGTH_UNIT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a LENGTH_UNIT",
@@ -60863,7 +60319,7 @@ fn check_ap242_manifold_surface_shape_representation_select_ref(
                     "MAPPED_ITEM",
                     "SHELL_BASED_SURFACE_MODEL",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a MANIFOLD_SURFACE_SHAPE_REPRESENTATION_SELECT",
@@ -60886,11 +60342,7 @@ fn check_ap242_mass_unit_ref(model: &StepModel, r: &Ap242MassUnitRef) -> Result<
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
                 return Err(AuthorError::DanglingRef { entity: "COMPLEX" });
             };
-            if !c
-                .parts
-                .iter()
-                .any(|p| ["MASS_UNIT"].contains(&part_name(p)))
-            {
+            if !c.parts.iter().any(|p| ["MASS_UNIT"].contains(&p.keyword())) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a MASS_UNIT",
                 });
@@ -60980,7 +60432,7 @@ fn check_ap242_measure_qualification_qualified_measure_ref(
                     "RATIO_MEASURE_WITH_UNIT",
                     "UNCERTAINTY_MEASURE_WITH_UNIT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in MEASURE_QUALIFICATION.QUALIFIED_MEASURE",
@@ -61021,7 +60473,7 @@ fn check_ap242_mechanical_design_geometric_presentation_representation_items_ref
         Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::StyledItem(i) => { if i.0 as usize >= model.styled_item_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "STYLED_ITEM" }); } }
         Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::TerminatorSymbol(i) => { if i.0 as usize >= model.terminator_symbol_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "TERMINATOR_SYMBOL" }); } }
         Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::TessellatedAnnotationOccurrence(i) => { if i.0 as usize >= model.tessellated_annotation_occurrence_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "TESSELLATED_ANNOTATION_OCCURRENCE" }); } }
-        Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not a MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION_ITEMS" }); } }
+        Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION_ITEMS" }); } }
     }
     Ok(())
 }
@@ -61056,7 +60508,7 @@ fn check_ap242_mechanical_design_shaded_presentation_representation_items_ref(
         Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::StyledItem(i) => { if i.0 as usize >= model.styled_item_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "STYLED_ITEM" }); } }
         Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::TerminatorSymbol(i) => { if i.0 as usize >= model.terminator_symbol_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "TERMINATOR_SYMBOL" }); } }
         Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::TessellatedAnnotationOccurrence(i) => { if i.0 as usize >= model.tessellated_annotation_occurrence_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "TESSELLATED_ANNOTATION_OCCURRENCE" }); } }
-        Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not a MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION_ITEMS" }); } }
+        Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "DRAUGHTING_ANNOTATION_OCCURRENCE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "LEADER_CURVE", "LEADER_TERMINATOR", "MAPPED_ITEM", "OVER_RIDING_STYLED_ITEM", "STYLED_ITEM", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION_ITEMS" }); } }
     }
     Ok(())
 }
@@ -61079,7 +60531,7 @@ fn check_ap242_oriented_closed_shell_closed_shell_element_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["CLOSED_SHELL"].contains(&part_name(p)))
+                .any(|p| ["CLOSED_SHELL"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in ORIENTED_CLOSED_SHELL.CLOSED_SHELL_ELEMENT",
@@ -61113,7 +60565,7 @@ fn check_ap242_oriented_edge_edge_element_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["EDGE", "EDGE_CURVE"].contains(&part_name(p)))
+                .any(|p| ["EDGE", "EDGE_CURVE"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in ORIENTED_EDGE.EDGE_ELEMENT",
@@ -61142,7 +60594,7 @@ fn check_ap242_parametric_representation_context_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PARAMETRIC_REPRESENTATION_CONTEXT"].contains(&part_name(p)))
+                .any(|p| ["PARAMETRIC_REPRESENTATION_CONTEXT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PARAMETRIC_REPRESENTATION_CONTEXT",
@@ -61171,7 +60623,7 @@ fn check_ap242_plane_angle_unit_ref(
             if !c
                 .parts
                 .iter()
-                .any(|p| ["PLANE_ANGLE_UNIT"].contains(&part_name(p)))
+                .any(|p| ["PLANE_ANGLE_UNIT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PLANE_ANGLE_UNIT",
@@ -61224,7 +60676,7 @@ fn check_ap242_product_definition_occurrence_definition_ref(
                     "PRODUCT_DEFINITION",
                     "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in PRODUCT_DEFINITION_OCCURRENCE.DEFINITION",
@@ -61461,7 +60913,7 @@ fn check_ap242_product_definition_shape_definition_ref(
                     "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
                     "ROUND_HOLE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in PRODUCT_DEFINITION_SHAPE.DEFINITION",
@@ -61515,7 +60967,7 @@ fn check_ap242_product_definition_usage_ref(
                     "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
                     "PRODUCT_DEFINITION_USAGE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a PRODUCT_DEFINITION_USAGE",
@@ -61541,7 +60993,7 @@ fn check_ap242_ratio_unit_ref(model: &StepModel, r: &Ap242RatioUnitRef) -> Resul
             if !c
                 .parts
                 .iter()
-                .any(|p| ["RATIO_UNIT"].contains(&part_name(p)))
+                .any(|p| ["RATIO_UNIT"].contains(&p.keyword()))
             {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a RATIO_UNIT",
@@ -61619,7 +61071,7 @@ fn check_ap242_shape_dimension_representation_item_ref(
                     "MEASURE_REPRESENTATION_ITEM",
                     "PLACEMENT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHAPE_DIMENSION_REPRESENTATION_ITEM",
@@ -61697,7 +61149,7 @@ fn check_ap242_shape_representation_with_parameters_items_ref(
                     "MEASURE_REPRESENTATION_ITEM",
                     "PLACEMENT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a SHAPE_REPRESENTATION_WITH_PARAMETERS_ITEMS",
@@ -62575,7 +62027,7 @@ fn check_ap242_styled_item_item_ref(
                     "VECTOR",
                     "VERTEX_POINT",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in STYLED_ITEM.ITEM",
@@ -62701,7 +62153,7 @@ fn check_ap242_styled_item_item_set_representation_item_ref(
         Ap242StyledItemItemSetRepresentationItemRef::UniformSurface(i) => { if i.0 as usize >= model.uniform_surface_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "UNIFORM_SURFACE" }); } }
         Ap242StyledItemItemSetRepresentationItemRef::Vector(i) => { if i.0 as usize >= model.vector_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "VECTOR" }); } }
         Ap242StyledItemItemSetRepresentationItemRef::VertexPoint(i) => { if i.0 as usize >= model.vertex_point_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "VERTEX_POINT" }); } }
-        Ap242StyledItemItemSetRepresentationItemRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&part_name(p))) { return Err(AuthorError::InvalidComplex { reason: "not allowed in SET_REPRESENTATION_ITEM" }); } }
+        Ap242StyledItemItemSetRepresentationItemRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "CONIC", "CONICAL_SURFACE", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DIRECTION", "DRAUGHTING_CALLOUT", "EDGE_CURVE", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILES", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTERSECTION_CURVE", "LEADER_DIRECTED_CALLOUT", "LINE", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "PARABOLA", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLYLINE", "POLY_LOOP", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REPOSITIONED_TESSELLATED_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VECTOR", "VERTEX_POINT"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not allowed in SET_REPRESENTATION_ITEM" }); } }
     }
     Ok(())
 }
@@ -62871,7 +62323,7 @@ fn check_ap242_surface_curve_curve3d_ref(
                     "TRIMMED_CURVE",
                     "UNIFORM_CURVE",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not allowed in SURFACE_CURVE.CURVE_3D",
@@ -62923,7 +62375,7 @@ fn check_ap242_transformation_ref(
                     "FUNCTIONALLY_DEFINED_TRANSFORMATION",
                     "ITEM_DEFINED_TRANSFORMATION",
                 ]
-                .contains(&part_name(p))
+                .contains(&p.keyword())
             }) {
                 return Err(AuthorError::InvalidComplex {
                     reason: "not a TRANSFORMATION",

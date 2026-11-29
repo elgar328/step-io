@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `StepModel::keys()` lists every entity of a model, and
+  `StepModel::references()` the entities one references, in attribute order:
+  with `RefGraph::referrers()` they walk a model both ways without naming its
+  entity types, to count entities by kind or find what nothing references.
+  `PartialEntity::keyword()` names a part of a complex instance.
 - `Report::kept_nonstandard` lists what `read()` kept although it breaks the
   schema: a list with more or fewer elements than its bounds allow, at any
   nesting level and in a named aggregate a SELECT holds (such as

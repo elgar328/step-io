@@ -225,7 +225,10 @@ pub mod model {
     //! This is the low-level layer under [`scene`](crate::scene) and
     //! [`StepBuilder`](crate::StepBuilder), for the entities their handles do not
     //! cover. [`StepModel::all`] lists the entities of one type with their ids,
-    //! and [`StepModel::get`] or `model[id]` reads the entity an id names. A
+    //! and [`StepModel::get`] or `model[id]` reads the entity an id names.
+    //! [`StepModel::keys`] lists every entity whatever its type,
+    //! [`StepModel::references`] the entities one references, and
+    //! [`PartialEntity::keyword`] names the parts of a complex instance. A
     //! reference field is an `…Ref` enum naming the entity types it may point
     //! at: [`resolve`](CurveRef::resolve) follows one to the entity it names,
     //! and [`entity_key`](CurveRef::entity_key) gives its key for
