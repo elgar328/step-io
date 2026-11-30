@@ -26,9 +26,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AuthorError::DerivedAttribute`: an attribute a subtype may derive is given
   a value although a part beside it derives it, or is left unset although
   nothing derives it and it is not OPTIONAL (see Fixed).
+- `StepBuilder` writes centimetre and inch files: `LengthUnit::Centimetre`
+  (`SI_UNIT(.CENTI.,.METRE.)`) and `LengthUnit::Inch`
+  (`CONVERSION_BASED_UNIT('INCH', …)` of 25.4 mm). The uncertainty is in the
+  chosen unit, as for millimetre and metre.
 
 ### Changed
 
+- `LengthUnit` is `#[non_exhaustive]`: a `match` on it needs a wildcard arm.
 - `read()` puts a complex entity's parts in name order, as Part 21
   requires, and removes an element repeated in a SET. An OPTIONAL list given
   no elements where its bounds need some reads as unset (`$`). Each used to

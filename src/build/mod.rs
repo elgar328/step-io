@@ -169,6 +169,21 @@ fn built<T>(r: Result<T, AuthorError>) -> T {
     r.unwrap_or_else(|e| panic!("step-io builder bug: {e}"))
 }
 
+/// An SI length unit: metre with `prefix`.
+fn si_length(
+    a: &mut Ap242Author,
+    prefix: Option<m::SiPrefix>,
+) -> Result<m::ComplexEntityId, AuthorError> {
+    a.add_complex(vec![
+        m::PartialEntity::LengthUnit,
+        m::PartialEntity::NamedUnit { dimensions: None },
+        m::PartialEntity::SiUnit {
+            prefix,
+            name: m::SiUnitName::Metre,
+        },
+    ])
+}
+
 /// The current time as an ISO 8601 UTC stamp.
 fn now_iso_utc() -> String {
     let secs = std::time::SystemTime::now()
@@ -180,10 +195,18 @@ fn now_iso_utc() -> String {
 /// The file's length unit, chosen at [`StepBuilder::new_with`] time (the
 /// units are file-global: every geometric context refers to the same ones).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum LengthUnit {
+    /// `SI_UNIT(.MILLI.,.METRE.)`.
     #[default]
     Millimetre,
+    /// `SI_UNIT(.CENTI.,.METRE.)`.
+    Centimetre,
+    /// `SI_UNIT($,.METRE.)`.
     Metre,
+    /// `CONVERSION_BASED_UNIT('INCH', …)`: 25.4 millimetres, with that
+    /// millimetre unit written beside it.
+    Inch,
 }
 
 /// Unit setup for [`StepBuilder::new_with`]; the default is what plain
@@ -680,7 +703,7 @@ impl StepBuilder {
 
     /// Set up the shared skeleton: application context + protocol definition
     /// (the AP242 identity values), product contexts, and the geometric
-    /// context complex carrying the chosen SI length unit, radian,
+    /// context complex carrying the chosen length unit, radian,
     /// steradian, and the given length uncertainty. A part placed in an
     /// assembly gets a context of its own over the same units at
     /// [`finish`](Self::finish).
@@ -708,18 +731,36 @@ impl StepBuilder {
             "design",
         )?;
 
-        let length_prefix = match units.length {
-            LengthUnit::Millimetre => Some(m::SiPrefix::Milli),
-            LengthUnit::Metre => None,
+        let length = match units.length {
+            LengthUnit::Millimetre => si_length(&mut a, Some(m::SiPrefix::Milli))?,
+            LengthUnit::Centimetre => si_length(&mut a, Some(m::SiPrefix::Centi))?,
+            LengthUnit::Metre => si_length(&mut a, None)?,
+            LengthUnit::Inch => {
+                let mm = si_length(&mut a, Some(m::SiPrefix::Milli))?;
+                let length_measure = a.text("LENGTH_MEASURE");
+                let factor = a.add_length_measure_with_unit(
+                    m::MeasureValue {
+                        type_name: Some(length_measure),
+                        value: m::MeasureScalar::Real(25.4),
+                    },
+                    m::Ap242LengthUnitRef::Complex(mm),
+                )?;
+                let dimensions = a.add_dimensional_exponents(1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)?;
+                let name = a.text("INCH");
+                a.add_complex(vec![
+                    m::PartialEntity::ConversionBasedUnit {
+                        name,
+                        conversion_factor: m::MeasureWithUnitRef::LengthMeasureWithUnit(factor),
+                    },
+                    m::PartialEntity::LengthUnit,
+                    m::PartialEntity::NamedUnit {
+                        dimensions: Some(m::DimensionalExponentsRef::DimensionalExponents(
+                            dimensions,
+                        )),
+                    },
+                ])?
+            }
         };
-        let mm = a.add_complex(vec![
-            m::PartialEntity::LengthUnit,
-            m::PartialEntity::NamedUnit { dimensions: None },
-            m::PartialEntity::SiUnit {
-                prefix: length_prefix,
-                name: m::SiUnitName::Metre,
-            },
-        ])?;
         let rad = a.add_complex(vec![
             m::PartialEntity::NamedUnit { dimensions: None },
             m::PartialEntity::PlaneAngleUnit,
@@ -742,11 +783,11 @@ impl StepBuilder {
                 type_name: Some(length_measure),
                 value: m::MeasureScalar::Real(units.uncertainty),
             },
-            m::UnitRef::Complex(mm),
+            m::UnitRef::Complex(length),
             "distance_accuracy_value",
             Some("confusion accuracy"),
         )?;
-        let units = [mm, rad, sr];
+        let units = [length, rad, sr];
         let ctx = geometric_context(&mut a, uncertainty, units)?;
 
         Ok(Self {

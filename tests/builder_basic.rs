@@ -1,5 +1,5 @@
 //! The ergonomic builder: `StepBuilder` assembles the standard AP242 file
-//! skeleton (contexts, SI units, product chains, shape anchors) and its
+//! skeleton (contexts, units, product chains, shape anchors) and its
 //! output navigates cleanly through the read-side `Scene`.
 
 mod common;
@@ -89,4 +89,42 @@ fn metre_units_and_custom_uncertainty_round_trip() {
         length.to_si
     );
     assert_eq!(units.precision, Some(1e-5));
+}
+
+/// A centimetre or inch file: its units read as written, with nothing
+/// rewritten, and its uncertainty in that unit.
+fn unit_reads_back(length: step_io::build::LengthUnit, name: &str, to_si: f64) {
+    use step_io::build::UnitsInput;
+
+    let mut b = StepBuilder::new_with(&UnitsInput {
+        length,
+        uncertainty: 1e-4,
+    })
+    .expect("builder");
+    b.part("gauge");
+    let text = common::text(&b.finish());
+
+    let (model, report) = read(text.as_bytes()).expect("re-read");
+    assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
+    assert!(report.normalized.is_empty(), "{:?}", report.normalized);
+    assert!(
+        report.kept_nonstandard.is_empty(),
+        "{:?}",
+        report.kept_nonstandard
+    );
+    let units = model.scene().units();
+    let unit = units.length.expect("length unit");
+    assert_eq!(unit.name, name);
+    assert!((unit.to_si - to_si).abs() < 1e-12 * to_si, "{}", unit.to_si);
+    assert_eq!(units.precision, Some(1e-4));
+}
+
+#[test]
+fn centimetre_units_read_back() {
+    unit_reads_back(step_io::build::LengthUnit::Centimetre, "CENTIMETRE", 0.01);
+}
+
+#[test]
+fn inch_units_read_back() {
+    unit_reads_back(step_io::build::LengthUnit::Inch, "INCH", 0.0254);
 }
