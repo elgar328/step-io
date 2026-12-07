@@ -21514,11 +21514,13 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_vector_ref(model, dir)?;
         }
         PartialEntity::LiteralNumber { the_value, .. } => {
-            if !the_value.is_finite() {
-                return Err(AuthorError::NonFiniteReal {
-                    entity: "LITERAL_NUMBER",
-                    attribute: "the_value",
-                });
+            if let MeasureScalar::Real(v) = the_value {
+                if !v.is_finite() {
+                    return Err(AuthorError::NonFiniteReal {
+                        entity: "LITERAL_NUMBER",
+                        attribute: "the_value",
+                    });
+                }
             }
         }
         PartialEntity::MakeFromUsageOption { quantity, .. } => {

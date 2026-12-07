@@ -27,11 +27,14 @@ fn real(v: f64) -> String {
         s
     }
 }
-fn measure(model: &StepModel, m: &MeasureValue) -> String {
-    let v = match &m.value {
+fn number(v: &MeasureScalar) -> String {
+    match v {
         MeasureScalar::Int(i) => format!("{i}"),
         MeasureScalar::Real(r) => real(*r),
-    };
+    }
+}
+fn measure(model: &StepModel, m: &MeasureValue) -> String {
+    let v = number(&m.value);
     match m.type_name {
         Some(t) => format!("{}({v})", model.text(t)),
         None => v,
@@ -32756,7 +32759,7 @@ impl<'a> Writer<'a> {
                 let it = self.model.literal_number_arena.get(id.0);
                 let n = self.get_id(any).expect("id assigned");
                 let kw = Self::name_of(any);
-                let attrs: Vec<String> = vec![real(it.the_value)];
+                let attrs: Vec<String> = vec![number(&it.the_value)];
                 format!("#{n} = {kw}({});\n", attrs.join(","))
             }
             EntityKey::LocalTime(id) => {
@@ -36894,7 +36897,7 @@ impl<'a> Writer<'a> {
                 PartialEntity::LengthUnit => ("LENGTH_UNIT", Vec::new()),
                 PartialEntity::Line { pnt, dir, .. } => { let a: Vec<String> = vec![format!("#{}", self.id_of_ref_cartesian_point(pnt)), format!("#{}", self.id_of_ref_vector(dir))]; ("LINE", a) },
                 PartialEntity::LineProfileTolerance => ("LINE_PROFILE_TOLERANCE", Vec::new()),
-                PartialEntity::LiteralNumber { the_value, .. } => { let a: Vec<String> = vec![real(*the_value)]; ("LITERAL_NUMBER", a) },
+                PartialEntity::LiteralNumber { the_value, .. } => { let a: Vec<String> = vec![number(the_value)]; ("LITERAL_NUMBER", a) },
                 PartialEntity::Loop => ("LOOP", Vec::new()),
                 PartialEntity::MakeFromUsageOption { ranking, ranking_rationale, quantity, .. } => { let a: Vec<String> = vec![format!("{}", ranking), step_str(self.model.text(*ranking_rationale)), format!("#{}", self.id_of_ref_measure_with_unit(quantity))]; ("MAKE_FROM_USAGE_OPTION", a) },
                 PartialEntity::ManifoldSolidBrep { outer, .. } => { let a: Vec<String> = vec![format!("#{}", self.id_of_ref_closed_shell(outer))]; ("MANIFOLD_SOLID_BREP", a) },

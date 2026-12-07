@@ -16036,11 +16036,7 @@ pub(crate) fn attributes_of(m: &StepModel, key: EntityKey) -> Vec<AttributeValue
         }
         EntityKey::LiteralNumber(id) => {
             let it = m.literal_number_arena.get(id.0);
-            vec![at(
-                "LITERAL_NUMBER",
-                "the_value",
-                Value::Real(*&it.the_value),
-            )]
+            vec![at("LITERAL_NUMBER", "the_value", scalar(&it.the_value))]
         }
         EntityKey::LocalTime(id) => {
             let it = m.local_time_arena.get(id.0);
@@ -23612,7 +23608,7 @@ pub(crate) fn attributes_of(m: &StepModel, key: EntityKey) -> Vec<AttributeValue
                     }
                     PartialEntity::LineProfileTolerance => {}
                     PartialEntity::LiteralNumber { the_value, .. } => {
-                        out.push(at("LITERAL_NUMBER", "the_value", Value::Real(*the_value)));
+                        out.push(at("LITERAL_NUMBER", "the_value", scalar(the_value)));
                     }
                     PartialEntity::Loop => {}
                     PartialEntity::MakeFromUsageOption {

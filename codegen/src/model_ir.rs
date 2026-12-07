@@ -135,6 +135,36 @@ pub struct ModelIr {
     /// The parts deriving each `derivable` part field, by (UPPER part name,
     /// field name).
     pub part_derivers: BTreeMap<(String, String), PartDerivers>,
+    /// The number base (`"Real"`, `"Int"`, `"Num"`) of every defined type
+    /// whose underlying type, through defined types, is REAL, INTEGER or
+    /// NUMBER, by UPPER name.
+    pub number_types: BTreeMap<String, &'static str>,
+    /// Redeclarations by one complex part of a numeric attribute another
+    /// part owns to another number base, that every edition shares
+    /// (`union_safe`): (UPPER owner part, the attribute's position among the
+    /// owner's own fields, UPPER redeclaring part, number base). Sorted.
+    pub number_narrowings: Vec<(String, usize, String, &'static str)>,
+    /// The number base (`"Real"` or `"Int"`) every numeric leaf member of a
+    /// numeric SELECT a field reads shares, by alias: a bare number there is
+    /// taken by it. A SELECT whose numeric members differ (REAL beside
+    /// NUMBER) is absent.
+    pub select_number_bases: BTreeMap<String, &'static str>,
+}
+
+/// The number base of the defined type or base type `ty`, through defined
+/// types: `"Real"`, `"Int"` or `"Num"`; `None` for any other type.
+pub fn number_base_of(schema: &Schema, ty: &str) -> Option<&'static str> {
+    let mut t = ty.trim();
+    for _ in 0..crate::classify::MAX_DEPTH {
+        match t {
+            "real" => return Some("Real"),
+            "integer" => return Some("Int"),
+            "number" => return Some("Num"),
+            _ => {}
+        }
+        t = schema.types.get(t)?.aliased.trim();
+    }
+    panic!("number_base_of: `{ty}` too deep (cycle?)")
 }
 
 /// Build the schema closure from the domain seeds (fixed point).
@@ -514,6 +544,33 @@ impl ModelIr {
             }
         }
 
+        let mut number_narrowings = Vec::new();
+        for by in complex_parts {
+            let Some(ent) = schema.entity.get(by) else {
+                continue;
+            };
+            for r in &ent.redeclared_attrs {
+                let (Some(owner), Some(true)) = (r.owner.as_deref(), r.union_safe) else {
+                    continue;
+                };
+                if owner == by || !complex_parts.contains(owner) {
+                    continue;
+                }
+                let own = schema.own_attrs(owner);
+                let Some(idx) = own.iter().position(|a| a.name == r.name) else {
+                    continue;
+                };
+                let narrowed = number_base_of(schema, strip_optional(&r.ty).1);
+                let declared = number_base_of(schema, strip_optional(&own[idx].ty).1);
+                if let (Some(b), Some(_)) = (narrowed, declared)
+                    && narrowed != declared
+                {
+                    number_narrowings.push((owner.to_uppercase(), idx, by.to_uppercase(), b));
+                }
+            }
+        }
+        number_narrowings.sort();
+
         let complex_narrowings = complex_narrowings(
             schema,
             res,
@@ -532,6 +589,86 @@ impl ModelIr {
             has_part_bag,
             aggregate_types,
             part_derivers: BTreeMap::new(),
+            number_types: schema
+                .types
+                .keys()
+                .filter_map(|t| number_base_of(schema, t).map(|b| (t.to_uppercase(), b)))
+                .collect(),
+            number_narrowings,
+            select_number_bases: BTreeMap::new(),
+        }
+    }
+}
+
+impl ModelIr {
+    /// The numeric SELECTs the fields read (`MeasureSelect`, `IntSelect`,
+    /// inside lists too), by alias.
+    fn numeric_selects(&self) -> Vec<&str> {
+        fn selects<'k>(k: &'k Kind, out: &mut Vec<&'k str>) {
+            match k {
+                Kind::MeasureSelect(a) | Kind::IntSelect(a) => out.push(a),
+                Kind::Vec(inner) => selects(inner, out),
+                _ => {}
+            }
+        }
+        let mut aliases = Vec::new();
+        for f in self
+            .simples
+            .iter()
+            .flat_map(|e| &e.fields)
+            .chain(self.parts.iter().flat_map(|p| &p.fields))
+        {
+            selects(&f.kind, &mut aliases);
+        }
+        aliases.sort_unstable();
+        aliases.dedup();
+        aliases
+    }
+
+    /// Fill [`ModelIr::select_number_bases`].
+    pub fn fill_select_number_bases(&mut self, res: &Resolver) {
+        let mut out = BTreeMap::new();
+        for alias in self.numeric_selects() {
+            let mut bases = res
+                .leaf_members(alias)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|m| matches!(res.classify(m, 0), Kind::Real | Kind::Int | Kind::Number))
+                .map(|m| self.number_types[&m.to_uppercase()]);
+            let Some(b) = bases.next() else { continue };
+            if b != "Num" && bases.all(|o| o == b) {
+                out.insert(alias.to_owned(), b);
+            }
+        }
+        self.select_number_bases = out;
+    }
+
+    /// Assert that [`ModelIr::number_types`] covers every numeric member a
+    /// numeric SELECT field reads and every scalar arm, and that each numeric
+    /// scalar arm is a REAL (its reader takes a real only).
+    pub fn check_number_types(&self, res: &Resolver) {
+        for alias in self.numeric_selects() {
+            for m in res.leaf_members(alias).unwrap_or_default() {
+                if matches!(res.classify(m, 0), Kind::Real | Kind::Int | Kind::Number) {
+                    assert!(
+                        self.number_types.contains_key(&m.to_uppercase()),
+                        "numeric member `{m}` of `{alias}` has no number base"
+                    );
+                }
+            }
+        }
+        for re in self.ref_enums.values() {
+            for (_, k, wire) in &re.scalar_arms {
+                if matches!(k, Kind::Str) {
+                    continue;
+                }
+                assert_eq!(
+                    self.number_types.get(wire).copied(),
+                    Some("Real"),
+                    "scalar arm `{wire}` of `{}` is no REAL",
+                    re.rust
+                );
+            }
         }
     }
 }

@@ -131,6 +131,8 @@ fn main() {
         &derivable,
     );
     ir.part_derivers = part_derivers;
+    ir.check_number_types(&res);
+    ir.fill_select_number_bases(&res);
 
     eprintln!(
         "codegen: closure={} simple={} parts={} ref_enums={} enums={}",

@@ -72,6 +72,7 @@ fn kind_type(ir: &ModelIr, k: &Kind) -> String {
         Kind::Reals3 { .. } => "Reals3".into(),
         Kind::Real => "f64".into(),
         Kind::Int => "i64".into(),
+        Kind::Number => "MeasureScalar".into(),
         Kind::Bool => "bool".into(),
         Kind::Logical => "Logical".into(),
         Kind::Str => "Text".into(),
@@ -361,9 +362,9 @@ impl TextDedup {
     }
 }
 
-/// A measure's number as written, integer or real: EXPRESS `number` members
-/// such as `count_measure` admit both, and the token is kept (`2` stays `2`,
-/// not `2.0`).
+/// A number as written, integer or real: an EXPRESS NUMBER (`count_measure`,
+/// a literal's value) admits both, and the token is kept (`2` stays `2`, not
+/// `2.0`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum MeasureScalar { Int(i64), Real(f64) }
 impl MeasureScalar {
@@ -371,7 +372,11 @@ impl MeasureScalar {
     pub fn as_f64(&self) -> f64 { match self { Self::Int(i) => *i as f64, Self::Real(r) => *r } }
 }
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
-/// form `TYPE(v)`, `None` for a bare value.
+/// form `TYPE(v)`, `None` for a bare value. As `read()` gives it, a value of
+/// a REAL type is always `MeasureScalar::Real`, and so is a bare value where
+/// every numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
+/// or INTEGER type, of a type outside the schema's numbers, or a bare
+/// integer where the numeric members differ (REAL beside NUMBER).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MeasureValue { pub type_name: Option<Text>, pub value: MeasureScalar }
 
@@ -1025,6 +1030,9 @@ fn as_real(a: &Attribute, ctx: &str) -> Result<f64, String> {
 fn as_int(a: &Attribute, ctx: &str) -> Result<i64, String> {
     match a { Attribute::Integer(i) => Ok(*i), other => Err(format!("{ctx}: expected int, got {other:?}")) }
 }
+fn as_number(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
+    match a { Attribute::Real(r) => Ok(MeasureScalar::Real(*r)), Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)), other => Err(format!("{ctx}: expected number, got {other:?}")) }
+}
 fn as_str(a: &Attribute, ctx: &str) -> Result<String, String> {
     match a { Attribute::String(s) => Ok(s.clone()), other => Err(format!("{ctx}: expected string, got {other:?}")) }
 }
@@ -1044,14 +1052,21 @@ fn as_ref_id(a: &Attribute, ctx: &str) -> Result<u64, String> {
     match a { Attribute::EntityRef(n) => Ok(*n), other => Err(format!("{ctx}: expected ref, got {other:?}")) }
 }
 fn read_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<MeasureValue, String> {
-    // A measure's numeric literal sits nested inside a Typed/bare attribute, so
-    // it is not a top-level slot the normalize layer rewrites; preserve the
-    // original token (integer vs real) — `number` members admit either.
+    // The token as normalize left it: a value of a REAL or INTEGER type, and
+    // a bare value where every numeric member shares one, has been taken by
+    // it; a NUMBER, another bare value and a type outside the schema's
+    // numbers keep theirs.
     fn measure_scalar(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
         match a { Attribute::Real(r) => Ok(MeasureScalar::Real(*r)), Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)), other => Err(format!("{ctx}: expected measure scalar, got {other:?}")) }
     }
     match a {
-        Attribute::Typed { type_name, value } => Ok(MeasureValue { type_name: Some(tt.intern(type_name)), value: measure_scalar(value, ctx)? }),
+        Attribute::Typed { type_name, value } => {
+            let v = measure_scalar(value, ctx)?;
+            if matches!((number_base(type_name), &v), (Some(Nb::Real), MeasureScalar::Int(_)) | (Some(Nb::Int), MeasureScalar::Real(_))) {
+                return Err(format!("{ctx}: {type_name} holds {v:?}"));
+            }
+            Ok(MeasureValue { type_name: Some(tt.intern(type_name)), value: v })
+        }
         Attribute::Real(_) | Attribute::Integer(_) => Ok(MeasureValue { type_name: None, value: measure_scalar(a, ctx)? }),
         other => Err(format!("{ctx}: expected measure_value, got {other:?}")),
     }
@@ -1073,9 +1088,10 @@ fn read_string_select(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<S
 }
 fn read_int_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<IntMeasureValue, String> {
     // Integer-valued select-of-scalars (mirrors read_measure_value but keeps the
-    // value as i64). A non-standard real literal is truncated (NORM).
+    // value as i64). Normalize has taken a typed value by its type and a bare
+    // one as an INTEGER; a real left (under a REAL type) is not one.
     fn int_of(a: &Attribute, ctx: &str) -> Result<i64, String> {
-        match a { Attribute::Integer(i) => Ok(*i), Attribute::Real(r) => Ok(*r as i64), other => Err(format!("{ctx}: expected measure int, got {other:?}")) }
+        match a { Attribute::Integer(i) => Ok(*i), other => Err(format!("{ctx}: expected measure int, got {other:?}")) }
     }
     match a {
         Attribute::Typed { type_name, value } => Ok(IntMeasureValue { type_name: Some(tt.intern(type_name)), value: int_of(value, ctx)? }),
@@ -1086,6 +1102,21 @@ fn read_int_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Resu
 
 "#,
     );
+
+    // ---- the number base of each numeric defined type ----
+    s.push_str(
+        "/// What a defined type's values are, through defined types: REAL,\n\
+         /// INTEGER or NUMBER (either, its token kept).\n\
+         #[derive(Clone, Copy, Debug, PartialEq, Eq)]\n\
+         pub(crate) enum Nb { Real, Int, Num }\n\n\
+         /// The number base of the defined type named `n` (UPPER), if it is a\n\
+         /// number.\n\
+         pub(crate) fn number_base(n: &str) -> Option<Nb> {\n    match n {\n",
+    );
+    for (name, b) in &ir.number_types {
+        writeln!(s, "        \"{name}\" => Some(Nb::{b}),").unwrap();
+    }
+    s.push_str("        _ => None,\n    }\n}\n\n");
 
     // ---- simple entity name table (closure subset filter) ----
     let simple_names: Vec<String> = ir
@@ -1459,6 +1490,7 @@ fn scalar_fallible(ir: &ModelIr, k: &Kind, a: &str, ctx: &str) -> String {
     match k {
         Kind::Real => format!("as_real({a}, {ctx:?})"),
         Kind::Int => format!("as_int({a}, {ctx:?})"),
+        Kind::Number => format!("as_number({a}, {ctx:?})"),
         Kind::Str => format!("as_text({a}, {ctx:?}, tt)"),
         Kind::Binary => format!("as_str({a}, {ctx:?})"),
         Kind::Bool => format!("as_bool({a}, {ctx:?})"),
@@ -1553,13 +1585,16 @@ fn resolve_ref_one(re: &RefEnum, aref: &str, ctx: &str) -> String {
     // non-standard bare scalar is rewritten to typed by normalize before read, so
     // a bare scalar reaching here falls through to `_ => single` (Err, surfaced).
     for (sv, sk, wire) in &re.scalar_arms {
-        let (reader, accessor) = match sk {
-            Kind::Real => ("read_measure_value", ".as_f64()"),
-            Kind::Str => ("read_string_select", ""),
+        let (rest, read) = match sk {
+            Kind::Real => ("value", format!("as_real(value, {ctx:?})?")),
+            Kind::Str => (
+                "..",
+                format!("read_string_select({aref}, {ctx:?}, tt)?.value"),
+            ),
             _ => unreachable!("unsupported scalar arm kind"),
         };
         arms.push(format!(
-            "Attribute::Typed {{ type_name, .. }} if type_name == \"{wire}\" => {}::{}({reader}({aref}, {ctx:?}, tt)?.value{accessor}),",
+            "Attribute::Typed {{ type_name, {rest} }} if type_name == \"{wire}\" => {}::{}({read}),",
             re.rust, sv
         ));
     }
@@ -1732,8 +1767,11 @@ pub fn emit_write(ir: &ModelIr) -> String {
         format!("{mant}{exp}")
     } else { s }
 }
+fn number(v: &MeasureScalar) -> String {
+    match v { MeasureScalar::Int(i) => format!("{i}"), MeasureScalar::Real(r) => real(*r) }
+}
 fn measure(model: &StepModel, m: &MeasureValue) -> String {
-    let v = match &m.value { MeasureScalar::Int(i) => format!("{i}"), MeasureScalar::Real(r) => real(*r) };
+    let v = number(&m.value);
     match m.type_name { Some(t) => format!("{}({v})", model.text(t)), None => v }
 }
 fn int_measure(model: &StepModel, m: &IntMeasureValue) -> String {
@@ -2175,6 +2213,7 @@ fn render_scalar(_ir: &ModelIr, k: &Kind, access: &str) -> String {
     match k {
         Kind::Real => format!("real({access})"),
         Kind::Int => format!("format!(\"{{}}\", {access})"),
+        Kind::Number => format!("number(&{access})"),
         Kind::Str => format!("step_str(self.model.text({access}))"),
         Kind::Bool => format!("(if {access} {{ \".T.\" }} else {{ \".F.\" }}).to_string()"),
         Kind::Logical => format!("{access}.token().to_string()"),
@@ -2192,6 +2231,7 @@ fn render_scalar_ref(_ir: &ModelIr, k: &Kind, access: &str) -> String {
     match k {
         Kind::Real => format!("real(*{access})"),
         Kind::Int => format!("format!(\"{{}}\", {access})"),
+        Kind::Number => format!("number({access})"),
         Kind::Str => format!("step_str(self.model.text(*{access}))"),
         Kind::Bool => format!("(if *{access} {{ \".T.\" }} else {{ \".F.\" }}).to_string()"),
         Kind::Logical => format!("{access}.token().to_string()"),
@@ -2221,13 +2261,16 @@ fn render_vec_elem(ir: &ModelIr, inner: &Kind) -> String {
         }
         Kind::Real => "real(*e)".to_string(),
         Kind::Int => "format!(\"{e}\")".to_string(),
+        Kind::Number => "number(e)".to_string(),
         Kind::Str => "step_str(self.model.text(*e))".to_string(),
         Kind::Logical => "e.token().to_string()".to_string(),
         Kind::Enum(_) => "e.token().to_string()".to_string(),
         Kind::MeasureSelect(_) => "measure(self.model, e)".to_string(),
         Kind::StringSelect(_) => "string_select(self.model, e)".to_string(),
         Kind::IntSelect(_) => "int_measure(self.model, e)".to_string(),
-        _ => "real(*e)".to_string(),
+        Kind::Bool => "(if *e { \".T.\" } else { \".F.\" }).to_string()".to_string(),
+        Kind::Binary => "format!(\"'{e}'\")".to_string(),
+        Kind::Reals3 { .. } => unreachable!("written as a list of reals"),
     }
 }
 
@@ -2555,6 +2598,7 @@ fn sk_variant(k: &Kind) -> &'static str {
     match k {
         Kind::Real => "Real",
         Kind::Int => "Int",
+        Kind::Number => "Num",
         Kind::Str => "Str",
         Kind::Binary => "Bin",
         Kind::Bool => "Bool",
@@ -2565,8 +2609,8 @@ fn sk_variant(k: &Kind) -> &'static str {
         Kind::MeasureSelect(_) => "Meas",
         // string-select required `$` normalizes to "" (read as bare).
         Kind::StringSelect(_) => "Str",
-        // int-select: same Unchanged normalize as measure; integer is preserved
-        // by read_int_measure_value / int_measure (no int->real coercion).
+        // int-select: as a measure, its numbers taken by their type in
+        // norm_number.
         Kind::IntSelect(_) => "Meas",
     }
 }
@@ -2689,6 +2733,39 @@ fn emit_ref_field_slots<'a>(
     s.push_str("        _ => &[],\n    }\n}\n\n");
 }
 
+/// The number base of a bare number at a slot of kind `k`, as an
+/// `Option<Nb>` literal: a REAL, INTEGER or NUMBER attribute, a numeric
+/// SELECT whose numeric members share one base, or a list of them at any
+/// depth.
+fn slot_number_base(ir: &ModelIr, k: &Kind) -> String {
+    match k {
+        Kind::Real | Kind::Reals3 { .. } => "Some(Nb::Real)".into(),
+        Kind::Int => "Some(Nb::Int)".into(),
+        Kind::Number => "Some(Nb::Num)".into(),
+        Kind::MeasureSelect(a) | Kind::IntSelect(a) => ir
+            .select_number_bases
+            .get(a)
+            .map_or_else(|| "None".into(), |b| format!("Some(Nb::{b})")),
+        Kind::Vec(inner) => slot_number_base(ir, inner),
+        _ => "None".into(),
+    }
+}
+
+/// Whether a slot of kind `k` may hold a typed number: a numeric SELECT, a
+/// SELECT with a numeric scalar arm, or a list of them at any depth.
+fn slot_holds_typed_number(ir: &ModelIr, k: &Kind) -> bool {
+    match k {
+        Kind::MeasureSelect(_) | Kind::IntSelect(_) => true,
+        Kind::Ref(t) => ir.ref_enums.get(t).is_some_and(|re| {
+            re.scalar_arms
+                .iter()
+                .any(|(_, k, _)| !matches!(k, Kind::Str))
+        }),
+        Kind::Vec(inner) => slot_holds_typed_number(ir, inner),
+        _ => false,
+    }
+}
+
 fn emit_slot_table<'a>(
     s: &mut String,
     fname: &str,
@@ -2731,9 +2808,11 @@ fn emit_slot_table<'a>(
                     .map(|&(lo, hi)| format!("({lo},{})", bound(hi)))
                     .collect();
                 format!(
-                    "Slot{{k:Sk::{k},req:{req},opt:{},der:{},swire:{swire},r3:{r3},set:{},lo:{},hi:{},nest:&[{}]}}",
+                    "Slot{{k:Sk::{k},req:{req},opt:{},der:{},swire:{swire},r3:{r3},n:{},t:{},set:{},lo:{},hi:{},nest:&[{}]}}",
                     f.optional,
                     f.derived,
+                    slot_number_base(ir, &f.kind),
+                    slot_holds_typed_number(ir, &f.kind),
                     f.set,
                     f.min,
                     bound(f.max),
@@ -2749,11 +2828,11 @@ fn emit_slot_table<'a>(
 pub fn emit_normalize(ir: &ModelIr, crate_path: &str) -> String {
     let mut s = String::from(HEADER);
     s.push_str(&format!(
-        "use super::read::edition_single_leaf_form;\nuse {crate_path}::parser::{{Attribute, RawEntity, RawEntityPart}};\nuse std::borrow::Cow;\n\n"
+        "use super::read::{{Nb, edition_single_leaf_form, number_base}};\nuse {crate_path}::parser::{{Attribute, RawEntity, RawEntityPart}};\nuse std::borrow::Cow;\n\n"
     ));
     s.push_str(
         r#"#[derive(Clone, Copy)]
-enum Sk { Real, Int, Str, Bin, Bool, Log, Enum, Ref, Vec, Meas }
+enum Sk { Real, Int, Num, Str, Bin, Bool, Log, Enum, Ref, Vec, Meas }
 #[derive(Clone, Copy)]
 struct Slot {
     k: Sk,
@@ -2763,6 +2842,12 @@ struct Slot {
     der: bool,
     swire: Option<&'static str>,
     r3: u8,
+    /// The number base of a bare number here (a list's elements at any
+    /// depth; a numeric SELECT's when its numeric members share one).
+    n: Option<Nb>,
+    /// The slot may hold a typed number (a numeric SELECT, or a SELECT with
+    /// a numeric member beside entities, or a list of them).
+    t: bool,
     /// The outer aggregation is a SET.
     set: bool,
     /// The outer aggregation's size bounds; `(0, None)` for a scalar.
@@ -2853,6 +2938,45 @@ fn too_many_reals(r3: u8, a: &Attribute) -> bool {
     }
 }
 
+/// [`norm_number`] found an integer where a real is declared.
+const INT_TO_REAL: u8 = 1;
+/// [`norm_number`] found a real where an integer is declared.
+const REAL_TO_INT: u8 = 2;
+
+/// Take each number of `a` by its declared type: `base` for a bare number
+/// (a list's elements alike), a typed value's own type for its value. An
+/// integer for a REAL becomes a real, an integral real for an INTEGER an
+/// integer, each kind found marked in `found`; a NUMBER keeps its token. A
+/// real for an INTEGER that is fractional or past the 64-bit range is the
+/// reason the entity is dropped.
+fn norm_number(base: Option<Nb>, a: &mut Attribute, found: &mut u8) -> Result<(), &'static str> {
+    match a {
+        Attribute::Integer(i) if base == Some(Nb::Real) => {
+            *a = Attribute::Real(*i as f64);
+            *found |= INT_TO_REAL;
+        }
+        Attribute::Real(r) if base == Some(Nb::Int) => {
+            if r.fract() != 0.0 {
+                return Err("integer field has a fractional value");
+            }
+            // -2^63 <= r < 2^63, the reals an i64 holds.
+            if !(-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(r) {
+                return Err("integer field value out of range");
+            }
+            *a = Attribute::Integer(*r as i64);
+            *found |= REAL_TO_INT;
+        }
+        Attribute::List(v) => {
+            for e in v.iter_mut() {
+                norm_number(base, e, found)?;
+            }
+        }
+        Attribute::Typed { type_name, value } => norm_number(number_base(type_name), value, found)?,
+        _ => {}
+    }
+    Ok(())
+}
+
 /// Value-level canonical: signed-zero -0.0 -> +0.0, recursively (incl. lists).
 fn canon(a: &mut Attribute) {
     match a {
@@ -2883,8 +3007,8 @@ fn wrap_bare_scalar(a: &mut Attribute, wire: &'static str) -> bool {
 enum NormAction { Unchanged, Rewrite(Attribute, &'static str), Drop(&'static str) }
 
 /// Slot-kind general rules (single rule per slot, output is the final standard
-/// value). Value rules (int<->real) apply regardless of req; the `$`/`*` rules
-/// apply per req/derived.
+/// value): the `$`/`*` rules, per req/derived. Numbers are taken by their
+/// type in [`norm_number`].
 fn norm_attr(s: Slot, a: &Attribute) -> NormAction {
     if s.der {
         // a derived slot is always `*` on the wire; force it (drops a redundant
@@ -2893,11 +3017,6 @@ fn norm_attr(s: Slot, a: &Attribute) -> NormAction {
                else { NormAction::Rewrite(Attribute::Derived, "derived attribute reset to *") };
     }
     match (s.k, a) {
-        (Sk::Real, Attribute::Integer(i)) => NormAction::Rewrite(Attribute::Real(*i as f64), "integer converted to real number"),
-        (Sk::Int, Attribute::Real(r)) if r.fract() == 0.0 => {
-            NormAction::Rewrite(Attribute::Integer(*r as i64), "real converted to integer")
-        }
-        (Sk::Int, Attribute::Real(_)) => NormAction::Drop("integer field has a fractional value"),
         (Sk::Str | Sk::Bin, Attribute::Unset) if s.req => {
             NormAction::Rewrite(Attribute::String(String::new()), "missing required text set to empty")
         }
@@ -2944,6 +3063,13 @@ fn norm_attrs(
                 NormAction::Unchanged => {}
                 NormAction::Rewrite(na, w) => { *a = na; warns.push(w); }
                 NormAction::Drop(w) => { *drop_out = Some(w); return false; }
+            }
+            if s.n.is_some() || s.t {
+                let mut found = 0;
+                let r = norm_number(s.n, a, &mut found);
+                if found & INT_TO_REAL != 0 { warns.push("integer converted to real number"); }
+                if found & REAL_TO_INT != 0 { warns.push("real converted to integer"); }
+                if let Err(w) = r { *drop_out = Some(w); return false; }
             }
             if too_many_reals(s.r3, a) {
                 *drop_out = Some("list has more values than its type allows");
@@ -3013,6 +3139,7 @@ pub fn normalize_entity(
 fn slots_beside(parts: &[RawEntityPart]) -> (Vec<Option<Cow<'static, [Slot]>>>, Option<&'static str>) {
     let mut slots: Vec<Option<Cow<'static, [Slot]>>> =
         parts.iter().map(|p| part_slots(&p.name).map(Cow::Borrowed)).collect();
+    narrow_numbers(parts, &mut slots);
     let listed = |p: &RawEntityPart| DERIVABLE_PART_SLOTS.iter().any(|r| r.0 == p.name);
     if !parts.iter().any(listed) || slots.iter().any(Option::is_none) {
         return (slots, None);
@@ -3038,6 +3165,31 @@ fn slots_beside(parts: &[RawEntityPart]) -> (Vec<Option<Cow<'static, [Slot]>>>, 
         }
     }
     (slots, star)
+}
+
+/// Give each numeric attribute of a part the number base a part present
+/// redeclares it to ([`NUMBER_NARROWINGS`]). None applies where parts
+/// present redeclare it to different bases (the complex rules reject such an
+/// entity).
+fn narrow_numbers(parts: &[RawEntityPart], slots: &mut [Option<Cow<'static, [Slot]>>]) {
+    for &(owner, idx, _, _) in NUMBER_NARROWINGS {
+        let Some(at) = parts.iter().position(|p| p.name == owner) else {
+            continue;
+        };
+        let mut bases = NUMBER_NARROWINGS
+            .iter()
+            .filter(|r| r.0 == owner && r.1 == idx && parts.iter().any(|p| p.name == r.2))
+            .map(|r| r.3);
+        let Some(b) = bases.next() else {
+            continue;
+        };
+        if bases.any(|o| o != b) {
+            continue;
+        }
+        if let Some(slot) = slots[at].as_mut().and_then(|s| s.to_mut().get_mut(idx)) {
+            slot.n = Some(b);
+        }
+    }
 }
 
 /// Whether `attrs` have the shape of `slots`: as many, each reference in a
@@ -3109,6 +3261,16 @@ pub fn edition_form_parts(name: &str, attrs: &[Attribute]) -> Option<Vec<RawEnti
         false,
         ir.parts.iter().map(|p| (&p.name, &p.fields)),
     );
+    s.push_str(
+        "/// Each numeric complex part attribute another part redeclares to\n\
+         /// another number base: (owner part, attribute index, redeclaring\n\
+         /// part, base).\n\
+         static NUMBER_NARROWINGS: &[(&str, usize, &str, Nb)] = &[\n",
+    );
+    for (owner, idx, by, b) in &ir.number_narrowings {
+        writeln!(s, "    ({owner:?}, {idx}, {by:?}, Nb::{b}),").unwrap();
+    }
+    s.push_str("];\n\n");
     s.push_str(
         "/// Each complex part attribute some part may derive: (part, attribute\n\
          /// index, parts deriving it in every edition declaring them, parts\n\
@@ -3313,9 +3475,17 @@ fn author_card_check_outer(
 /// Whether a field kind holds a real (an `f64` somewhere inside).
 fn has_real(k: &Kind) -> bool {
     match k {
-        Kind::Real | Kind::Reals3 { .. } | Kind::MeasureSelect(_) => true,
+        Kind::Real | Kind::Number | Kind::Reals3 { .. } | Kind::MeasureSelect(_) => true,
         Kind::Vec(inner) => has_real(inner),
-        _ => false,
+        Kind::Ref(_)
+        | Kind::Int
+        | Kind::Bool
+        | Kind::Logical
+        | Kind::Str
+        | Kind::Binary
+        | Kind::Enum(_)
+        | Kind::StringSelect(_)
+        | Kind::IntSelect(_) => false,
     }
 }
 
@@ -3349,6 +3519,9 @@ fn author_finite_check(
         }
         Kind::MeasureSelect(_) => format!(
             "        if let MeasureScalar::Real(v) = &{expr}.value {{ if !v.is_finite() {{ {err} }} }}\n"
+        ),
+        Kind::Number => format!(
+            "        if let MeasureScalar::Real(v) = {amp}{expr} {{ if !v.is_finite() {{ {err} }} }}\n"
         ),
         Kind::Vec(inner) if matches!(**inner, Kind::Real) => {
             format!("        if {expr}.iter().any(|v| !v.is_finite()) {{ {err} }}\n")
@@ -5172,6 +5345,7 @@ fn value_of(ir: &ModelIr, k: &Kind, acc: &str) -> String {
         }
         Kind::Real => format!("Value::Real(*{acc})"),
         Kind::Int => format!("Value::Integer(*{acc})"),
+        Kind::Number => format!("scalar({acc})"),
         Kind::Bool => format!("Value::Boolean(*{acc})"),
         Kind::Logical => format!("Value::Logical(*{acc})"),
         Kind::Str => format!("Value::Text(m.text(*{acc}))"),

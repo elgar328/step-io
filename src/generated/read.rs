@@ -26,6 +26,13 @@ fn as_int(a: &Attribute, ctx: &str) -> Result<i64, String> {
         other => Err(format!("{ctx}: expected int, got {other:?}")),
     }
 }
+fn as_number(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
+    match a {
+        Attribute::Real(r) => Ok(MeasureScalar::Real(*r)),
+        Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)),
+        other => Err(format!("{ctx}: expected number, got {other:?}")),
+    }
+}
 fn as_str(a: &Attribute, ctx: &str) -> Result<String, String> {
     match a {
         Attribute::String(s) => Ok(s.clone()),
@@ -72,9 +79,10 @@ fn read_measure_value(
     ctx: &str,
     tt: &mut TextIn<'_>,
 ) -> Result<MeasureValue, String> {
-    // A measure's numeric literal sits nested inside a Typed/bare attribute, so
-    // it is not a top-level slot the normalize layer rewrites; preserve the
-    // original token (integer vs real) — `number` members admit either.
+    // The token as normalize left it: a value of a REAL or INTEGER type, and
+    // a bare value where every numeric member shares one, has been taken by
+    // it; a NUMBER, another bare value and a type outside the schema's
+    // numbers keep theirs.
     fn measure_scalar(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
         match a {
             Attribute::Real(r) => Ok(MeasureScalar::Real(*r)),
@@ -83,10 +91,19 @@ fn read_measure_value(
         }
     }
     match a {
-        Attribute::Typed { type_name, value } => Ok(MeasureValue {
-            type_name: Some(tt.intern(type_name)),
-            value: measure_scalar(value, ctx)?,
-        }),
+        Attribute::Typed { type_name, value } => {
+            let v = measure_scalar(value, ctx)?;
+            if matches!(
+                (number_base(type_name), &v),
+                (Some(Nb::Real), MeasureScalar::Int(_)) | (Some(Nb::Int), MeasureScalar::Real(_))
+            ) {
+                return Err(format!("{ctx}: {type_name} holds {v:?}"));
+            }
+            Ok(MeasureValue {
+                type_name: Some(tt.intern(type_name)),
+                value: v,
+            })
+        }
         Attribute::Real(_) | Attribute::Integer(_) => Ok(MeasureValue {
             type_name: None,
             value: measure_scalar(a, ctx)?,
@@ -128,11 +145,11 @@ fn read_int_measure_value(
     tt: &mut TextIn<'_>,
 ) -> Result<IntMeasureValue, String> {
     // Integer-valued select-of-scalars (mirrors read_measure_value but keeps the
-    // value as i64). A non-standard real literal is truncated (NORM).
+    // value as i64). Normalize has taken a typed value by its type and a bare
+    // one as an INTEGER; a real left (under a REAL type) is not one.
     fn int_of(a: &Attribute, ctx: &str) -> Result<i64, String> {
         match a {
             Attribute::Integer(i) => Ok(*i),
-            Attribute::Real(r) => Ok(*r as i64),
             other => Err(format!("{ctx}: expected measure int, got {other:?}")),
         }
     }
@@ -146,6 +163,99 @@ fn read_int_measure_value(
             value: int_of(a, ctx)?,
         }),
         other => Err(format!("{ctx}: expected int_measure_value, got {other:?}")),
+    }
+}
+
+/// What a defined type's values are, through defined types: REAL,
+/// INTEGER or NUMBER (either, its token kept).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Nb {
+    Real,
+    Int,
+    Num,
+}
+
+/// The number base of the defined type named `n` (UPPER), if it is a
+/// number.
+pub(crate) fn number_base(n: &str) -> Option<Nb> {
+    match n {
+        "ABSORBED_DOSE_MEASURE" => Some(Nb::Real),
+        "ACCELERATION_MEASURE" => Some(Nb::Real),
+        "AMOUNT_OF_SUBSTANCE_MEASURE" => Some(Nb::Real),
+        "ANGULAR_DEVIATION" => Some(Nb::Real),
+        "AREA_MEASURE" => Some(Nb::Real),
+        "BOX_HEIGHT" => Some(Nb::Real),
+        "BOX_ROTATE_ANGLE" => Some(Nb::Real),
+        "BOX_SLANT_ANGLE" => Some(Nb::Real),
+        "BOX_WIDTH" => Some(Nb::Real),
+        "CAPACITANCE_MEASURE" => Some(Nb::Real),
+        "CELSIUS_TEMPERATURE_MEASURE" => Some(Nb::Real),
+        "CHORDAL_DEVIATION" => Some(Nb::Real),
+        "CONDUCTANCE_MEASURE" => Some(Nb::Real),
+        "CONTEXT_DEPENDENT_MEASURE" => Some(Nb::Real),
+        "COUNT_MEASURE" => Some(Nb::Num),
+        "CURVE_TOLERANCE_DEVIATION" => Some(Nb::Real),
+        "CURVE_TOLERANCE_PARAMETER" => Some(Nb::Real),
+        "DAY_IN_MONTH_NUMBER" => Some(Nb::Int),
+        "DAY_IN_WEEK_NUMBER" => Some(Nb::Int),
+        "DAY_IN_YEAR_NUMBER" => Some(Nb::Int),
+        "DIMENSION_COUNT" => Some(Nb::Int),
+        "DOSE_EQUIVALENT_MEASURE" => Some(Nb::Real),
+        "ELECTRIC_CHARGE_MEASURE" => Some(Nb::Real),
+        "ELECTRIC_CURRENT_MEASURE" => Some(Nb::Real),
+        "ELECTRIC_POTENTIAL_MEASURE" => Some(Nb::Real),
+        "ENERGY_MEASURE" => Some(Nb::Real),
+        "FORCE_MEASURE" => Some(Nb::Real),
+        "FREQUENCY_MEASURE" => Some(Nb::Real),
+        "HOUR_IN_DAY" => Some(Nb::Int),
+        "ILLUMINANCE_MEASURE" => Some(Nb::Real),
+        "INDUCTANCE_MEASURE" => Some(Nb::Real),
+        "INPUT_SELECTOR" => Some(Nb::Int),
+        "LENGTH_MEASURE" => Some(Nb::Real),
+        "LENGTH_TO_HEIGHT_RATIO" => Some(Nb::Real),
+        "LUMINOUS_FLUX_MEASURE" => Some(Nb::Real),
+        "LUMINOUS_INTENSITY_MEASURE" => Some(Nb::Real),
+        "MAGNETIC_FLUX_DENSITY_MEASURE" => Some(Nb::Real),
+        "MAGNETIC_FLUX_MEASURE" => Some(Nb::Real),
+        "MASS_MEASURE" => Some(Nb::Real),
+        "MATHS_INTEGER" => Some(Nb::Int),
+        "MATHS_NUMBER" => Some(Nb::Num),
+        "MATHS_REAL" => Some(Nb::Real),
+        "MAXIMUM_EDGE_LENGTH" => Some(Nb::Real),
+        "MINUTE_IN_HOUR" => Some(Nb::Int),
+        "MONTH_IN_YEAR_NUMBER" => Some(Nb::Int),
+        "NONNEGATIVE_INTEGER" => Some(Nb::Int),
+        "NON_NEGATIVE_LENGTH_MEASURE" => Some(Nb::Real),
+        "NON_NEGATIVE_REAL" => Some(Nb::Real),
+        "NUMERIC_MEASURE" => Some(Nb::Num),
+        "ONE_OR_TWO" => Some(Nb::Int),
+        "PARAMETER_VALUE" => Some(Nb::Real),
+        "PLANE_ANGLE_MEASURE" => Some(Nb::Real),
+        "POSITIVE_INTEGER" => Some(Nb::Int),
+        "POSITIVE_LENGTH_MEASURE" => Some(Nb::Real),
+        "POSITIVE_PLANE_ANGLE_MEASURE" => Some(Nb::Real),
+        "POSITIVE_RATIO_MEASURE" => Some(Nb::Real),
+        "POWER_MEASURE" => Some(Nb::Real),
+        "PRESSURE_MEASURE" => Some(Nb::Real),
+        "RADIOACTIVITY_MEASURE" => Some(Nb::Real),
+        "RATIO_MEASURE" => Some(Nb::Real),
+        "RESISTANCE_MEASURE" => Some(Nb::Real),
+        "SECOND_IN_MINUTE" => Some(Nb::Real),
+        "SOLID_ANGLE_MEASURE" => Some(Nb::Real),
+        "SURFACE_TOLERANCE_DEVIATION" => Some(Nb::Real),
+        "SURFACE_TOLERANCE_PARAMETER" => Some(Nb::Real),
+        "TESSELLATED_FACET_LONG_SHORT_EDGE_RATIO" => Some(Nb::Real),
+        "THERMODYNAMIC_TEMPERATURE_MEASURE" => Some(Nb::Real),
+        "TIME_MEASURE" => Some(Nb::Real),
+        "UNSIGNED_8_BIT_INTEGER" => Some(Nb::Int),
+        "U_DIRECTION_COUNT" => Some(Nb::Int),
+        "VELOCITY_MEASURE" => Some(Nb::Real),
+        "VOLUME_MEASURE" => Some(Nb::Real),
+        "V_DIRECTION_COUNT" => Some(Nb::Int),
+        "WEEK_IN_YEAR_NUMBER" => Some(Nb::Int),
+        "YEAR_NUMBER" => Some(Nb::Int),
+        "ZERO_OR_ONE" => Some(Nb::Int),
+        _ => None,
     }
 }
 
@@ -29547,7 +29657,7 @@ fn build_literal_number_arena(
     tt: &mut TextIn<'_>,
 ) -> Result<LiteralNumber, String> {
     Ok(LiteralNumber {
-        the_value: (as_real(
+        the_value: (as_number(
             req(attributes, 0, "LITERAL_NUMBER.the_value")?,
             "LITERAL_NUMBER.the_value",
         ))?,
@@ -46437,14 +46547,13 @@ fn resolve_curve_style_arena(
                                 read_string_select(a, "CURVE_STYLE.curve_width", tt)?.value,
                             )
                         }
-                        Attribute::Typed { type_name, .. }
+                        Attribute::Typed { type_name, value }
                             if type_name == "POSITIVE_LENGTH_MEASURE" =>
                         {
-                            SizeSelectRef::PositiveLengthMeasure(
-                                read_measure_value(a, "CURVE_STYLE.curve_width", tt)?
-                                    .value
-                                    .as_f64(),
-                            )
+                            SizeSelectRef::PositiveLengthMeasure(as_real(
+                                value,
+                                "CURVE_STYLE.curve_width",
+                            )?)
                         }
                         _ => SizeSelectRef::from_any(
                             idmap
@@ -52850,14 +52959,13 @@ fn resolve_point_style_arena(
                                 read_string_select(a, "POINT_STYLE.marker_size", tt)?.value,
                             )
                         }
-                        Attribute::Typed { type_name, .. }
+                        Attribute::Typed { type_name, value }
                             if type_name == "POSITIVE_LENGTH_MEASURE" =>
                         {
-                            SizeSelectRef::PositiveLengthMeasure(
-                                read_measure_value(a, "POINT_STYLE.marker_size", tt)?
-                                    .value
-                                    .as_f64(),
-                            )
+                            SizeSelectRef::PositiveLengthMeasure(as_real(
+                                value,
+                                "POINT_STYLE.marker_size",
+                            )?)
                         }
                         _ => SizeSelectRef::from_any(
                             idmap
@@ -57725,14 +57833,13 @@ fn resolve_trimmed_curve_arena(
                 .map(|e| {
                     (|| -> Result<TrimmingSelectRef, String> {
                         Ok(match e {
-                            Attribute::Typed { type_name, .. }
+                            Attribute::Typed { type_name, value }
                                 if type_name == "PARAMETER_VALUE" =>
                             {
-                                TrimmingSelectRef::ParameterValue(
-                                    read_measure_value(e, "TRIMMED_CURVE.trim_1", tt)?
-                                        .value
-                                        .as_f64(),
-                                )
+                                TrimmingSelectRef::ParameterValue(as_real(
+                                    value,
+                                    "TRIMMED_CURVE.trim_1",
+                                )?)
                             }
                             _ => TrimmingSelectRef::from_any(
                                 idmap
@@ -57757,14 +57864,13 @@ fn resolve_trimmed_curve_arena(
                 .map(|e| {
                     (|| -> Result<TrimmingSelectRef, String> {
                         Ok(match e {
-                            Attribute::Typed { type_name, .. }
+                            Attribute::Typed { type_name, value }
                                 if type_name == "PARAMETER_VALUE" =>
                             {
-                                TrimmingSelectRef::ParameterValue(
-                                    read_measure_value(e, "TRIMMED_CURVE.trim_2", tt)?
-                                        .value
-                                        .as_f64(),
-                                )
+                                TrimmingSelectRef::ParameterValue(as_real(
+                                    value,
+                                    "TRIMMED_CURVE.trim_2",
+                                )?)
                             }
                             _ => TrimmingSelectRef::from_any(
                                 idmap
@@ -58485,7 +58591,7 @@ fn read_complex_parts_norefs(
         "LENGTH_UNIT" => PartialEntity::LengthUnit,
         "LINE" => PartialEntity::Line { pnt: CartesianPointRef::ApllPoint(ApllPointId(u32::MAX)), dir: VectorRef::Vector(VectorId(u32::MAX)), },
         "LINE_PROFILE_TOLERANCE" => PartialEntity::LineProfileTolerance,
-        "LITERAL_NUMBER" => PartialEntity::LiteralNumber { the_value: (as_real(req(&p.attributes, 0, "LITERAL_NUMBER.the_value")?, "LITERAL_NUMBER.the_value"))?, },
+        "LITERAL_NUMBER" => PartialEntity::LiteralNumber { the_value: (as_number(req(&p.attributes, 0, "LITERAL_NUMBER.the_value")?, "LITERAL_NUMBER.the_value"))?, },
         "LOOP" => PartialEntity::Loop,
         "MAKE_FROM_USAGE_OPTION" => PartialEntity::MakeFromUsageOption { ranking: (as_int(req(&p.attributes, 0, "MAKE_FROM_USAGE_OPTION.ranking")?, "MAKE_FROM_USAGE_OPTION.ranking"))?, ranking_rationale: (as_text(req(&p.attributes, 1, "MAKE_FROM_USAGE_OPTION.ranking_rationale")?, "MAKE_FROM_USAGE_OPTION.ranking_rationale", tt))?, quantity: MeasureWithUnitRef::LengthMeasureWithUnit(LengthMeasureWithUnitId(u32::MAX)), },
         "MANIFOLD_SOLID_BREP" => PartialEntity::ManifoldSolidBrep { outer: ClosedShellRef::ClosedShell(ClosedShellId(u32::MAX)), },
@@ -60099,14 +60205,13 @@ fn resolve_complex(
                                                 .value,
                                         )
                                     }
-                                    Attribute::Typed { type_name, .. }
+                                    Attribute::Typed { type_name, value }
                                         if type_name == "POSITIVE_LENGTH_MEASURE" =>
                                     {
-                                        SizeSelectRef::PositiveLengthMeasure(
-                                            read_measure_value(a, "CURVE_STYLE.curve_width", tt)?
-                                                .value
-                                                .as_f64(),
-                                        )
+                                        SizeSelectRef::PositiveLengthMeasure(as_real(
+                                            value,
+                                            "CURVE_STYLE.curve_width",
+                                        )?)
                                     }
                                     _ => SizeSelectRef::from_any(
                                         idmap
@@ -61708,14 +61813,13 @@ fn resolve_complex(
                                                 .value,
                                         )
                                     }
-                                    Attribute::Typed { type_name, .. }
+                                    Attribute::Typed { type_name, value }
                                         if type_name == "POSITIVE_LENGTH_MEASURE" =>
                                     {
-                                        SizeSelectRef::PositiveLengthMeasure(
-                                            read_measure_value(a, "POINT_STYLE.marker_size", tt)?
-                                                .value
-                                                .as_f64(),
-                                        )
+                                        SizeSelectRef::PositiveLengthMeasure(as_real(
+                                            value,
+                                            "POINT_STYLE.marker_size",
+                                        )?)
                                     }
                                     _ => SizeSelectRef::from_any(
                                         idmap
@@ -63023,14 +63127,13 @@ fn resolve_complex(
                             .map(|e| {
                                 (|| -> Result<TrimmingSelectRef, String> {
                                     Ok(match e {
-                                        Attribute::Typed { type_name, .. }
+                                        Attribute::Typed { type_name, value }
                                             if type_name == "PARAMETER_VALUE" =>
                                         {
-                                            TrimmingSelectRef::ParameterValue(
-                                                read_measure_value(e, "TRIMMED_CURVE.trim_1", tt)?
-                                                    .value
-                                                    .as_f64(),
-                                            )
+                                            TrimmingSelectRef::ParameterValue(as_real(
+                                                value,
+                                                "TRIMMED_CURVE.trim_1",
+                                            )?)
                                         }
                                         _ => TrimmingSelectRef::from_any(
                                             idmap
@@ -63057,14 +63160,13 @@ fn resolve_complex(
                             .map(|e| {
                                 (|| -> Result<TrimmingSelectRef, String> {
                                     Ok(match e {
-                                        Attribute::Typed { type_name, .. }
+                                        Attribute::Typed { type_name, value }
                                             if type_name == "PARAMETER_VALUE" =>
                                         {
-                                            TrimmingSelectRef::ParameterValue(
-                                                read_measure_value(e, "TRIMMED_CURVE.trim_2", tt)?
-                                                    .value
-                                                    .as_f64(),
-                                            )
+                                            TrimmingSelectRef::ParameterValue(as_real(
+                                                value,
+                                                "TRIMMED_CURVE.trim_2",
+                                            )?)
                                         }
                                         _ => TrimmingSelectRef::from_any(
                                             idmap

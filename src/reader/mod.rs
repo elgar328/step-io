@@ -38,8 +38,10 @@ use table::{EntityTable, IdMap, Labels, Member, NONE, Row, first_duplicate, sort
 #[non_exhaustive]
 pub enum DropKind {
     /// One of the entity's own values is nonstandard and has no standard
-    /// rewrite: a required reference is missing, an integer field holds a
-    /// fractional value, a list held inline has more than three reals, more
+    /// rewrite: a required reference is missing, an INTEGER value (an
+    /// attribute, a list's element or a typed value) holds a fractional real
+    /// or one past the 64-bit range, a list held inline has more than three
+    /// reals, more
     /// attributes than the entity has, parts a complex entity may not
     /// combine, a `*` in a complex part's attribute no part beside it derives.
     NonstandardValue,

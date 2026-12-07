@@ -1,0 +1,648 @@
+//! A number is taken by its declared type wherever it stands: an attribute,
+//! a list's element, a typed value, an attribute a complex part beside
+//! narrows. An integer for a REAL is the real and an integral real for an
+//! INTEGER the integer, each noted once per attribute; a fractional real or
+//! one past the 64-bit range for an INTEGER drops the entity; a NUMBER keeps
+//! its token.
+
+mod common;
+
+use step_io::model::Value;
+use step_io::{DropKind, Report, StepModel, read};
+
+const HEADER: &str = "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\n\
+FILE_NAME('','',(''),(''),'','','');\n\
+FILE_SCHEMA(('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF { 1 0 10303 442 4 1 4 }'));\n\
+ENDSEC;\nDATA;\n";
+const FOOTER: &str = "ENDSEC;\nEND-ISO-10303-21;\n";
+
+const INT_TO_REAL: &str = "integer converted to real number";
+const REAL_TO_INT: &str = "real converted to integer";
+const DUPLICATE: &str = "duplicate set element removed";
+const TAGGED: &str = "untyped value tagged with its type";
+
+fn read_body(body: &str) -> (StepModel, Report) {
+    read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses")
+}
+
+/// The notes of instance `#id`, in order.
+fn notes(r: &Report, id: u64) -> Vec<&'static str> {
+    r.normalized
+        .iter()
+        .filter(|(i, _)| *i == id)
+        .map(|(_, n)| *n)
+        .collect()
+}
+
+/// The kind and detail `#id` was dropped with.
+fn dropped(r: &Report, id: u64) -> Option<(DropKind, String)> {
+    r.dropped
+        .iter()
+        .find(|(i, _)| *i == id)
+        .map(|(_, d)| (d.kind.clone(), d.detail.clone()))
+}
+
+/// The value of attribute `ENTITY.name` of the one entity holding it.
+fn value<'m>(model: &'m StepModel, attribute: &str) -> Value<'m> {
+    let (entity, name) = attribute.split_once('.').expect("ENTITY.name");
+    let mut found: Vec<Value<'m>> = model
+        .keys()
+        .flat_map(|k| model.attributes(k))
+        .filter(|a| a.entity == entity && a.name == name)
+        .map(|a| a.value)
+        .collect();
+    assert_eq!(found.len(), 1, "{attribute}");
+    found.pop().expect("one")
+}
+
+fn real(r: f64) -> Value<'static> {
+    Value::Real(r)
+}
+
+fn typed<'m>(name: &'m str, v: Value<'m>) -> Value<'m> {
+    Value::Typed(name, Box::new(v))
+}
+
+fn list(v: Vec<Value<'_>>) -> Value<'_> {
+    Value::List(v)
+}
+
+const UNIT: &str = "#2=(NAMED_UNIT(*)RATIO_UNIT()SI_UNIT($,.METRE.));\n";
+
+const LINE: &str = "#2=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#3=CARTESIAN_POINT('',(1.,0.,0.));\n\
+#4=DIRECTION('',(1.,0.,0.));\n\
+#5=VECTOR('',#4,1.);\n\
+#6=LINE('',#2,#5);\n";
+
+const POINTS: &str = "#2=CARTESIAN_POINT('',(0.,0.,0.));\n#3=CARTESIAN_POINT('',(1.,0.,0.));\n";
+
+/// A top-level attribute, as before: one note per attribute.
+#[test]
+fn a_top_level_number_is_taken_by_its_type() {
+    let (m, r) = read_body(
+        "#1=CIRCLE('',#2,2);\n#2=AXIS2_PLACEMENT_3D('',#3,$,$);\n\
+         #3=CARTESIAN_POINT('',(0.,0.,0.));\n",
+    );
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(value(&m, "CIRCLE.radius"), real(2.0));
+
+    let (_, r) = read_body("#1=DIMENSIONAL_EXPONENTS(1,0,0,0,0,0,0);\n");
+    assert_eq!(notes(&r, 1), [INT_TO_REAL; 7]);
+}
+
+/// The elements of a list, nested or not: one note for the attribute.
+#[test]
+fn a_list_element_is_taken_by_its_type() {
+    let (m, r) = read_body("#1=CARTESIAN_POINT('',(0,1,2.));\n");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "CARTESIAN_POINT.coordinates"),
+        list(vec![real(0.0), real(1.0), real(2.0)])
+    );
+
+    let (m, r) = read_body("#1=COORDINATES_LIST('',2,((0,1,2.),(3.,4.,5)));\n");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "COORDINATES_LIST.position_coords"),
+        list(vec![
+            list(vec![real(0.0), real(1.0), real(2.0)]),
+            list(vec![real(3.0), real(4.0), real(5.0)]),
+        ])
+    );
+
+    // A list of lists of INTEGERs: one note for the attribute.
+    let (m, r) = read_body(
+        "#1=COMPLEX_TRIANGULATED_FACE('',#2,3,(),$,(),((1,2.,3),(3.,2,1)),());\n\
+         #2=COORDINATES_LIST('',3,((0.,0.,0.),(1.,0.,0.),(0.,1.,0.)));\n",
+    );
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [REAL_TO_INT]);
+    let ints = |v: [i64; 3]| list(v.into_iter().map(Value::Integer).collect());
+    assert_eq!(
+        value(&m, "COMPLEX_TRIANGULATED_FACE.triangle_strips"),
+        list(vec![ints([1, 2, 3]), ints([3, 2, 1])])
+    );
+
+    let curve = |mults: &str| {
+        format!(
+            "#1=B_SPLINE_CURVE_WITH_KNOTS('',1,(#2,#3),.UNSPECIFIED.,.F.,.F.,({mults}),(0,1.),.UNSPECIFIED.);\n{POINTS}"
+        )
+    };
+    let (m, r) = read_body(&curve("2.,2"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [REAL_TO_INT, INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "B_SPLINE_CURVE_WITH_KNOTS.knot_multiplicities"),
+        list(vec![Value::Integer(2), Value::Integer(2)])
+    );
+
+    // A conversion is noted even when the attribute then drops the entity.
+    let (_, r) = read_body(&curve("1.,2.5"));
+    assert_eq!(notes(&r, 1), [REAL_TO_INT]);
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "integer field has a fractional value".into()
+        ))
+    );
+    let (_, r) = read_body(&curve("1.E19,2"));
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "integer field value out of range".into()
+        ))
+    );
+}
+
+/// A REAL past the 64-bit range for an INTEGER drops the entity; the range
+/// is `-2^63 <= r < 2^63`. `i64::MAX` written as a real is read as the
+/// nearest real, `2^63`, so it drops too; `-2^63 - 1` is read as `-2^63`
+/// and kept, the next real below it drops.
+#[test]
+fn an_integer_past_the_64_bit_range_drops_the_entity() {
+    let curve = |degree: &str| {
+        format!("#1=B_SPLINE_CURVE('',{degree},(#2,#3),.UNSPECIFIED.,.F.,.F.);\n{POINTS}")
+    };
+    for degree in [
+        "1.E19",
+        "9223372036854775808.",
+        "9223372036854775807.",
+        "-1.E19",
+        "-9223372036854777856.",
+    ] {
+        let (_, r) = read_body(&curve(degree));
+        assert_eq!(
+            dropped(&r, 1),
+            Some((
+                DropKind::NonstandardValue,
+                "integer field value out of range".into()
+            )),
+            "{degree}"
+        );
+    }
+    for degree in ["-9223372036854775808.", "-9223372036854775809."] {
+        let (m, r) = read_body(&curve(degree));
+        assert!(r.dropped.is_empty(), "{degree}: {:?}", r.dropped);
+        assert_eq!(notes(&r, 1), [REAL_TO_INT], "{degree}");
+        assert_eq!(
+            value(&m, "B_SPLINE_CURVE.degree"),
+            Value::Integer(i64::MIN),
+            "{degree}"
+        );
+    }
+
+    let (_, r) = read_body(&curve("1.5"));
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "integer field has a fractional value".into()
+        ))
+    );
+}
+
+/// A typed value by its type: a REAL measure's integer is the real, in a
+/// simple entity and in a complex one; a NUMBER keeps its token; a bare
+/// value of a SELECT whose numeric members differ (REAL beside NUMBER)
+/// keeps its token.
+#[test]
+fn a_typed_value_is_taken_by_its_type() {
+    let (m, r) = read_body(&format!(
+        "#1=MEASURE_WITH_UNIT(RATIO_MEASURE(17),#2);\n{UNIT}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "MEASURE_WITH_UNIT.value_component"),
+        typed("RATIO_MEASURE", real(17.0))
+    );
+
+    let (m, r) = read_body(&format!(
+        "#1=(MEASURE_REPRESENTATION_ITEM()MEASURE_WITH_UNIT(RATIO_MEASURE(17),#2)\
+         RATIO_MEASURE_WITH_UNIT()REPRESENTATION_ITEM('n'));\n{UNIT}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "MEASURE_WITH_UNIT.value_component"),
+        typed("RATIO_MEASURE", real(17.0))
+    );
+
+    for (written, held) in [("17", Value::Integer(17)), ("17.", real(17.0))] {
+        let (m, r) = read_body(&format!(
+            "#1=MEASURE_WITH_UNIT(COUNT_MEASURE({written}),#2);\n{UNIT}"
+        ));
+        assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+        assert_eq!(notes(&r, 1), [] as [&str; 0]);
+        assert_eq!(
+            value(&m, "MEASURE_WITH_UNIT.value_component"),
+            typed("COUNT_MEASURE", held)
+        );
+    }
+
+    let (m, r) = read_body(&format!("#1=MEASURE_WITH_UNIT(17,#2);\n{UNIT}"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [] as [&str; 0]);
+    assert_eq!(
+        value(&m, "MEASURE_WITH_UNIT.value_component"),
+        Value::Integer(17)
+    );
+}
+
+/// A typed value whose type is no member of the SELECT is taken by its own
+/// type.
+#[test]
+fn a_typed_value_outside_the_select_is_taken_by_its_own_type() {
+    let (m, r) = read_body(&format!(
+        "#1=MEASURE_WITH_UNIT(U_DIRECTION_COUNT(3.),#2);\n{UNIT}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [REAL_TO_INT]);
+    assert_eq!(
+        value(&m, "MEASURE_WITH_UNIT.value_component"),
+        typed("U_DIRECTION_COUNT", Value::Integer(3))
+    );
+    for (written, detail) in [
+        ("2.5", "integer field has a fractional value"),
+        ("1.E19", "integer field value out of range"),
+    ] {
+        let (_, r) = read_body(&format!(
+            "#1=MEASURE_WITH_UNIT(U_DIRECTION_COUNT({written}),#2);\n{UNIT}"
+        ));
+        assert_eq!(
+            dropped(&r, 1),
+            Some((DropKind::NonstandardValue, detail.into())),
+            "{written}"
+        );
+    }
+
+    // A REAL among direction counts is no count.
+    let style = |counts: &str| {
+        format!("#1=SURFACE_STYLE_PARAMETER_LINE(#2,({counts}));\n#2=CURVE_STYLE('',$,$,$);\n")
+    };
+    let (_, r) = read_body(&style("LENGTH_MEASURE(3.),V_DIRECTION_COUNT(4)"));
+    assert_eq!(notes(&r, 1), [] as [&str; 0]);
+    assert_eq!(dropped(&r, 1).map(|d| d.0), Some(DropKind::Unclassified));
+    let (_, r) = read_body(&style("LENGTH_MEASURE(3),V_DIRECTION_COUNT(4)"));
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(dropped(&r, 1).map(|d| d.0), Some(DropKind::Unclassified));
+}
+
+/// Direction counts: an integral real is the integer, a fractional one
+/// drops the entity, typed or bare (both members are INTEGERs).
+#[test]
+fn a_direction_count_is_an_integer() {
+    let style = |counts: &str| {
+        format!("#1=SURFACE_STYLE_PARAMETER_LINE(#2,({counts}));\n#2=CURVE_STYLE('',$,$,$);\n")
+    };
+    let (m, r) = read_body(&style("U_DIRECTION_COUNT(3.),V_DIRECTION_COUNT(4)"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [REAL_TO_INT]);
+    assert_eq!(
+        value(&m, "SURFACE_STYLE_PARAMETER_LINE.direction_counts"),
+        list(vec![
+            typed("U_DIRECTION_COUNT", Value::Integer(3)),
+            typed("V_DIRECTION_COUNT", Value::Integer(4)),
+        ])
+    );
+
+    // Equal once both are integers: a SET's repeat.
+    let (m, r) = read_body(&style("U_DIRECTION_COUNT(3),U_DIRECTION_COUNT(3.)"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [REAL_TO_INT, DUPLICATE]);
+    assert_eq!(
+        value(&m, "SURFACE_STYLE_PARAMETER_LINE.direction_counts"),
+        list(vec![typed("U_DIRECTION_COUNT", Value::Integer(3))])
+    );
+
+    let (_, r) = read_body(&style("U_DIRECTION_COUNT(2.5),V_DIRECTION_COUNT(4)"));
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "integer field has a fractional value".into()
+        ))
+    );
+    for (bare, note) in [("3.", vec![REAL_TO_INT]), ("3", vec![])] {
+        let (m, r) = read_body(&style(&format!("{bare},V_DIRECTION_COUNT(4)")));
+        assert!(r.dropped.is_empty(), "{bare}: {:?}", r.dropped);
+        assert_eq!(notes(&r, 1), note, "{bare}");
+        assert_eq!(
+            value(&m, "SURFACE_STYLE_PARAMETER_LINE.direction_counts"),
+            list(vec![
+                Value::Integer(3),
+                typed("V_DIRECTION_COUNT", Value::Integer(4)),
+            ]),
+            "{bare}"
+        );
+    }
+    let (_, r) = read_body(&style("3.5,V_DIRECTION_COUNT(4)"));
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "integer field has a fractional value".into()
+        ))
+    );
+
+    // A type outside the SELECT, by its own type: an INTEGER held, a REAL
+    // or a NUMBER's real not (a REAL's integer converted first).
+    let (m, r) = read_body(&style("COUNT_MEASURE(3),V_DIRECTION_COUNT(4)"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert!(notes(&r, 1).is_empty(), "{:?}", notes(&r, 1));
+    assert_eq!(
+        value(&m, "SURFACE_STYLE_PARAMETER_LINE.direction_counts"),
+        list(vec![
+            typed("COUNT_MEASURE", Value::Integer(3)),
+            typed("V_DIRECTION_COUNT", Value::Integer(4)),
+        ])
+    );
+    for (count, note) in [
+        ("LENGTH_MEASURE(3)", vec![INT_TO_REAL]),
+        ("LENGTH_MEASURE(3.)", vec![]),
+        ("COUNT_MEASURE(3.)", vec![]),
+    ] {
+        let (_, r) = read_body(&style(&format!("{count},V_DIRECTION_COUNT(4)")));
+        assert_eq!(notes(&r, 1), note, "{count}");
+        assert_eq!(
+            dropped(&r, 1),
+            Some((
+                DropKind::Unclassified,
+                "SURFACE_STYLE_PARAMETER_LINE.direction_counts: expected measure int, got Real(3.0)"
+                    .into()
+            )),
+            "{count}"
+        );
+    }
+}
+
+/// Box characteristics: every member is a REAL, so a bare integer is the
+/// real; a SET's repeat is found after conversion.
+#[test]
+fn a_box_characteristic_is_a_real() {
+    let text = |chars: &str| {
+        format!(
+            "#1=TEXT_STYLE_WITH_BOX_CHARACTERISTICS('',#2,({chars}));\n\
+             #2=TEXT_STYLE_FOR_DEFINED_FONT(#3);\n#3=DRAUGHTING_PRE_DEFINED_COLOUR('black');\n"
+        )
+    };
+    let (m, r) = read_body(&text("1,BOX_WIDTH(2.)"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics"),
+        list(vec![real(1.0), typed("BOX_WIDTH", real(2.0))])
+    );
+
+    let (m, r) = read_body(&text("BOX_HEIGHT(1),BOX_HEIGHT(1.)"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL, DUPLICATE]);
+    assert_eq!(
+        value(&m, "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics"),
+        list(vec![typed("BOX_HEIGHT", real(1.0))])
+    );
+}
+
+/// A SET of measures: equal once taken by their type.
+#[test]
+fn a_set_s_repeat_is_found_after_conversion() {
+    let (m, r) = read_body(
+        "#1=APPROXIMATION_TOLERANCE_PARAMETER((CURVE_TOLERANCE_PARAMETER(1),\
+         CURVE_TOLERANCE_PARAMETER(1.)));\n",
+    );
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL, DUPLICATE]);
+    assert_eq!(
+        value(&m, "APPROXIMATION_TOLERANCE_PARAMETER.tolerances"),
+        list(vec![typed("CURVE_TOLERANCE_PARAMETER", real(1.0))])
+    );
+}
+
+/// Tolerances: every member is a REAL, so a bare integer is the real.
+#[test]
+fn a_tolerance_is_a_real() {
+    let (m, r) = read_body("#1=APPROXIMATION_TOLERANCE_PARAMETER((1));\n");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "APPROXIMATION_TOLERANCE_PARAMETER.tolerances"),
+        list(vec![real(1.0)])
+    );
+}
+
+/// A SELECT of entities and one number (a trim, a curve width): its typed
+/// value by its type, a bare one typed first.
+#[test]
+fn a_number_beside_entities_is_taken_by_its_type() {
+    let (m, r) = read_body(&format!(
+        "#1=TRIMMED_CURVE('',#6,(PARAMETER_VALUE(0),#2),(1,#3),.T.,.PARAMETER.);\n{LINE}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL, TAGGED, INT_TO_REAL]);
+    let Value::List(trim) = value(&m, "TRIMMED_CURVE.trim_1") else {
+        panic!("a list")
+    };
+    assert_eq!(trim[0], typed("PARAMETER_VALUE", real(0.0)));
+    let Value::List(trim) = value(&m, "TRIMMED_CURVE.trim_2") else {
+        panic!("a list")
+    };
+    assert_eq!(trim[0], typed("PARAMETER_VALUE", real(1.0)));
+
+    // Repeats once typed and converted.
+    let (m, r) = read_body(&format!(
+        "#1=TRIMMED_CURVE('',#6,(PARAMETER_VALUE(1),1.),\
+         (PARAMETER_VALUE(1),PARAMETER_VALUE(1.)),.T.,.PARAMETER.);\n{LINE}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(
+        notes(&r, 1),
+        [TAGGED, INT_TO_REAL, DUPLICATE, INT_TO_REAL, DUPLICATE]
+    );
+    for trim in ["TRIMMED_CURVE.trim_1", "TRIMMED_CURVE.trim_2"] {
+        assert_eq!(
+            value(&m, trim),
+            list(vec![typed("PARAMETER_VALUE", real(1.0))]),
+            "{trim}"
+        );
+    }
+
+    let (m, r) = read_body("#1=CURVE_STYLE('',$,POSITIVE_LENGTH_MEASURE(2),$);\n");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "CURVE_STYLE.curve_width"),
+        typed("POSITIVE_LENGTH_MEASURE", real(2.0))
+    );
+
+    let (m, r) = read_body(
+        "#1=POINT_STYLE('',MARKER_TYPE(.DOT.),POSITIVE_LENGTH_MEASURE(2),#2);\n\
+         #2=DRAUGHTING_PRE_DEFINED_COLOUR('black');\n",
+    );
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "POINT_STYLE.marker_size"),
+        typed("POSITIVE_LENGTH_MEASURE", real(2.0))
+    );
+
+    // A typed value nested in another is converted, then refused.
+    let (_, r) = read_body("#1=CURVE_STYLE('',$,POSITIVE_LENGTH_MEASURE(LENGTH_MEASURE(2)),$);\n");
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    let (kind, detail) = dropped(&r, 1).expect("dropped");
+    assert_eq!(kind, DropKind::Unclassified);
+    assert!(
+        detail.starts_with("CURVE_STYLE.curve_width: expected real, got Typed"),
+        "{detail}"
+    );
+}
+
+/// A complex part's slots take numbers alike, a list's elements too: the
+/// conversion is noted even where the complex entity is then dropped.
+#[test]
+fn a_complex_part_takes_numbers_by_their_type() {
+    let (m, r) = read_body(&format!(
+        "#1=(BOUNDED_CURVE()B_SPLINE_CURVE(1,(#2,#3),.UNSPECIFIED.,.F.,.F.)\
+         B_SPLINE_CURVE_WITH_KNOTS((2,2),(0,1.),.UNSPECIFIED.)CURVE()\
+         GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((1.,1.))\
+         REPRESENTATION_ITEM(''));\n{POINTS}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        value(&m, "B_SPLINE_CURVE_WITH_KNOTS.knots"),
+        list(vec![real(0.0), real(1.0)])
+    );
+
+    let (_, r) = read_body(&format!(
+        "#1=(BOUNDED_CURVE()CURVE()GEOMETRIC_REPRESENTATION_ITEM()POLYLINE((#2,#3))\
+         REPRESENTATION_ITEM('')TRIMMED_CURVE(#6,(PARAMETER_VALUE(0)),(PARAMETER_VALUE(1.)),\
+         .T.,.PARAMETER.));\n{LINE}"
+    ));
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "complex entity has parts of two ONEOF branches".into()
+        ))
+    );
+}
+
+/// `LITERAL_NUMBER`'s NUMBER is narrowed by `INT_LITERAL` (an INTEGER) or
+/// `REAL_LITERAL` (a REAL) beside it; alone it keeps its token.
+#[test]
+fn a_literal_number_is_narrowed_by_the_part_beside_it() {
+    let int = |v: &str| {
+        format!(
+            "#1=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL()\
+             INTEGER_REPRESENTATION_ITEM()INT_LITERAL()LITERAL_NUMBER({v})NUMERIC_EXPRESSION()\
+             QUALIFIED_REPRESENTATION_ITEM((#2))REPRESENTATION_ITEM('')\
+             SIMPLE_GENERIC_EXPRESSION()SIMPLE_NUMERIC_EXPRESSION());\n\
+             #2=PRECISION_QUALIFIER(2);\n"
+        )
+    };
+    for (v, held, note) in [("3.", 3, vec![REAL_TO_INT]), ("3", 3, vec![])] {
+        let (m, r) = read_body(&int(v));
+        assert!(r.dropped.is_empty(), "{v}: {:?}", r.dropped);
+        assert_eq!(notes(&r, 1), note, "{v}");
+        assert_eq!(
+            value(&m, "LITERAL_NUMBER.the_value"),
+            Value::Integer(held),
+            "{v}"
+        );
+    }
+    let (_, r) = read_body(&int("3.5"));
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "integer field has a fractional value".into()
+        ))
+    );
+
+    let (m, r) = read_body(
+        "#1=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL()LITERAL_NUMBER(3)\
+         NUMERIC_EXPRESSION()QUALIFIED_REPRESENTATION_ITEM((#2))REAL_LITERAL()\
+         REAL_REPRESENTATION_ITEM()REPRESENTATION_ITEM('')\
+         SIMPLE_GENERIC_EXPRESSION()SIMPLE_NUMERIC_EXPRESSION());\n\
+         #2=PRECISION_QUALIFIER(2);\n",
+    );
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(value(&m, "LITERAL_NUMBER.the_value"), real(3.0));
+
+    // Both literals: no narrowing; the complex rules reject the entity.
+    let (_, r) = read_body(
+        "#1=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL()INT_LITERAL()\
+         INTEGER_REPRESENTATION_ITEM()LITERAL_NUMBER(3.5)NUMERIC_EXPRESSION()\
+         QUALIFIED_REPRESENTATION_ITEM((#2))REAL_LITERAL()REPRESENTATION_ITEM('')\
+         SIMPLE_GENERIC_EXPRESSION()SIMPLE_NUMERIC_EXPRESSION());\n\
+         #2=PRECISION_QUALIFIER(2);\n",
+    );
+    assert_eq!(
+        dropped(&r, 1),
+        Some((
+            DropKind::NonstandardValue,
+            "complex entity has parts of two ONEOF branches".into()
+        ))
+    );
+
+    // Alone, a NUMBER.
+    let (m, r) = read_body("#1=LITERAL_NUMBER(5);\n");
+    assert_eq!(notes(&r, 1), [] as [&str; 0]);
+    assert_eq!(value(&m, "LITERAL_NUMBER.the_value"), Value::Integer(5));
+}
+
+/// The model holds the real: written as one, it reads with no note.
+#[test]
+fn a_converted_measure_is_held_as_a_real() {
+    let (m, _) = read_body(&format!(
+        "#1=MEASURE_WITH_UNIT(RATIO_MEASURE(17),#2);\n{UNIT}"
+    ));
+    let text = common::text(&m);
+    assert!(text.contains("RATIO_MEASURE(17.)"), "{text}");
+    let (_, again) = read(text.as_bytes()).expect("written text parses");
+    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
+    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
+}
+
+/// A narrowed literal's value is held as its type's number: written as
+/// `LITERAL_NUMBER(3)` beside `INT_LITERAL`, `LITERAL_NUMBER(3.)` beside
+/// `REAL_LITERAL`, each read again with no note.
+#[test]
+fn a_narrowed_literal_is_held_as_its_type_s_number() {
+    for (literal, item, written, held) in [
+        (
+            "INT_LITERAL",
+            "INTEGER_REPRESENTATION_ITEM",
+            "3.",
+            "LITERAL_NUMBER(3)",
+        ),
+        (
+            "REAL_LITERAL",
+            "REAL_REPRESENTATION_ITEM",
+            "3",
+            "LITERAL_NUMBER(3.)",
+        ),
+    ] {
+        let (m, r) = read_body(&format!(
+            "#1=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL(){literal}()\
+             {item}()LITERAL_NUMBER({written})NUMERIC_EXPRESSION()\
+             QUALIFIED_REPRESENTATION_ITEM((#2))REPRESENTATION_ITEM('')\
+             SIMPLE_GENERIC_EXPRESSION()SIMPLE_NUMERIC_EXPRESSION());\n\
+             #2=PRECISION_QUALIFIER(2);\n"
+        ));
+        assert!(r.dropped.is_empty(), "{literal}: {:?}", r.dropped);
+        let text = common::text(&m);
+        assert!(text.contains(held), "{literal}: {text}");
+        let (_, again) = read(text.as_bytes()).expect("written text parses");
+        assert!(again.dropped.is_empty(), "{:?}", again.dropped);
+        assert!(again.normalized.is_empty(), "{:?}", again.normalized);
+    }
+}

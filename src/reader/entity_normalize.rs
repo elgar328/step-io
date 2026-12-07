@@ -2,8 +2,8 @@
 //!
 //! Companion to the GENERATED `generated/generic_normalize.rs`. Two stages:
 //! `generic_normalize` applies GENERIC slot-kind rules uniform across every
-//! entity (missing-required fixups, int->real coercion, bare-scalar tagging,
-//! derived-slot reset); `entity_normalize`
+//! entity (missing-required fixups, numbers taken by their declared type,
+//! bare-scalar tagging, derived-slot reset); `entity_normalize`
 //! (this file) applies PER-ENTITY fixups that cannot be a generic rule — a
 //! specific entity's required field is `$`/mis-encoded and must become a specific
 //! standard value or a synthetic default ref.

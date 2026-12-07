@@ -26,6 +26,8 @@ pub enum Kind {
     },
     Real,
     Int,
+    /// NUMBER: an integer or a real, the token kept -> `MeasureScalar`.
+    Number,
     Bool,
     Logical,
     Str,
@@ -33,7 +35,8 @@ pub enum Kind {
     /// ENUM type-alias name -> generated Rust enum.
     Enum(String),
     /// A select-of-named-scalars (all members numeric) -> `MeasureValue`
-    /// (`{type_name: Option<String>, value: f64}`). Carries the alias name.
+    /// (`{type_name: Option<Text>, value: MeasureScalar}`). Carries the alias
+    /// name.
     MeasureSelect(String),
     /// A select-of-named-strings (all members string, e.g. SELECT(identifier,
     /// message)) -> `StringSelectValue` (`{type_name: Option<String>, value:
@@ -143,7 +146,7 @@ impl<'a> Resolver<'a> {
     pub fn is_scalar_member(&self, m: &str) -> bool {
         matches!(
             self.classify(m, 0),
-            Kind::Real | Kind::Int | Kind::Str | Kind::Bool
+            Kind::Real | Kind::Int | Kind::Number | Kind::Str | Kind::Bool
         )
     }
 
@@ -170,7 +173,7 @@ impl<'a> Resolver<'a> {
         members.iter().all(|m| {
             matches!(
                 self.classify(m, depth + 1),
-                Kind::Real | Kind::Int | Kind::Str | Kind::Bool
+                Kind::Real | Kind::Int | Kind::Number | Kind::Str | Kind::Bool
             )
         })
     }
@@ -204,7 +207,8 @@ impl<'a> Resolver<'a> {
             return Kind::Vec(Box::new(inner));
         }
         match t {
-            "real" | "number" => return Kind::Real,
+            "real" => return Kind::Real,
+            "number" => return Kind::Number,
             "integer" => return Kind::Int,
             "boolean" => return Kind::Bool,
             "logical" => return Kind::Logical,

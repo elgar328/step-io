@@ -263,9 +263,9 @@ impl TextDedup {
     }
 }
 
-/// A measure's number as written, integer or real: EXPRESS `number` members
-/// such as `count_measure` admit both, and the token is kept (`2` stays `2`,
-/// not `2.0`).
+/// A number as written, integer or real: an EXPRESS NUMBER (`count_measure`,
+/// a literal's value) admits both, and the token is kept (`2` stays `2`, not
+/// `2.0`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum MeasureScalar {
     Int(i64),
@@ -281,7 +281,11 @@ impl MeasureScalar {
     }
 }
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
-/// form `TYPE(v)`, `None` for a bare value.
+/// form `TYPE(v)`, `None` for a bare value. As `read()` gives it, a value of
+/// a REAL type is always `MeasureScalar::Real`, and so is a bare value where
+/// every numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
+/// or INTEGER type, of a type outside the schema's numbers, or a bare
+/// integer where the numeric members differ (REAL beside NUMBER).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MeasureValue {
     pub type_name: Option<Text>,
@@ -22422,7 +22426,7 @@ pub struct LineProfileTolerance {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct LiteralNumber {
-    pub the_value: f64,
+    pub the_value: MeasureScalar,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -24754,7 +24758,7 @@ pub enum PartialEntity {
     },
     LineProfileTolerance,
     LiteralNumber {
-        the_value: f64,
+        the_value: MeasureScalar,
     },
     Loop,
     MakeFromUsageOption {

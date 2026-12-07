@@ -64,6 +64,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `complex entity with one leaf read the same as its simple form`.
 - `CharacterizedRepresentation` gains `name`, its representation's name, and
   `Ap242Author::add_characterized_representation` takes it (see Fixed).
+- `read()` takes every number by its declared type wherever it stands: an
+  attribute, a list's element at any depth, the value of a typed parameter
+  (by that type: `RATIO_MEASURE(17)` holds a REAL), and an attribute a
+  complex part narrows (`INT_LITERAL` beside `LITERAL_NUMBER` makes its
+  value an INTEGER, `REAL_LITERAL` a REAL). A bare number in a SELECT of
+  no entities whose numeric members are all REALs (box characteristics,
+  tolerances) or all INTEGERs (direction counts) is taken as that. An
+  integer for a REAL reads as the real and an integral real for an INTEGER
+  as the integer, noted once per attribute in `Report::normalized`
+  (`integer converted to real number`, `real converted to integer`), as a
+  top-level attribute already was. A NUMBER keeps its token as written, as
+  does a bare number in a SELECT whose numeric members differ
+  (`MEASURE_WITH_UNIT(17,#2)`: REAL and NUMBER), which has no one type to
+  take it by.
+- An INTEGER value holding a fractional real, or a real past the 64-bit
+  range, drops the entity as a `nonstandard value` wherever it stands
+  (`integer field has a fractional value`, `integer field value out of
+  range`).
+- `LiteralNumber::the_value` and `PartialEntity::LiteralNumber`'s
+  `the_value` are a `MeasureScalar`, the NUMBER as written. A simple
+  `LITERAL_NUMBER(5)` holds `Int(5)`, no longer noted as converted.
+- Among a surface style's direction counts, a value of a type outside the
+  SELECT is taken by its type, then must be an integer: a REAL type's
+  (`LENGTH_MEASURE(3.)`, `LENGTH_MEASURE(3)`) or a NUMBER's real
+  (`COUNT_MEASURE(3.)`) drops the entity as `unclassified`; each read as
+  the integer, a real truncated, unnoted. A NUMBER's integer
+  (`COUNT_MEASURE(3)`) is kept as before. A fractional value of an
+  INTEGER type outside its SELECT's members
+  (`MEASURE_WITH_UNIT(U_DIRECTION_COUNT(2.5),#2)`) drops it as a
+  `nonstandard value`; it read as a real.
 
 ### Fixed
 
@@ -115,6 +145,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   description of a characterized object, where nothing derives it, is
   written as `$`, no longer `*`.
   Each used to write a file edition 4 does not allow.
+- A number that did not match its declared type, other than in a top-level
+  attribute, was read unchanged or dropped its entity (see Changed):
+  - A REAL measure's integer (`MEASURE_WITH_UNIT(RATIO_MEASURE(17),#2)`)
+    stayed `MeasureScalar::Int(17)`, unnoted; a trim's or a curve style's
+    typed integer (`PARAMETER_VALUE(0)`, `POSITIVE_LENGTH_MEASURE(2)`) read as
+    the real, unnoted.
+  - An integer among a list's reals (`CARTESIAN_POINT('',(0,1,2.))`) or an
+    integral real among its integers dropped the entity as `unclassified`.
+  - A direction count's real (`U_DIRECTION_COUNT(3.)` or a bare `3.`, also
+    `3.5`) was truncated to an integer, unnoted.
+  - A bare integer among box characteristics or tolerances (all REALs)
+    stayed an integer, unnoted.
+  - An integral real past the 64-bit range for an INTEGER read as the
+    nearest 64-bit integer, noted as converted.
+  - A SET's elements equal once taken by their type
+    (`(U_DIRECTION_COUNT(3),U_DIRECTION_COUNT(3.))`) both stayed; the repeat
+    is now removed, noted.
+  - The value of a complex entity with `INT_LITERAL` was held as a real:
+    `3` as `3.0`, and a fractional `3.5` was kept.
 
 ## [0.4.0] - 2026-11-26
 
