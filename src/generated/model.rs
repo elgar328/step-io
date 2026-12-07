@@ -84,6 +84,14 @@ impl Logical {
             Self::Unknown => ".U.",
         }
     }
+    /// The item as Part 21 writes it, without the dots: `T`, `F` or `U`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::True => "T",
+            Self::False => "F",
+            Self::Unknown => "U",
+        }
+    }
 }
 
 /// A list of at most three reals held inline — a point's coordinates, a
@@ -319,6 +327,14 @@ impl AheadOrBehind {
             Self::Behind => ".BEHIND.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Ahead => "AHEAD",
+            Self::Exact => "EXACT",
+            Self::Behind => "BEHIND",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -343,6 +359,14 @@ impl AngleRelator {
             Self::Small => ".SMALL.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Equal => "EQUAL",
+            Self::Large => "LARGE",
+            Self::Small => "SMALL",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -364,6 +388,13 @@ impl AnnotationPlaceholderOccurrenceRole {
             Self::GpsData => ".GPS_DATA.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::AnnotationText => "ANNOTATION_TEXT",
+            Self::GpsData => "GPS_DATA",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -383,6 +414,13 @@ impl ApproximationMethod {
         match self {
             Self::ChordalDeviation => ".CHORDAL_DEVIATION.",
             Self::ChordalLength => ".CHORDAL_LENGTH.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::ChordalDeviation => "CHORDAL_DEVIATION",
+            Self::ChordalLength => "CHORDAL_LENGTH",
         }
     }
 }
@@ -413,6 +451,16 @@ impl AreaUnitType {
             Self::Rectangular => ".RECTANGULAR.",
             Self::Cylindrical => ".CYLINDRICAL.",
             Self::Spherical => ".SPHERICAL.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Circular => "CIRCULAR",
+            Self::Square => "SQUARE",
+            Self::Rectangular => "RECTANGULAR",
+            Self::Cylindrical => "CYLINDRICAL",
+            Self::Spherical => "SPHERICAL",
         }
     }
 }
@@ -446,6 +494,17 @@ impl BSplineCurveForm {
             Self::ParabolicArc => ".PARABOLIC_ARC.",
             Self::HyperbolicArc => ".HYPERBOLIC_ARC.",
             Self::Unspecified => ".UNSPECIFIED.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::PolylineForm => "POLYLINE_FORM",
+            Self::CircularArc => "CIRCULAR_ARC",
+            Self::EllipticArc => "ELLIPTIC_ARC",
+            Self::ParabolicArc => "PARABOLIC_ARC",
+            Self::HyperbolicArc => "HYPERBOLIC_ARC",
+            Self::Unspecified => "UNSPECIFIED",
         }
     }
 }
@@ -496,6 +555,22 @@ impl BSplineSurfaceForm {
             Self::Unspecified => ".UNSPECIFIED.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::PlaneSurf => "PLANE_SURF",
+            Self::CylindricalSurf => "CYLINDRICAL_SURF",
+            Self::ConicalSurf => "CONICAL_SURF",
+            Self::SphericalSurf => "SPHERICAL_SURF",
+            Self::ToroidalSurf => "TOROIDAL_SURF",
+            Self::SurfOfRevolution => "SURF_OF_REVOLUTION",
+            Self::RuledSurf => "RULED_SURF",
+            Self::GeneralisedCone => "GENERALISED_CONE",
+            Self::QuadricSurf => "QUADRIC_SURF",
+            Self::SurfOfLinearExtrusion => "SURF_OF_LINEAR_EXTRUSION",
+            Self::Unspecified => "UNSPECIFIED",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -515,6 +590,13 @@ impl CentralOrParallel {
         match self {
             Self::Central => ".CENTRAL.",
             Self::Parallel => ".PARALLEL.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Central => "CENTRAL",
+            Self::Parallel => "PARALLEL",
         }
     }
 }
@@ -542,6 +624,15 @@ impl DatumReferenceModifierType {
             Self::Spherical => ".SPHERICAL.",
             Self::Distance => ".DISTANCE.",
             Self::Projected => ".PROJECTED.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::CircularOrCylindrical => "CIRCULAR_OR_CYLINDRICAL",
+            Self::Spherical => "SPHERICAL",
+            Self::Distance => "DISTANCE",
+            Self::Projected => "PROJECTED",
         }
     }
 }
@@ -578,6 +669,18 @@ impl DesApllPointSymbol {
             Self::None => ".NONE.",
             Self::PositiveArrowhead => ".POSITIVE_ARROWHEAD.",
             Self::Triangle => ".TRIANGLE.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Circle => "CIRCLE",
+            Self::Dot => "DOT",
+            Self::InternalPairForwardArrowhead => "INTERNAL_PAIR_FORWARD_ARROWHEAD",
+            Self::InternalPairReverseArrowhead => "INTERNAL_PAIR_REVERSE_ARROWHEAD",
+            Self::None => "NONE",
+            Self::PositiveArrowhead => "POSITIVE_ARROWHEAD",
+            Self::Triangle => "TRIANGLE",
         }
     }
 }
@@ -761,6 +864,71 @@ impl GeometricToleranceModifier {
             Self::VariableAngle => ".VARIABLE_ANGLE.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::AnyCrossSection => "ANY_CROSS_SECTION",
+            Self::AssociatedLeastSquareFeature => "ASSOCIATED_LEAST_SQUARE_FEATURE",
+            Self::AssociatedMaximumInscribedFeature => "ASSOCIATED_MAXIMUM_INSCRIBED_FEATURE",
+            Self::AssociatedMinimumInscribedFeature => "ASSOCIATED_MINIMUM_INSCRIBED_FEATURE",
+            Self::AssociatedMinmaxFeature => "ASSOCIATED_MINMAX_FEATURE",
+            Self::AssociatedTangentFeature => "ASSOCIATED_TANGENT_FEATURE",
+            Self::CircleA => "CIRCLE_A",
+            Self::CommonZone => "COMMON_ZONE",
+            Self::ContinuousFeatures => "CONTINUOUS_FEATURES",
+            Self::DerivedFeature => "DERIVED_FEATURE",
+            Self::EachElement => "EACH_ELEMENT",
+            Self::EachRadialElement => "EACH_RADIAL_ELEMENT",
+            Self::FreeState => "FREE_STATE",
+            Self::Individually => "INDIVIDUALLY",
+            Self::LeastMaterialRequirement => "LEAST_MATERIAL_REQUIREMENT",
+            Self::LineElement => "LINE_ELEMENT",
+            Self::MajorDiameter => "MAJOR_DIAMETER",
+            Self::MaximumMaterialRequirement => "MAXIMUM_MATERIAL_REQUIREMENT",
+            Self::MinorDiameter => "MINOR_DIAMETER",
+            Self::NotConvex => "NOT_CONVEX",
+            Self::OffsetZone => "OFFSET_ZONE",
+            Self::PeakHeight => "PEAK_HEIGHT",
+            Self::PitchDiameter => "PITCH_DIAMETER",
+            Self::ReciprocityRequirement => "RECIPROCITY_REQUIREMENT",
+            Self::ReferenceLeastSquareFeatureWithExternalMaterialConstraint => {
+                "REFERENCE_LEAST_SQUARE_FEATURE_WITH_EXTERNAL_MATERIAL_CONSTRAINT"
+            }
+            Self::ReferenceLeastSquareFeatureWithInternalMaterialConstraint => {
+                "REFERENCE_LEAST_SQUARE_FEATURE_WITH_INTERNAL_MATERIAL_CONSTRAINT"
+            }
+            Self::ReferenceLeastSquareFeatureWithoutConstraint => {
+                "REFERENCE_LEAST_SQUARE_FEATURE_WITHOUT_CONSTRAINT"
+            }
+            Self::ReferenceMaximumInscribedFeature => "REFERENCE_MAXIMUM_INSCRIBED_FEATURE",
+            Self::ReferenceMinimaxFeatureWithExternalMaterialConstraint => {
+                "REFERENCE_MINIMAX_FEATURE_WITH_EXTERNAL_MATERIAL_CONSTRAINT"
+            }
+            Self::ReferenceMinimaxFeatureWithInternalMaterialConstraint => {
+                "REFERENCE_MINIMAX_FEATURE_WITH_INTERNAL_MATERIAL_CONSTRAINT"
+            }
+            Self::ReferenceMinimaxFeatureWithoutConstraint => {
+                "REFERENCE_MINIMAX_FEATURE_WITHOUT_CONSTRAINT"
+            }
+            Self::ReferenceMinimumCircumscribedFeature => "REFERENCE_MINIMUM_CIRCUMSCRIBED_FEATURE",
+            Self::SeparateRequirement => "SEPARATE_REQUIREMENT",
+            Self::SeparateZones => "SEPARATE_ZONES",
+            Self::StandardDeviation => "STANDARD_DEVIATION",
+            Self::StatisticalTolerance => "STATISTICAL_TOLERANCE",
+            Self::Stock => "STOCK",
+            Self::TangentPlane => "TANGENT_PLANE",
+            Self::TotalRangeDeviations => "TOTAL_RANGE_DEVIATIONS",
+            Self::UnitedFeature => "UNITED_FEATURE",
+            Self::UnspecifiedAngularToleranceZoneOffset => {
+                "UNSPECIFIED_ANGULAR_TOLERANCE_ZONE_OFFSET"
+            }
+            Self::UnspecifiedLinearToleranceZoneOffset => {
+                "UNSPECIFIED_LINEAR_TOLERANCE_ZONE_OFFSET"
+            }
+            Self::ValleyDepth => "VALLEY_DEPTH",
+            Self::VariableAngle => "VARIABLE_ANGLE",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -788,6 +956,15 @@ impl KnotType {
             Self::Unspecified => ".UNSPECIFIED.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::UniformKnots => "UNIFORM_KNOTS",
+            Self::QuasiUniformKnots => "QUASI_UNIFORM_KNOTS",
+            Self::PiecewiseBezierKnots => "PIECEWISE_BEZIER_KNOTS",
+            Self::Unspecified => "UNSPECIFIED",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -810,6 +987,14 @@ impl LimitCondition {
             Self::MaximumMaterialCondition => ".MAXIMUM_MATERIAL_CONDITION.",
             Self::LeastMaterialCondition => ".LEAST_MATERIAL_CONDITION.",
             Self::RegardlessOfFeatureSize => ".REGARDLESS_OF_FEATURE_SIZE.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::MaximumMaterialCondition => "MAXIMUM_MATERIAL_CONDITION",
+            Self::LeastMaterialCondition => "LEAST_MATERIAL_CONDITION",
+            Self::RegardlessOfFeatureSize => "REGARDLESS_OF_FEATURE_SIZE",
         }
     }
 }
@@ -848,6 +1033,18 @@ impl MarkerType {
             Self::Triangle => ".TRIANGLE.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Dot => "DOT",
+            Self::X => "X",
+            Self::Plus => "PLUS",
+            Self::Asterisk => "ASTERISK",
+            Self::Ring => "RING",
+            Self::Square => "SQUARE",
+            Self::Triangle => "TRIANGLE",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -864,6 +1061,12 @@ impl NullStyle {
     pub(crate) fn token(self) -> &'static str {
         match self {
             Self::Null => ".NULL.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Null => "NULL",
         }
     }
 }
@@ -890,6 +1093,14 @@ impl PreferredSurfaceCurveRepresentation {
             Self::PcurveS2 => ".PCURVE_S2.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Curve3d => "CURVE_3D",
+            Self::PcurveS1 => "PCURVE_S1",
+            Self::PcurveS2 => "PCURVE_S2",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -909,6 +1120,13 @@ impl ProductOrPresentationSpace {
         match self {
             Self::ProductShapeSpace => ".PRODUCT_SHAPE_SPACE.",
             Self::PresentationAreaSpace => ".PRESENTATION_AREA_SPACE.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::ProductShapeSpace => "PRODUCT_SHAPE_SPACE",
+            Self::PresentationAreaSpace => "PRESENTATION_AREA_SPACE",
         }
     }
 }
@@ -941,6 +1159,16 @@ impl RoundHoleBottomConditionEnum {
             Self::Conical => ".CONICAL.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Spherical => "SPHERICAL",
+            Self::FlatWithRadius => "FLAT_WITH_RADIUS",
+            Self::FlatWithTaper => "FLAT_WITH_TAPER",
+            Self::Flat => "FLAT",
+            Self::Conical => "CONICAL",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -960,6 +1188,13 @@ impl ShadingCurveMethod {
         match self {
             Self::ConstantColour => ".CONSTANT_COLOUR.",
             Self::LinearColour => ".LINEAR_COLOUR.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::ConstantColour => "CONSTANT_COLOUR",
+            Self::LinearColour => "LINEAR_COLOUR",
         }
     }
 }
@@ -987,6 +1222,15 @@ impl ShadingSurfaceMethod {
             Self::ColourShading => ".COLOUR_SHADING.",
             Self::DotShading => ".DOT_SHADING.",
             Self::NormalShading => ".NORMAL_SHADING.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::ConstantShading => "CONSTANT_SHADING",
+            Self::ColourShading => "COLOUR_SHADING",
+            Self::DotShading => "DOT_SHADING",
+            Self::NormalShading => "NORMAL_SHADING",
         }
     }
 }
@@ -1050,6 +1294,27 @@ impl SiPrefix {
             Self::Pico => ".PICO.",
             Self::Femto => ".FEMTO.",
             Self::Atto => ".ATTO.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Exa => "EXA",
+            Self::Peta => "PETA",
+            Self::Tera => "TERA",
+            Self::Giga => "GIGA",
+            Self::Mega => "MEGA",
+            Self::Kilo => "KILO",
+            Self::Hecto => "HECTO",
+            Self::Deca => "DECA",
+            Self::Deci => "DECI",
+            Self::Centi => "CENTI",
+            Self::Milli => "MILLI",
+            Self::Micro => "MICRO",
+            Self::Nano => "NANO",
+            Self::Pico => "PICO",
+            Self::Femto => "FEMTO",
+            Self::Atto => "ATTO",
         }
     }
 }
@@ -1151,6 +1416,39 @@ impl SiUnitName {
             Self::Sievert => ".SIEVERT.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Metre => "METRE",
+            Self::Gram => "GRAM",
+            Self::Second => "SECOND",
+            Self::Ampere => "AMPERE",
+            Self::Kelvin => "KELVIN",
+            Self::Mole => "MOLE",
+            Self::Candela => "CANDELA",
+            Self::Radian => "RADIAN",
+            Self::Steradian => "STERADIAN",
+            Self::Hertz => "HERTZ",
+            Self::Newton => "NEWTON",
+            Self::Pascal => "PASCAL",
+            Self::Joule => "JOULE",
+            Self::Watt => "WATT",
+            Self::Coulomb => "COULOMB",
+            Self::Volt => "VOLT",
+            Self::Farad => "FARAD",
+            Self::Ohm => "OHM",
+            Self::Siemens => "SIEMENS",
+            Self::Weber => "WEBER",
+            Self::Tesla => "TESLA",
+            Self::Henry => "HENRY",
+            Self::DegreeCelsius => "DEGREE_CELSIUS",
+            Self::Lumen => "LUMEN",
+            Self::Lux => "LUX",
+            Self::Becquerel => "BECQUEREL",
+            Self::Gray => "GRAY",
+            Self::Sievert => "SIEVERT",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1232,6 +1530,33 @@ impl SimpleDatumReferenceModifier {
             Self::PitchDiameter => ".PITCH_DIAMETER.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::FreeState => "FREE_STATE",
+            Self::Basic => "BASIC",
+            Self::Translation => "TRANSLATION",
+            Self::LeastMaterialRequirement => "LEAST_MATERIAL_REQUIREMENT",
+            Self::MaximumMaterialRequirement => "MAXIMUM_MATERIAL_REQUIREMENT",
+            Self::Point => "POINT",
+            Self::Line => "LINE",
+            Self::Plane => "PLANE",
+            Self::Orientation => "ORIENTATION",
+            Self::AnyCrossSection => "ANY_CROSS_SECTION",
+            Self::AnyLongitudinalSection => "ANY_LONGITUDINAL_SECTION",
+            Self::ContactingFeature => "CONTACTING_FEATURE",
+            Self::DistanceVariable => "DISTANCE_VARIABLE",
+            Self::DegreeOfFreedomConstraintX => "DEGREE_OF_FREEDOM_CONSTRAINT_X",
+            Self::DegreeOfFreedomConstraintY => "DEGREE_OF_FREEDOM_CONSTRAINT_Y",
+            Self::DegreeOfFreedomConstraintZ => "DEGREE_OF_FREEDOM_CONSTRAINT_Z",
+            Self::DegreeOfFreedomConstraintU => "DEGREE_OF_FREEDOM_CONSTRAINT_U",
+            Self::DegreeOfFreedomConstraintV => "DEGREE_OF_FREEDOM_CONSTRAINT_V",
+            Self::DegreeOfFreedomConstraintW => "DEGREE_OF_FREEDOM_CONSTRAINT_W",
+            Self::MinorDiameter => "MINOR_DIAMETER",
+            Self::MajorDiameter => "MAJOR_DIAMETER",
+            Self::PitchDiameter => "PITCH_DIAMETER",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1256,6 +1581,14 @@ impl Source {
             Self::NotKnown => ".NOT_KNOWN.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Made => "MADE",
+            Self::Bought => "BOUGHT",
+            Self::NotKnown => "NOT_KNOWN",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1278,6 +1611,14 @@ impl SurfaceSide {
             Self::Positive => ".POSITIVE.",
             Self::Negative => ".NEGATIVE.",
             Self::Both => ".BOTH.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Positive => "POSITIVE",
+            Self::Negative => "NEGATIVE",
+            Self::Both => "BOTH",
         }
     }
 }
@@ -1307,6 +1648,15 @@ impl TextPath {
             Self::Down => ".DOWN.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Left => "LEFT",
+            Self::Right => "RIGHT",
+            Self::Up => "UP",
+            Self::Down => "DOWN",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1334,6 +1684,15 @@ impl TransitionCode {
             Self::ContSameGradientSameCurvature => ".CONT_SAME_GRADIENT_SAME_CURVATURE.",
         }
     }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Discontinuous => "DISCONTINUOUS",
+            Self::Continuous => "CONTINUOUS",
+            Self::ContSameGradient => "CONT_SAME_GRADIENT",
+            Self::ContSameGradientSameCurvature => "CONT_SAME_GRADIENT_SAME_CURVATURE",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1356,6 +1715,14 @@ impl TrimmingPreference {
             Self::Cartesian => ".CARTESIAN.",
             Self::Parameter => ".PARAMETER.",
             Self::Unspecified => ".UNSPECIFIED.",
+        }
+    }
+    /// The item as Part 21 writes it, without the dots.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Cartesian => "CARTESIAN",
+            Self::Parameter => "PARAMETER",
+            Self::Unspecified => "UNSPECIFIED",
         }
     }
 }

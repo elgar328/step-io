@@ -200,6 +200,7 @@
 //! step_io::write(&b.finish(), std::fs::File::create("wheel.step").unwrap()).unwrap();
 //! ```
 
+mod attributes;
 #[cfg(test)]
 mod author_tests;
 pub mod build;
@@ -227,7 +228,8 @@ pub mod model {
     //! cover. [`StepModel::all`] lists the entities of one type with their ids,
     //! and [`StepModel::get`] or `model[id]` reads the entity an id names.
     //! [`StepModel::keys`] lists every entity whatever its type,
-    //! [`StepModel::references`] the entities one references, and
+    //! [`StepModel::references`] the entities one references,
+    //! [`StepModel::attributes`] an entity's attributes by name, and
     //! [`PartialEntity::keyword`] names the parts of a complex instance. A
     //! reference field is an `…Ref` enum naming the entity types it may point
     //! at: [`resolve`](CurveRef::resolve) follows one to the entity it names,
@@ -253,6 +255,7 @@ pub mod model {
     //! }
     //! ```
 
+    pub use crate::attributes::{AttributeValue, Value};
     pub use crate::generated::model::*;
     pub use crate::generated::resolve::*;
 }

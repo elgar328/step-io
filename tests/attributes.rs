@@ -1,0 +1,266 @@
+//! `StepModel::attributes`: each entity's attributes by declaring entity and
+//! name, with values as the record holds them.
+
+use step_io::model::{
+    Axis2Placement3dId, BSplineCurveForm, CartesianPointId, CircleId, ComplexEntityId, Logical,
+    Value,
+};
+use step_io::{EntityKey, StepModel, read};
+
+const HEADER: &str = "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\n\
+FILE_NAME('','',(''),(''),'','','');\n\
+FILE_SCHEMA(('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF { 1 0 10303 442 3 1 4 }'));\n\
+ENDSEC;\nDATA;\n";
+const FOOTER: &str = "ENDSEC;\nEND-ISO-10303-21;\n";
+
+fn model(body: &str) -> StepModel {
+    let src = format!("{HEADER}{body}{FOOTER}");
+    let (model, rep) = read(src.as_bytes()).expect("read");
+    assert!(rep.dropped.is_empty(), "{:?}", rep.dropped);
+    assert!(rep.normalized.is_empty(), "{:?}", rep.normalized);
+    model
+}
+
+/// (entity, name, value) of each attribute of `key`.
+fn attrs(model: &StepModel, key: EntityKey) -> Vec<(&'static str, &'static str, Value<'_>)> {
+    model
+        .attributes(key)
+        .into_iter()
+        .map(|a| (a.entity, a.name, a.value))
+        .collect()
+}
+
+/// The entities `v` references, in order.
+fn entities(v: &Value<'_>, out: &mut Vec<EntityKey>) {
+    match v {
+        Value::Entity(k) => out.push(*k),
+        Value::Typed(_, v) => entities(v, out),
+        Value::List(vs) => vs.iter().for_each(|v| entities(v, out)),
+        _ => {}
+    }
+}
+
+/// Every entity's attributes reference what `references` lists, in order.
+fn references_agree(model: &StepModel) {
+    for key in model.keys() {
+        let mut found = Vec::new();
+        for a in model.attributes(key) {
+            entities(&a.value, &mut found);
+        }
+        assert_eq!(found, model.references(key), "{key:?}");
+    }
+}
+
+#[test]
+fn a_simple_entity_lists_inherited_attributes_first() {
+    let m = model(
+        "#1=CARTESIAN_POINT('p',(1.0,2.0,3.0));\n\
+#2=AXIS2_PLACEMENT_3D('',#1,$,$);\n\
+#3=CIRCLE('c',#2,2.5);\n",
+    );
+    assert_eq!(
+        attrs(&m, EntityKey::Circle(CircleId(0))),
+        [
+            ("REPRESENTATION_ITEM", "name", Value::Text("c")),
+            (
+                "CONIC",
+                "position",
+                Value::Entity(EntityKey::Axis2Placement3d(Axis2Placement3dId(0)))
+            ),
+            ("CIRCLE", "radius", Value::Real(2.5)),
+        ]
+    );
+    assert_eq!(
+        attrs(&m, EntityKey::Axis2Placement3d(Axis2Placement3dId(0))),
+        [
+            ("REPRESENTATION_ITEM", "name", Value::Text("")),
+            (
+                "PLACEMENT",
+                "location",
+                Value::Entity(EntityKey::CartesianPoint(CartesianPointId(0)))
+            ),
+            ("AXIS2_PLACEMENT_3D", "axis", Value::Unset),
+            ("AXIS2_PLACEMENT_3D", "ref_direction", Value::Unset),
+        ]
+    );
+    assert_eq!(
+        attrs(&m, EntityKey::CartesianPoint(CartesianPointId(0))),
+        [
+            ("REPRESENTATION_ITEM", "name", Value::Text("p")),
+            (
+                "CARTESIAN_POINT",
+                "coordinates",
+                Value::List(vec![Value::Real(1.0), Value::Real(2.0), Value::Real(3.0)])
+            ),
+        ]
+    );
+    references_agree(&m);
+}
+
+#[test]
+fn two_attributes_of_one_name_keep_their_entities() {
+    let m = model(
+        "#1=DOCUMENT_TYPE('geometry');\n\
+#2=DOCUMENT_FILE('id','n1','d1',#1,'n2','d2');\n",
+    );
+    let key = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::DocumentFile(_)))
+        .unwrap();
+    let got: Vec<(&str, &str, Value<'_>)> = attrs(&m, key)
+        .into_iter()
+        .filter(|(_, _, v)| matches!(v, Value::Text(_)))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("DOCUMENT", "id", Value::Text("id")),
+            ("DOCUMENT", "name", Value::Text("n1")),
+            ("DOCUMENT", "description", Value::Text("d1")),
+            ("CHARACTERIZED_OBJECT", "name", Value::Text("n2")),
+            ("CHARACTERIZED_OBJECT", "description", Value::Text("d2")),
+        ]
+    );
+    references_agree(&m);
+}
+
+#[test]
+fn a_complex_instance_lists_its_parts_attributes() {
+    let m = model(
+        "#1=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));\n\
+#2=MEASURE_REPRESENTATION_ITEM('len',LENGTH_MEASURE(2.),#1);\n",
+    );
+    let unit = EntityKey::ComplexEntity(ComplexEntityId(0));
+    assert_eq!(
+        attrs(&m, unit),
+        [
+            ("NAMED_UNIT", "dimensions", Value::Derived),
+            ("SI_UNIT", "prefix", Value::Enum("MILLI")),
+            ("SI_UNIT", "name", Value::Enum("METRE")),
+        ]
+    );
+    let item = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::MeasureRepresentationItem(_)))
+        .unwrap();
+    assert_eq!(
+        attrs(&m, item),
+        [
+            ("REPRESENTATION_ITEM", "name", Value::Text("len")),
+            (
+                "MEASURE_WITH_UNIT",
+                "value_component",
+                Value::Typed("LENGTH_MEASURE", Box::new(Value::Real(2.0)))
+            ),
+            ("MEASURE_WITH_UNIT", "unit_component", Value::Entity(unit)),
+        ]
+    );
+    references_agree(&m);
+}
+
+#[test]
+fn selects_enumerations_and_logicals() {
+    let m = model(
+        "#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(1.,0.,0.));\n\
+#3=DIRECTION('',(1.,0.,0.));\n\
+#4=VECTOR('',#3,1.);\n\
+#5=LINE('',#1,#4);\n\
+#6=TRIMMED_CURVE('',#5,(PARAMETER_VALUE(0.)),(PARAMETER_VALUE(1.)),.T.,.PARAMETER.);\n\
+#7=B_SPLINE_CURVE_WITH_KNOTS('',1,(#1,#2),.POLYLINE_FORM.,.F.,.U.,(2,2),(0.,1.),.UNSPECIFIED.);\n",
+    );
+    let trimmed = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::TrimmedCurve(_)))
+        .unwrap();
+    let parameter = |x: f64| {
+        Value::List(vec![Value::Typed(
+            "PARAMETER_VALUE",
+            Box::new(Value::Real(x)),
+        )])
+    };
+    let got = attrs(&m, trimmed);
+    assert_eq!(got[2], ("TRIMMED_CURVE", "trim_1", parameter(0.0)));
+    assert_eq!(got[3], ("TRIMMED_CURVE", "trim_2", parameter(1.0)));
+    assert_eq!(
+        got[4],
+        ("TRIMMED_CURVE", "sense_agreement", Value::Boolean(true))
+    );
+    assert_eq!(
+        got[5],
+        (
+            "TRIMMED_CURVE",
+            "master_representation",
+            Value::Enum("PARAMETER")
+        )
+    );
+
+    let spline = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::BSplineCurveWithKnots(_)))
+        .unwrap();
+    let got = attrs(&m, spline);
+    let named = |name: &str| got.iter().find(|a| a.1 == name).unwrap().2.clone();
+    assert_eq!(named("curve_form"), Value::Enum("POLYLINE_FORM"));
+    assert_eq!(named("closed_curve"), Value::Logical(Logical::False));
+    assert_eq!(named("self_intersect"), Value::Logical(Logical::Unknown));
+    assert_eq!(
+        named("knot_multiplicities"),
+        Value::List(vec![Value::Integer(2), Value::Integer(2)])
+    );
+    assert_eq!(named("knot_spec"), Value::Enum("UNSPECIFIED"));
+    references_agree(&m);
+}
+
+#[test]
+fn a_key_out_of_range_has_no_attributes() {
+    let m = model("#1=CARTESIAN_POINT('',(0.,0.,0.));\n");
+    assert_eq!(m.attributes(EntityKey::Circle(CircleId(0))), []);
+    assert_eq!(
+        m.attributes(EntityKey::CartesianPoint(CartesianPointId(1))),
+        []
+    );
+}
+
+#[test]
+fn enumeration_items_are_named_as_written() {
+    assert_eq!(BSplineCurveForm::PolylineForm.name(), "POLYLINE_FORM");
+    assert_eq!(Logical::Unknown.name(), "U");
+}
+
+#[test]
+fn a_select_value_keeps_its_type_whatever_its_form() {
+    let m = model(
+        "#1=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));\n\
+#2=MEASURE_REPRESENTATION_ITEM('n',COUNT_MEASURE(3),#1);\n\
+#3=PRESENTATION_STYLE_ASSIGNMENT((NULL_STYLE(.NULL.)));\n",
+    );
+    let item = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::MeasureRepresentationItem(_)))
+        .unwrap();
+    assert_eq!(
+        attrs(&m, item)[1],
+        (
+            "MEASURE_WITH_UNIT",
+            "value_component",
+            Value::Typed("COUNT_MEASURE", Box::new(Value::Integer(3)))
+        )
+    );
+    let styles = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::PresentationStyleAssignment(_)))
+        .unwrap();
+    assert_eq!(
+        attrs(&m, styles),
+        [(
+            "PRESENTATION_STYLE_ASSIGNMENT",
+            "styles",
+            Value::List(vec![Value::Typed(
+                "NULL_STYLE",
+                Box::new(Value::Enum("NULL"))
+            )])
+        )]
+    );
+    references_agree(&m);
+}

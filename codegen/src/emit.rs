@@ -237,6 +237,10 @@ impl Logical {
     pub(crate) fn token(self) -> &'static str {
         match self { Self::True => ".T.", Self::False => ".F.", Self::Unknown => ".U." }
     }
+    /// The item as Part 21 writes it, without the dots: `T`, `F` or `U`.
+    pub fn name(self) -> &'static str {
+        match self { Self::True => "T", Self::False => "F", Self::Unknown => "U" }
+    }
 }
 
 /// A list of at most three reals held inline — a point's coordinates, a
@@ -412,6 +416,15 @@ pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
         .unwrap();
         for (tok, v) in &e.members {
             writeln!(s, "        Self::{v} => \".{tok}.\",").unwrap();
+        }
+        writeln!(s, "    }} }}").unwrap();
+        writeln!(
+            s,
+            "    /// The item as Part 21 writes it, without the dots.\n    pub fn name(self) -> &'static str {{ match self {{"
+        )
+        .unwrap();
+        for (tok, v) in &e.members {
+            writeln!(s, "        Self::{v} => \"{tok}\",").unwrap();
         }
         writeln!(s, "    }} }}\n}}\n").unwrap();
     }
@@ -2458,26 +2471,30 @@ fn part_none_token(ir: &ModelIr, p: &PartEnt, f: &Field) -> Option<String> {
         (false, false) => None,
         (true, false) => Some("\"$\".to_string()".into()),
         (false, true) => Some("\"*\".to_string()".into()),
-        (true, true) => {
-            let by: Vec<String> = ir.part_derivers[&(p.name.clone(), f.name.clone())]
-                .sometimes
-                .iter()
-                .map(|n| {
-                    let part = ir.parts.iter().find(|q| &q.name == n).unwrap_or_else(|| {
-                        panic!(
-                            "{n} derives {}.{} but is not a complex part",
-                            p.name, f.name
-                        )
-                    });
-                    format!("PartialEntity::{} {{ .. }}", part.rust)
-                })
-                .collect();
-            Some(format!(
-                "String::from(if cu.parts.iter().any(|q| matches!(q, {})) {{ \"*\" }} else {{ \"$\" }})",
-                by.join(" | ")
-            ))
-        }
+        (true, true) => Some(format!(
+            "String::from(if {} {{ \"*\" }} else {{ \"$\" }})",
+            derived_beside(ir, p, f)
+        )),
     }
+}
+
+/// Code testing whether a part beside `p` in the complex instance `cu`
+/// derives the optional field `f` (a part that derives it in some edition).
+fn derived_beside(ir: &ModelIr, p: &PartEnt, f: &Field) -> String {
+    let by: Vec<String> = ir.part_derivers[&(p.name.clone(), f.name.clone())]
+        .sometimes
+        .iter()
+        .map(|n| {
+            let part = ir.parts.iter().find(|q| &q.name == n).unwrap_or_else(|| {
+                panic!(
+                    "{n} derives {}.{} but is not a complex part",
+                    p.name, f.name
+                )
+            });
+            format!("PartialEntity::{} {{ .. }}", part.rust)
+        })
+        .collect();
+    format!("cu.parts.iter().any(|q| matches!(q, {}))", by.join(" | "))
 }
 
 /// Render a complex part attribute (the binder `id` is a `&T` reference).
@@ -4990,4 +5007,245 @@ pub(crate) fn complex_violation(names: &[&str]) -> Option<&'static str> {
 
 "#,
     );
+}
+
+// ===========================================================================
+// attributes.rs — `StepModel::attributes`: each entity's attributes by name,
+// as its record writes them (the same `$` / `*` choices as `render_one`).
+// ===========================================================================
+
+/// Emit `attributes_of` (an entity's attributes: declaring entity, name,
+/// value) and one value function per ref enum.
+pub fn emit_attributes(ir: &ModelIr) -> String {
+    let mut s = String::from(HEADER);
+    s.push_str(
+        "use super::model::*;\nuse crate::attributes::{AttributeValue, Value};\n\n\
+fn at<'m>(entity: &'static str, name: &'static str, value: Value<'m>) -> AttributeValue<'m> {\n    AttributeValue { entity, name, value }\n}\n\n\
+fn scalar(v: &MeasureScalar) -> Value<'static> {\n    match v { MeasureScalar::Int(i) => Value::Integer(*i), MeasureScalar::Real(r) => Value::Real(*r) }\n}\n\n\
+fn typed<'m>(name: &'m str, v: Value<'m>) -> Value<'m> {\n    Value::Typed(name, Box::new(v))\n}\n\n\
+fn measure<'m>(m: &'m StepModel, v: &MeasureValue) -> Value<'m> {\n    match v.type_name { Some(t) => typed(m.text(t), scalar(&v.value)), None => scalar(&v.value) }\n}\n\n\
+fn int_measure<'m>(m: &'m StepModel, v: &IntMeasureValue) -> Value<'m> {\n    match v.type_name { Some(t) => typed(m.text(t), Value::Integer(v.value)), None => Value::Integer(v.value) }\n}\n\n\
+fn string_select<'m>(m: &'m StepModel, v: &StringSelectValue) -> Value<'m> {\n    let x = Value::Text(m.text(v.value));\n    match v.type_name { Some(t) => typed(m.text(t), x), None => x }\n}\n\n",
+    );
+
+    let mut refs: Vec<_> = ir.ref_enums.values().collect();
+    refs.sort_by(|a, b| a.rust.cmp(&b.rust));
+    for re in &refs {
+        emit_ref_value(&mut s, re);
+    }
+
+    s.push_str(
+        "/// The attributes of the entity `key` names, which must be in the\n/// model's range.\npub(crate) fn attributes_of(m: &StepModel, key: EntityKey) -> Vec<AttributeValue<'_>> {\n    match key {\n",
+    );
+    for se in &ir.simples {
+        let kept = idents(&se.fields);
+        if kept.is_empty() {
+            writeln!(s, "        EntityKey::{}(_) => Vec::new(),", se.rust).unwrap();
+            continue;
+        }
+        let uses_it = kept.iter().any(|(_, f)| !f.derived);
+        let mut vals: Vec<String> = Vec::new();
+        for (id, f) in &kept {
+            let v = if f.derived {
+                "Value::Derived".to_string()
+            } else if f.optional || f.derivable {
+                // Like `render_one`: nothing derives an attribute of a simple
+                // entity, so an unset one is `$`.
+                value_opt(ir, &f.kind, &format!("&it.{id}"), "Value::Unset")
+            } else {
+                value_of(ir, &f.kind, &format!("&it.{id}"))
+            };
+            vals.push(format!(
+                "at(\"{}\", \"{}\", {v})",
+                f.origin.to_uppercase(),
+                f.name
+            ));
+        }
+        let (binder, it) = if uses_it {
+            (
+                "id",
+                format!("let it = m.{}.get(id.0); ", arena_field(&se.rust)),
+            )
+        } else {
+            ("_", String::new())
+        };
+        writeln!(
+            s,
+            "        EntityKey::{}({binder}) => {{ {it}vec![{}] }},",
+            se.rust,
+            vals.join(", ")
+        )
+        .unwrap();
+    }
+    if ir.has_part_bag {
+        s.push_str(
+            "        EntityKey::ComplexEntity(id) => {\n            let cu = m.complex_entity_arena.get(id.0);\n            let mut out = Vec::new();\n            for part in &cu.parts {\n                match part {\n",
+        );
+        for p in &ir.parts {
+            let kept = idents(&p.fields);
+            if kept.is_empty() {
+                writeln!(s, "                    PartialEntity::{} => {{}}", p.rust).unwrap();
+                continue;
+            }
+            let binders: Vec<String> = kept
+                .iter()
+                .filter(|(_, f)| !f.derived)
+                .map(|(id, _)| id.clone())
+                .collect();
+            let pat = if binders.is_empty() {
+                "..".to_string()
+            } else {
+                format!("{}, ..", binders.join(", "))
+            };
+            let mut pushes: Vec<String> = Vec::new();
+            for (id, f) in &kept {
+                let v = if f.derived {
+                    "Value::Derived".to_string()
+                } else {
+                    match part_none_value(ir, p, f) {
+                        Some(none) => value_opt(ir, &f.kind, id, &none),
+                        None => value_of(ir, &f.kind, id),
+                    }
+                };
+                pushes.push(format!(
+                    "out.push(at(\"{}\", \"{}\", {v}));",
+                    p.name, f.name
+                ));
+            }
+            writeln!(
+                s,
+                "                    PartialEntity::{} {{ {pat} }} => {{ {} }}",
+                p.rust,
+                pushes.join(" ")
+            )
+            .unwrap();
+        }
+        s.push_str("                }\n            }\n            out\n        }\n");
+    }
+    s.push_str("    }\n}\n");
+    s
+}
+
+/// The `Value` a complex part's unset field takes, as `part_none_token`
+/// writes it: `None` for a field not held as `Option`.
+fn part_none_value(ir: &ModelIr, p: &PartEnt, f: &Field) -> Option<String> {
+    match (f.optional, f.derivable) {
+        (false, false) => None,
+        (true, false) => Some("Value::Unset".to_string()),
+        (false, true) => Some("Value::Derived".to_string()),
+        (true, true) => Some(format!(
+            "if {} {{ Value::Derived }} else {{ Value::Unset }}",
+            derived_beside(ir, p, f)
+        )),
+    }
+}
+
+/// The `Value` of a field held as `Option` (`acc` is a `&Option<T>`
+/// expression), `none` when unset.
+fn value_opt(ir: &ModelIr, k: &Kind, acc: &str, none: &str) -> String {
+    format!(
+        "match {acc} {{ Some(x) => {}, None => {none} }}",
+        value_of(ir, k, "x")
+    )
+}
+
+/// The `Value` expression of a field of kind `k` (`acc` is a `&T`
+/// expression).
+fn value_of(ir: &ModelIr, k: &Kind, acc: &str) -> String {
+    // `&it.f` before a method call needs parentheses.
+    let recv = &if acc.starts_with('&') {
+        format!("({acc})")
+    } else {
+        acc.to_string()
+    };
+    match k {
+        Kind::Ref(t) => format!(
+            "{}(m, {acc})",
+            ref_method(&ir.ref_enums[t].rust).replacen("ref_", "value_", 1)
+        ),
+        Kind::Vec(inner) => format!(
+            "Value::List({recv}.iter().map(|e| {}).collect())",
+            value_of(ir, inner, "e")
+        ),
+        Kind::Reals3 { .. } => {
+            format!("Value::List({recv}.iter().map(|e| Value::Real(*e)).collect())")
+        }
+        Kind::Real => format!("Value::Real(*{acc})"),
+        Kind::Int => format!("Value::Integer(*{acc})"),
+        Kind::Bool => format!("Value::Boolean(*{acc})"),
+        Kind::Logical => format!("Value::Logical(*{acc})"),
+        Kind::Str => format!("Value::Text(m.text(*{acc}))"),
+        Kind::Enum(_) => format!("Value::Enum({recv}.name())"),
+        Kind::MeasureSelect(_) => format!("measure(m, {acc})"),
+        Kind::StringSelect(_) => format!("string_select(m, {acc})"),
+        Kind::IntSelect(_) => format!("int_measure(m, {acc})"),
+        Kind::Binary => panic!("no model field is BINARY; give Value a form for it first"),
+    }
+}
+
+/// Emit `value_<ref>`: a ref enum's value — the entity it names, or the
+/// typed value a non-entity member is written as (`WIRE(...)`).
+fn emit_ref_value(s: &mut String, re: &RefEnum) {
+    let f = ref_method(&re.rust).replacen("ref_", "value_", 1);
+    writeln!(
+        s,
+        "fn {f}<'m>(m: &'m StepModel, r: &{}) -> Value<'m> {{ match r {{",
+        re.rust
+    )
+    .unwrap();
+    for (variant, target) in &re.simple_arms {
+        writeln!(
+            s,
+            "    {}::{variant}(i) => Value::Entity(EntityKey::{target}(*i)),",
+            re.rust
+        )
+        .unwrap();
+    }
+    if re.has_complex {
+        writeln!(
+            s,
+            "    {}::Complex(i) => Value::Entity(EntityKey::ComplexEntity(*i)),",
+            re.rust
+        )
+        .unwrap();
+    }
+    for (variant, elt_ref, wire) in &re.aggregate {
+        writeln!(
+            s,
+            "    {}::{variant}(vs) => typed(\"{wire}\", Value::List(vs.iter().map(|e| {}(m, e)).collect())),",
+            re.rust,
+            ref_method(elt_ref).replacen("ref_", "value_", 1)
+        )
+        .unwrap();
+    }
+    for (variant, _, wire) in &re.enum_arms {
+        writeln!(
+            s,
+            "    {}::{variant}(e) => typed(\"{wire}\", Value::Enum(e.name())),",
+            re.rust
+        )
+        .unwrap();
+    }
+    for (variant, sk, wire) in &re.scalar_arms {
+        let val = match sk {
+            Kind::Real => "Value::Real(*x)",
+            Kind::Str => "Value::Text(m.text(*x))",
+            _ => unreachable!("unsupported scalar arm kind"),
+        };
+        writeln!(
+            s,
+            "    {}::{variant}(x) => typed(\"{wire}\", {val}),",
+            re.rust
+        )
+        .unwrap();
+    }
+    if re.simple_arms.is_empty()
+        && re.aggregate.is_empty()
+        && re.enum_arms.is_empty()
+        && re.scalar_arms.is_empty()
+        && !re.has_complex
+    {
+        writeln!(s, "    {}::Unresolved => Value::Unset,", re.rust).unwrap();
+    }
+    s.push_str("} }\n\n");
 }

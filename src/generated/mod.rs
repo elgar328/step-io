@@ -12,6 +12,7 @@
     clippy::all,
     clippy::pedantic
 )]
+pub(crate) mod attributes;
 pub mod author;
 pub(crate) mod generic_normalize;
 pub mod model;

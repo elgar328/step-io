@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with `RefGraph::referrers()` they walk a model both ways without naming its
   entity types, to count entities by kind or find what nothing references.
   `PartialEntity::keyword()` names a part of a complex instance.
+- `StepModel::attributes()` gives the attributes of any entity by name, each
+  (`model::AttributeValue`) with the entity declaring it and its value
+  (`model::Value`: a number, a BOOLEAN or LOGICAL, a string, an enumeration
+  item, a reference, a SELECT value with the type it is written with, a
+  list, `$` or `*`), in the order its record lists them. The `name()` of each enumeration and of `Logical` gives an item as
+  Part 21 writes it, without the dots.
 - `Report::kept_nonstandard` lists what `read()` kept although it breaks the
   schema: a list with more or fewer elements than its bounds allow, at any
   nesting level and in a named aggregate a SELECT holds (such as

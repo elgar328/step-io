@@ -12,6 +12,10 @@ use crate::schema::{Schema, strip_optional};
 #[derive(Debug, Clone)]
 pub struct Field {
     pub name: String,
+    /// The entity declaring the attribute (lower case, as universal.toml
+    /// names it): a supertype for an inherited attribute of a simple entity,
+    /// the part itself for a complex part.
+    pub origin: String,
     pub kind: Kind,
     pub optional: bool,
     /// `*` (EXPRESS Derived) slot: the positional slot is kept on the wire as
@@ -556,7 +560,15 @@ fn build_fields(
     schema
         .flattened_attrs_with_origin(name)
         .iter()
-        .map(|(origin, a)| make_field(res, a, is_derived(schema, &dset, origin, a), derivable))
+        .map(|(origin, a)| {
+            make_field(
+                res,
+                origin,
+                a,
+                is_derived(schema, &dset, origin, a),
+                derivable,
+            )
+        })
         .collect()
 }
 
@@ -571,7 +583,7 @@ fn build_own_fields(
     schema
         .own_attrs(name)
         .iter()
-        .map(|a| make_field(res, a, is_derived(schema, &dset, name, a), derivable))
+        .map(|a| make_field(res, name, a, is_derived(schema, &dset, name, a), derivable))
         .collect()
 }
 
@@ -624,6 +636,7 @@ fn derived_set(
 
 fn make_field(
     res: &Resolver,
+    origin: &str,
     a: &crate::schema::Attr,
     hard: bool,
     derivable: &BTreeSet<String>,
@@ -659,6 +672,7 @@ fn make_field(
     );
     Field {
         name: a.name.clone(),
+        origin: origin.to_string(),
         kind,
         optional,
         derived: hard,
