@@ -282,10 +282,10 @@ impl MeasureScalar {
 }
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
 /// form `TYPE(v)`, `None` for a bare value (kept without a type and noted in
-/// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). As `read()`
-/// gives it, a value of
-/// a REAL type is always `MeasureScalar::Real`, and so is a bare value where
-/// every numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
+/// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). A value of a
+/// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
+/// `Ap242Author` refuses another), and so is a bare value where every
+/// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
 /// or INTEGER type, of a type outside the schema's numbers, or a bare
 /// integer where the numeric members differ (REAL beside NUMBER).
 #[derive(Debug, Clone, PartialEq)]
@@ -297,7 +297,8 @@ pub struct MeasureValue {
 /// select-of-named-strings (e.g. SELECT(identifier, message)): `Some(type_name)`
 /// = typed member `TYPE('s')`; `None` = bare string, which Part 21 writes
 /// typed: `read()` keeps it as written and notes it in
-/// `Report::kept_nonstandard`.
+/// `Report::kept_nonstandard` (a `$` read as `''` is noted only as missing
+/// text), and `Ap242Author` refuses it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StringSelectValue {
     pub type_name: Option<Text>,
@@ -307,7 +308,8 @@ pub struct StringSelectValue {
 /// select-of-named-integers (e.g. SELECT(u_direction_count, v_direction_count)):
 /// `Some(type_name)` = typed member `TYPE(2)`; `None` = bare integer, kept
 /// as written and noted in `Report::kept_nonstandard` as for a
-/// [`StringSelectValue`]. Integer-valued so counts are not widened to reals.
+/// [`StringSelectValue`], and `Ap242Author` refuses it. Integer-valued so
+/// counts are not widened to reals.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IntMeasureValue {
     pub type_name: Option<Text>,

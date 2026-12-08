@@ -149,6 +149,11 @@ pub struct ModelIr {
     /// taken by it. A SELECT whose numeric members differ (REAL beside
     /// NUMBER) is absent.
     pub select_number_bases: BTreeMap<String, &'static str>,
+    /// The members of each SELECT of scalars a field reads, in the output
+    /// edition, nested SELECTs flattened: (UPPER name, what it holds:
+    /// `"Real"`, `"Int"`, `"Num"`, `"Text"` or `"Other"`), by alias. A SELECT
+    /// the output edition lacks is absent.
+    pub output_select_members: BTreeMap<String, Vec<(String, &'static str)>>,
 }
 
 /// The number base of the defined type or base type `ty`, through defined
@@ -596,6 +601,7 @@ impl ModelIr {
                 .collect(),
             number_narrowings,
             select_number_bases: BTreeMap::new(),
+            output_select_members: BTreeMap::new(),
         }
     }
 }
@@ -604,10 +610,17 @@ impl ModelIr {
     /// The numeric SELECTs the fields read (`MeasureSelect`, `IntSelect`,
     /// inside lists too), by alias.
     fn numeric_selects(&self) -> Vec<&str> {
-        fn selects<'k>(k: &'k Kind, out: &mut Vec<&'k str>) {
+        self.scalar_selects(false)
+    }
+
+    /// The SELECTs of scalars the fields read (`MeasureSelect`, `IntSelect`,
+    /// and with `strings` `StringSelect`, inside lists too), by alias.
+    fn scalar_selects(&self, strings: bool) -> Vec<&str> {
+        fn selects<'k>(k: &'k Kind, strings: bool, out: &mut Vec<&'k str>) {
             match k {
                 Kind::MeasureSelect(a) | Kind::IntSelect(a) => out.push(a),
-                Kind::Vec(inner) => selects(inner, out),
+                Kind::StringSelect(a) if strings => out.push(a),
+                Kind::Vec(inner) => selects(inner, strings, out),
                 _ => {}
             }
         }
@@ -618,11 +631,64 @@ impl ModelIr {
             .flat_map(|e| &e.fields)
             .chain(self.parts.iter().flat_map(|p| &p.fields))
         {
-            selects(&f.kind, &mut aliases);
+            selects(&f.kind, strings, &mut aliases);
         }
         aliases.sort_unstable();
         aliases.dedup();
         aliases
+    }
+
+    /// Fill [`ModelIr::output_select_members`] from the output edition
+    /// `target`.
+    pub fn fill_output_select_members(&mut self, target: &Schema) {
+        fn held(target: &Schema, ty: &str) -> &'static str {
+            let mut t = ty.trim();
+            for _ in 0..crate::classify::MAX_DEPTH {
+                match t {
+                    "real" => return "Real",
+                    "integer" => return "Int",
+                    "number" => return "Num",
+                    _ if t == "string" || t.starts_with("string(") => return "Text",
+                    _ => {}
+                }
+                match target.types.get(t) {
+                    Some(td) => t = td.aliased.trim(),
+                    None => return "Other",
+                }
+            }
+            panic!("held: `{ty}` too deep (cycle?)")
+        }
+        fn leaves(target: &Schema, alias: &str, out: &mut Vec<(String, &'static str)>, depth: u32) {
+            assert!(depth < crate::classify::MAX_DEPTH, "`{alias}` too deep");
+            let Some(members) = target
+                .types
+                .get(alias)
+                .and_then(|td| crate::schema::select_members(td.aliased.trim()))
+            else {
+                return;
+            };
+            for m in members {
+                let nested = target
+                    .types
+                    .get(m)
+                    .is_some_and(|td| td.aliased.trim().starts_with("SELECT("));
+                if nested {
+                    leaves(target, m, out, depth + 1);
+                } else if !out.iter().any(|(n, _)| *n == m.to_uppercase()) {
+                    out.push((m.to_uppercase(), held(target, m)));
+                }
+            }
+        }
+        let mut map = BTreeMap::new();
+        for alias in self.scalar_selects(true) {
+            if !target.types.contains_key(alias) {
+                continue;
+            }
+            let mut out = Vec::new();
+            leaves(target, alias, &mut out, 0);
+            map.insert(alias.to_owned(), out);
+        }
+        self.output_select_members = map;
     }
 
     /// Fill [`ModelIr::select_number_bases`].

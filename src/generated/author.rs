@@ -61,6 +61,16 @@ pub enum AuthorError {
         attribute: &'static str,
         derived: bool,
     },
+    /// A value of a SELECT of scalars (a measure, a direction count, a
+    /// source id) is not a typed value of a member of the SELECT in AP242
+    /// edition 4 holding the member's kind of value: `type_name` is `None`
+    /// (Part 21 writes such a value typed), names no member as Part 21
+    /// writes it (upper case), or names a REAL type with an integer, an
+    /// INTEGER type with a real, a string type with a number.
+    SelectValue {
+        entity: &'static str,
+        attribute: &'static str,
+    },
 }
 
 impl std::fmt::Display for AuthorError {
@@ -121,11 +131,46 @@ impl std::fmt::Display for AuthorError {
                     "{entity}.{attribute}: nothing derives it here; give it a value"
                 )
             }
+            AuthorError::SelectValue { entity, attribute } => {
+                write!(
+                    f,
+                    "{entity}.{attribute}: not a typed value of a member of its SELECT"
+                )
+            }
         }
     }
 }
 
 impl std::error::Error for AuthorError {}
+
+/// What a member of a SELECT of scalars holds, in AP242 edition 4.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Held {
+    Real,
+    Int,
+    /// NUMBER: an integer or a real.
+    Num,
+    Text,
+    /// Neither a number nor a string (a BOOLEAN).
+    Other,
+}
+
+/// What the member `type_name` names holds, if it is one of `members`
+/// (written as Part 21 writes it, upper case).
+fn member_of(model: &StepModel, type_name: Option<Text>, members: &[(&str, Held)]) -> Option<Held> {
+    let name = model.text(type_name?);
+    members.iter().find(|(m, _)| *m == name).map(|(_, h)| *h)
+}
+
+/// Whether `v` is typed by one of `members` and holds its kind of number.
+fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -> bool {
+    matches!(
+        (member_of(model, v.type_name, members), &v.value),
+        (Some(Held::Real), MeasureScalar::Real(_))
+            | (Some(Held::Int), MeasureScalar::Int(_))
+            | (Some(Held::Num), _)
+    )
+}
 
 /// Strict AP242 authoring handle. Owns the model privately: entities enter
 /// only through the generated constructors, which check every value against
@@ -133,9 +178,11 @@ impl std::error::Error for AuthorError {}
 /// nested in one (such as a row of B-spline control points) and of each list
 /// held in a SELECT (such as a `COMMON_DATUM_LIST`), every reference
 /// for an entity of a fitting type that exists in this model, every complex
-/// instance against the schema's rules for combining types, every real for
-/// being finite, and the `WHERE` rules that limit which types a reference may
-/// be ([the crate documentation](crate#writing-step) says which). They do
+/// instance against the schema's rules for combining types, every value of
+/// a SELECT of scalars for a typed member of edition 4 holding its kind of
+/// value, every real for being finite, and the `WHERE` rules that limit
+/// which types a reference may be ([the crate
+/// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id from another author that is
 /// in range here is taken as one of this model's.
 /// [`Ap242Author::finish`] returns the model, for [`write`](crate::write) to
@@ -6225,6 +6272,12 @@ impl Ap242Author {
         &mut self,
         source_id: StringSelectValue,
     ) -> Result<ExternalSourceId, AuthorError> {
+        if member_of(&self.model, source_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNAL_SOURCE",
+                attribute: "source_id",
+            });
+        }
         Ok(ExternalSourceId(
             self.model
                 .external_source_arena
@@ -6238,6 +6291,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedCharacterGlyphId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_CHARACTER_GLYPH",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         Ok(ExternallyDefinedCharacterGlyphId(
             self.model
@@ -6252,6 +6311,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedCurveFontId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_CURVE_FONT",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         Ok(ExternallyDefinedCurveFontId(
             self.model
@@ -6267,6 +6332,12 @@ impl Ap242Author {
         source: ExternalSourceRef,
         name: &str,
     ) -> Result<ExternallyDefinedHatchStyleId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_HATCH_STYLE",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         let name = {
             let v = name;
@@ -6289,6 +6360,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedItemId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_ITEM",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         Ok(ExternallyDefinedItemId(
             self.model
@@ -6303,6 +6380,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedStyleId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_STYLE",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         Ok(ExternallyDefinedStyleId(
             self.model
@@ -6317,6 +6400,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedSymbolId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_SYMBOL",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         Ok(ExternallyDefinedSymbolId(
             self.model
@@ -6331,6 +6420,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedTextFontId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_TEXT_FONT",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         Ok(ExternallyDefinedTextFontId(
             self.model
@@ -6345,6 +6440,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedTileId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_TILE",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         Ok(ExternallyDefinedTileId(
             self.model
@@ -6360,6 +6461,12 @@ impl Ap242Author {
         source: ExternalSourceRef,
         name: &str,
     ) -> Result<ExternallyDefinedTileStyleId, AuthorError> {
+        if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+            return Err(AuthorError::SelectValue {
+                entity: "EXTERNALLY_DEFINED_TILE_STYLE",
+                attribute: "item_id",
+            });
+        }
         check_external_source_ref(&self.model, &source)?;
         let name = {
             let v = name;
@@ -7738,6 +7845,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "LENGTH_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         check_ap242_length_unit_ref(&self.model, &unit_component)?;
         Ok(LengthMeasureWithUnitId(
             self.model
@@ -8009,6 +8122,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "MASS_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         check_ap242_mass_unit_ref(&self.model, &unit_component)?;
         Ok(MassMeasureWithUnitId(
             self.model
@@ -8100,6 +8219,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "MEASURE_REPRESENTATION_ITEM",
+                attribute: "value_component",
+            });
+        }
         check_unit_ref(&self.model, &unit_component)?;
         let name = {
             let v = name;
@@ -8129,6 +8254,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
         }
         check_unit_ref(&self.model, &unit_component)?;
         Ok(MeasureWithUnitId(self.model.measure_with_unit_arena.push(
@@ -9499,6 +9630,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "PLANE_ANGLE_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         check_ap242_plane_angle_unit_ref(&self.model, &unit_component)?;
         Ok(PlaneAngleMeasureWithUnitId(
             self.model
@@ -9682,6 +9819,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         check_ap242_length_unit_ref(&self.model, &unit_component)?;
         Ok(PositiveLengthMeasureWithUnitId(
             self.model.positive_length_measure_with_unit_arena.push(
@@ -9706,6 +9849,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
         }
         check_ap242_plane_angle_unit_ref(&self.model, &unit_component)?;
         Ok(PositivePlaneAngleMeasureWithUnitId(
@@ -11034,6 +11183,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "RATIO_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
         }
         check_ap242_ratio_unit_ref(&self.model, &unit_component)?;
         Ok(RatioMeasureWithUnitId(
@@ -12465,6 +12620,16 @@ impl Ap242Author {
                 });
             }
         }
+        for s0 in &direction_counts {
+            if member_of(&self.model, s0.type_name, SELECT_DIRECTION_COUNT_SELECT)
+                != Some(Held::Int)
+            {
+                return Err(AuthorError::SelectValue {
+                    entity: "SURFACE_STYLE_PARAMETER_LINE",
+                    attribute: "direction_counts",
+                });
+            }
+        }
         Ok(SurfaceStyleParameterLineId(
             self.model
                 .surface_style_parameter_line_arena
@@ -13177,6 +13342,14 @@ impl Ap242Author {
                 }
             }
         }
+        for s0 in &characteristics {
+            if !measure_fits(&self.model, s0, SELECT_BOX_CHARACTERISTIC_SELECT) {
+                return Err(AuthorError::SelectValue {
+                    entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+                    attribute: "characteristics",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -13550,6 +13723,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "UNCERTAINTY_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         check_unit_ref(&self.model, &unit_component)?;
         let name = {
             let v = name;
@@ -13755,6 +13934,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+            return Err(AuthorError::SelectValue {
+                entity: "VALUE_REPRESENTATION_ITEM",
+                attribute: "value_component",
+            });
         }
         let name = {
             let v = name;
@@ -14408,7 +14593,7 @@ impl Ap242Author {
     /// parts beside it (unset, `None`, where one of them derives it, and given
     /// where none does unless it is OPTIONAL),
     /// then every part's fields are checked (types, sizes, references,
-    /// finite reals, narrowings); parts are stored in Part 21 order
+    /// finite reals, SELECT values, narrowings, a literal's kind of number); parts are stored in Part 21 order
     /// (alphabetical).
     pub fn add_complex(
         &mut self,
@@ -14421,6 +14606,7 @@ impl Ap242Author {
             check_partial_entity(&self.model, p)?;
         }
         check_complex_narrowings(&self.model, &parts)?;
+        check_number_narrowings(&parts)?;
         parts.sort_by(|a, b| a.keyword().cmp(b.keyword()));
         Ok(ComplexEntityId(
             self.model
@@ -16989,6 +17175,69 @@ fn cyclic_check_trimmed_curve(model: &StepModel, id: u32) -> Result<(), AuthorEr
     }
     Ok(())
 }
+
+/// The members of `box_characteristic_select` in AP242 edition 4.
+const SELECT_BOX_CHARACTERISTIC_SELECT: &[(&str, Held)] = &[
+    ("BOX_HEIGHT", Held::Real),
+    ("BOX_ROTATE_ANGLE", Held::Real),
+    ("BOX_SLANT_ANGLE", Held::Real),
+    ("BOX_WIDTH", Held::Real),
+];
+
+/// The members of `direction_count_select` in AP242 edition 4.
+const SELECT_DIRECTION_COUNT_SELECT: &[(&str, Held)] = &[
+    ("U_DIRECTION_COUNT", Held::Int),
+    ("V_DIRECTION_COUNT", Held::Int),
+];
+
+/// The members of `measure_value` in AP242 edition 4.
+const SELECT_MEASURE_VALUE: &[(&str, Held)] = &[
+    ("ABSORBED_DOSE_MEASURE", Held::Real),
+    ("ACCELERATION_MEASURE", Held::Real),
+    ("AMOUNT_OF_SUBSTANCE_MEASURE", Held::Real),
+    ("AREA_MEASURE", Held::Real),
+    ("CAPACITANCE_MEASURE", Held::Real),
+    ("CELSIUS_TEMPERATURE_MEASURE", Held::Real),
+    ("CONDUCTANCE_MEASURE", Held::Real),
+    ("CONTEXT_DEPENDENT_MEASURE", Held::Real),
+    ("COUNT_MEASURE", Held::Num),
+    ("DESCRIPTIVE_MEASURE", Held::Text),
+    ("DOSE_EQUIVALENT_MEASURE", Held::Real),
+    ("ELECTRIC_CHARGE_MEASURE", Held::Real),
+    ("ELECTRIC_CURRENT_MEASURE", Held::Real),
+    ("ELECTRIC_POTENTIAL_MEASURE", Held::Real),
+    ("ENERGY_MEASURE", Held::Real),
+    ("FORCE_MEASURE", Held::Real),
+    ("FREQUENCY_MEASURE", Held::Real),
+    ("ILLUMINANCE_MEASURE", Held::Real),
+    ("INDUCTANCE_MEASURE", Held::Real),
+    ("LENGTH_MEASURE", Held::Real),
+    ("LUMINOUS_FLUX_MEASURE", Held::Real),
+    ("LUMINOUS_INTENSITY_MEASURE", Held::Real),
+    ("MAGNETIC_FLUX_DENSITY_MEASURE", Held::Real),
+    ("MAGNETIC_FLUX_MEASURE", Held::Real),
+    ("MASS_MEASURE", Held::Real),
+    ("NON_NEGATIVE_LENGTH_MEASURE", Held::Real),
+    ("NUMERIC_MEASURE", Held::Num),
+    ("PARAMETER_VALUE", Held::Real),
+    ("PLANE_ANGLE_MEASURE", Held::Real),
+    ("POSITIVE_LENGTH_MEASURE", Held::Real),
+    ("POSITIVE_PLANE_ANGLE_MEASURE", Held::Real),
+    ("POSITIVE_RATIO_MEASURE", Held::Real),
+    ("POWER_MEASURE", Held::Real),
+    ("PRESSURE_MEASURE", Held::Real),
+    ("RADIOACTIVITY_MEASURE", Held::Real),
+    ("RATIO_MEASURE", Held::Real),
+    ("RESISTANCE_MEASURE", Held::Real),
+    ("SOLID_ANGLE_MEASURE", Held::Real),
+    ("THERMODYNAMIC_TEMPERATURE_MEASURE", Held::Real),
+    ("TIME_MEASURE", Held::Real),
+    ("VELOCITY_MEASURE", Held::Real),
+    ("VOLUME_MEASURE", Held::Real),
+];
+
+/// The members of `source_item` in AP242 edition 4.
+const SELECT_SOURCE_ITEM: &[(&str, Held)] = &[("IDENTIFIER", Held::Text), ("MESSAGE", Held::Text)];
 
 /// `(part, AP242-legal, ABSTRACT in AP242, transitive supertypes)`,
 /// sorted by part name.
@@ -21213,7 +21462,23 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         PartialEntity::ExternalImagePlacementInCallout { image, .. } => {
             check_document_ref(model, image)?;
         }
-        PartialEntity::ExternallyDefinedItem { source, .. } => {
+        PartialEntity::ExternalSource { source_id, .. } => {
+            if member_of(model, source_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+                return Err(AuthorError::SelectValue {
+                    entity: "EXTERNAL_SOURCE",
+                    attribute: "source_id",
+                });
+            }
+        }
+        PartialEntity::ExternallyDefinedItem {
+            item_id, source, ..
+        } => {
+            if member_of(model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
+                return Err(AuthorError::SelectValue {
+                    entity: "EXTERNALLY_DEFINED_ITEM",
+                    attribute: "item_id",
+                });
+            }
             check_external_source_ref(model, source)?;
         }
         PartialEntity::Face { bounds, .. } => {
@@ -21549,6 +21814,12 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                         attribute: "value_component",
                     });
                 }
+            }
+            if !measure_fits(model, value_component, SELECT_MEASURE_VALUE) {
+                return Err(AuthorError::SelectValue {
+                    entity: "MEASURE_WITH_UNIT",
+                    attribute: "value_component",
+                });
             }
             check_unit_ref(model, unit_component)?;
         }
@@ -22153,6 +22424,15 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                     });
                 }
             }
+            for s0 in direction_counts {
+                if member_of(model, s0.type_name, SELECT_DIRECTION_COUNT_SELECT) != Some(Held::Int)
+                {
+                    return Err(AuthorError::SelectValue {
+                        entity: "SURFACE_STYLE_PARAMETER_LINE",
+                        attribute: "direction_counts",
+                    });
+                }
+            }
         }
         PartialEntity::SurfaceStyleReflectanceAmbient {
             ambient_reflectance,
@@ -22430,6 +22710,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                     }
                 }
             }
+            for s0 in characteristics {
+                if !measure_fits(model, s0, SELECT_BOX_CHARACTERISTIC_SELECT) {
+                    return Err(AuthorError::SelectValue {
+                        entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+                        attribute: "characteristics",
+                    });
+                }
+            }
         }
         PartialEntity::ToleranceZone {
             defining_tolerance,
@@ -22541,6 +22829,12 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                         attribute: "value_component",
                     });
                 }
+            }
+            if !measure_fits(model, value_component, SELECT_MEASURE_VALUE) {
+                return Err(AuthorError::SelectValue {
+                    entity: "VALUE_REPRESENTATION_ITEM",
+                    attribute: "value_component",
+                });
             }
         }
         PartialEntity::Vector {
@@ -25982,6 +26276,30 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
                     }
                 }
             }
+        }
+    }
+    Ok(())
+}
+
+/// A part attribute another part narrows to INTEGER or REAL holds that
+/// kind of number (`LITERAL_NUMBER` beside `INT_LITERAL`: an integer).
+fn check_number_narrowings(parts: &[PartialEntity]) -> Result<(), AuthorError> {
+    let has = |n: &str| parts.iter().any(|p| p.keyword() == n);
+    for p in parts {
+        match p {
+            PartialEntity::LiteralNumber { the_value, .. } => {
+                if has("INT_LITERAL") && !matches!(the_value, MeasureScalar::Int(_)) {
+                    return Err(AuthorError::InvalidComplex {
+                        reason: "LITERAL_NUMBER holds a real beside INT_LITERAL",
+                    });
+                }
+                if has("REAL_LITERAL") && !matches!(the_value, MeasureScalar::Real(_)) {
+                    return Err(AuthorError::InvalidComplex {
+                        reason: "LITERAL_NUMBER holds an integer beside REAL_LITERAL",
+                    });
+                }
+            }
+            _ => {}
         }
     }
     Ok(())

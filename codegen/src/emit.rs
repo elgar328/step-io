@@ -373,10 +373,10 @@ impl MeasureScalar {
 }
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
 /// form `TYPE(v)`, `None` for a bare value (kept without a type and noted in
-/// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). As `read()`
-/// gives it, a value of
-/// a REAL type is always `MeasureScalar::Real`, and so is a bare value where
-/// every numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
+/// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). A value of a
+/// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
+/// `Ap242Author` refuses another), and so is a bare value where every
+/// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
 /// or INTEGER type, of a type outside the schema's numbers, or a bare
 /// integer where the numeric members differ (REAL beside NUMBER).
 #[derive(Debug, Clone, PartialEq)]
@@ -385,14 +385,16 @@ pub struct MeasureValue { pub type_name: Option<Text>, pub value: MeasureScalar 
 /// select-of-named-strings (e.g. SELECT(identifier, message)): `Some(type_name)`
 /// = typed member `TYPE('s')`; `None` = bare string, which Part 21 writes
 /// typed: `read()` keeps it as written and notes it in
-/// `Report::kept_nonstandard`.
+/// `Report::kept_nonstandard` (a `$` read as `''` is noted only as missing
+/// text), and `Ap242Author` refuses it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StringSelectValue { pub type_name: Option<Text>, pub value: Text }
 
 /// select-of-named-integers (e.g. SELECT(u_direction_count, v_direction_count)):
 /// `Some(type_name)` = typed member `TYPE(2)`; `None` = bare integer, kept
 /// as written and noted in `Report::kept_nonstandard` as for a
-/// [`StringSelectValue`]. Integer-valued so counts are not widened to reals.
+/// [`StringSelectValue`], and `Ap242Author` refuses it. Integer-valued so
+/// counts are not widened to reals.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
 
@@ -3536,6 +3538,88 @@ fn has_real(k: &Kind) -> bool {
     }
 }
 
+/// Code returning `SelectValue` unless the value(s) of a SELECT of scalars
+/// at `expr` are typed by a member of the SELECT in the output edition,
+/// holding that member's kind of value ([`ModelIr::output_select_members`]).
+/// Nothing for another kind of field, or a SELECT the output edition lacks
+/// (its entity is not written there).
+#[allow(clippy::too_many_arguments)]
+fn author_select_check(
+    ir: &ModelIr,
+    entity_upper: &str,
+    attribute: &str,
+    k: &Kind,
+    expr: &str,
+    optional: bool,
+    expr_is_ref: bool,
+    model: &str,
+    depth: usize,
+) -> String {
+    let alias = {
+        let mut k = k;
+        while let Kind::Vec(inner) = k {
+            k = inner;
+        }
+        match k {
+            Kind::MeasureSelect(a) | Kind::IntSelect(a) | Kind::StringSelect(a) => a,
+            _ => return String::new(),
+        }
+    };
+    if !ir.output_select_members.contains_key(alias) {
+        return String::new();
+    }
+    let amp = if expr_is_ref { "" } else { "&" };
+    let err = format!(
+        "return Err(AuthorError::SelectValue {{ entity: {entity_upper:?}, attribute: {attribute:?} }});"
+    );
+    if optional {
+        let inner = author_select_check(
+            ir,
+            entity_upper,
+            attribute,
+            k,
+            "x",
+            false,
+            true,
+            model,
+            depth,
+        );
+        return format!(
+            "        if let Some(x) = {amp}{expr} {{
+{inner}        }}
+"
+        );
+    }
+    let table = format!("SELECT_{}", alias.to_uppercase());
+    match k {
+        Kind::MeasureSelect(_) => {
+            format!("        if !measure_fits({model}, {amp}{expr}, {table}) {{ {err} }}\n")
+        }
+        Kind::IntSelect(_) => format!(
+            "        if member_of({model}, {expr}.type_name, {table}) != Some(Held::Int) {{ {err} }}\n"
+        ),
+        Kind::StringSelect(_) => format!(
+            "        if member_of({model}, {expr}.type_name, {table}) != Some(Held::Text) {{ {err} }}\n"
+        ),
+        Kind::Vec(inner) => {
+            let var = format!("s{depth}");
+            let body = author_select_check(
+                ir,
+                entity_upper,
+                attribute,
+                inner,
+                &var,
+                false,
+                true,
+                model,
+                depth + 1,
+            );
+            format!("        for {var} in {amp}{expr} {{\n{body}        }}\n")
+        }
+        _ => String::new(),
+    }
+}
+
 /// Code rejecting a non-finite real anywhere in the field at `expr`: Part 21
 /// has no spelling for NaN or an infinity, so such a value would make the
 /// file unreadable.
@@ -3709,6 +3793,16 @@ pub enum AuthorError {
         attribute: &'static str,
         derived: bool,
     },
+    /// A value of a SELECT of scalars (a measure, a direction count, a
+    /// source id) is not a typed value of a member of the SELECT in AP242
+    /// edition 4 holding the member's kind of value: `type_name` is `None`
+    /// (Part 21 writes such a value typed), names no member as Part 21
+    /// writes it (upper case), or names a REAL type with an integer, an
+    /// INTEGER type with a real, a string type with a number.
+    SelectValue {
+        entity: &'static str,
+        attribute: &'static str,
+    },
 }
 
 impl std::fmt::Display for AuthorError {
@@ -3752,11 +3846,43 @@ impl std::fmt::Display for AuthorError {
             AuthorError::DerivedAttribute { entity, attribute, derived: false } => {
                 write!(f, "{entity}.{attribute}: nothing derives it here; give it a value")
             }
+            AuthorError::SelectValue { entity, attribute } => {
+                write!(f, "{entity}.{attribute}: not a typed value of a member of its SELECT")
+            }
         }
     }
 }
 
 impl std::error::Error for AuthorError {}
+
+/// What a member of a SELECT of scalars holds, in AP242 edition 4.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Held {
+    Real,
+    Int,
+    /// NUMBER: an integer or a real.
+    Num,
+    Text,
+    /// Neither a number nor a string (a BOOLEAN).
+    Other,
+}
+
+/// What the member `type_name` names holds, if it is one of `members`
+/// (written as Part 21 writes it, upper case).
+fn member_of(model: &StepModel, type_name: Option<Text>, members: &[(&str, Held)]) -> Option<Held> {
+    let name = model.text(type_name?);
+    members.iter().find(|(m, _)| *m == name).map(|(_, h)| *h)
+}
+
+/// Whether `v` is typed by one of `members` and holds its kind of number.
+fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -> bool {
+    matches!(
+        (member_of(model, v.type_name, members), &v.value),
+        (Some(Held::Real), MeasureScalar::Real(_))
+            | (Some(Held::Int), MeasureScalar::Int(_))
+            | (Some(Held::Num), _)
+    )
+}
 
 /// Strict AP242 authoring handle. Owns the model privately: entities enter
 /// only through the generated constructors, which check every value against
@@ -3764,9 +3890,11 @@ impl std::error::Error for AuthorError {}
 /// nested in one (such as a row of B-spline control points) and of each list
 /// held in a SELECT (such as a `COMMON_DATUM_LIST`), every reference
 /// for an entity of a fitting type that exists in this model, every complex
-/// instance against the schema's rules for combining types, every real for
-/// being finite, and the `WHERE` rules that limit which types a reference may
-/// be ([the crate documentation](crate#writing-step) says which). They do
+/// instance against the schema's rules for combining types, every value of
+/// a SELECT of scalars for a typed member of edition 4 holding its kind of
+/// value, every real for being finite, and the `WHERE` rules that limit
+/// which types a reference may be ([the crate
+/// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id from another author that is
 /// in range here is taken as one of this model's.
 /// [`Ap242Author::finish`] returns the model, for [`write`](crate::write) to
@@ -3867,6 +3995,17 @@ impl Ap242Author {
                 ident,
                 f.optional || f.derivable,
                 false,
+                0,
+            ));
+            s.push_str(&author_select_check(
+                ir,
+                &se.name,
+                &f.name,
+                &f.kind,
+                ident,
+                f.optional || f.derivable,
+                false,
+                "&self.model",
                 0,
             ));
             let check = author_check_expr(
@@ -3992,6 +4131,17 @@ impl Ap242Author {
                 false,
                 0,
             ));
+            cyclic_checks.push_str(&author_select_check(
+                ir,
+                &se.name,
+                &f.name,
+                &f.kind,
+                &expr,
+                f.optional || f.derivable,
+                false,
+                "model",
+                0,
+            ));
             let check = author_check_expr(
                 ir,
                 &f.kind,
@@ -4017,7 +4167,7 @@ impl Ap242Author {
     /// parts beside it (unset, `None`, where one of them derives it, and given
     /// where none does unless it is OPTIONAL),
     /// then every part's fields are checked (types, sizes, references,
-    /// finite reals, narrowings); parts are stored in Part 21 order
+    /// finite reals, SELECT values, narrowings, a literal's kind of number); parts are stored in Part 21 order
     /// (alphabetical).
     pub fn add_complex(&mut self, mut parts: Vec<PartialEntity>) -> Result<ComplexEntityId, AuthorError> {
         let names: Vec<&'static str> = parts.iter().map(PartialEntity::keyword).collect();
@@ -4027,6 +4177,7 @@ impl Ap242Author {
             check_partial_entity(&self.model, p)?;
         }
         check_complex_narrowings(&self.model, &parts)?;
+        check_number_narrowings(&parts)?;
         parts.sort_by(|a, b| a.keyword().cmp(b.keyword()));
         Ok(ComplexEntityId(self.model.complex_entity_arena.push(ComplexEntity { parts })))
     }
@@ -4035,6 +4186,19 @@ impl Ap242Author {
     }
     s.push_str("}\n\n");
     s.push_str(&cyclic_checks);
+    for (alias, members) in &ir.output_select_members {
+        writeln!(
+            s,
+            "/// The members of `{alias}` in AP242 edition 4.\nconst SELECT_{}: &[(&str, Held)] = &[{}];\n",
+            alias.to_uppercase(),
+            members
+                .iter()
+                .map(|(m, h)| format!("({m:?}, Held::{h})"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+        .unwrap();
+    }
     eprintln!(
         "codegen: author constructors generated = {generated} (of {} simples), cyclic variants = {cyclic}",
         ir.simples.len()
@@ -4043,6 +4207,7 @@ impl Ap242Author {
     if ir.has_part_bag {
         emit_author_complex(ir, &legal, profile, schema, narrowing, &mut s);
         emit_complex_narrowings(ir, narrowing, &mut s);
+        emit_number_narrowings(ir, &mut s);
         emit_complex_derived(ir, &mut s);
     }
 
@@ -4275,6 +4440,16 @@ pub(crate) fn complex_rule(names: &[&'static str]) -> Result<(), AuthorError> {
                 &ident,
                 f.optional || f.derivable,
                 true,
+                0,
+            ) + &author_select_check(
+                ir,
+                &p.name,
+                &f.name,
+                &f.kind,
+                &ident,
+                f.optional || f.derivable,
+                true,
+                "model",
                 0,
             );
             let check = author_check_expr(
@@ -4550,6 +4725,63 @@ fn emit_complex_derived(ir: &ModelIr, s: &mut String) {
          }\n    \
          Ok(())\n}\n\n",
     );
+}
+
+/// `check_number_narrowings`: a numeric part attribute another part
+/// redeclares to INTEGER or REAL (`LITERAL_NUMBER` beside `INT_LITERAL` or
+/// `REAL_LITERAL`) holds that kind of number ([`ModelIr::number_narrowings`]).
+fn emit_number_narrowings(ir: &ModelIr, s: &mut String) {
+    s.push_str(
+        "/// A part attribute another part narrows to INTEGER or REAL holds that\n\
+         /// kind of number (`LITERAL_NUMBER` beside `INT_LITERAL`: an integer).\n\
+         fn check_number_narrowings(parts: &[PartialEntity]) -> Result<(), AuthorError> {\n    \
+         let has = |n: &str| parts.iter().any(|p| p.keyword() == n);\n    \
+         for p in parts {\n        match p {\n",
+    );
+    let mut by_owner: std::collections::BTreeMap<&str, Vec<(usize, &str, &str)>> =
+        std::collections::BTreeMap::new();
+    for (owner, idx, by, b) in &ir.number_narrowings {
+        by_owner.entry(owner).or_default().push((*idx, by, b));
+    }
+    for (owner, rows) in by_owner {
+        let part = ir
+            .parts
+            .iter()
+            .find(|p| p.name == owner)
+            .expect("a narrowed part is a complex part");
+        let fields = idents(&part.fields);
+        let mut body = String::new();
+        let mut binds = Vec::new();
+        for (idx, by, b) in rows {
+            let (ident, f) = &fields[idx];
+            assert!(
+                matches!(f.kind, Kind::Number),
+                "{owner}.{} is no NUMBER",
+                f.name
+            );
+            let (held, other) = match b {
+                "Int" => ("Int", "a real"),
+                "Real" => ("Real", "an integer"),
+                _ => unreachable!("narrowed to INTEGER or REAL"),
+            };
+            if !binds.contains(ident) {
+                binds.push(ident.clone());
+            }
+            writeln!(
+                body,
+                "                if has({by:?}) && !matches!({ident}, MeasureScalar::{held}(_)) {{ return Err(AuthorError::InvalidComplex {{ reason: \"{owner} holds {other} beside {by}\" }}); }}"
+            )
+            .unwrap();
+        }
+        let rust = &part.rust;
+        writeln!(
+            s,
+            "            PartialEntity::{rust} {{ {}, .. }} => {{\n{body}            }}",
+            binds.join(", ")
+        )
+        .unwrap();
+    }
+    s.push_str("            _ => {}\n        }\n    }\n    Ok(())\n}\n\n");
 }
 
 /// `check_complex_narrowings`: for each AP242 edition 4 narrowing of a

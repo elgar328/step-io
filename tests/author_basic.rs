@@ -1911,3 +1911,269 @@ fn one_leaf_parts_are_refused() {
         "{err:?}"
     );
 }
+
+/// A millimetre unit, for the measures below.
+fn millimetre(a: &mut Ap242Author) -> m::UnitRef {
+    let mm = a
+        .add_complex(vec![
+            m::PartialEntity::LengthUnit,
+            m::PartialEntity::NamedUnit { dimensions: None },
+            m::PartialEntity::SiUnit {
+                prefix: Some(m::SiPrefix::Milli),
+                name: m::SiUnitName::Metre,
+            },
+        ])
+        .expect("millimetre");
+    m::UnitRef::Complex(mm)
+}
+
+/// The authored model reads with no note and no drop.
+fn reads_clean(a: Ap242Author) {
+    let text = common::text(&a.finish());
+    let (_, report) = read(text.as_bytes()).expect("written text parses");
+    assert!(report.dropped.is_empty(), "{:?}", report.dropped);
+    assert!(report.normalized.is_empty(), "{:?}", report.normalized);
+    assert!(
+        report.kept_nonstandard.is_empty(),
+        "{:?}",
+        report.kept_nonstandard
+    );
+}
+
+/// A measure is typed by a member of `measure_value` in edition 4, written
+/// as Part 21 writes it, holding that member's kind of number, in a simple
+/// entity and in a complex part. Reading would note any other.
+#[test]
+fn a_measure_is_typed_by_a_member_holding_its_kind() {
+    let mut a = Ap242Author::new();
+    let unit = millimetre(&mut a);
+    let refused = AuthorError::SelectValue {
+        entity: "MEASURE_WITH_UNIT",
+        attribute: "value_component",
+    };
+    for (name, value, ok) in [
+        (Some("LENGTH_MEASURE"), m::MeasureScalar::Real(2.0), true),
+        (Some("COUNT_MEASURE"), m::MeasureScalar::Int(2), true),
+        (Some("COUNT_MEASURE"), m::MeasureScalar::Real(2.0), true),
+        (Some("LENGTH_MEASURE"), m::MeasureScalar::Int(2), false),
+        (Some("length_measure"), m::MeasureScalar::Real(2.0), false),
+        (Some("U_DIRECTION_COUNT"), m::MeasureScalar::Int(2), false),
+        (
+            Some("DESCRIPTIVE_MEASURE"),
+            m::MeasureScalar::Real(2.0),
+            false,
+        ),
+        (None, m::MeasureScalar::Real(2.0), false),
+    ] {
+        let v = m::MeasureValue {
+            type_name: name.map(|n| a.text(n)),
+            value: value.clone(),
+        };
+        let got = a.add_measure_with_unit(v.clone(), unit.clone());
+        if ok {
+            got.unwrap_or_else(|e| panic!("{name:?} {value:?}: {e}"));
+            continue;
+        }
+        assert_eq!(got.unwrap_err(), refused, "{name:?} {value:?}");
+        let label = a.text("");
+        let err = a
+            .add_complex(vec![
+                m::PartialEntity::LengthMeasureWithUnit,
+                m::PartialEntity::MeasureRepresentationItem,
+                m::PartialEntity::MeasureWithUnit {
+                    value_component: v,
+                    unit_component: unit.clone(),
+                },
+                m::PartialEntity::RepresentationItem { name: label },
+            ])
+            .unwrap_err();
+        assert_eq!(err, refused, "part {name:?} {value:?}");
+    }
+    reads_clean(a);
+}
+
+/// A direction count and a source id are typed by a member of their SELECT.
+#[test]
+fn a_count_and_a_source_are_typed_by_a_member() {
+    let mut a = Ap242Author::new();
+    let style = a
+        .add_curve_style("", None, None, None)
+        .expect("curve style");
+    let counts = |a: &mut Ap242Author, name: Option<&str>| {
+        let type_name = name.map(|n| a.text(n));
+        a.add_surface_style_parameter_line(
+            m::CurveOrRenderRef::CurveStyle(style),
+            vec![m::IntMeasureValue {
+                type_name,
+                value: 3,
+            }],
+        )
+    };
+    counts(&mut a, Some("U_DIRECTION_COUNT")).expect("typed count");
+    for name in [None, Some("LENGTH_MEASURE")] {
+        assert!(
+            matches!(
+                counts(&mut a, name),
+                Err(AuthorError::SelectValue {
+                    entity: "SURFACE_STYLE_PARAMETER_LINE",
+                    ..
+                })
+            ),
+            "{name:?}"
+        );
+    }
+
+    let source = |a: &mut Ap242Author, name: Option<&str>| {
+        let type_name = name.map(|n| a.text(n));
+        let value = a.text("font.ttf");
+        a.add_external_source(m::StringSelectValue { type_name, value })
+    };
+    source(&mut a, Some("IDENTIFIER")).expect("typed source");
+    for name in [None, Some("LENGTH_MEASURE")] {
+        assert!(
+            matches!(
+                source(&mut a, name),
+                Err(AuthorError::SelectValue {
+                    entity: "EXTERNAL_SOURCE",
+                    ..
+                })
+            ),
+            "{name:?}"
+        );
+    }
+    reads_clean(a);
+}
+
+/// Each value of a list of measures is typed (box characteristics), and a
+/// complex part's source id too.
+#[test]
+fn a_listed_and_a_part_s_select_value_is_typed() {
+    let mut a = Ap242Author::new();
+    let colour = a
+        .add_draughting_pre_defined_colour("black")
+        .expect("colour");
+    let font = a
+        .add_text_style_for_defined_font(m::ColourRef::DraughtingPreDefinedColour(colour))
+        .expect("font style");
+    let boxed = |a: &mut Ap242Author, name: Option<&str>| {
+        let width = a.text("BOX_WIDTH");
+        let type_name = name.map(|n| a.text(n));
+        a.add_text_style_with_box_characteristics(
+            "",
+            m::CharacterStyleSelectRef::TextStyleForDefinedFont(font),
+            vec![
+                m::MeasureValue {
+                    type_name: Some(width),
+                    value: m::MeasureScalar::Real(2.0),
+                },
+                m::MeasureValue {
+                    type_name,
+                    value: m::MeasureScalar::Real(1.0),
+                },
+            ],
+        )
+    };
+    boxed(&mut a, Some("BOX_HEIGHT")).expect("typed characteristics");
+    for name in [None, Some("LENGTH_MEASURE")] {
+        assert!(
+            matches!(
+                boxed(&mut a, name),
+                Err(AuthorError::SelectValue {
+                    entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+                    ..
+                })
+            ),
+            "{name:?}"
+        );
+    }
+
+    let source_id = a.text("IDENTIFIER");
+    let file = a.text("font.ttf");
+    let source = a
+        .add_external_source(m::StringSelectValue {
+            type_name: Some(source_id),
+            value: file,
+        })
+        .expect("source");
+    let font = |a: &mut Ap242Author, name: Option<&str>| {
+        let type_name = name.map(|n| a.text(n));
+        let value = a.text("Arial");
+        a.add_complex(vec![
+            m::PartialEntity::ExternallyDefinedCurveFont,
+            m::PartialEntity::ExternallyDefinedItem {
+                item_id: m::StringSelectValue { type_name, value },
+                source: m::ExternalSourceRef::ExternalSource(source),
+            },
+            m::PartialEntity::ExternallyDefinedTextFont,
+        ])
+    };
+    font(&mut a, Some("IDENTIFIER")).expect("typed item id");
+    for name in [None, Some("LENGTH_MEASURE")] {
+        assert!(
+            matches!(
+                font(&mut a, name),
+                Err(AuthorError::SelectValue {
+                    entity: "EXTERNALLY_DEFINED_ITEM",
+                    ..
+                })
+            ),
+            "{name:?}"
+        );
+    }
+    reads_clean(a);
+}
+
+/// A `LITERAL_NUMBER` part beside `INT_LITERAL` holds an integer, beside
+/// `REAL_LITERAL` a real.
+#[test]
+fn a_literal_holds_its_kind_of_number() {
+    let mut a = Ap242Author::new();
+    let precision = a.add_precision_qualifier(2).expect("qualifier");
+    let literal = |a: &mut Ap242Author, int: bool, value| {
+        let name = a.text("");
+        let (kind, item) = if int {
+            (
+                m::PartialEntity::IntLiteral,
+                m::PartialEntity::IntegerRepresentationItem,
+            )
+        } else {
+            (
+                m::PartialEntity::RealLiteral,
+                m::PartialEntity::RealRepresentationItem,
+            )
+        };
+        a.add_complex(vec![
+            m::PartialEntity::Expression,
+            m::PartialEntity::GenericExpression,
+            m::PartialEntity::GenericLiteral,
+            kind,
+            item,
+            m::PartialEntity::LiteralNumber { the_value: value },
+            m::PartialEntity::NumericExpression,
+            m::PartialEntity::QualifiedRepresentationItem {
+                qualifiers: vec![m::ValueQualifierRef::PrecisionQualifier(precision)],
+            },
+            m::PartialEntity::RepresentationItem { name },
+            m::PartialEntity::SimpleGenericExpression,
+            m::PartialEntity::SimpleNumericExpression,
+        ])
+    };
+    literal(&mut a, true, m::MeasureScalar::Int(3)).expect("integer literal");
+    literal(&mut a, false, m::MeasureScalar::Real(3.0)).expect("real literal");
+    for (int, value, reason) in [
+        (
+            true,
+            m::MeasureScalar::Real(3.0),
+            "LITERAL_NUMBER holds a real beside INT_LITERAL",
+        ),
+        (
+            false,
+            m::MeasureScalar::Int(3),
+            "LITERAL_NUMBER holds an integer beside REAL_LITERAL",
+        ),
+    ] {
+        let err = literal(&mut a, int, value).unwrap_err();
+        assert_eq!(err, AuthorError::InvalidComplex { reason });
+    }
+    reads_clean(a);
+}

@@ -169,6 +169,7 @@ fn main() {
             .expect("read output profile"),
     )
     .expect("parse output profile as a schema");
+    ir.fill_output_select_members(&target_schema);
     let legal: BTreeSet<String> = parsed[0]
         .2
         .entity

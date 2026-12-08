@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `untyped SELECT value kept without its type`, once per attribute. It is
   kept as before (`type_name: None`); a `$` read as `''` is noted only as
   `missing required text set to empty`.
+- `AuthorError::SelectValue`: `Ap242Author` refuses a value of a SELECT
+  of scalars (`MeasureValue`, `IntMeasureValue`, `StringSelectValue`) that
+  is untyped, typed by a name that is no member of the SELECT in edition 4
+  as Part 21 writes it (upper case), or holds another kind of value than
+  its type: an integer for a REAL type (`LENGTH_MEASURE` with
+  `MeasureScalar::Int(2)`), a number for a string type. Each used to be
+  written as given, a file edition 4 does not allow. `add_complex` refuses
+  a `LITERAL_NUMBER` part holding a real beside `INT_LITERAL`, or an
+  integer beside `REAL_LITERAL`, as `InvalidComplex`.
 - `StepModel::keys()` lists every entity of a model, and
   `StepModel::references()` the entities one references, in attribute order:
   with `RefGraph::referrers()` they walk a model both ways without naming its
@@ -91,6 +100,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `untyped value tagged with its type` and `bare null style written as
   NULL_STYLE` are noted once per attribute in `Report::normalized`, as
   every other value note is; they were noted once per element of a list.
+- `Ap242Author` refuses an untyped SELECT value it used to write as given
+  (`type_name: None` in a `MeasureValue`, `IntMeasureValue` or
+  `StringSelectValue`), and the other values `AuthorError::SelectValue`
+  names (see Added).
 - `LiteralNumber::the_value` and `PartialEntity::LiteralNumber`'s
   `the_value` are a `MeasureScalar`, the NUMBER as written. A simple
   `LITERAL_NUMBER(5)` holds `Int(5)`, no longer noted as converted.
