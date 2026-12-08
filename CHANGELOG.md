@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `read()` notes a value of a SELECT of several types, none an entity,
+  written without the type Part 21 requires (`MEASURE_WITH_UNIT(17,#2)`,
+  `EXTERNAL_SOURCE('font.ttf')`), in `Report::kept_nonstandard` as
+  `untyped SELECT value kept without its type`, once per attribute. It is
+  kept as before (`type_name: None`); a `$` read as `''` is noted only as
+  `missing required text set to empty`.
 - `StepModel::keys()` lists every entity of a model, and
   `StepModel::references()` the entities one references, in attribute order:
   with `RefGraph::referrers()` they walk a model both ways without naming its

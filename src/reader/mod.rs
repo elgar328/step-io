@@ -120,7 +120,8 @@ pub struct Report {
     /// What was kept as read although it breaks the schema, by entity id and
     /// note (`list shorter than its schema bounds`), in file order: a value
     /// with no standard rewrite, kept because dropping its entity would lose
-    /// real data (a sphere's face with its bounds left empty). The entity may
+    /// real data (a sphere's face with its bounds left empty, a value of a
+    /// SELECT of several types written without its type). The entity may
     /// still be dropped for another reason.
     pub kept_nonstandard: Vec<(u64, &'static str)>,
     /// What the parser repaired or skipped on the way in (blank attribute

@@ -238,11 +238,15 @@ pub mod model {
     //! only; new entities enter only through the
     //! [`Ap242Author`](crate::Ap242Author) constructors.
     //!
-    //! A read model holds what the schema allows, with one exception: a list
-    //! with more or fewer elements than its schema bounds allow (a face with
-    //! no bounds) is kept as read, since dropping it would drop the solid it
-    //! bounds too. [`Report::kept_nonstandard`](crate::Report::kept_nonstandard)
-    //! lists each; `Ap242Author` builds no such list.
+    //! A read model holds what the schema allows, except what it keeps as
+    //! read since dropping it would drop real data:
+    //! [`Report::kept_nonstandard`](crate::Report::kept_nonstandard) lists a
+    //! list with more or fewer elements than its schema bounds allow (a face
+    //! with no bounds, which would drop the solid it bounds too) and a value
+    //! of a SELECT of several types written without its type
+    //! (`MEASURE_WITH_UNIT(17,#2)`); `Ap242Author` builds neither. A value
+    //! given a type that is no member of its SELECT
+    //! (`EXTERNAL_SOURCE(LABEL('x'))`) may also be kept as read, unlisted.
     //!
     //! ```no_run
     //! use step_io::model::{Axis2PlacementRef, CartesianPointRef, Circle};

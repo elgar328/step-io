@@ -677,3 +677,76 @@ fn an_untyped_value_is_noted_once_per_attribute() {
         list(vec![typed("NULL_STYLE", Value::Enum("NULL"))])
     );
 }
+
+/// The `kept_nonstandard` notes of instance `#id`, in order.
+fn kept(r: &Report, id: u64) -> Vec<&'static str> {
+    r.kept_nonstandard
+        .iter()
+        .filter(|(i, _)| *i == id)
+        .map(|(_, n)| *n)
+        .collect()
+}
+
+const UNTYPED: &str = "untyped SELECT value kept without its type";
+
+/// A bare value of a SELECT of several types, which Part 21 writes typed,
+/// is kept without its type and noted once per attribute, in a complex
+/// part too; a typed one, a bare trim (typed by its one number), and a `$`
+/// read as `''` are not.
+#[test]
+fn an_untyped_select_value_is_kept_and_noted() {
+    let (m, r) = read_body(&format!("#1=MEASURE_WITH_UNIT(17,#2);\n{UNIT}"));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(kept(&r, 1), [UNTYPED]);
+    assert_eq!(
+        value(&m, "MEASURE_WITH_UNIT.value_component"),
+        Value::Integer(17)
+    );
+    let (_, r) = read_body(&format!(
+        "#1=MEASURE_WITH_UNIT(RATIO_MEASURE(17.),#2);\n{UNIT}"
+    ));
+    assert_eq!(kept(&r, 1), [] as [&str; 0]);
+    // In a complex part.
+    let (_, r) = read_body(&format!(
+        "#1=(MEASURE_REPRESENTATION_ITEM()MEASURE_WITH_UNIT(17,#2)\
+         RATIO_MEASURE_WITH_UNIT()REPRESENTATION_ITEM('n'));\n{UNIT}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(kept(&r, 1), [UNTYPED]);
+    // A bare number of a SELECT whose types share one base: taken as it,
+    // still untyped.
+    let (_, r) = read_body("#1=APPROXIMATION_TOLERANCE_PARAMETER((1));\n");
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(kept(&r, 1), [UNTYPED]);
+    // A bare trim gets its SELECT's one type that is no entity.
+    let (_, r) = read_body(&format!(
+        "#1=TRIMMED_CURVE('',#6,(0.),(1.),.T.,.PARAMETER.);\n{LINE}"
+    ));
+    assert_eq!(notes(&r, 1), [TAGGED, TAGGED]);
+    assert_eq!(kept(&r, 1), [] as [&str; 0]);
+
+    // Converted and kept: both notes, once for the list.
+    let (_, r) =
+        read_body("#1=SURFACE_STYLE_PARAMETER_LINE(#2,(3.,4));\n#2=CURVE_STYLE('',$,$,$);\n");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [REAL_TO_INT]);
+    assert_eq!(kept(&r, 1), [UNTYPED]);
+    // Noted though the entity is then dropped.
+    let (_, r) =
+        read_body("#1=SURFACE_STYLE_PARAMETER_LINE(#2,(3.5,4));\n#2=CURVE_STYLE('',$,$,$);\n");
+    assert!(dropped(&r, 1).is_some());
+    assert_eq!(kept(&r, 1), [UNTYPED]);
+
+    let (m, r) = read_body("#1=EXTERNAL_SOURCE('font.ttf');\n");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(kept(&r, 1), [UNTYPED]);
+    assert_eq!(
+        value(&m, "EXTERNAL_SOURCE.source_id"),
+        Value::Text("font.ttf")
+    );
+    let (_, r) = read_body("#1=EXTERNAL_SOURCE(IDENTIFIER('font.ttf'));\n");
+    assert_eq!(kept(&r, 1), [] as [&str; 0]);
+    let (_, r) = read_body("#1=EXTERNAL_SOURCE($);\n");
+    assert_eq!(notes(&r, 1), ["missing required text set to empty"]);
+    assert_eq!(kept(&r, 1), [] as [&str; 0]);
+}

@@ -372,7 +372,9 @@ impl MeasureScalar {
     pub fn as_f64(&self) -> f64 { match self { Self::Int(i) => *i as f64, Self::Real(r) => *r } }
 }
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
-/// form `TYPE(v)`, `None` for a bare value. As `read()` gives it, a value of
+/// form `TYPE(v)`, `None` for a bare value (kept without a type and noted in
+/// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). As `read()`
+/// gives it, a value of
 /// a REAL type is always `MeasureScalar::Real`, and so is a bare value where
 /// every numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
 /// or INTEGER type, of a type outside the schema's numbers, or a bare
@@ -381,13 +383,16 @@ impl MeasureScalar {
 pub struct MeasureValue { pub type_name: Option<Text>, pub value: MeasureScalar }
 
 /// select-of-named-strings (e.g. SELECT(identifier, message)): `Some(type_name)`
-/// = typed member `TYPE('s')`; `None` = bare string.
+/// = typed member `TYPE('s')`; `None` = bare string, which Part 21 writes
+/// typed: `read()` keeps it as written and notes it in
+/// `Report::kept_nonstandard`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct StringSelectValue { pub type_name: Option<Text>, pub value: Text }
 
 /// select-of-named-integers (e.g. SELECT(u_direction_count, v_direction_count)):
-/// `Some(type_name)` = typed member `TYPE(2)`; `None` = bare integer. Integer-
-/// valued so counts are not widened to reals.
+/// `Some(type_name)` = typed member `TYPE(2)`; `None` = bare integer, kept
+/// as written and noted in `Report::kept_nonstandard` as for a
+/// [`StringSelectValue`]. Integer-valued so counts are not widened to reals.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
 
@@ -2751,6 +2756,19 @@ fn slot_number_base(ir: &ModelIr, k: &Kind) -> String {
     }
 }
 
+/// What a bare value of a slot of kind `k` is, when the slot's SELECT (or
+/// a list's, at any depth) has several types and none to give it: a number
+/// (`BARE_NUMBER`) for a numeric SELECT, a string (`BARE_STRING`) for a
+/// SELECT of strings; 0 otherwise.
+fn slot_bare_kind(k: &Kind) -> &'static str {
+    match k {
+        Kind::MeasureSelect(_) | Kind::IntSelect(_) => "BARE_NUMBER",
+        Kind::StringSelect(_) => "BARE_STRING",
+        Kind::Vec(inner) => slot_bare_kind(inner),
+        _ => "0",
+    }
+}
+
 /// Whether a slot of kind `k` may hold a typed number: a numeric SELECT, a
 /// SELECT with a numeric scalar arm, or a list of them at any depth.
 fn slot_holds_typed_number(ir: &ModelIr, k: &Kind) -> bool {
@@ -2808,11 +2826,12 @@ fn emit_slot_table<'a>(
                     .map(|&(lo, hi)| format!("({lo},{})", bound(hi)))
                     .collect();
                 format!(
-                    "Slot{{k:Sk::{k},req:{req},opt:{},der:{},swire:{swire},r3:{r3},n:{},t:{},set:{},lo:{},hi:{},nest:&[{}]}}",
+                    "Slot{{k:Sk::{k},req:{req},opt:{},der:{},swire:{swire},r3:{r3},n:{},t:{},b:{},set:{},lo:{},hi:{},nest:&[{}]}}",
                     f.optional,
                     f.derived,
                     slot_number_base(ir, &f.kind),
                     slot_holds_typed_number(ir, &f.kind),
+                    slot_bare_kind(&f.kind),
                     f.set,
                     f.min,
                     bound(f.max),
@@ -2848,6 +2867,10 @@ struct Slot {
     /// The slot may hold a typed number (a numeric SELECT, or a SELECT with
     /// a numeric member beside entities, or a list of them).
     t: bool,
+    /// What a bare value of the slot's SELECT of several types is
+    /// ([`BARE_NUMBER`], [`BARE_STRING`]), the SELECT having no one type to
+    /// give it; 0 for any other slot.
+    b: u8,
     /// The outer aggregation is a SET.
     set: bool,
     /// The outer aggregation's size bounds; `(0, None)` for a scalar.
@@ -2934,6 +2957,22 @@ fn too_many_reals(r3: u8, a: &Attribute) -> bool {
     match (r3, a) {
         (1, Attribute::List(l)) => l.len() > 3,
         (2, Attribute::List(l)) => l.iter().any(|e| matches!(e, Attribute::List(v) if v.len() > 3)),
+        _ => false,
+    }
+}
+
+/// [`Slot::b`]: a bare value is a number.
+const BARE_NUMBER: u8 = 1;
+/// [`Slot::b`]: a bare value is a string.
+const BARE_STRING: u8 = 2;
+
+/// Whether `a`, or an element of it at any depth, is a bare value of kind
+/// `b` ([`BARE_NUMBER`], [`BARE_STRING`]).
+fn holds_bare(b: u8, a: &Attribute) -> bool {
+    match a {
+        Attribute::Integer(_) | Attribute::Real(_) => b == BARE_NUMBER,
+        Attribute::String(_) => b == BARE_STRING,
+        Attribute::List(v) => v.iter().any(|e| holds_bare(b, e)),
         _ => false,
     }
 }
@@ -3042,6 +3081,11 @@ fn norm_attrs(
     for (i, a) in attrs.iter_mut().enumerate() {
         canon(a);
         if let Some(s) = slots.get(i).copied() {
+            // A bare value of a SELECT of several types, as the file wrote it
+            // (before a `$` becomes `''`), is kept without its type.
+            if s.b != 0 && holds_bare(s.b, a) {
+                kept.push("untyped SELECT value kept without its type");
+            }
             // nested select-scalar normalization: a ref/aggregate slot whose target
             // SELECT has a single scalar arm — rewrite bare members to typed.
             if let Some(wire) = s.swire {
