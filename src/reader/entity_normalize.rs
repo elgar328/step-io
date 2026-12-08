@@ -79,6 +79,7 @@ pub(crate) fn normalize_entity(ent: &mut RawEntity, norm: &mut Vec<&'static str>
         // expects.
         "PRESENTATION_STYLE_ASSIGNMENT" => {
             if let Some(Attribute::List(styles)) = attributes.get_mut(0) {
+                let mut tagged = false;
                 for s in styles.iter_mut() {
                     if matches!(s, Attribute::Enum(_)) {
                         let val = std::mem::replace(s, Attribute::Unset);
@@ -86,8 +87,11 @@ pub(crate) fn normalize_entity(ent: &mut RawEntity, norm: &mut Vec<&'static str>
                             type_name: "NULL_STYLE".to_string(),
                             value: Box::new(val),
                         };
-                        norm.push("bare null style written as NULL_STYLE");
+                        tagged = true;
                     }
+                }
+                if tagged {
+                    norm.push("bare null style written as NULL_STYLE");
                 }
             }
         }

@@ -646,3 +646,34 @@ fn a_narrowed_literal_is_held_as_its_type_s_number() {
         assert!(again.normalized.is_empty(), "{:?}", again.normalized);
     }
 }
+
+/// An untyped value given its SELECT's one type is noted once per
+/// attribute, however many of its elements are tagged.
+#[test]
+fn an_untyped_value_is_noted_once_per_attribute() {
+    let (m, r) = read_body(&format!(
+        "#1=TRIMMED_CURVE('',#6,(0.,0.5),(1.,#3),.T.,.PARAMETER.);\n{LINE}"
+    ));
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [TAGGED, TAGGED]);
+    assert_eq!(
+        value(&m, "TRIMMED_CURVE.trim_1"),
+        list(vec![
+            typed("PARAMETER_VALUE", real(0.0)),
+            typed("PARAMETER_VALUE", real(0.5)),
+        ])
+    );
+
+    // Tagged before a SET's repeats are removed.
+    let (m, r) =
+        read_body("#1=PRESENTATION_STYLE_ASSIGNMENT((NULL_STYLE(.NULL.),.NULL.,.NULL.));\n");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(
+        notes(&r, 1),
+        ["bare null style written as NULL_STYLE", DUPLICATE]
+    );
+    assert_eq!(
+        value(&m, "PRESENTATION_STYLE_ASSIGNMENT.styles"),
+        list(vec![typed("NULL_STYLE", Value::Enum("NULL"))])
+    );
+}

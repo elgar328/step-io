@@ -264,10 +264,13 @@ fn norm_attrs(
                 match s.k {
                     Sk::Vec => {
                         if let Attribute::List(v) = a {
+                            // Once per attribute, however many elements.
+                            let mut tagged = false;
                             for e in v.iter_mut() {
-                                if wrap_bare_scalar(e, wire) {
-                                    warns.push("untyped value tagged with its type");
-                                }
+                                tagged |= wrap_bare_scalar(e, wire);
+                            }
+                            if tagged {
+                                warns.push("untyped value tagged with its type");
                             }
                         }
                     }

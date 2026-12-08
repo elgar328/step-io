@@ -82,6 +82,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   range, drops the entity as a `nonstandard value` wherever it stands
   (`integer field has a fractional value`, `integer field value out of
   range`).
+- `untyped value tagged with its type` and `bare null style written as
+  NULL_STYLE` are noted once per attribute in `Report::normalized`, as
+  every other value note is; they were noted once per element of a list.
 - `LiteralNumber::the_value` and `PartialEntity::LiteralNumber`'s
   `the_value` are a `MeasureScalar`, the NUMBER as written. A simple
   `LITERAL_NUMBER(5)` holds `Int(5)`, no longer noted as converted.
