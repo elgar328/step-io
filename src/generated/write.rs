@@ -40155,6 +40155,21 @@ impl<'a> Writer<'a> {
         roots: Vec<EntityKey>,
         w: &mut dyn std::io::Write,
     ) -> std::io::Result<()> {
+        let order = self.number(roots);
+        for any in &order {
+            let line = self.render_one(*any);
+            self.out.push_str(&line);
+            if self.out.len() >= CHUNK {
+                w.write_all(self.out.as_bytes())?;
+                self.out.clear();
+            }
+        }
+        w.write_all(self.out.as_bytes())
+    }
+
+    /// Gives every entity of `roots` its id, those it references first,
+    /// and returns them in that order.
+    fn number(&mut self, roots: Vec<EntityKey>) -> Vec<EntityKey> {
         let mut order: Vec<EntityKey> = Vec::new();
         let mut stack: Vec<(EntityKey, bool)> = Vec::new();
         let mut on_path: std::collections::HashSet<EntityKey> = std::collections::HashSet::new();
@@ -40198,14 +40213,23 @@ impl<'a> Writer<'a> {
                 }
             }
         }
-        for any in &order {
-            let line = self.render_one(*any);
-            self.out.push_str(&line);
-            if self.out.len() >= CHUNK {
-                w.write_all(self.out.as_bytes())?;
-                self.out.clear();
-            }
-        }
-        w.write_all(self.out.as_bytes())
+        order
+    }
+
+    /// Every entity in `emit_all` order, with its id and DATA line.
+    #[cfg(test)]
+    pub(crate) fn rendered(mut self) -> Vec<(EntityKey, u64, String)> {
+        let roots = self.all_ids();
+        let order = self.number(roots);
+        order
+            .iter()
+            .map(|&any| {
+                (
+                    any,
+                    self.get_id(any).expect("id assigned"),
+                    self.render_one(any),
+                )
+            })
+            .collect()
     }
 }

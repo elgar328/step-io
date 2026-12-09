@@ -2021,15 +2021,14 @@ fn emit_render_one(s: &mut String, ir: &ModelIr) {
         let mut parts: Vec<String> = Vec::new();
         for (id, f) in &kept {
             if f.derived {
-                parts.push("\"*\".to_string()".to_string());
+                parts.push(Unset::Derived.token());
                 continue;
             }
-            // Nothing derives an attribute of a simple entity: one a subtype
-            // may derive, unset, is `$` like an OPTIONAL one.
+            let none = unset_rule(ir, None, f).map(|u| u.token());
             parts.push(render_attr(
                 ir,
                 &f.kind,
-                f.optional || f.derivable,
+                none.as_deref(),
                 &format!("it.{id}"),
             ));
         }
@@ -2078,9 +2077,9 @@ fn emit_render_one(s: &mut String, ir: &ModelIr) {
             let mut rendered: Vec<String> = Vec::new();
             for (id, f) in &kept {
                 if f.derived {
-                    rendered.push("\"*\".to_string()".to_string());
+                    rendered.push(Unset::Derived.token());
                 } else {
-                    let none = part_none_token(ir, p, f);
+                    let none = unset_rule(ir, Some(p), f).map(|u| u.token());
                     rendered.push(render_part_attr(ir, &f.kind, none.as_deref(), id));
                 }
             }
@@ -2120,7 +2119,7 @@ fn emit_render_one(s: &mut String, ir: &ModelIr) {
 }
 
 /// Render one attribute to a `String` expression. `access` is the field
-/// accessor. A field held as `Option` (`wrapped`) renders `None` as `$`.
+/// accessor. A field held as `Option` renders `None` as `none` (its [`Unset`] token).
 /// A `Reals3` writes like a list of reals (it reads as a slice).
 fn written_as(k: &Kind) -> std::borrow::Cow<'_, Kind> {
     match k {
@@ -2129,16 +2128,17 @@ fn written_as(k: &Kind) -> std::borrow::Cow<'_, Kind> {
     }
 }
 
-fn render_attr(ir: &ModelIr, k: &Kind, wrapped: bool, access: &str) -> String {
+fn render_attr(ir: &ModelIr, k: &Kind, none: Option<&str>, access: &str) -> String {
     let written = written_as(k);
     let k = &*written;
-    let none_tok = "$";
+    let wrapped = none.is_some();
+    let none_tok = none.unwrap_or_default();
     match k {
         Kind::Ref(t) => {
             let re = &ir.ref_enums[t];
             if wrapped {
                 format!(
-                    "match &{access} {{ Some(r) => {}, None => \"{none_tok}\".to_string() }}",
+                    "match &{access} {{ Some(r) => {}, None => {none_tok} }}",
                     render_ref_value(re, "r")
                 )
             } else {
@@ -2152,7 +2152,7 @@ fn render_attr(ir: &ModelIr, k: &Kind, wrapped: bool, access: &str) -> String {
             );
             if wrapped {
                 format!(
-                    "match &{access} {{ Some(v) => format!(\"({{}})\", v.iter().map(|e| {elem}).collect::<Vec<_>>().join(\",\")), None => \"{none_tok}\".to_string() }}"
+                    "match &{access} {{ Some(v) => format!(\"({{}})\", v.iter().map(|e| {elem}).collect::<Vec<_>>().join(\",\")), None => {none_tok} }}"
                 )
             } else {
                 body
@@ -2162,7 +2162,7 @@ fn render_attr(ir: &ModelIr, k: &Kind, wrapped: bool, access: &str) -> String {
             let body = render_scalar(ir, scalar, access);
             if wrapped {
                 format!(
-                    "match &{access} {{ Some(x) => {}, None => \"{none_tok}\".to_string() }}",
+                    "match &{access} {{ Some(x) => {}, None => {none_tok} }}",
                     render_scalar_ref(ir, scalar, "x")
                 )
             } else {
@@ -2462,6 +2462,21 @@ fn emit_all_iter(s: &mut String, _ir: &ModelIr) {
     }
 
     fn dfs_render(mut self, roots: Vec<EntityKey>, w: &mut dyn std::io::Write) -> std::io::Result<()> {
+        let order = self.number(roots);
+        for any in &order {
+            let line = self.render_one(*any);
+            self.out.push_str(&line);
+            if self.out.len() >= CHUNK {
+                w.write_all(self.out.as_bytes())?;
+                self.out.clear();
+            }
+        }
+        w.write_all(self.out.as_bytes())
+    }
+
+    /// Gives every entity of `roots` its id, those it references first,
+    /// and returns them in that order.
+    fn number(&mut self, roots: Vec<EntityKey>) -> Vec<EntityKey> {
         let mut order: Vec<EntityKey> = Vec::new();
         let mut stack: Vec<(EntityKey, bool)> = Vec::new();
         let mut on_path: std::collections::HashSet<EntityKey> = std::collections::HashSet::new();
@@ -2497,15 +2512,18 @@ fn emit_all_iter(s: &mut String, _ir: &ModelIr) {
                 }
             }
         }
-        for any in &order {
-            let line = self.render_one(*any);
-            self.out.push_str(&line);
-            if self.out.len() >= CHUNK {
-                w.write_all(self.out.as_bytes())?;
-                self.out.clear();
-            }
-        }
-        w.write_all(self.out.as_bytes())
+        order
+    }
+
+    /// Every entity in `emit_all` order, with its id and DATA line.
+    #[cfg(test)]
+    pub(crate) fn rendered(mut self) -> Vec<(EntityKey, u64, String)> {
+        let roots = self.all_ids();
+        let order = self.number(roots);
+        order
+            .iter()
+            .map(|&any| (any, self.get_id(any).expect("id assigned"), self.render_one(any)))
+            .collect()
     }
 }
 
@@ -2513,18 +2531,53 @@ fn emit_all_iter(s: &mut String, _ir: &ModelIr) {
     );
 }
 
-/// The `String` expression a complex part's field held as `Option` writes
-/// for `None`: `*` where a part beside it may derive it, for an OPTIONAL one
-/// only where one of those parts is present (`$` otherwise).
-fn part_none_token(ir: &ModelIr, p: &PartEnt, f: &Field) -> Option<String> {
+/// What an attribute with no value is, the one rule the writer
+/// (`render_one`) and `attributes()` (`attributes_of`) both follow.
+enum Unset {
+    /// `$`.
+    Plain,
+    /// `*`.
+    Derived,
+    /// `*` where the condition (code testing the complex instance `cu`)
+    /// holds, `$` otherwise.
+    Beside(String),
+}
+
+impl Unset {
+    /// The `String` expression the writer writes.
+    fn token(&self) -> String {
+        match self {
+            Unset::Plain => "\"$\".to_string()".into(),
+            Unset::Derived => "\"*\".to_string()".into(),
+            Unset::Beside(c) => format!("String::from(if {c} {{ \"*\" }} else {{ \"$\" }})"),
+        }
+    }
+
+    /// The `Value` expression `attributes()` gives.
+    fn value(&self) -> String {
+        match self {
+            Unset::Plain => "Value::Unset".into(),
+            Unset::Derived => "Value::Derived".into(),
+            Unset::Beside(c) => format!("if {c} {{ Value::Derived }} else {{ Value::Unset }}"),
+        }
+    }
+}
+
+/// What the field `f` held as `Option` is for `None`, of the complex part
+/// `part` or, with `None`, of a simple entity; `None` for a field not held
+/// as `Option`. A part's field is `*` where a part beside it may derive it,
+/// for an OPTIONAL one only where one of those parts is present (`$`
+/// otherwise). Nothing derives an attribute of a simple entity: one a
+/// subtype may derive, unset, is `$` like an OPTIONAL one.
+fn unset_rule(ir: &ModelIr, part: Option<&PartEnt>, f: &Field) -> Option<Unset> {
+    let Some(p) = part else {
+        return (f.optional || f.derivable).then_some(Unset::Plain);
+    };
     match (f.optional, f.derivable) {
         (false, false) => None,
-        (true, false) => Some("\"$\".to_string()".into()),
-        (false, true) => Some("\"*\".to_string()".into()),
-        (true, true) => Some(format!(
-            "String::from(if {} {{ \"*\" }} else {{ \"$\" }})",
-            derived_beside(ir, p, f)
-        )),
+        (true, false) => Some(Unset::Plain),
+        (false, true) => Some(Unset::Derived),
+        (true, true) => Some(Unset::Beside(derived_beside(ir, p, f))),
     }
 }
 
@@ -5499,13 +5552,12 @@ fn string_select<'m>(m: &'m StepModel, v: &StringSelectValue) -> Value<'m> {\n  
         let mut vals: Vec<String> = Vec::new();
         for (id, f) in &kept {
             let v = if f.derived {
-                "Value::Derived".to_string()
-            } else if f.optional || f.derivable {
-                // Like `render_one`: nothing derives an attribute of a simple
-                // entity, so an unset one is `$`.
-                value_opt(ir, &f.kind, &format!("&it.{id}"), "Value::Unset")
+                Unset::Derived.value()
             } else {
-                value_of(ir, &f.kind, &format!("&it.{id}"))
+                match unset_rule(ir, None, f) {
+                    Some(none) => value_opt(ir, &f.kind, &format!("&it.{id}"), &none.value()),
+                    None => value_of(ir, &f.kind, &format!("&it.{id}")),
+                }
             };
             vals.push(format!(
                 "at(\"{}\", \"{}\", {v})",
@@ -5552,10 +5604,10 @@ fn string_select<'m>(m: &'m StepModel, v: &StringSelectValue) -> Value<'m> {\n  
             let mut pushes: Vec<String> = Vec::new();
             for (id, f) in &kept {
                 let v = if f.derived {
-                    "Value::Derived".to_string()
+                    Unset::Derived.value()
                 } else {
-                    match part_none_value(ir, p, f) {
-                        Some(none) => value_opt(ir, &f.kind, id, &none),
+                    match unset_rule(ir, Some(p), f) {
+                        Some(none) => value_opt(ir, &f.kind, id, &none.value()),
                         None => value_of(ir, &f.kind, id),
                     }
                 };
@@ -5576,20 +5628,6 @@ fn string_select<'m>(m: &'m StepModel, v: &StringSelectValue) -> Value<'m> {\n  
     }
     s.push_str("    }\n}\n");
     s
-}
-
-/// The `Value` a complex part's unset field takes, as `part_none_token`
-/// writes it: `None` for a field not held as `Option`.
-fn part_none_value(ir: &ModelIr, p: &PartEnt, f: &Field) -> Option<String> {
-    match (f.optional, f.derivable) {
-        (false, false) => None,
-        (true, false) => Some("Value::Unset".to_string()),
-        (false, true) => Some("Value::Derived".to_string()),
-        (true, true) => Some(format!(
-            "if {} {{ Value::Derived }} else {{ Value::Unset }}",
-            derived_beside(ir, p, f)
-        )),
-    }
 }
 
 /// The `Value` of a field held as `Option` (`acc` is a `&Option<T>`
