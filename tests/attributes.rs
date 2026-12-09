@@ -2,10 +2,10 @@
 //! name, with values as the record holds them.
 
 use step_io::model::{
-    Axis2Placement3dId, BSplineCurveForm, CartesianPointId, CircleId, ComplexEntityId, Logical,
-    Value,
+    self as m, Axis2Placement3dId, BSplineCurveForm, CartesianPointId, CircleId, ComplexEntityId,
+    Logical, Value,
 };
-use step_io::{EntityKey, StepModel, read};
+use step_io::{Ap242Author, EntityKey, StepModel, read};
 
 const HEADER: &str = "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\n\
 FILE_NAME('','',(''),(''),'','','');\n\
@@ -263,4 +263,174 @@ fn a_select_value_keeps_its_type_whatever_its_form() {
         )]
     );
     references_agree(&m);
+}
+
+/// An edge between two points, and the oriented edge on it.
+const EDGE: &str = "#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(1.,0.,0.));\n\
+#3=VERTEX_POINT('',#1);\n#4=VERTEX_POINT('',#2);\n\
+#5=DIRECTION('',(1.,0.,0.));\n#6=VECTOR('',#5,1.);\n#7=LINE('',#1,#6);\n\
+#8=EDGE_CURVE('',#3,#4,#7,.T.);\n#9=ORIENTED_EDGE('o',*,*,#8,.F.);\n";
+
+/// The attributes of the one oriented edge of `m`.
+fn oriented_edge(m: &StepModel) -> Vec<(&'static str, &'static str, Value<'_>)> {
+    let key = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::OrientedEdge(_)))
+        .unwrap();
+    attrs(m, key)
+}
+
+/// The oriented edge's attributes, its edge being `edge`.
+fn expected_edge(edge: EntityKey) -> Vec<(&'static str, &'static str, Value<'static>)> {
+    vec![
+        ("REPRESENTATION_ITEM", "name", Value::Text("o")),
+        ("EDGE", "edge_start", Value::Derived),
+        ("EDGE", "edge_end", Value::Derived),
+        ("ORIENTED_EDGE", "edge_element", Value::Entity(edge)),
+        ("ORIENTED_EDGE", "orientation", Value::Boolean(false)),
+    ]
+}
+
+#[test]
+fn a_simple_entity_lists_an_attribute_it_derives() {
+    let m = model(EDGE);
+    let edge = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::EdgeCurve(_)))
+        .unwrap();
+    assert_eq!(oriented_edge(&m), expected_edge(edge));
+    references_agree(&m);
+}
+
+#[test]
+fn a_part_beside_a_deriving_part_lists_it_derived() {
+    let m = model(
+        "#1=(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNIT_ASSIGNED_CONTEXT((#2))\
+REPRESENTATION_CONTEXT('',''));\n\
+#2=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.));\n\
+#3=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#4=(CHARACTERIZED_OBJECT(*,*)CHARACTERIZED_REPRESENTATION()DRAUGHTING_MODEL()\
+REPRESENTATION('r',(#3),#1));\n\
+#5=SHAPE_REPRESENTATION('s',(#3),#1);\n\
+#6=(CHARACTERIZED_ITEM_WITHIN_REPRESENTATION(#3,#5)CHARACTERIZED_OBJECT('n',$)\
+FEATURE_DEFINITION());\n",
+    );
+    let complexes: Vec<_> = m
+        .keys()
+        .filter(|k| matches!(k, EntityKey::ComplexEntity(_)))
+        .map(|k| attrs(&m, k))
+        .collect();
+    // The description is OPTIONAL: `*` beside a part that derives it, else
+    // `$`; the name, required, is `*` beside such a part.
+    let objects: Vec<Vec<Value<'_>>> = complexes
+        .iter()
+        .map(|a| {
+            a.iter()
+                .filter(|x| x.0 == "CHARACTERIZED_OBJECT")
+                .map(|x| x.2.clone())
+                .collect::<Vec<_>>()
+        })
+        .filter(|o| !o.is_empty())
+        .collect();
+    assert_eq!(
+        objects,
+        [
+            vec![Value::Derived, Value::Derived],
+            vec![Value::Text("n"), Value::Unset],
+        ]
+    );
+    references_agree(&m);
+}
+
+#[test]
+fn a_list_of_lists_is_nested() {
+    let m = model(
+        "#1=CARTESIAN_POINT('',(0.,0.,0.));\n#2=CARTESIAN_POINT('',(1.,0.,0.));\n\
+#3=CARTESIAN_POINT('',(0.,1.,0.));\n#4=CARTESIAN_POINT('',(1.,1.,0.));\n\
+#5=B_SPLINE_SURFACE_WITH_KNOTS('',1,1,((#1,#2),(#3,#4)),.UNSPECIFIED.,.F.,.F.,.F.,\
+(2,2),(2,2),(0.,1.),(0.,1.),.UNSPECIFIED.);\n",
+    );
+    let surface = m
+        .keys()
+        .find(|k| matches!(k, EntityKey::BSplineSurfaceWithKnots(_)))
+        .unwrap();
+    let point = |i| Value::Entity(EntityKey::CartesianPoint(CartesianPointId(i)));
+    let got = attrs(&m, surface);
+    assert_eq!(
+        got[3],
+        (
+            "B_SPLINE_SURFACE",
+            "control_points_list",
+            Value::List(vec![
+                Value::List(vec![point(0), point(1)]),
+                Value::List(vec![point(2), point(3)]),
+            ])
+        )
+    );
+    references_agree(&m);
+}
+
+#[test]
+fn an_authored_model_lists_its_attributes_alike() {
+    let mut a = Ap242Author::new();
+    let reals = |v: &[f64]| m::Reals3::from_slice(v).unwrap();
+    let p0 = a.add_cartesian_point("", reals(&[0.0, 0.0, 0.0])).unwrap();
+    let p1 = a.add_cartesian_point("", reals(&[1.0, 0.0, 0.0])).unwrap();
+    let v0 = a
+        .add_vertex_point("", m::PointRef::CartesianPoint(p0))
+        .unwrap();
+    let v1 = a
+        .add_vertex_point("", m::PointRef::CartesianPoint(p1))
+        .unwrap();
+    let d = a.add_direction("", reals(&[1.0, 0.0, 0.0])).unwrap();
+    let v = a
+        .add_vector("", m::DirectionRef::Direction(d), 1.0)
+        .unwrap();
+    let line = a
+        .add_line(
+            "",
+            m::CartesianPointRef::CartesianPoint(p0),
+            m::VectorRef::Vector(v),
+        )
+        .unwrap();
+    let edge = a
+        .add_edge_curve(
+            "",
+            m::VertexRef::VertexPoint(v0),
+            m::VertexRef::VertexPoint(v1),
+            m::CurveRef::Line(line),
+            true,
+        )
+        .unwrap();
+    a.add_oriented_edge(
+        "o",
+        m::Ap242OrientedEdgeEdgeElementRef::EdgeCurve(edge),
+        false,
+    )
+    .unwrap();
+    let unit = a
+        .add_complex(vec![
+            m::PartialEntity::LengthUnit,
+            m::PartialEntity::NamedUnit { dimensions: None },
+            m::PartialEntity::SiUnit {
+                prefix: None,
+                name: m::SiUnitName::Metre,
+            },
+        ])
+        .unwrap();
+    let model = a.finish();
+    assert_eq!(
+        oriented_edge(&model),
+        expected_edge(EntityKey::EdgeCurve(edge))
+    );
+    assert_eq!(
+        attrs(&model, EntityKey::ComplexEntity(unit)),
+        [
+            ("NAMED_UNIT", "dimensions", Value::Derived),
+            ("SI_UNIT", "prefix", Value::Unset),
+            ("SI_UNIT", "name", Value::Enum("METRE")),
+        ]
+    );
+    references_agree(&model);
 }
