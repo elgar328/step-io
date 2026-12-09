@@ -17850,6 +17850,41 @@ pub enum Ap242AdvancedBrepShapeRepresentationItemsSelectRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242AdvancedBrepShapeRepresentationItemsSelectRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::AnnotationText(i) => {
+                EntityKey::AnnotationText(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::AnnotationTextCharacter(i) => {
+                EntityKey::AnnotationTextCharacter(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::Axis2Placement3d(i) => {
+                EntityKey::Axis2Placement3d(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::BrepWithVoids(i) => {
+                EntityKey::BrepWithVoids(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::CameraImage(i) => {
+                EntityKey::CameraImage(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::CameraImage3dWithScale(i) => {
+                EntityKey::CameraImage3dWithScale(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::ManifoldSolidBrep(i) => {
+                EntityKey::ManifoldSolidBrep(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::MappedItem(i) => {
+                EntityKey::MappedItem(*i)
+            }
+            Ap242AdvancedBrepShapeRepresentationItemsSelectRef::Complex(i) => {
+                EntityKey::ComplexEntity(*i)
+            }
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `advanced_face_geometry_select`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -17874,6 +17909,51 @@ pub enum Ap242AdvancedFaceGeometrySelectRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242AdvancedFaceGeometrySelectRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242AdvancedFaceGeometrySelectRef::BSplineSurface(i) => EntityKey::BSplineSurface(*i),
+            Ap242AdvancedFaceGeometrySelectRef::BSplineSurfaceWithKnots(i) => {
+                EntityKey::BSplineSurfaceWithKnots(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::BezierSurface(i) => EntityKey::BezierSurface(*i),
+            Ap242AdvancedFaceGeometrySelectRef::ConicalSurface(i) => EntityKey::ConicalSurface(*i),
+            Ap242AdvancedFaceGeometrySelectRef::CylindricalSurface(i) => {
+                EntityKey::CylindricalSurface(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::DegenerateToroidalSurface(i) => {
+                EntityKey::DegenerateToroidalSurface(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::ElementarySurface(i) => {
+                EntityKey::ElementarySurface(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::Plane(i) => EntityKey::Plane(*i),
+            Ap242AdvancedFaceGeometrySelectRef::QuasiUniformSurface(i) => {
+                EntityKey::QuasiUniformSurface(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::RationalBSplineSurface(i) => {
+                EntityKey::RationalBSplineSurface(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::SphericalSurface(i) => {
+                EntityKey::SphericalSurface(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::SurfaceOfLinearExtrusion(i) => {
+                EntityKey::SurfaceOfLinearExtrusion(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::SurfaceOfRevolution(i) => {
+                EntityKey::SurfaceOfRevolution(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::SweptSurface(i) => EntityKey::SweptSurface(*i),
+            Ap242AdvancedFaceGeometrySelectRef::ToroidalSurface(i) => {
+                EntityKey::ToroidalSurface(*i)
+            }
+            Ap242AdvancedFaceGeometrySelectRef::UniformSurface(i) => EntityKey::UniformSurface(*i),
+            Ap242AdvancedFaceGeometrySelectRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows for `annotation_occurrence_associativity.related_annotation_occurrence`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -17881,6 +17961,20 @@ pub enum Ap242AdvancedFaceGeometrySelectRef {
 pub enum Ap242AnnotationOccurrenceAssociativityRelatedAnnotationOccurrenceRef {
     LeaderCurve(LeaderCurveId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242AnnotationOccurrenceAssociativityRelatedAnnotationOccurrenceRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242AnnotationOccurrenceAssociativityRelatedAnnotationOccurrenceRef::LeaderCurve(
+                i,
+            ) => EntityKey::LeaderCurve(*i),
+            Ap242AnnotationOccurrenceAssociativityRelatedAnnotationOccurrenceRef::Complex(i) => {
+                EntityKey::ComplexEntity(*i)
+            }
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `approved_item`, where the
@@ -17899,6 +17993,29 @@ pub enum Ap242ApprovedItemRef {
     StartRequest(StartRequestId),
     StartWork(StartWorkId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242ApprovedItemRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ApprovedItemRef::Certification(i) => EntityKey::Certification(*i),
+            Ap242ApprovedItemRef::Change(i) => EntityKey::Change(*i),
+            Ap242ApprovedItemRef::ChangeRequest(i) => EntityKey::ChangeRequest(*i),
+            Ap242ApprovedItemRef::ConfigurationEffectivity(i) => {
+                EntityKey::ConfigurationEffectivity(*i)
+            }
+            Ap242ApprovedItemRef::ConfigurationItem(i) => EntityKey::ConfigurationItem(*i),
+            Ap242ApprovedItemRef::Contract(i) => EntityKey::Contract(*i),
+            Ap242ApprovedItemRef::Product(i) => EntityKey::Product(*i),
+            Ap242ApprovedItemRef::SecurityClassification(i) => {
+                EntityKey::SecurityClassification(*i)
+            }
+            Ap242ApprovedItemRef::StartRequest(i) => EntityKey::StartRequest(*i),
+            Ap242ApprovedItemRef::StartWork(i) => EntityKey::StartWork(*i),
+            Ap242ApprovedItemRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `bounded_curve`, where the
@@ -17921,6 +18038,27 @@ pub enum Ap242BoundedCurveRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242BoundedCurveRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242BoundedCurveRef::BSplineCurve(i) => EntityKey::BSplineCurve(*i),
+            Ap242BoundedCurveRef::BSplineCurveWithKnots(i) => EntityKey::BSplineCurveWithKnots(*i),
+            Ap242BoundedCurveRef::BezierCurve(i) => EntityKey::BezierCurve(*i),
+            Ap242BoundedCurveRef::BoundedCurve(i) => EntityKey::BoundedCurve(*i),
+            Ap242BoundedCurveRef::BoundedPcurve(i) => EntityKey::BoundedPcurve(*i),
+            Ap242BoundedCurveRef::BoundedSurfaceCurve(i) => EntityKey::BoundedSurfaceCurve(*i),
+            Ap242BoundedCurveRef::CompositeCurve(i) => EntityKey::CompositeCurve(*i),
+            Ap242BoundedCurveRef::Polyline(i) => EntityKey::Polyline(*i),
+            Ap242BoundedCurveRef::QuasiUniformCurve(i) => EntityKey::QuasiUniformCurve(*i),
+            Ap242BoundedCurveRef::RationalBSplineCurve(i) => EntityKey::RationalBSplineCurve(*i),
+            Ap242BoundedCurveRef::TrimmedCurve(i) => EntityKey::TrimmedCurve(*i),
+            Ap242BoundedCurveRef::UniformCurve(i) => EntityKey::UniformCurve(*i),
+            Ap242BoundedCurveRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows for `bounded_surface_curve.curve_3d`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -17938,6 +18076,34 @@ pub enum Ap242BoundedSurfaceCurveCurve3dRef {
     TrimmedCurve(TrimmedCurveId),
     UniformCurve(UniformCurveId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242BoundedSurfaceCurveCurve3dRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242BoundedSurfaceCurveCurve3dRef::BSplineCurve(i) => EntityKey::BSplineCurve(*i),
+            Ap242BoundedSurfaceCurveCurve3dRef::BSplineCurveWithKnots(i) => {
+                EntityKey::BSplineCurveWithKnots(*i)
+            }
+            Ap242BoundedSurfaceCurveCurve3dRef::BezierCurve(i) => EntityKey::BezierCurve(*i),
+            Ap242BoundedSurfaceCurveCurve3dRef::BoundedCurve(i) => EntityKey::BoundedCurve(*i),
+            Ap242BoundedSurfaceCurveCurve3dRef::BoundedSurfaceCurve(i) => {
+                EntityKey::BoundedSurfaceCurve(*i)
+            }
+            Ap242BoundedSurfaceCurveCurve3dRef::CompositeCurve(i) => EntityKey::CompositeCurve(*i),
+            Ap242BoundedSurfaceCurveCurve3dRef::Polyline(i) => EntityKey::Polyline(*i),
+            Ap242BoundedSurfaceCurveCurve3dRef::QuasiUniformCurve(i) => {
+                EntityKey::QuasiUniformCurve(*i)
+            }
+            Ap242BoundedSurfaceCurveCurve3dRef::RationalBSplineCurve(i) => {
+                EntityKey::RationalBSplineCurve(*i)
+            }
+            Ap242BoundedSurfaceCurveCurve3dRef::TrimmedCurve(i) => EntityKey::TrimmedCurve(*i),
+            Ap242BoundedSurfaceCurveCurve3dRef::UniformCurve(i) => EntityKey::UniformCurve(*i),
+            Ap242BoundedSurfaceCurveCurve3dRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows for `camera_usage.mapped_representation`, where the
@@ -17973,6 +18139,32 @@ pub enum Ap242CameraUsageMappedRepresentationRef {
     SymbolRepresentation(SymbolRepresentationId),
     TessellatedShapeRepresentation(TessellatedShapeRepresentationId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242CameraUsageMappedRepresentationRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242CameraUsageMappedRepresentationRef::AdvancedBrepShapeRepresentation(i) => EntityKey::AdvancedBrepShapeRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::CharacterizedRepresentation(i) => EntityKey::CharacterizedRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::ConstructiveGeometryRepresentation(i) => EntityKey::ConstructiveGeometryRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::DefinitionalRepresentation(i) => EntityKey::DefinitionalRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::DraughtingModel(i) => EntityKey::DraughtingModel(*i),
+            Ap242CameraUsageMappedRepresentationRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::GeometricallyBoundedWireframeShapeRepresentation(i) => EntityKey::GeometricallyBoundedWireframeShapeRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::ManifoldSurfaceShapeRepresentation(i) => EntityKey::ManifoldSurfaceShapeRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::MechanicalDesignGeometricPresentationRepresentation(i) => EntityKey::MechanicalDesignGeometricPresentationRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::MechanicalDesignPresentationRepresentationWithDraughting(i) => EntityKey::MechanicalDesignPresentationRepresentationWithDraughting(*i),
+            Ap242CameraUsageMappedRepresentationRef::MechanicalDesignShadedPresentationRepresentation(i) => EntityKey::MechanicalDesignShadedPresentationRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::Representation(i) => EntityKey::Representation(*i),
+            Ap242CameraUsageMappedRepresentationRef::ShapeDimensionRepresentation(i) => EntityKey::ShapeDimensionRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::ShapeRepresentation(i) => EntityKey::ShapeRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::ShapeRepresentationWithParameters(i) => EntityKey::ShapeRepresentationWithParameters(*i),
+            Ap242CameraUsageMappedRepresentationRef::SymbolRepresentation(i) => EntityKey::SymbolRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::TessellatedShapeRepresentation(i) => EntityKey::TessellatedShapeRepresentation(*i),
+            Ap242CameraUsageMappedRepresentationRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `compound_item_definition`, where the
@@ -18050,6 +18242,169 @@ pub enum Ap242ConstructiveGeometryRepresentationItemsRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242ConstructiveGeometryRepresentationItemsRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ConstructiveGeometryRepresentationItemsRef::AdvancedFace(i) => {
+                EntityKey::AdvancedFace(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::ApllPoint(i) => {
+                EntityKey::ApllPoint(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::ApllPointWithSurface(i) => {
+                EntityKey::ApllPointWithSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Axis1Placement(i) => {
+                EntityKey::Axis1Placement(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Axis2Placement2d(i) => {
+                EntityKey::Axis2Placement2d(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Axis2Placement3d(i) => {
+                EntityKey::Axis2Placement3d(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BSplineCurve(i) => {
+                EntityKey::BSplineCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BSplineCurveWithKnots(i) => {
+                EntityKey::BSplineCurveWithKnots(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BSplineSurface(i) => {
+                EntityKey::BSplineSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BSplineSurfaceWithKnots(i) => {
+                EntityKey::BSplineSurfaceWithKnots(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BezierCurve(i) => {
+                EntityKey::BezierCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BezierSurface(i) => {
+                EntityKey::BezierSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BoundedCurve(i) => {
+                EntityKey::BoundedCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BoundedPcurve(i) => {
+                EntityKey::BoundedPcurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BoundedSurface(i) => {
+                EntityKey::BoundedSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::BoundedSurfaceCurve(i) => {
+                EntityKey::BoundedSurfaceCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::CartesianPoint(i) => {
+                EntityKey::CartesianPoint(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Circle(i) => EntityKey::Circle(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::ClosedShell(i) => {
+                EntityKey::ClosedShell(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::CompositeCurve(i) => {
+                EntityKey::CompositeCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Conic(i) => EntityKey::Conic(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::ConicalSurface(i) => {
+                EntityKey::ConicalSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::ConnectedFaceSet(i) => {
+                EntityKey::ConnectedFaceSet(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Curve(i) => EntityKey::Curve(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::CylindricalSurface(i) => {
+                EntityKey::CylindricalSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::DegenerateToroidalSurface(i) => {
+                EntityKey::DegenerateToroidalSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::EdgeCurve(i) => {
+                EntityKey::EdgeCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::ElementarySurface(i) => {
+                EntityKey::ElementarySurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Ellipse(i) => EntityKey::Ellipse(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::FaceSurface(i) => {
+                EntityKey::FaceSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Hyperbola(i) => {
+                EntityKey::Hyperbola(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::IntersectionCurve(i) => {
+                EntityKey::IntersectionCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Line(i) => EntityKey::Line(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::OffsetSurface(i) => {
+                EntityKey::OffsetSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::OpenShell(i) => {
+                EntityKey::OpenShell(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::OrientedClosedShell(i) => {
+                EntityKey::OrientedClosedShell(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Parabola(i) => EntityKey::Parabola(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::Pcurve(i) => EntityKey::Pcurve(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::Placement(i) => {
+                EntityKey::Placement(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Plane(i) => EntityKey::Plane(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::Point(i) => EntityKey::Point(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::Polyline(i) => EntityKey::Polyline(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::QuasiUniformCurve(i) => {
+                EntityKey::QuasiUniformCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::QuasiUniformSurface(i) => {
+                EntityKey::QuasiUniformSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::RationalBSplineCurve(i) => {
+                EntityKey::RationalBSplineCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::RationalBSplineSurface(i) => {
+                EntityKey::RationalBSplineSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::SeamCurve(i) => {
+                EntityKey::SeamCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::SphericalSurface(i) => {
+                EntityKey::SphericalSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Surface(i) => EntityKey::Surface(*i),
+            Ap242ConstructiveGeometryRepresentationItemsRef::SurfaceCurve(i) => {
+                EntityKey::SurfaceCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::SurfaceOfLinearExtrusion(i) => {
+                EntityKey::SurfaceOfLinearExtrusion(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::SurfaceOfRevolution(i) => {
+                EntityKey::SurfaceOfRevolution(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::SweptSurface(i) => {
+                EntityKey::SweptSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::ToroidalSurface(i) => {
+                EntityKey::ToroidalSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::TrimmedCurve(i) => {
+                EntityKey::TrimmedCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::UniformCurve(i) => {
+                EntityKey::UniformCurve(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::UniformSurface(i) => {
+                EntityKey::UniformSurface(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::VertexPoint(i) => {
+                EntityKey::VertexPoint(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationItemsRef::Complex(i) => {
+                EntityKey::ComplexEntity(*i)
+            }
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `constructive_geometry_representation`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18057,6 +18412,18 @@ pub enum Ap242ConstructiveGeometryRepresentationItemsRef {
 pub enum Ap242ConstructiveGeometryRepresentationRef {
     ConstructiveGeometryRepresentation(ConstructiveGeometryRepresentationId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242ConstructiveGeometryRepresentationRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ConstructiveGeometryRepresentationRef::ConstructiveGeometryRepresentation(i) => {
+                EntityKey::ConstructiveGeometryRepresentation(*i)
+            }
+            Ap242ConstructiveGeometryRepresentationRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `datum_or_common_datum`, where the
@@ -18078,6 +18445,17 @@ pub enum Ap242DerivedShapeAspectRef {
     CentreOfSymmetry(CentreOfSymmetryId),
     DerivedShapeAspect(DerivedShapeAspectId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242DerivedShapeAspectRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242DerivedShapeAspectRef::CentreOfSymmetry(i) => EntityKey::CentreOfSymmetry(*i),
+            Ap242DerivedShapeAspectRef::DerivedShapeAspect(i) => EntityKey::DerivedShapeAspect(*i),
+            Ap242DerivedShapeAspectRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `draughting_model_item_select`, where the
@@ -18117,6 +18495,86 @@ pub enum Ap242DraughtingModelItemSelectRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242DraughtingModelItemSelectRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242DraughtingModelItemSelectRef::AnnotationCurveOccurrence(i) => {
+                EntityKey::AnnotationCurveOccurrence(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::AnnotationOccurrence(i) => {
+                EntityKey::AnnotationOccurrence(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::AnnotationPlaceholderOccurrence(i) => {
+                EntityKey::AnnotationPlaceholderOccurrence(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::AnnotationPlaceholderOccurrenceWithLeaderLine(i) => {
+                EntityKey::AnnotationPlaceholderOccurrenceWithLeaderLine(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::AnnotationPlane(i) => EntityKey::AnnotationPlane(*i),
+            Ap242DraughtingModelItemSelectRef::AnnotationSymbolOccurrence(i) => {
+                EntityKey::AnnotationSymbolOccurrence(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::AnnotationText(i) => EntityKey::AnnotationText(*i),
+            Ap242DraughtingModelItemSelectRef::AnnotationTextCharacter(i) => {
+                EntityKey::AnnotationTextCharacter(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::AnnotationTextOccurrence(i) => {
+                EntityKey::AnnotationTextOccurrence(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::Axis2Placement2d(i) => {
+                EntityKey::Axis2Placement2d(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::Axis2Placement3d(i) => {
+                EntityKey::Axis2Placement3d(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::CameraImage(i) => EntityKey::CameraImage(*i),
+            Ap242DraughtingModelItemSelectRef::CameraImage3dWithScale(i) => {
+                EntityKey::CameraImage3dWithScale(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::CameraModel(i) => EntityKey::CameraModel(*i),
+            Ap242DraughtingModelItemSelectRef::CameraModelD3(i) => EntityKey::CameraModelD3(*i),
+            Ap242DraughtingModelItemSelectRef::CameraModelD3MultiClipping(i) => {
+                EntityKey::CameraModelD3MultiClipping(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::CameraModelD3WithHlhsr(i) => {
+                EntityKey::CameraModelD3WithHlhsr(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::ContextDependentOverRidingStyledItem(i) => {
+                EntityKey::ContextDependentOverRidingStyledItem(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::DraughtingAnnotationOccurrence(i) => {
+                EntityKey::DraughtingAnnotationOccurrence(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::DraughtingCallout(i) => {
+                EntityKey::DraughtingCallout(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::ExternalImagePlacementInCallout(i) => {
+                EntityKey::ExternalImagePlacementInCallout(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::LeaderCurve(i) => EntityKey::LeaderCurve(*i),
+            Ap242DraughtingModelItemSelectRef::LeaderDirectedCallout(i) => {
+                EntityKey::LeaderDirectedCallout(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::LeaderTerminator(i) => {
+                EntityKey::LeaderTerminator(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::MappedItem(i) => EntityKey::MappedItem(*i),
+            Ap242DraughtingModelItemSelectRef::OverRidingStyledItem(i) => {
+                EntityKey::OverRidingStyledItem(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::StyledItem(i) => EntityKey::StyledItem(*i),
+            Ap242DraughtingModelItemSelectRef::TerminatorSymbol(i) => {
+                EntityKey::TerminatorSymbol(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::TessellatedAnnotationOccurrence(i) => {
+                EntityKey::TessellatedAnnotationOccurrence(*i)
+            }
+            Ap242DraughtingModelItemSelectRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `face_or_surface`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18144,6 +18602,44 @@ pub enum Ap242FaceOrSurfaceRef {
     ToroidalSurface(ToroidalSurfaceId),
     UniformSurface(UniformSurfaceId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242FaceOrSurfaceRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242FaceOrSurfaceRef::AdvancedFace(i) => EntityKey::AdvancedFace(*i),
+            Ap242FaceOrSurfaceRef::BSplineSurface(i) => EntityKey::BSplineSurface(*i),
+            Ap242FaceOrSurfaceRef::BSplineSurfaceWithKnots(i) => {
+                EntityKey::BSplineSurfaceWithKnots(*i)
+            }
+            Ap242FaceOrSurfaceRef::BezierSurface(i) => EntityKey::BezierSurface(*i),
+            Ap242FaceOrSurfaceRef::BoundedSurface(i) => EntityKey::BoundedSurface(*i),
+            Ap242FaceOrSurfaceRef::ConicalSurface(i) => EntityKey::ConicalSurface(*i),
+            Ap242FaceOrSurfaceRef::CylindricalSurface(i) => EntityKey::CylindricalSurface(*i),
+            Ap242FaceOrSurfaceRef::DegenerateToroidalSurface(i) => {
+                EntityKey::DegenerateToroidalSurface(*i)
+            }
+            Ap242FaceOrSurfaceRef::ElementarySurface(i) => EntityKey::ElementarySurface(*i),
+            Ap242FaceOrSurfaceRef::FaceSurface(i) => EntityKey::FaceSurface(*i),
+            Ap242FaceOrSurfaceRef::OffsetSurface(i) => EntityKey::OffsetSurface(*i),
+            Ap242FaceOrSurfaceRef::Plane(i) => EntityKey::Plane(*i),
+            Ap242FaceOrSurfaceRef::QuasiUniformSurface(i) => EntityKey::QuasiUniformSurface(*i),
+            Ap242FaceOrSurfaceRef::RationalBSplineSurface(i) => {
+                EntityKey::RationalBSplineSurface(*i)
+            }
+            Ap242FaceOrSurfaceRef::SphericalSurface(i) => EntityKey::SphericalSurface(*i),
+            Ap242FaceOrSurfaceRef::Surface(i) => EntityKey::Surface(*i),
+            Ap242FaceOrSurfaceRef::SurfaceOfLinearExtrusion(i) => {
+                EntityKey::SurfaceOfLinearExtrusion(*i)
+            }
+            Ap242FaceOrSurfaceRef::SurfaceOfRevolution(i) => EntityKey::SurfaceOfRevolution(*i),
+            Ap242FaceOrSurfaceRef::SweptSurface(i) => EntityKey::SweptSurface(*i),
+            Ap242FaceOrSurfaceRef::ToroidalSurface(i) => EntityKey::ToroidalSurface(*i),
+            Ap242FaceOrSurfaceRef::UniformSurface(i) => EntityKey::UniformSurface(*i),
+            Ap242FaceOrSurfaceRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows for `geometric_curve_set.elements`, where the
@@ -18181,6 +18677,54 @@ pub enum Ap242GeometricCurveSetElementsRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242GeometricCurveSetElementsRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242GeometricCurveSetElementsRef::ApllPoint(i) => EntityKey::ApllPoint(*i),
+            Ap242GeometricCurveSetElementsRef::ApllPointWithSurface(i) => {
+                EntityKey::ApllPointWithSurface(*i)
+            }
+            Ap242GeometricCurveSetElementsRef::BSplineCurve(i) => EntityKey::BSplineCurve(*i),
+            Ap242GeometricCurveSetElementsRef::BSplineCurveWithKnots(i) => {
+                EntityKey::BSplineCurveWithKnots(*i)
+            }
+            Ap242GeometricCurveSetElementsRef::BezierCurve(i) => EntityKey::BezierCurve(*i),
+            Ap242GeometricCurveSetElementsRef::BoundedCurve(i) => EntityKey::BoundedCurve(*i),
+            Ap242GeometricCurveSetElementsRef::BoundedPcurve(i) => EntityKey::BoundedPcurve(*i),
+            Ap242GeometricCurveSetElementsRef::BoundedSurfaceCurve(i) => {
+                EntityKey::BoundedSurfaceCurve(*i)
+            }
+            Ap242GeometricCurveSetElementsRef::CartesianPoint(i) => EntityKey::CartesianPoint(*i),
+            Ap242GeometricCurveSetElementsRef::Circle(i) => EntityKey::Circle(*i),
+            Ap242GeometricCurveSetElementsRef::CompositeCurve(i) => EntityKey::CompositeCurve(*i),
+            Ap242GeometricCurveSetElementsRef::Conic(i) => EntityKey::Conic(*i),
+            Ap242GeometricCurveSetElementsRef::Curve(i) => EntityKey::Curve(*i),
+            Ap242GeometricCurveSetElementsRef::Ellipse(i) => EntityKey::Ellipse(*i),
+            Ap242GeometricCurveSetElementsRef::Hyperbola(i) => EntityKey::Hyperbola(*i),
+            Ap242GeometricCurveSetElementsRef::IntersectionCurve(i) => {
+                EntityKey::IntersectionCurve(*i)
+            }
+            Ap242GeometricCurveSetElementsRef::Line(i) => EntityKey::Line(*i),
+            Ap242GeometricCurveSetElementsRef::Parabola(i) => EntityKey::Parabola(*i),
+            Ap242GeometricCurveSetElementsRef::Pcurve(i) => EntityKey::Pcurve(*i),
+            Ap242GeometricCurveSetElementsRef::Point(i) => EntityKey::Point(*i),
+            Ap242GeometricCurveSetElementsRef::Polyline(i) => EntityKey::Polyline(*i),
+            Ap242GeometricCurveSetElementsRef::QuasiUniformCurve(i) => {
+                EntityKey::QuasiUniformCurve(*i)
+            }
+            Ap242GeometricCurveSetElementsRef::RationalBSplineCurve(i) => {
+                EntityKey::RationalBSplineCurve(*i)
+            }
+            Ap242GeometricCurveSetElementsRef::SeamCurve(i) => EntityKey::SeamCurve(*i),
+            Ap242GeometricCurveSetElementsRef::SurfaceCurve(i) => EntityKey::SurfaceCurve(*i),
+            Ap242GeometricCurveSetElementsRef::TrimmedCurve(i) => EntityKey::TrimmedCurve(*i),
+            Ap242GeometricCurveSetElementsRef::UniformCurve(i) => EntityKey::UniformCurve(*i),
+            Ap242GeometricCurveSetElementsRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows for `geometrically_bounded_surface_shape_representation.items`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18195,6 +18739,23 @@ pub enum Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef {
     GeometricSet(GeometricSetId),
     MappedItem(MappedItemId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::AnnotationText(i) => EntityKey::AnnotationText(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::AnnotationTextCharacter(i) => EntityKey::AnnotationTextCharacter(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::Axis2Placement3d(i) => EntityKey::Axis2Placement3d(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::CameraImage(i) => EntityKey::CameraImage(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::CameraImage3dWithScale(i) => EntityKey::CameraImage3dWithScale(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::GeometricCurveSet(i) => EntityKey::GeometricCurveSet(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::GeometricSet(i) => EntityKey::GeometricSet(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::MappedItem(i) => EntityKey::MappedItem(*i),
+            Ap242GeometricallyBoundedSurfaceShapeRepresentationItemsRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows for `geometrically_bounded_wireframe_shape_representation.items`, where the
@@ -18212,6 +18773,22 @@ pub enum Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::AnnotationText(i) => EntityKey::AnnotationText(*i),
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::AnnotationTextCharacter(i) => EntityKey::AnnotationTextCharacter(*i),
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::Axis2Placement3d(i) => EntityKey::Axis2Placement3d(*i),
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::CameraImage(i) => EntityKey::CameraImage(*i),
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::CameraImage3dWithScale(i) => EntityKey::CameraImage3dWithScale(*i),
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::GeometricCurveSet(i) => EntityKey::GeometricCurveSet(*i),
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::MappedItem(i) => EntityKey::MappedItem(*i),
+            Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `global_unit_assigned_context`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18219,6 +18796,18 @@ pub enum Ap242GeometricallyBoundedWireframeShapeRepresentationItemsRef {
 pub enum Ap242GlobalUnitAssignedContextRef {
     GlobalUnitAssignedContext(GlobalUnitAssignedContextId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242GlobalUnitAssignedContextRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242GlobalUnitAssignedContextRef::GlobalUnitAssignedContext(i) => {
+                EntityKey::GlobalUnitAssignedContext(*i)
+            }
+            Ap242GlobalUnitAssignedContextRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `leader_curve`, where the
@@ -18230,6 +18819,16 @@ pub enum Ap242LeaderCurveRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242LeaderCurveRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242LeaderCurveRef::LeaderCurve(i) => EntityKey::LeaderCurve(*i),
+            Ap242LeaderCurveRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `length_unit`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18237,6 +18836,16 @@ pub enum Ap242LeaderCurveRef {
 pub enum Ap242LengthUnitRef {
     LengthUnit(LengthUnitId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242LengthUnitRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242LengthUnitRef::LengthUnit(i) => EntityKey::LengthUnit(*i),
+            Ap242LengthUnitRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `manifold_surface_shape_representation_select`, where the
@@ -18254,6 +18863,38 @@ pub enum Ap242ManifoldSurfaceShapeRepresentationSelectRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242ManifoldSurfaceShapeRepresentationSelectRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::AnnotationText(i) => {
+                EntityKey::AnnotationText(*i)
+            }
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::AnnotationTextCharacter(i) => {
+                EntityKey::AnnotationTextCharacter(*i)
+            }
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::Axis2Placement3d(i) => {
+                EntityKey::Axis2Placement3d(*i)
+            }
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::CameraImage(i) => {
+                EntityKey::CameraImage(*i)
+            }
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::CameraImage3dWithScale(i) => {
+                EntityKey::CameraImage3dWithScale(*i)
+            }
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::MappedItem(i) => {
+                EntityKey::MappedItem(*i)
+            }
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::ShellBasedSurfaceModel(i) => {
+                EntityKey::ShellBasedSurfaceModel(*i)
+            }
+            Ap242ManifoldSurfaceShapeRepresentationSelectRef::Complex(i) => {
+                EntityKey::ComplexEntity(*i)
+            }
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `mass_unit`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18261,6 +18902,16 @@ pub enum Ap242ManifoldSurfaceShapeRepresentationSelectRef {
 pub enum Ap242MassUnitRef {
     MassUnit(MassUnitId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242MassUnitRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242MassUnitRef::MassUnit(i) => EntityKey::MassUnit(*i),
+            Ap242MassUnitRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows for `measure_qualification.qualified_measure`, where the
@@ -18277,6 +18928,41 @@ pub enum Ap242MeasureQualificationQualifiedMeasureRef {
     RatioMeasureWithUnit(RatioMeasureWithUnitId),
     UncertaintyMeasureWithUnit(UncertaintyMeasureWithUnitId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242MeasureQualificationQualifiedMeasureRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242MeasureQualificationQualifiedMeasureRef::LengthMeasureWithUnit(i) => {
+                EntityKey::LengthMeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::MassMeasureWithUnit(i) => {
+                EntityKey::MassMeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::MeasureWithUnit(i) => {
+                EntityKey::MeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::PlaneAngleMeasureWithUnit(i) => {
+                EntityKey::PlaneAngleMeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::PositiveLengthMeasureWithUnit(i) => {
+                EntityKey::PositiveLengthMeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::PositivePlaneAngleMeasureWithUnit(i) => {
+                EntityKey::PositivePlaneAngleMeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::RatioMeasureWithUnit(i) => {
+                EntityKey::RatioMeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::UncertaintyMeasureWithUnit(i) => {
+                EntityKey::UncertaintyMeasureWithUnit(*i)
+            }
+            Ap242MeasureQualificationQualifiedMeasureRef::Complex(i) => {
+                EntityKey::ComplexEntity(*i)
+            }
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `mechanical_design_geometric_presentation_representation_items`, where the
@@ -18313,6 +18999,41 @@ pub enum Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationCurveOccurrence(i) => EntityKey::AnnotationCurveOccurrence(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationOccurrence(i) => EntityKey::AnnotationOccurrence(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationPlaceholderOccurrence(i) => EntityKey::AnnotationPlaceholderOccurrence(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationPlaceholderOccurrenceWithLeaderLine(i) => EntityKey::AnnotationPlaceholderOccurrenceWithLeaderLine(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationPlane(i) => EntityKey::AnnotationPlane(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationSymbolOccurrence(i) => EntityKey::AnnotationSymbolOccurrence(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationText(i) => EntityKey::AnnotationText(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationTextCharacter(i) => EntityKey::AnnotationTextCharacter(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::AnnotationTextOccurrence(i) => EntityKey::AnnotationTextOccurrence(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::Axis2Placement2d(i) => EntityKey::Axis2Placement2d(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::Axis2Placement3d(i) => EntityKey::Axis2Placement3d(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::CameraImage(i) => EntityKey::CameraImage(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::CameraImage3dWithScale(i) => EntityKey::CameraImage3dWithScale(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::CameraModelD3(i) => EntityKey::CameraModelD3(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::CameraModelD3MultiClipping(i) => EntityKey::CameraModelD3MultiClipping(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::CameraModelD3WithHlhsr(i) => EntityKey::CameraModelD3WithHlhsr(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::ContextDependentOverRidingStyledItem(i) => EntityKey::ContextDependentOverRidingStyledItem(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::DraughtingAnnotationOccurrence(i) => EntityKey::DraughtingAnnotationOccurrence(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::ExternalImagePlacementInCallout(i) => EntityKey::ExternalImagePlacementInCallout(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::LeaderCurve(i) => EntityKey::LeaderCurve(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::LeaderTerminator(i) => EntityKey::LeaderTerminator(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::MappedItem(i) => EntityKey::MappedItem(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::OverRidingStyledItem(i) => EntityKey::OverRidingStyledItem(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::StyledItem(i) => EntityKey::StyledItem(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::TerminatorSymbol(i) => EntityKey::TerminatorSymbol(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::TessellatedAnnotationOccurrence(i) => EntityKey::TessellatedAnnotationOccurrence(*i),
+            Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `mechanical_design_shaded_presentation_representation_items`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18347,6 +19068,41 @@ pub enum Ap242MechanicalDesignShadedPresentationRepresentationItemsRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242MechanicalDesignShadedPresentationRepresentationItemsRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationCurveOccurrence(i) => EntityKey::AnnotationCurveOccurrence(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationOccurrence(i) => EntityKey::AnnotationOccurrence(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationPlaceholderOccurrence(i) => EntityKey::AnnotationPlaceholderOccurrence(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationPlaceholderOccurrenceWithLeaderLine(i) => EntityKey::AnnotationPlaceholderOccurrenceWithLeaderLine(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationPlane(i) => EntityKey::AnnotationPlane(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationSymbolOccurrence(i) => EntityKey::AnnotationSymbolOccurrence(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationText(i) => EntityKey::AnnotationText(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationTextCharacter(i) => EntityKey::AnnotationTextCharacter(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::AnnotationTextOccurrence(i) => EntityKey::AnnotationTextOccurrence(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::Axis2Placement2d(i) => EntityKey::Axis2Placement2d(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::Axis2Placement3d(i) => EntityKey::Axis2Placement3d(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::CameraImage(i) => EntityKey::CameraImage(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::CameraImage3dWithScale(i) => EntityKey::CameraImage3dWithScale(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::CameraModelD3(i) => EntityKey::CameraModelD3(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::CameraModelD3MultiClipping(i) => EntityKey::CameraModelD3MultiClipping(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::CameraModelD3WithHlhsr(i) => EntityKey::CameraModelD3WithHlhsr(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::ContextDependentOverRidingStyledItem(i) => EntityKey::ContextDependentOverRidingStyledItem(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::DraughtingAnnotationOccurrence(i) => EntityKey::DraughtingAnnotationOccurrence(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::ExternalImagePlacementInCallout(i) => EntityKey::ExternalImagePlacementInCallout(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::LeaderCurve(i) => EntityKey::LeaderCurve(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::LeaderTerminator(i) => EntityKey::LeaderTerminator(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::MappedItem(i) => EntityKey::MappedItem(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::OverRidingStyledItem(i) => EntityKey::OverRidingStyledItem(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::StyledItem(i) => EntityKey::StyledItem(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::TerminatorSymbol(i) => EntityKey::TerminatorSymbol(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::TessellatedAnnotationOccurrence(i) => EntityKey::TessellatedAnnotationOccurrence(*i),
+            Ap242MechanicalDesignShadedPresentationRepresentationItemsRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows for `oriented_closed_shell.closed_shell_element`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18354,6 +19110,20 @@ pub enum Ap242MechanicalDesignShadedPresentationRepresentationItemsRef {
 pub enum Ap242OrientedClosedShellClosedShellElementRef {
     ClosedShell(ClosedShellId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242OrientedClosedShellClosedShellElementRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242OrientedClosedShellClosedShellElementRef::ClosedShell(i) => {
+                EntityKey::ClosedShell(*i)
+            }
+            Ap242OrientedClosedShellClosedShellElementRef::Complex(i) => {
+                EntityKey::ComplexEntity(*i)
+            }
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows for `oriented_edge.edge_element`, where the
@@ -18366,6 +19136,17 @@ pub enum Ap242OrientedEdgeEdgeElementRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242OrientedEdgeEdgeElementRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242OrientedEdgeEdgeElementRef::Edge(i) => EntityKey::Edge(*i),
+            Ap242OrientedEdgeEdgeElementRef::EdgeCurve(i) => EntityKey::EdgeCurve(*i),
+            Ap242OrientedEdgeEdgeElementRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `parametric_representation_context`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18373,6 +19154,18 @@ pub enum Ap242OrientedEdgeEdgeElementRef {
 pub enum Ap242ParametricRepresentationContextRef {
     ParametricRepresentationContext(ParametricRepresentationContextId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242ParametricRepresentationContextRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ParametricRepresentationContextRef::ParametricRepresentationContext(i) => {
+                EntityKey::ParametricRepresentationContext(*i)
+            }
+            Ap242ParametricRepresentationContextRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `plane_angle_unit`, where the
@@ -18384,6 +19177,16 @@ pub enum Ap242PlaneAngleUnitRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242PlaneAngleUnitRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242PlaneAngleUnitRef::PlaneAngleUnit(i) => EntityKey::PlaneAngleUnit(*i),
+            Ap242PlaneAngleUnitRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows for `product_definition_occurrence.definition`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18393,6 +19196,18 @@ pub enum Ap242ProductDefinitionOccurrenceDefinitionRef {
     ProductDefinition(ProductDefinitionId),
     ProductDefinitionWithAssociatedDocuments(ProductDefinitionWithAssociatedDocumentsId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242ProductDefinitionOccurrenceDefinitionRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ProductDefinitionOccurrenceDefinitionRef::GenericProductDefinitionReference(i) => EntityKey::GenericProductDefinitionReference(*i),
+            Ap242ProductDefinitionOccurrenceDefinitionRef::ProductDefinition(i) => EntityKey::ProductDefinition(*i),
+            Ap242ProductDefinitionOccurrenceDefinitionRef::ProductDefinitionWithAssociatedDocuments(i) => EntityKey::ProductDefinitionWithAssociatedDocuments(*i),
+            Ap242ProductDefinitionOccurrenceDefinitionRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows for `product_definition_shape.definition`, where the
@@ -18428,6 +19243,88 @@ pub enum Ap242ProductDefinitionShapeDefinitionRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242ProductDefinitionShapeDefinitionRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ProductDefinitionShapeDefinitionRef::AssemblyComponentUsage(i) => {
+                EntityKey::AssemblyComponentUsage(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::BasicRoundHole(i) => {
+                EntityKey::BasicRoundHole(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CharacterizedItemWithinRepresentation(i) => {
+                EntityKey::CharacterizedItemWithinRepresentation(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CharacterizedObject(i) => {
+                EntityKey::CharacterizedObject(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CharacterizedRepresentation(i) => {
+                EntityKey::CharacterizedRepresentation(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CompositeHole(i) => {
+                EntityKey::CompositeHole(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CompoundFeature(i) => {
+                EntityKey::CompoundFeature(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CounterboreHoleDefinition(i) => {
+                EntityKey::CounterboreHoleDefinition(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CounterdrillHoleDefinition(i) => {
+                EntityKey::CounterdrillHoleDefinition(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::CountersinkHoleDefinition(i) => {
+                EntityKey::CountersinkHoleDefinition(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::DefaultModelGeometricView(i) => {
+                EntityKey::DefaultModelGeometricView(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::DocumentFile(i) => {
+                EntityKey::DocumentFile(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ExplicitCompositeHole(i) => {
+                EntityKey::ExplicitCompositeHole(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ExplicitRoundHole(i) => {
+                EntityKey::ExplicitRoundHole(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::FeatureDefinition(i) => {
+                EntityKey::FeatureDefinition(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::MakeFromUsageOption(i) => {
+                EntityKey::MakeFromUsageOption(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ModelGeometricView(i) => {
+                EntityKey::ModelGeometricView(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::NextAssemblyUsageOccurrence(i) => {
+                EntityKey::NextAssemblyUsageOccurrence(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ProductDefinition(i) => {
+                EntityKey::ProductDefinition(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ProductDefinitionOccurrence(i) => {
+                EntityKey::ProductDefinitionOccurrence(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ProductDefinitionRelationship(i) => {
+                EntityKey::ProductDefinitionRelationship(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ProductDefinitionRelationshipRelationship(
+                i,
+            ) => EntityKey::ProductDefinitionRelationshipRelationship(*i),
+            Ap242ProductDefinitionShapeDefinitionRef::ProductDefinitionUsage(i) => {
+                EntityKey::ProductDefinitionUsage(*i)
+            }
+            Ap242ProductDefinitionShapeDefinitionRef::ProductDefinitionWithAssociatedDocuments(
+                i,
+            ) => EntityKey::ProductDefinitionWithAssociatedDocuments(*i),
+            Ap242ProductDefinitionShapeDefinitionRef::RoundHole(i) => EntityKey::RoundHole(*i),
+            Ap242ProductDefinitionShapeDefinitionRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `product_definition_usage`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18440,6 +19337,27 @@ pub enum Ap242ProductDefinitionUsageRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242ProductDefinitionUsageRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ProductDefinitionUsageRef::AssemblyComponentUsage(i) => {
+                EntityKey::AssemblyComponentUsage(*i)
+            }
+            Ap242ProductDefinitionUsageRef::MakeFromUsageOption(i) => {
+                EntityKey::MakeFromUsageOption(*i)
+            }
+            Ap242ProductDefinitionUsageRef::NextAssemblyUsageOccurrence(i) => {
+                EntityKey::NextAssemblyUsageOccurrence(*i)
+            }
+            Ap242ProductDefinitionUsageRef::ProductDefinitionUsage(i) => {
+                EntityKey::ProductDefinitionUsage(*i)
+            }
+            Ap242ProductDefinitionUsageRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `ratio_unit`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18447,6 +19365,16 @@ pub enum Ap242ProductDefinitionUsageRef {
 pub enum Ap242RatioUnitRef {
     RatioUnit(RatioUnitId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242RatioUnitRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242RatioUnitRef::RatioUnit(i) => EntityKey::RatioUnit(*i),
+            Ap242RatioUnitRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `shape_dimension_representation_item`, where the
@@ -18464,6 +19392,34 @@ pub enum Ap242ShapeDimensionRepresentationItemRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242ShapeDimensionRepresentationItemRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ShapeDimensionRepresentationItemRef::Axis1Placement(i) => {
+                EntityKey::Axis1Placement(*i)
+            }
+            Ap242ShapeDimensionRepresentationItemRef::Axis2Placement2d(i) => {
+                EntityKey::Axis2Placement2d(*i)
+            }
+            Ap242ShapeDimensionRepresentationItemRef::Axis2Placement3d(i) => {
+                EntityKey::Axis2Placement3d(*i)
+            }
+            Ap242ShapeDimensionRepresentationItemRef::CompoundRepresentationItem(i) => {
+                EntityKey::CompoundRepresentationItem(*i)
+            }
+            Ap242ShapeDimensionRepresentationItemRef::DescriptiveRepresentationItem(i) => {
+                EntityKey::DescriptiveRepresentationItem(*i)
+            }
+            Ap242ShapeDimensionRepresentationItemRef::MeasureRepresentationItem(i) => {
+                EntityKey::MeasureRepresentationItem(*i)
+            }
+            Ap242ShapeDimensionRepresentationItemRef::Placement(i) => EntityKey::Placement(*i),
+            Ap242ShapeDimensionRepresentationItemRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows as `shape_representation_with_parameters_items`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18477,6 +19433,38 @@ pub enum Ap242ShapeRepresentationWithParametersItemsRef {
     MeasureRepresentationItem(MeasureRepresentationItemId),
     Placement(PlacementId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242ShapeRepresentationWithParametersItemsRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242ShapeRepresentationWithParametersItemsRef::Axis1Placement(i) => {
+                EntityKey::Axis1Placement(*i)
+            }
+            Ap242ShapeRepresentationWithParametersItemsRef::Axis2Placement2d(i) => {
+                EntityKey::Axis2Placement2d(*i)
+            }
+            Ap242ShapeRepresentationWithParametersItemsRef::Axis2Placement3d(i) => {
+                EntityKey::Axis2Placement3d(*i)
+            }
+            Ap242ShapeRepresentationWithParametersItemsRef::DescriptiveRepresentationItem(i) => {
+                EntityKey::DescriptiveRepresentationItem(*i)
+            }
+            Ap242ShapeRepresentationWithParametersItemsRef::Direction(i) => {
+                EntityKey::Direction(*i)
+            }
+            Ap242ShapeRepresentationWithParametersItemsRef::MeasureRepresentationItem(i) => {
+                EntityKey::MeasureRepresentationItem(*i)
+            }
+            Ap242ShapeRepresentationWithParametersItemsRef::Placement(i) => {
+                EntityKey::Placement(*i)
+            }
+            Ap242ShapeRepresentationWithParametersItemsRef::Complex(i) => {
+                EntityKey::ComplexEntity(*i)
+            }
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows for `styled_item.item`, where the
@@ -18714,6 +19702,126 @@ pub enum Ap242StyledItemItemSetRepresentationItemRef {
     Complex(ComplexEntityId),
 }
 
+impl Ap242StyledItemItemSetRepresentationItemRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242StyledItemItemSetRepresentationItemRef::AdvancedFace(i) => EntityKey::AdvancedFace(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationPlaceholderLeaderLine(i) => EntityKey::AnnotationPlaceholderLeaderLine(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationPlaceholderOccurrence(i) => EntityKey::AnnotationPlaceholderOccurrence(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationPlaceholderOccurrenceWithLeaderLine(i) => EntityKey::AnnotationPlaceholderOccurrenceWithLeaderLine(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationPlane(i) => EntityKey::AnnotationPlane(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationText(i) => EntityKey::AnnotationText(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationTextCharacter(i) => EntityKey::AnnotationTextCharacter(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationToAnnotationLeaderLine(i) => EntityKey::AnnotationToAnnotationLeaderLine(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AnnotationToModelLeaderLine(i) => EntityKey::AnnotationToModelLeaderLine(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ApllPoint(i) => EntityKey::ApllPoint(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ApllPointWithSurface(i) => EntityKey::ApllPointWithSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::AuxiliaryLeaderLine(i) => EntityKey::AuxiliaryLeaderLine(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Axis1Placement(i) => EntityKey::Axis1Placement(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Axis2Placement2d(i) => EntityKey::Axis2Placement2d(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Axis2Placement3d(i) => EntityKey::Axis2Placement3d(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BSplineCurve(i) => EntityKey::BSplineCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BSplineCurveWithKnots(i) => EntityKey::BSplineCurveWithKnots(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BSplineSurface(i) => EntityKey::BSplineSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BSplineSurfaceWithKnots(i) => EntityKey::BSplineSurfaceWithKnots(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BezierCurve(i) => EntityKey::BezierCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BezierSurface(i) => EntityKey::BezierSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BoundedCurve(i) => EntityKey::BoundedCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BoundedPcurve(i) => EntityKey::BoundedPcurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BoundedSurface(i) => EntityKey::BoundedSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BoundedSurfaceCurve(i) => EntityKey::BoundedSurfaceCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::BrepWithVoids(i) => EntityKey::BrepWithVoids(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CameraImage(i) => EntityKey::CameraImage(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CameraImage3dWithScale(i) => EntityKey::CameraImage3dWithScale(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CameraModel(i) => EntityKey::CameraModel(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CameraModelD3(i) => EntityKey::CameraModelD3(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CameraModelD3MultiClipping(i) => EntityKey::CameraModelD3MultiClipping(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CameraModelD3WithHlhsr(i) => EntityKey::CameraModelD3WithHlhsr(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CartesianPoint(i) => EntityKey::CartesianPoint(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Circle(i) => EntityKey::Circle(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ComplexTriangulatedFace(i) => EntityKey::ComplexTriangulatedFace(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ComplexTriangulatedSurfaceSet(i) => EntityKey::ComplexTriangulatedSurfaceSet(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CompositeCurve(i) => EntityKey::CompositeCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CompositeText(i) => EntityKey::CompositeText(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Conic(i) => EntityKey::Conic(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ConicalSurface(i) => EntityKey::ConicalSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CoordinatesList(i) => EntityKey::CoordinatesList(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Curve(i) => EntityKey::Curve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::CylindricalSurface(i) => EntityKey::CylindricalSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::DefinedCharacterGlyph(i) => EntityKey::DefinedCharacterGlyph(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::DefinedSymbol(i) => EntityKey::DefinedSymbol(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::DegenerateToroidalSurface(i) => EntityKey::DegenerateToroidalSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Direction(i) => EntityKey::Direction(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::DraughtingCallout(i) => EntityKey::DraughtingCallout(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::EdgeCurve(i) => EntityKey::EdgeCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ElementarySurface(i) => EntityKey::ElementarySurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Ellipse(i) => EntityKey::Ellipse(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ExternalImagePlacementInCallout(i) => EntityKey::ExternalImagePlacementInCallout(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ExternallyDefinedHatchStyle(i) => EntityKey::ExternallyDefinedHatchStyle(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ExternallyDefinedTileStyle(i) => EntityKey::ExternallyDefinedTileStyle(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::FaceSurface(i) => EntityKey::FaceSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::FillAreaStyleHatching(i) => EntityKey::FillAreaStyleHatching(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::FillAreaStyleTileColouredRegion(i) => EntityKey::FillAreaStyleTileColouredRegion(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::FillAreaStyleTileCurveWithStyle(i) => EntityKey::FillAreaStyleTileCurveWithStyle(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::FillAreaStyleTileSymbolWithStyle(i) => EntityKey::FillAreaStyleTileSymbolWithStyle(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::FillAreaStyleTiles(i) => EntityKey::FillAreaStyleTiles(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::GeometricCurveSet(i) => EntityKey::GeometricCurveSet(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::GeometricRepresentationItem(i) => EntityKey::GeometricRepresentationItem(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::GeometricSet(i) => EntityKey::GeometricSet(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Hyperbola(i) => EntityKey::Hyperbola(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::IntersectionCurve(i) => EntityKey::IntersectionCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::LeaderDirectedCallout(i) => EntityKey::LeaderDirectedCallout(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Line(i) => EntityKey::Line(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ManifoldSolidBrep(i) => EntityKey::ManifoldSolidBrep(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::MappedItem(i) => EntityKey::MappedItem(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::OffsetSurface(i) => EntityKey::OffsetSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::OneDirectionRepeatFactor(i) => EntityKey::OneDirectionRepeatFactor(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Parabola(i) => EntityKey::Parabola(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Pcurve(i) => EntityKey::Pcurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Placement(i) => EntityKey::Placement(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::PlanarBox(i) => EntityKey::PlanarBox(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::PlanarExtent(i) => EntityKey::PlanarExtent(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Plane(i) => EntityKey::Plane(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Point(i) => EntityKey::Point(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::PolyLoop(i) => EntityKey::PolyLoop(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Polyline(i) => EntityKey::Polyline(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::QuasiUniformCurve(i) => EntityKey::QuasiUniformCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::QuasiUniformSurface(i) => EntityKey::QuasiUniformSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::RationalBSplineCurve(i) => EntityKey::RationalBSplineCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::RationalBSplineSurface(i) => EntityKey::RationalBSplineSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::RepositionedTessellatedItem(i) => EntityKey::RepositionedTessellatedItem(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SeamCurve(i) => EntityKey::SeamCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ShellBasedSurfaceModel(i) => EntityKey::ShellBasedSurfaceModel(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SolidModel(i) => EntityKey::SolidModel(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SphericalSurface(i) => EntityKey::SphericalSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Surface(i) => EntityKey::Surface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SurfaceCurve(i) => EntityKey::SurfaceCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SurfaceOfLinearExtrusion(i) => EntityKey::SurfaceOfLinearExtrusion(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SurfaceOfRevolution(i) => EntityKey::SurfaceOfRevolution(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SweptSurface(i) => EntityKey::SweptSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::SymbolTarget(i) => EntityKey::SymbolTarget(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedCurveSet(i) => EntityKey::TessellatedCurveSet(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedFace(i) => EntityKey::TessellatedFace(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedGeometricSet(i) => EntityKey::TessellatedGeometricSet(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedItem(i) => EntityKey::TessellatedItem(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedShell(i) => EntityKey::TessellatedShell(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedSolid(i) => EntityKey::TessellatedSolid(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedStructuredItem(i) => EntityKey::TessellatedStructuredItem(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TessellatedSurfaceSet(i) => EntityKey::TessellatedSurfaceSet(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TextLiteral(i) => EntityKey::TextLiteral(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::ToroidalSurface(i) => EntityKey::ToroidalSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TrimmedCurve(i) => EntityKey::TrimmedCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::TwoDirectionRepeatFactor(i) => EntityKey::TwoDirectionRepeatFactor(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::UniformCurve(i) => EntityKey::UniformCurve(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::UniformSurface(i) => EntityKey::UniformSurface(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Vector(i) => EntityKey::Vector(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::VertexPoint(i) => EntityKey::VertexPoint(*i),
+            Ap242StyledItemItemSetRepresentationItemRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
+}
+
 /// A reference to what AP242 edition 4 allows for `surface_curve.curve_3d`, where the
 /// model, read from every edition, allows more. [`Ap242Author`](crate::Ap242Author)
 /// takes it and stores it as the model's wider reference.
@@ -18741,6 +19849,42 @@ pub enum Ap242SurfaceCurveCurve3dRef {
     TrimmedCurve(TrimmedCurveId),
     UniformCurve(UniformCurveId),
     Complex(ComplexEntityId),
+}
+
+impl Ap242SurfaceCurveCurve3dRef {
+    /// The key of the entity this reference names.
+    pub fn entity_key(&self) -> EntityKey {
+        match self {
+            Ap242SurfaceCurveCurve3dRef::BSplineCurve(i) => EntityKey::BSplineCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::BSplineCurveWithKnots(i) => {
+                EntityKey::BSplineCurveWithKnots(*i)
+            }
+            Ap242SurfaceCurveCurve3dRef::BezierCurve(i) => EntityKey::BezierCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::BoundedCurve(i) => EntityKey::BoundedCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::BoundedSurfaceCurve(i) => {
+                EntityKey::BoundedSurfaceCurve(*i)
+            }
+            Ap242SurfaceCurveCurve3dRef::Circle(i) => EntityKey::Circle(*i),
+            Ap242SurfaceCurveCurve3dRef::CompositeCurve(i) => EntityKey::CompositeCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::Conic(i) => EntityKey::Conic(*i),
+            Ap242SurfaceCurveCurve3dRef::Curve(i) => EntityKey::Curve(*i),
+            Ap242SurfaceCurveCurve3dRef::Ellipse(i) => EntityKey::Ellipse(*i),
+            Ap242SurfaceCurveCurve3dRef::Hyperbola(i) => EntityKey::Hyperbola(*i),
+            Ap242SurfaceCurveCurve3dRef::IntersectionCurve(i) => EntityKey::IntersectionCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::Line(i) => EntityKey::Line(*i),
+            Ap242SurfaceCurveCurve3dRef::Parabola(i) => EntityKey::Parabola(*i),
+            Ap242SurfaceCurveCurve3dRef::Polyline(i) => EntityKey::Polyline(*i),
+            Ap242SurfaceCurveCurve3dRef::QuasiUniformCurve(i) => EntityKey::QuasiUniformCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::RationalBSplineCurve(i) => {
+                EntityKey::RationalBSplineCurve(*i)
+            }
+            Ap242SurfaceCurveCurve3dRef::SeamCurve(i) => EntityKey::SeamCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::SurfaceCurve(i) => EntityKey::SurfaceCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::TrimmedCurve(i) => EntityKey::TrimmedCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::UniformCurve(i) => EntityKey::UniformCurve(*i),
+            Ap242SurfaceCurveCurve3dRef::Complex(i) => EntityKey::ComplexEntity(*i),
+        }
+    }
 }
 
 /// A reference to what AP242 edition 4 allows as `transformation`, where the

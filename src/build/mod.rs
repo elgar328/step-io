@@ -660,7 +660,10 @@ struct PendingPlacement {
 ///   standard allows, such as a solid without faces or a polyline of one
 ///   point;
 /// - [`CyclicAssembly`](AuthorError::CyclicAssembly) for a placement that
-///   would make an assembly contain itself ([`place`](Self::place)).
+///   would make an assembly contain itself ([`place`](Self::place));
+/// - [`RepeatedElement`](AuthorError::RepeatedElement) for one item given
+///   twice where the standard keeps a set, such as a face twice in a solid
+///   or a target twice in a layer.
 ///
 /// Any other error indicates a bug in the builder itself. The methods given
 /// nothing that could break a rule — [`new`](Self::new), [`part`](Self::part),
@@ -953,7 +956,7 @@ impl StepBuilder {
     }
 
     /// Switch a whole layer (from [`layer`](Self::layer)) invisible by
-    /// default.
+    /// default. Hiding a layer again does nothing more.
     ///
     /// # Errors
     /// [`AuthorError::DanglingRef`] for a layer id out of this builder's
@@ -968,8 +971,10 @@ impl StepBuilder {
                 entity: "PRESENTATION_LAYER_ASSIGNMENT",
             });
         }
-        self.hidden
-            .push(m::InvisibleItemRef::PresentationLayerAssignment(layer));
+        let item = m::InvisibleItemRef::PresentationLayerAssignment(layer);
+        if !self.hidden.contains(&item) {
+            self.hidden.push(item);
+        }
         Ok(())
     }
 

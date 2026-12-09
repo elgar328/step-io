@@ -145,3 +145,42 @@ fn hiding_an_unknown_layer_is_refused_at_once() {
     );
     let _ = b.finish();
 }
+
+/// A layer hidden twice is hidden once: `INVISIBILITY` holds a set.
+#[test]
+fn a_layer_hidden_twice_is_hidden_once() {
+    let mut b = StepBuilder::new();
+    let part = b.part("plate");
+    let (faces, _solid) = three_face_plate(&mut b, part);
+    let l1 = b
+        .layer("L1", vec![StyleTarget::Face(faces[0])])
+        .expect("layer");
+    b.hide_layer(l1).expect("hide layer");
+    b.hide_layer(l1).expect("hide layer again");
+    let text = common::text(&b.finish());
+    let (model, report) = read(text.as_bytes()).expect("re-read");
+    assert!(report.normalized.is_empty(), "{:?}", report.normalized);
+    let visible: Vec<bool> = model.scene().all_solids().collect::<Vec<_>>()[0]
+        .faces()
+        .map(|f| f.is_visible())
+        .collect();
+    assert_eq!(visible, [false, true, true]);
+}
+
+/// A target given twice to one layer is refused.
+#[test]
+fn a_layer_given_a_target_twice_is_refused() {
+    let mut b = StepBuilder::new();
+    let part = b.part("plate");
+    let (faces, _solid) = three_face_plate(&mut b, part);
+    assert_eq!(
+        b.layer(
+            "L1",
+            vec![StyleTarget::Face(faces[0]), StyleTarget::Face(faces[0])]
+        ),
+        Err(step_io::AuthorError::RepeatedElement {
+            entity: "PRESENTATION_LAYER_ASSIGNMENT",
+            attribute: "assigned_items",
+        })
+    );
+}

@@ -71,6 +71,14 @@ pub enum AuthorError {
         entity: &'static str,
         attribute: &'static str,
     },
+    /// A SET holds one element twice: one entity, or two equal values (a
+    /// measure of one type and number). For a SET held in a SELECT, `entity`
+    /// is the SET type (such as `SET_REPRESENTATION_ITEM`) and `attribute`
+    /// is `"value"`.
+    RepeatedElement {
+        entity: &'static str,
+        attribute: &'static str,
+    },
 }
 
 impl std::fmt::Display for AuthorError {
@@ -137,6 +145,9 @@ impl std::fmt::Display for AuthorError {
                     "{entity}.{attribute}: not a typed value of a member of its SELECT"
                 )
             }
+            AuthorError::RepeatedElement { entity, attribute } => {
+                write!(f, "{entity}.{attribute}: a SET holds an element twice")
+            }
         }
     }
 }
@@ -172,6 +183,24 @@ fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -
     )
 }
 
+/// Whether two elements of `v` have one key.
+fn repeats_by<T, K: Eq + std::hash::Hash>(v: &[T], key: impl Fn(&T) -> K) -> bool {
+    let mut seen = std::collections::HashSet::with_capacity(v.len());
+    !v.iter().all(|e| seen.insert(key(e)))
+}
+
+/// Whether two elements of `v` are `same`: for the small SETs of values.
+fn repeats_with<T>(v: &[T], same: impl Fn(&T, &T) -> bool) -> bool {
+    v.iter()
+        .enumerate()
+        .any(|(i, e)| v[..i].iter().any(|d| same(d, e)))
+}
+
+/// A SELECT value's type name as text: two handles may hold one name.
+fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
+    t.map(|t| model.text(t))
+}
+
 /// Strict AP242 authoring handle. Owns the model privately: entities enter
 /// only through the generated constructors, which check every value against
 /// the schema's types, the size of each aggregate attribute, of each list
@@ -180,7 +209,8 @@ fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -
 /// for an entity of a fitting type that exists in this model, every complex
 /// instance against the schema's rules for combining types, every value of
 /// a SELECT of scalars for a typed member of edition 4 holding its kind of
-/// value, every real for being finite, and the `WHERE` rules that limit
+/// value, every real for being finite, every SET for an element given
+/// twice, and the `WHERE` rules that limit
 /// which types a reference may be ([the crate
 /// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id from another author that is
@@ -271,6 +301,15 @@ impl Ap242Author {
         }
         for e0 in &requests {
             check_versioned_action_request_ref(&self.model, e0)?;
+        }
+        {
+            let x = &requests;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ACTION_DIRECTIVE",
+                    attribute: "requests",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -444,6 +483,15 @@ impl Ap242Author {
         for e0 in &usage {
             check_supported_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &usage;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ACTION_RESOURCE",
+                    attribute: "usage",
+                });
+            }
+        }
         check_action_resource_type_ref(&self.model, &kind)?;
         let name = {
             let v = name;
@@ -510,6 +558,15 @@ impl Ap242Author {
         }
         for e0 in &operations {
             check_characterized_action_definition_ref(&self.model, e0)?;
+        }
+        {
+            let x = &operations;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ACTION_RESOURCE_REQUIREMENT",
+                    attribute: "operations",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -643,6 +700,15 @@ impl Ap242Author {
         for e0 in &items {
             check_ap242_advanced_brep_shape_representation_items_select_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ADVANCED_BREP_SHAPE_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -681,6 +747,15 @@ impl Ap242Author {
         }
         for e0 in &bounds {
             check_face_bound_ref(&self.model, e0)?;
+        }
+        {
+            let x = &bounds;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ADVANCED_FACE",
+                    attribute: "bounds",
+                });
+            }
         }
         check_ap242_advanced_face_geometry_select_ref(&self.model, &face_geometry)?;
         let name = {
@@ -799,6 +874,15 @@ impl Ap242Author {
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
         }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANGULARITY_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -826,6 +910,15 @@ impl Ap242Author {
     ) -> Result<AnnotationCurveOccurrenceId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_CURVE_OCCURRENCE",
+                    attribute: "styles",
+                });
+            }
         }
         check_curve_or_curve_set_ref(&self.model, &item)?;
         {
@@ -858,6 +951,15 @@ impl Ap242Author {
     ) -> Result<AnnotationOccurrenceId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_OCCURRENCE",
+                    attribute: "styles",
+                });
+            }
         }
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
@@ -960,6 +1062,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_PLACEHOLDER_OCCURRENCE",
+                    attribute: "styles",
+                });
+            }
+        }
         check_geometric_set_ref(&self.model, &item)?;
         {
             let x = &item;
@@ -1007,6 +1118,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE",
+                    attribute: "styles",
+                });
+            }
+        }
         check_geometric_set_ref(&self.model, &item)?;
         {
             let x = &item;
@@ -1039,6 +1159,15 @@ impl Ap242Author {
         for e0 in &leader_line {
             check_annotation_placeholder_leader_line_ref(&self.model, e0)?;
         }
+        {
+            let x = &leader_line;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE",
+                    attribute: "leader_line",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -1068,6 +1197,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_PLANE",
+                    attribute: "styles",
+                });
+            }
+        }
         check_plane_or_planar_box_ref(&self.model, &item)?;
         {
             let x = &item;
@@ -1095,6 +1233,14 @@ impl Ap242Author {
                 check_annotation_plane_element_ref(&self.model, e0)?;
             }
         }
+        if let Some(x) = &elements {
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_PLANE",
+                    attribute: "elements",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -1118,6 +1264,15 @@ impl Ap242Author {
     ) -> Result<AnnotationSymbolOccurrenceId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_SYMBOL_OCCURRENCE",
+                    attribute: "styles",
+                });
+            }
         }
         check_annotation_symbol_occurrence_item_ref(&self.model, &item)?;
         {
@@ -1202,6 +1357,15 @@ impl Ap242Author {
     ) -> Result<AnnotationTextOccurrenceId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_TEXT_OCCURRENCE",
+                    attribute: "styles",
+                });
+            }
         }
         check_annotation_text_occurrence_item_ref(&self.model, &item)?;
         {
@@ -1462,6 +1626,15 @@ impl Ap242Author {
         for e0 in &items {
             check_approval_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_APPROVAL_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(AppliedApprovalAssignmentId(
             self.model
                 .applied_approval_assignment_arena
@@ -1496,6 +1669,15 @@ impl Ap242Author {
         for e0 in &items {
             check_date_and_time_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(AppliedDateAndTimeAssignmentId(
             self.model
                 .applied_date_and_time_assignment_arena
@@ -1529,6 +1711,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_document_reference_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_DOCUMENT_REFERENCE",
+                    attribute: "items",
+                });
+            }
         }
         let source = {
             let v = source;
@@ -1570,6 +1761,15 @@ impl Ap242Author {
         for e0 in &items {
             check_external_identification_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
         let assigned_id = {
             let v = assigned_id;
             self.text(v)
@@ -1608,6 +1808,15 @@ impl Ap242Author {
         for e0 in &items {
             check_groupable_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_GROUP_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(AppliedGroupAssignmentId(
             self.model
                 .applied_group_assignment_arena
@@ -1642,6 +1851,15 @@ impl Ap242Author {
         for e0 in &items {
             check_person_and_organization_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(AppliedPersonAndOrganizationAssignmentId(
             self.model
                 .applied_person_and_organization_assignment_arena
@@ -1673,6 +1891,15 @@ impl Ap242Author {
         for e0 in &items {
             check_presented_item_select_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_PRESENTED_ITEM",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(AppliedPresentedItemId(
             self.model
                 .applied_presented_item_arena
@@ -1701,6 +1928,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_security_classification_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
         }
         Ok(AppliedSecurityClassificationAssignmentId(
             self.model
@@ -1823,6 +2059,15 @@ impl Ap242Author {
         }
         for e0 in &elements {
             check_derived_unit_element_ref(&self.model, e0)?;
+        }
+        {
+            let x = &elements;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "AREA_UNIT",
+                    attribute: "elements",
+                });
+            }
         }
         Ok(AreaUnitId(
             self.model.area_unit_arena.push(AreaUnit { elements }),
@@ -2609,6 +2854,15 @@ impl Ap242Author {
         for e0 in &voids {
             check_oriented_closed_shell_ref(&self.model, e0)?;
         }
+        {
+            let x = &voids;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "BREP_WITH_VOIDS",
+                    attribute: "voids",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -2728,6 +2982,15 @@ impl Ap242Author {
         }
         for e0 in &shape_clipping {
             check_camera_model_d3_multi_clipping_intersection_select_ref(&self.model, e0)?;
+        }
+        {
+            let x = &shape_clipping;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CAMERA_MODEL_D3_MULTI_CLIPPING",
+                    attribute: "shape_clipping",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -2854,6 +3117,15 @@ impl Ap242Author {
         for e0 in &items {
             check_ap242_approved_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_APPROVAL",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(CcDesignApprovalId(
             self.model.cc_design_approval_arena.push(CcDesignApproval {
                 assigned_approval,
@@ -2885,6 +3157,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_date_time_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
         }
         Ok(CcDesignDateAndTimeAssignmentId(
             self.model.cc_design_date_and_time_assignment_arena.push(
@@ -2921,6 +3202,15 @@ impl Ap242Author {
         for e0 in &items {
             check_cc_person_organization_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(CcDesignPersonAndOrganizationAssignmentId(
             self.model
                 .cc_design_person_and_organization_assignment_arena
@@ -2953,6 +3243,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_cc_classified_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_SECURITY_CLASSIFICATION",
+                    attribute: "items",
+                });
+            }
         }
         Ok(CcDesignSecurityClassificationId(
             self.model.cc_design_security_classification_arena.push(
@@ -3051,6 +3350,15 @@ impl Ap242Author {
         for e0 in &items {
             check_work_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CHANGE",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(ChangeId(self.model.change_arena.push(Change {
             assigned_action,
             items,
@@ -3078,6 +3386,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_change_request_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CHANGE_REQUEST",
+                    attribute: "items",
+                });
+            }
         }
         Ok(ChangeRequestId(self.model.change_request_arena.push(
             ChangeRequest {
@@ -3184,6 +3501,15 @@ impl Ap242Author {
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CHARACTERIZED_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -3253,6 +3579,15 @@ impl Ap242Author {
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
         }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CIRCULAR_RUNOUT_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -3292,6 +3627,15 @@ impl Ap242Author {
         for e0 in &cfs_faces {
             check_face_ref(&self.model, e0)?;
         }
+        {
+            let x = &cfs_faces;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CLOSED_SHELL",
+                    attribute: "cfs_faces",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -3330,6 +3674,15 @@ impl Ap242Author {
         }
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
+        }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "COAXIALITY_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -3750,6 +4103,15 @@ impl Ap242Author {
         for e0 in &collected_text {
             check_text_or_character_ref(&self.model, e0)?;
         }
+        {
+            let x = &collected_text;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "COMPOSITE_TEXT",
+                    attribute: "collected_text",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -3828,6 +4190,15 @@ impl Ap242Author {
         }
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
+        }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CONCENTRICITY_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -4000,6 +4371,14 @@ impl Ap242Author {
                 check_face_ref(&self.model, e0)?;
             }
         }
+        if let Some(x) = &cfs_faces {
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CONNECTED_FACE_SET",
+                    attribute: "cfs_faces",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -4032,6 +4411,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_ap242_constructive_geometry_representation_items_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CONSTRUCTIVE_GEOMETRY_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
         }
         check_geometric_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -4087,6 +4475,15 @@ impl Ap242Author {
     ) -> Result<ContextDependentOverRidingStyledItemId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM",
+                    attribute: "styles",
+                });
+            }
         }
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
@@ -4844,6 +5241,14 @@ impl Ap242Author {
                 check_datum_reference_modifier_ref(&self.model, e0)?;
             }
         }
+        if let Some(x) = &modifiers {
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DATUM_REFERENCE_COMPARTMENT",
+                    attribute: "modifiers",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -4889,6 +5294,14 @@ impl Ap242Author {
         if let Some(x) = &modifiers {
             for e0 in x {
                 check_datum_reference_modifier_ref(&self.model, e0)?;
+            }
+        }
+        if let Some(x) = &modifiers {
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DATUM_REFERENCE_ELEMENT",
+                    attribute: "modifiers",
+                });
             }
         }
         let name = {
@@ -5105,6 +5518,15 @@ impl Ap242Author {
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DEFINITIONAL_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_ap242_parametric_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -5259,6 +5681,15 @@ impl Ap242Author {
         }
         for e0 in &elements {
             check_derived_unit_element_ref(&self.model, e0)?;
+        }
+        {
+            let x = &elements;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DERIVED_UNIT",
+                    attribute: "elements",
+                });
+            }
         }
         Ok(DerivedUnitId(
             self.model.derived_unit_arena.push(DerivedUnit { elements }),
@@ -5770,6 +6201,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DRAUGHTING_ANNOTATION_OCCURRENCE",
+                    attribute: "styles",
+                });
+            }
+        }
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
             let x = &item;
@@ -5816,6 +6256,15 @@ impl Ap242Author {
         }
         for e0 in &contents {
             check_draughting_callout_element_ref(&self.model, e0)?;
+        }
+        {
+            let x = &contents;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DRAUGHTING_CALLOUT",
+                    attribute: "contents",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -5879,6 +6328,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_ap242_draughting_model_item_select_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DRAUGHTING_MODEL",
+                    attribute: "items",
+                });
+            }
         }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -6238,6 +6696,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT",
+                    attribute: "styles",
+                });
+            }
+        }
         check_geometric_set_ref(&self.model, &item)?;
         {
             let x = &item;
@@ -6504,6 +6971,15 @@ impl Ap242Author {
         for e0 in &bounds {
             check_face_bound_ref(&self.model, e0)?;
         }
+        {
+            let x = &bounds;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "FACE",
+                    attribute: "bounds",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -6573,6 +7049,15 @@ impl Ap242Author {
         }
         for e0 in &bounds {
             check_face_bound_ref(&self.model, e0)?;
+        }
+        {
+            let x = &bounds;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "FACE_SURFACE",
+                    attribute: "bounds",
+                });
+            }
         }
         check_surface_ref(&self.model, &face_geometry)?;
         let name = {
@@ -6654,6 +7139,15 @@ impl Ap242Author {
         }
         for e0 in &fill_styles {
             check_fill_style_select_ref(&self.model, e0)?;
+        }
+        {
+            let x = &fill_styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "FILL_AREA_STYLE",
+                    attribute: "fill_styles",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -6806,6 +7300,15 @@ impl Ap242Author {
         for e0 in &tiles {
             check_fill_area_style_tile_shape_select_ref(&self.model, e0)?;
         }
+        {
+            let x = &tiles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "FILL_AREA_STYLE_TILES",
+                    attribute: "tiles",
+                });
+            }
+        }
         if !tiling_scale.is_finite() {
             return Err(AuthorError::NonFiniteReal {
                 entity: "FILL_AREA_STYLE_TILES",
@@ -6946,6 +7449,15 @@ impl Ap242Author {
         for e0 in &elements {
             check_ap242_geometric_curve_set_elements_ref(&self.model, e0)?;
         }
+        {
+            let x = &elements;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_CURVE_SET",
+                    attribute: "elements",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -7053,6 +7565,15 @@ impl Ap242Author {
         for e0 in &elements {
             check_geometric_set_select_ref(&self.model, e0)?;
         }
+        {
+            let x = &elements;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_SET",
+                    attribute: "elements",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -7121,6 +7642,15 @@ impl Ap242Author {
         }
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
+        }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
+                    attribute: "datum_system",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -7237,6 +7767,15 @@ impl Ap242Author {
                 });
             }
         }
+        {
+            let x = &modifiers;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE",
+                    attribute: "modifiers",
+                });
+            }
+        }
         check_length_measure_with_unit_ref(&self.model, &maximum_upper_tolerance)?;
         let name = {
             let v = name;
@@ -7279,6 +7818,15 @@ impl Ap242Author {
                     got: x.len(),
                     min: 1,
                     max: None,
+                });
+            }
+        }
+        {
+            let x = &modifiers;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_MODIFIERS",
+                    attribute: "modifiers",
                 });
             }
         }
@@ -7337,6 +7885,15 @@ impl Ap242Author {
                 }
             }
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -7390,6 +7947,15 @@ impl Ap242Author {
                 }
             }
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -7427,6 +7993,15 @@ impl Ap242Author {
         }
         for e0 in &uncertainty {
             check_uncertainty_measure_with_unit_ref(&self.model, e0)?;
+        }
+        {
+            let x = &uncertainty;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+                    attribute: "uncertainty",
+                });
+            }
         }
         let context_identifier = {
             let v = context_identifier;
@@ -7468,6 +8043,15 @@ impl Ap242Author {
         }
         for e0 in &units {
             check_unit_ref(&self.model, e0)?;
+        }
+        {
+            let x = &units;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+                    attribute: "units",
+                });
+            }
         }
         let context_identifier = {
             let v = context_identifier;
@@ -7666,6 +8250,15 @@ impl Ap242Author {
         for e0 in &invisible_items {
             check_invisible_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &invisible_items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "INVISIBILITY",
+                    attribute: "invisible_items",
+                });
+            }
+        }
         Ok(InvisibilityId(
             self.model
                 .invisibility_arena
@@ -7740,6 +8333,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "LEADER_CURVE",
+                    attribute: "styles",
+                });
+            }
+        }
         check_curve_or_curve_set_ref(&self.model, &item)?;
         {
             let x = &item;
@@ -7783,6 +8385,15 @@ impl Ap242Author {
         for e0 in &contents {
             check_draughting_callout_element_ref(&self.model, e0)?;
         }
+        {
+            let x = &contents;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "LEADER_DIRECTED_CALLOUT",
+                    attribute: "contents",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -7804,6 +8415,15 @@ impl Ap242Author {
     ) -> Result<LeaderTerminatorId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "LEADER_TERMINATOR",
+                    attribute: "styles",
+                });
+            }
         }
         check_annotation_symbol_occurrence_item_ref(&self.model, &item)?;
         {
@@ -8070,6 +8690,15 @@ impl Ap242Author {
         for e0 in &items {
             check_ap242_manifold_surface_shape_representation_select_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "MANIFOLD_SURFACE_SHAPE_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -8183,6 +8812,15 @@ impl Ap242Author {
         }
         for e0 in &qualifiers {
             check_value_qualifier_ref(&self.model, e0)?;
+        }
+        {
+            let x = &qualifiers;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "MEASURE_QUALIFICATION",
+                    attribute: "qualifiers",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -8347,6 +8985,15 @@ impl Ap242Author {
                 e0,
             )?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -8384,6 +9031,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_camera_model_d3_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING",
+                    attribute: "items",
+                });
+            }
         }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -8425,6 +9081,15 @@ impl Ap242Author {
                 &self.model,
                 e0,
             )?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
         }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -8664,6 +9329,15 @@ impl Ap242Author {
         for e0 in &cfs_faces {
             check_face_ref(&self.model, e0)?;
         }
+        {
+            let x = &cfs_faces;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "OPEN_SHELL",
+                    attribute: "cfs_faces",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -8822,6 +9496,15 @@ impl Ap242Author {
         for e0 in &organizations {
             check_organization_ref(&self.model, e0)?;
         }
+        {
+            let x = &organizations;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ORGANIZATIONAL_ADDRESS",
+                    attribute: "organizations",
+                });
+            }
+        }
         let internal_location = internal_location.map(|v| self.text(v));
         let street_number = street_number.map(|v| self.text(v));
         let street = street.map(|v| self.text(v));
@@ -8878,6 +9561,15 @@ impl Ap242Author {
         }
         for e0 in &responsible_organizations {
             check_organization_ref(&self.model, e0)?;
+        }
+        {
+            let x = &responsible_organizations;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ORGANIZATIONAL_PROJECT",
+                    attribute: "responsible_organizations",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -9018,6 +9710,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "OVER_RIDING_STYLED_ITEM",
+                    attribute: "styles",
+                });
+            }
+        }
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
             let x = &item;
@@ -9098,6 +9799,15 @@ impl Ap242Author {
         }
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
+        }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PARALLELISM_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -9216,6 +9926,15 @@ impl Ap242Author {
         }
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
+        }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PERPENDICULARITY_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -9351,6 +10070,15 @@ impl Ap242Author {
             check_organization_ref(&self.model, e0)?;
         }
         {
+            let x = &organizations;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PERSON_AND_ORGANIZATION_ADDRESS",
+                    attribute: "organizations",
+                });
+            }
+        }
+        {
             let x = &people;
             if x.len() < 1 || x.len() > 1 {
                 return Err(AuthorError::Cardinality {
@@ -9364,6 +10092,15 @@ impl Ap242Author {
         }
         for e0 in &people {
             check_person_ref(&self.model, e0)?;
+        }
+        {
+            let x = &people;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PERSON_AND_ORGANIZATION_ADDRESS",
+                    attribute: "people",
+                });
+            }
         }
         let internal_location = internal_location.map(|v| self.text(v));
         let street_number = street_number.map(|v| self.text(v));
@@ -9451,6 +10188,15 @@ impl Ap242Author {
         }
         for e0 in &people {
             check_person_ref(&self.model, e0)?;
+        }
+        {
+            let x = &people;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PERSONAL_ADDRESS",
+                    attribute: "people",
+                });
+            }
         }
         let internal_location = internal_location.map(|v| self.text(v));
         let street_number = street_number.map(|v| self.text(v));
@@ -10071,6 +10817,15 @@ impl Ap242Author {
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRESENTATION_AREA",
+                    attribute: "items",
+                });
+            }
+        }
         check_geometric_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -10106,6 +10861,15 @@ impl Ap242Author {
         }
         for e0 in &assigned_items {
             check_layered_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &assigned_items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRESENTATION_LAYER_ASSIGNMENT",
+                    attribute: "assigned_items",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -10147,6 +10911,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRESENTATION_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
         }
         check_geometric_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -10206,6 +10979,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_presentation_style_select_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRESENTATION_STYLE_ASSIGNMENT",
+                    attribute: "styles",
+                });
+            }
+        }
         Ok(PresentationStyleAssignmentId(
             self.model
                 .presentation_style_assignment_arena
@@ -10233,6 +11015,15 @@ impl Ap242Author {
         }
         for e0 in &styles {
             check_presentation_style_select_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRESENTATION_STYLE_BY_CONTEXT",
+                    attribute: "styles",
+                });
+            }
         }
         check_style_context_select_ref(&self.model, &style_context)?;
         Ok(PresentationStyleByContextId(
@@ -10266,6 +11057,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRESENTATION_VIEW",
+                    attribute: "items",
+                });
+            }
         }
         check_geometric_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -10318,6 +11118,15 @@ impl Ap242Author {
         }
         for e0 in &frame_of_reference {
             check_product_context_ref(&self.model, e0)?;
+        }
+        {
+            let x = &frame_of_reference;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRODUCT",
+                    attribute: "frame_of_reference",
+                });
+            }
         }
         let id = {
             let v = id;
@@ -10878,6 +11687,15 @@ impl Ap242Author {
         for e0 in &documentation_ids {
             check_document_ref(&self.model, e0)?;
         }
+        {
+            let x = &documentation_ids;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
+                    attribute: "documentation_ids",
+                });
+            }
+        }
         let id = {
             let v = id;
             self.text(v)
@@ -10918,6 +11736,15 @@ impl Ap242Author {
         for e0 in &products {
             check_product_ref(&self.model, e0)?;
         }
+        {
+            let x = &products;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRODUCT_RELATED_PRODUCT_CATEGORY",
+                    attribute: "products",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -10945,6 +11772,15 @@ impl Ap242Author {
         check_tolerance_zone_ref(&self.model, &zone)?;
         for e0 in &boundaries {
             check_shape_aspect_ref(&self.model, e0)?;
+        }
+        {
+            let x = &boundaries;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PROJECTED_ZONE_DEFINITION",
+                    attribute: "boundaries",
+                });
+            }
         }
         check_shape_aspect_ref(&self.model, &projection_end)?;
         check_length_measure_with_unit_ref(&self.model, &projected_length)?;
@@ -11052,6 +11888,15 @@ impl Ap242Author {
         }
         for e0 in &qualifiers {
             check_value_qualifier_ref(&self.model, e0)?;
+        }
+        {
+            let x = &qualifiers;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "QUALIFIED_REPRESENTATION_ITEM",
+                    attribute: "qualifiers",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -11451,6 +12296,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "REPRESENTATION",
+                    attribute: "items",
+                });
+            }
         }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -12008,6 +12862,15 @@ impl Ap242Author {
         for e0 in &items {
             check_ap242_shape_dimension_representation_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SHAPE_DIMENSION_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -12045,6 +12908,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SHAPE_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
         }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -12111,6 +12983,15 @@ impl Ap242Author {
         for e0 in &items {
             check_ap242_shape_representation_with_parameters_items_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SHAPE_REPRESENTATION_WITH_PARAMETERS",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -12147,6 +13028,15 @@ impl Ap242Author {
         }
         for e0 in &sbsm_boundary {
             check_shell_ref(&self.model, e0)?;
+        }
+        {
+            let x = &sbsm_boundary;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SHELL_BASED_SURFACE_MODEL",
+                    attribute: "sbsm_boundary",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -12246,6 +13136,15 @@ impl Ap242Author {
         for e0 in &items {
             check_start_request_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "START_REQUEST",
+                    attribute: "items",
+                });
+            }
+        }
         Ok(StartRequestId(self.model.start_request_arena.push(
             StartRequest {
                 assigned_action_request,
@@ -12275,6 +13174,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_work_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "START_WORK",
+                    attribute: "items",
+                });
+            }
         }
         Ok(StartWorkId(self.model.start_work_arena.push(StartWork {
             assigned_action,
@@ -12356,6 +13264,15 @@ impl Ap242Author {
     ) -> Result<StyledItemId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "STYLED_ITEM",
+                    attribute: "styles",
+                });
+            }
         }
         check_ap242_styled_item_item_ref(&self.model, &item)?;
         {
@@ -12549,6 +13466,15 @@ impl Ap242Author {
         for e0 in &styles {
             check_surface_style_element_select_ref(&self.model, e0)?;
         }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SURFACE_SIDE_STYLE",
+                    attribute: "styles",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -12630,6 +13556,18 @@ impl Ap242Author {
                 });
             }
         }
+        {
+            let x = &direction_counts;
+            if repeats_with(x, |a, b| {
+                a.value == b.value
+                    && type_text(&self.model, a.type_name) == type_text(&self.model, b.type_name)
+            }) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SURFACE_STYLE_PARAMETER_LINE",
+                    attribute: "direction_counts",
+                });
+            }
+        }
         Ok(SurfaceStyleParameterLineId(
             self.model
                 .surface_style_parameter_line_arena
@@ -12699,6 +13637,15 @@ impl Ap242Author {
         }
         for e0 in &properties {
             check_rendering_properties_select_ref(&self.model, e0)?;
+        }
+        {
+            let x = &properties;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SURFACE_STYLE_RENDERING_WITH_PROPERTIES",
+                    attribute: "properties",
+                });
+            }
         }
         Ok(SurfaceStyleRenderingWithPropertiesId(
             self.model
@@ -12826,6 +13773,15 @@ impl Ap242Author {
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SYMBOL_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
         check_representation_context_ref(&self.model, &context_of_items)?;
         let name = {
             let v = name;
@@ -12924,6 +13880,15 @@ impl Ap242Author {
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
         }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SYMMETRY_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -12950,6 +13915,15 @@ impl Ap242Author {
     ) -> Result<TerminatorSymbolId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TERMINATOR_SYMBOL",
+                    attribute: "styles",
+                });
+            }
         }
         check_annotation_symbol_occurrence_item_ref(&self.model, &item)?;
         {
@@ -12986,6 +13960,15 @@ impl Ap242Author {
     ) -> Result<TessellatedAnnotationOccurrenceId, AuthorError> {
         for e0 in &styles {
             check_presentation_style_assignment_ref(&self.model, e0)?;
+        }
+        {
+            let x = &styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_ANNOTATION_OCCURRENCE",
+                    attribute: "styles",
+                });
+            }
         }
         check_tessellated_geometric_set_ref(&self.model, &item)?;
         {
@@ -13079,6 +14062,15 @@ impl Ap242Author {
         for e0 in &children {
             check_tessellated_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &children;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_GEOMETRIC_SET",
+                    attribute: "children",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -13111,6 +14103,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_representation_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_SHAPE_REPRESENTATION",
+                    attribute: "items",
+                });
+            }
         }
         check_ap242_global_unit_assigned_context_ref(&self.model, &context_of_items)?;
         let name = {
@@ -13150,6 +14151,15 @@ impl Ap242Author {
         for e0 in &items {
             check_tessellated_structured_item_ref(&self.model, e0)?;
         }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_SHELL",
+                    attribute: "items",
+                });
+            }
+        }
         if let Some(x) = &topological_link {
             check_connected_face_set_ref(&self.model, x)?;
         }
@@ -13187,6 +14197,15 @@ impl Ap242Author {
         }
         for e0 in &items {
             check_tessellated_structured_item_ref(&self.model, e0)?;
+        }
+        {
+            let x = &items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_SOLID",
+                    attribute: "items",
+                });
+            }
         }
         if let Some(x) = &geometric_link {
             check_manifold_solid_brep_ref(&self.model, x)?;
@@ -13350,6 +14369,18 @@ impl Ap242Author {
                 });
             }
         }
+        {
+            let x = &characteristics;
+            if repeats_with(x, |a, b| {
+                a.value == b.value
+                    && type_text(&self.model, a.type_name) == type_text(&self.model, b.type_name)
+            }) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+                    attribute: "characteristics",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -13418,6 +14449,15 @@ impl Ap242Author {
         for e0 in &defining_tolerance {
             check_tolerance_zone_target_ref(&self.model, e0)?;
         }
+        {
+            let x = &defining_tolerance;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TOLERANCE_ZONE",
+                    attribute: "defining_tolerance",
+                });
+            }
+        }
         check_tolerance_zone_form_ref(&self.model, &form)?;
         let name = {
             let v = name;
@@ -13445,6 +14485,15 @@ impl Ap242Author {
         check_tolerance_zone_ref(&self.model, &zone)?;
         for e0 in &boundaries {
             check_shape_aspect_ref(&self.model, e0)?;
+        }
+        {
+            let x = &boundaries;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TOLERANCE_ZONE_DEFINITION",
+                    attribute: "boundaries",
+                });
+            }
         }
         Ok(ToleranceZoneDefinitionId(
             self.model
@@ -13495,6 +14544,15 @@ impl Ap242Author {
         }
         for e0 in &defining_tolerance {
             check_tolerance_zone_target_ref(&self.model, e0)?;
+        }
+        {
+            let x = &defining_tolerance;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TOLERANCE_ZONE_WITH_DATUM",
+                    attribute: "defining_tolerance",
+                });
+            }
         }
         check_tolerance_zone_form_ref(&self.model, &form)?;
         check_datum_system_ref(&self.model, &datum_reference)?;
@@ -13597,6 +14655,15 @@ impl Ap242Author {
         for e0 in &datum_system {
             check_datum_system_or_reference_ref(&self.model, e0)?;
         }
+        {
+            let x = &datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TOTAL_RUNOUT_TOLERANCE",
+                    attribute: "datum_system",
+                });
+            }
+        }
         let name = {
             let v = name;
             self.text(v)
@@ -13642,6 +14709,15 @@ impl Ap242Author {
             check_trimming_select_ref(&self.model, e0)?;
         }
         {
+            let x = &trim_1;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TRIMMED_CURVE",
+                    attribute: "trim_1",
+                });
+            }
+        }
+        {
             let x = &trim_2;
             if x.len() < 1 || x.len() > 2 {
                 return Err(AuthorError::Cardinality {
@@ -13655,6 +14731,15 @@ impl Ap242Author {
         }
         for e0 in &trim_2 {
             check_trimming_select_ref(&self.model, e0)?;
+        }
+        {
+            let x = &trim_2;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TRIMMED_CURVE",
+                    attribute: "trim_2",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -14143,6 +15228,15 @@ impl Ap242Author {
         for e0 in &elements {
             check_derived_unit_element_ref(&self.model, e0)?;
         }
+        {
+            let x = &elements;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "VOLUME_UNIT",
+                    attribute: "elements",
+                });
+            }
+        }
         Ok(VolumeUnitId(
             self.model.volume_unit_arena.push(VolumeUnit { elements }),
         ))
@@ -14168,6 +15262,15 @@ impl Ap242Author {
         }
         for e0 in &wire_shell_extent {
             check_loop_ref(&self.model, e0)?;
+        }
+        {
+            let x = &wire_shell_extent;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "WIRE_SHELL",
+                    attribute: "wire_shell_extent",
+                });
+            }
         }
         let name = {
             let v = name;
@@ -14593,7 +15696,9 @@ impl Ap242Author {
     /// parts beside it (unset, `None`, where one of them derives it, and given
     /// where none does unless it is OPTIONAL),
     /// then every part's fields are checked (types, sizes, references,
-    /// finite reals, SELECT values, narrowings, a literal's kind of number); parts are stored in Part 21 order
+    /// finite reals, SELECT values, narrowings, a literal's kind of number),
+    /// and last every SET attribute for an element given twice (a SET a SELECT
+    /// holds is checked with its SELECT value); parts are stored in Part 21 order
     /// (alphabetical).
     pub fn add_complex(
         &mut self,
@@ -14607,6 +15712,9 @@ impl Ap242Author {
         }
         check_complex_narrowings(&self.model, &parts)?;
         check_number_narrowings(&parts)?;
+        for p in &parts {
+            check_partial_repeats(&self.model, p)?;
+        }
         parts.sort_by(|a, b| a.keyword().cmp(b.keyword()));
         Ok(ComplexEntityId(
             self.model
@@ -14619,6 +15727,15 @@ impl Ap242Author {
 fn cyclic_check_annotation_plane(model: &StepModel, id: u32) -> Result<(), AuthorError> {
     for e0 in &model.annotation_plane_arena.items[id as usize].styles {
         check_presentation_style_assignment_ref(model, e0)?;
+    }
+    {
+        let x = &model.annotation_plane_arena.items[id as usize].styles;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "ANNOTATION_PLANE",
+                attribute: "styles",
+            });
+        }
     }
     {
         let x = &model.annotation_plane_arena.items[id as usize].item;
@@ -14681,6 +15798,14 @@ fn cyclic_check_annotation_plane(model: &StepModel, id: u32) -> Result<(), Autho
             check_annotation_plane_element_ref(model, e0)?;
         }
     }
+    if let Some(x) = &model.annotation_plane_arena.items[id as usize].elements {
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "ANNOTATION_PLANE",
+                attribute: "elements",
+            });
+        }
+    }
     Ok(())
 }
 
@@ -14703,6 +15828,15 @@ fn cyclic_check_applied_approval_assignment(model: &StepModel, id: u32) -> Resul
     }
     for e0 in &model.applied_approval_assignment_arena.items[id as usize].items {
         check_approval_item_ref(model, e0)?;
+    }
+    {
+        let x = &model.applied_approval_assignment_arena.items[id as usize].items;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "APPLIED_APPROVAL_ASSIGNMENT",
+                attribute: "items",
+            });
+        }
     }
     Ok(())
 }
@@ -14734,6 +15868,15 @@ fn cyclic_check_applied_date_and_time_assignment(
     for e0 in &model.applied_date_and_time_assignment_arena.items[id as usize].items {
         check_date_and_time_item_ref(model, e0)?;
     }
+    {
+        let x = &model.applied_date_and_time_assignment_arena.items[id as usize].items;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                attribute: "items",
+            });
+        }
+    }
     Ok(())
 }
 
@@ -14756,6 +15899,15 @@ fn cyclic_check_applied_document_reference(model: &StepModel, id: u32) -> Result
     }
     for e0 in &model.applied_document_reference_arena.items[id as usize].items {
         check_document_reference_item_ref(model, e0)?;
+    }
+    {
+        let x = &model.applied_document_reference_arena.items[id as usize].items;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "APPLIED_DOCUMENT_REFERENCE",
+                attribute: "items",
+            });
+        }
     }
     Ok(())
 }
@@ -14787,6 +15939,15 @@ fn cyclic_check_applied_external_identification_assignment(
     for e0 in &model.applied_external_identification_assignment_arena.items[id as usize].items {
         check_external_identification_item_ref(model, e0)?;
     }
+    {
+        let x = &model.applied_external_identification_assignment_arena.items[id as usize].items;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                attribute: "items",
+            });
+        }
+    }
     Ok(())
 }
 
@@ -14809,6 +15970,15 @@ fn cyclic_check_applied_group_assignment(model: &StepModel, id: u32) -> Result<(
     }
     for e0 in &model.applied_group_assignment_arena.items[id as usize].items {
         check_groupable_item_ref(model, e0)?;
+    }
+    {
+        let x = &model.applied_group_assignment_arena.items[id as usize].items;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "APPLIED_GROUP_ASSIGNMENT",
+                attribute: "items",
+            });
+        }
     }
     Ok(())
 }
@@ -14840,6 +16010,15 @@ fn cyclic_check_applied_person_and_organization_assignment(
     }
     for e0 in &model.applied_person_and_organization_assignment_arena.items[id as usize].items {
         check_person_and_organization_item_ref(model, e0)?;
+    }
+    {
+        let x = &model.applied_person_and_organization_assignment_arena.items[id as usize].items;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                attribute: "items",
+            });
+        }
     }
     Ok(())
 }
@@ -14937,6 +16116,15 @@ fn cyclic_check_composite_text(model: &StepModel, id: u32) -> Result<(), AuthorE
     }
     for e0 in &model.composite_text_arena.items[id as usize].collected_text {
         check_text_or_character_ref(model, e0)?;
+    }
+    {
+        let x = &model.composite_text_arena.items[id as usize].collected_text;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "COMPOSITE_TEXT",
+                attribute: "collected_text",
+            });
+        }
     }
     Ok(())
 }
@@ -15626,6 +16814,15 @@ fn cyclic_check_context_dependent_over_riding_styled_item(
         check_presentation_style_assignment_ref(model, e0)?;
     }
     {
+        let x = &model.context_dependent_over_riding_styled_item_arena.items[id as usize].styles;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM",
+                attribute: "styles",
+            });
+        }
+    }
+    {
         let x = &model.context_dependent_over_riding_styled_item_arena.items[id as usize].item;
         match x {
             StyledItemTargetOrRepresentationItemRef::AdvancedFace(_)
@@ -16249,6 +17446,14 @@ fn cyclic_check_datum_reference_element(model: &StepModel, id: u32) -> Result<()
             check_datum_reference_modifier_ref(model, e0)?;
         }
     }
+    if let Some(x) = &model.datum_reference_element_arena.items[id as usize].modifiers {
+        if repeats_with(x, |a, b| a == b) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "DATUM_REFERENCE_ELEMENT",
+                attribute: "modifiers",
+            });
+        }
+    }
     Ok(())
 }
 
@@ -16397,6 +17602,15 @@ fn cyclic_check_offset_surface(model: &StepModel, id: u32) -> Result<(), AuthorE
 fn cyclic_check_over_riding_styled_item(model: &StepModel, id: u32) -> Result<(), AuthorError> {
     for e0 in &model.over_riding_styled_item_arena.items[id as usize].styles {
         check_presentation_style_assignment_ref(model, e0)?;
+    }
+    {
+        let x = &model.over_riding_styled_item_arena.items[id as usize].styles;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "OVER_RIDING_STYLED_ITEM",
+                attribute: "styles",
+            });
+        }
     }
     {
         let x = &model.over_riding_styled_item_arena.items[id as usize].item;
@@ -17135,6 +18349,15 @@ fn cyclic_check_tessellated_geometric_set(model: &StepModel, id: u32) -> Result<
     for e0 in &model.tessellated_geometric_set_arena.items[id as usize].children {
         check_tessellated_item_ref(model, e0)?;
     }
+    {
+        let x = &model.tessellated_geometric_set_arena.items[id as usize].children;
+        if repeats_by(x, |e| e.entity_key()) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "TESSELLATED_GEOMETRIC_SET",
+                attribute: "children",
+            });
+        }
+    }
     Ok(())
 }
 
@@ -17159,6 +18382,15 @@ fn cyclic_check_trimmed_curve(model: &StepModel, id: u32) -> Result<(), AuthorEr
         check_trimming_select_ref(model, e0)?;
     }
     {
+        let x = &model.trimmed_curve_arena.items[id as usize].trim_1;
+        if repeats_with(x, |a, b| a == b) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "TRIMMED_CURVE",
+                attribute: "trim_1",
+            });
+        }
+    }
+    {
         let x = &model.trimmed_curve_arena.items[id as usize].trim_2;
         if x.len() < 1 || x.len() > 2 {
             return Err(AuthorError::Cardinality {
@@ -17172,6 +18404,15 @@ fn cyclic_check_trimmed_curve(model: &StepModel, id: u32) -> Result<(), AuthorEr
     }
     for e0 in &model.trimmed_curve_arena.items[id as usize].trim_2 {
         check_trimming_select_ref(model, e0)?;
+    }
+    {
+        let x = &model.trimmed_curve_arena.items[id as usize].trim_2;
+        if repeats_with(x, |a, b| a == b) {
+            return Err(AuthorError::RepeatedElement {
+                entity: "TRIMMED_CURVE",
+                attribute: "trim_2",
+            });
+        }
     }
     Ok(())
 }
@@ -22910,6 +24151,580 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
             for e0 in wire_shell_extent {
                 check_loop_ref(model, e0)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn check_partial_repeats(model: &StepModel, p: &PartialEntity) -> Result<(), AuthorError> {
+    match p {
+        PartialEntity::ActionResource { usage, .. } => {
+            let x = usage;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ACTION_RESOURCE",
+                    attribute: "usage",
+                });
+            }
+        }
+        PartialEntity::ActionResourceRequirement { operations, .. } => {
+            let x = operations;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ACTION_RESOURCE_REQUIREMENT",
+                    attribute: "operations",
+                });
+            }
+        }
+        PartialEntity::AnnotationPlaceholderOccurrenceWithLeaderLine { leader_line, .. } => {
+            let x = leader_line;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE",
+                    attribute: "leader_line",
+                });
+            }
+        }
+        PartialEntity::AnnotationPlane { elements, .. } => {
+            if let Some(x) = elements {
+                if repeats_by(x, |e| e.entity_key()) {
+                    return Err(AuthorError::RepeatedElement {
+                        entity: "ANNOTATION_PLANE",
+                        attribute: "elements",
+                    });
+                }
+            }
+        }
+        PartialEntity::AppliedApprovalAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_APPROVAL_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::AppliedDateAndTimeAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::AppliedDocumentReference { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_DOCUMENT_REFERENCE",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::AppliedExternalIdentificationAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::AppliedGroupAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_GROUP_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::AppliedPersonAndOrganizationAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::AppliedPresentedItem { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_PRESENTED_ITEM",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::AppliedSecurityClassificationAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::ApproximationToleranceDeviation { tolerances, .. } => {
+            let x = tolerances;
+            if repeats_with(x, |a, b| {
+                a.value == b.value && type_text(model, a.type_name) == type_text(model, b.type_name)
+            }) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPROXIMATION_TOLERANCE_DEVIATION",
+                    attribute: "tolerances",
+                });
+            }
+        }
+        PartialEntity::ApproximationToleranceParameter { tolerances, .. } => {
+            let x = tolerances;
+            if repeats_with(x, |a, b| {
+                a.value == b.value && type_text(model, a.type_name) == type_text(model, b.type_name)
+            }) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "APPROXIMATION_TOLERANCE_PARAMETER",
+                    attribute: "tolerances",
+                });
+            }
+        }
+        PartialEntity::BrepWithVoids { voids, .. } => {
+            let x = voids;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "BREP_WITH_VOIDS",
+                    attribute: "voids",
+                });
+            }
+        }
+        PartialEntity::CameraModelD3MultiClipping { shape_clipping, .. } => {
+            let x = shape_clipping;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CAMERA_MODEL_D3_MULTI_CLIPPING",
+                    attribute: "shape_clipping",
+                });
+            }
+        }
+        PartialEntity::CcDesignApproval { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_APPROVAL",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::CcDesignDateAndTimeAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::CcDesignPersonAndOrganizationAssignment { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::CcDesignSecurityClassification { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CC_DESIGN_SECURITY_CLASSIFICATION",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::Change { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CHANGE",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::ChangeRequest { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "CHANGE_REQUEST",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::CompositeText { collected_text, .. } => {
+            let x = collected_text;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "COMPOSITE_TEXT",
+                    attribute: "collected_text",
+                });
+            }
+        }
+        PartialEntity::ConnectedFaceSet { cfs_faces, .. } => {
+            if let Some(x) = cfs_faces {
+                if repeats_by(x, |e| e.entity_key()) {
+                    return Err(AuthorError::RepeatedElement {
+                        entity: "CONNECTED_FACE_SET",
+                        attribute: "cfs_faces",
+                    });
+                }
+            }
+        }
+        PartialEntity::DerivedUnit { elements, .. } => {
+            let x = elements;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DERIVED_UNIT",
+                    attribute: "elements",
+                });
+            }
+        }
+        PartialEntity::DraughtingCallout { contents, .. } => {
+            let x = contents;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "DRAUGHTING_CALLOUT",
+                    attribute: "contents",
+                });
+            }
+        }
+        PartialEntity::Face { bounds, .. } => {
+            let x = bounds;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "FACE",
+                    attribute: "bounds",
+                });
+            }
+        }
+        PartialEntity::FillAreaStyle { fill_styles, .. } => {
+            let x = fill_styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "FILL_AREA_STYLE",
+                    attribute: "fill_styles",
+                });
+            }
+        }
+        PartialEntity::FillAreaStyleTiles { tiles, .. } => {
+            let x = tiles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "FILL_AREA_STYLE_TILES",
+                    attribute: "tiles",
+                });
+            }
+        }
+        PartialEntity::GeneralDatumReference { modifiers, .. } => {
+            if let Some(x) = modifiers {
+                if repeats_with(x, |a, b| a == b) {
+                    return Err(AuthorError::RepeatedElement {
+                        entity: "GENERAL_DATUM_REFERENCE",
+                        attribute: "modifiers",
+                    });
+                }
+            }
+        }
+        PartialEntity::GeometricSet { elements, .. } => {
+            let x = elements;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_SET",
+                    attribute: "elements",
+                });
+            }
+        }
+        PartialEntity::GeometricToleranceWithDatumReference { datum_system, .. } => {
+            let x = datum_system;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
+                    attribute: "datum_system",
+                });
+            }
+        }
+        PartialEntity::GeometricToleranceWithModifiers { modifiers, .. } => {
+            let x = modifiers;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_MODIFIERS",
+                    attribute: "modifiers",
+                });
+            }
+        }
+        PartialEntity::GlobalUncertaintyAssignedContext { uncertainty, .. } => {
+            let x = uncertainty;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+                    attribute: "uncertainty",
+                });
+            }
+        }
+        PartialEntity::GlobalUnitAssignedContext { units, .. } => {
+            let x = units;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "GLOBAL_UNIT_ASSIGNED_CONTEXT",
+                    attribute: "units",
+                });
+            }
+        }
+        PartialEntity::Invisibility {
+            invisible_items, ..
+        } => {
+            let x = invisible_items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "INVISIBILITY",
+                    attribute: "invisible_items",
+                });
+            }
+        }
+        PartialEntity::OrganizationalAddress { organizations, .. } => {
+            let x = organizations;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "ORGANIZATIONAL_ADDRESS",
+                    attribute: "organizations",
+                });
+            }
+        }
+        PartialEntity::PersonalAddress { people, .. } => {
+            let x = people;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PERSONAL_ADDRESS",
+                    attribute: "people",
+                });
+            }
+        }
+        PartialEntity::PresentationStyleAssignment { styles, .. } => {
+            let x = styles;
+            if repeats_with(x, |a, b| a == b) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRESENTATION_STYLE_ASSIGNMENT",
+                    attribute: "styles",
+                });
+            }
+        }
+        PartialEntity::Product {
+            frame_of_reference, ..
+        } => {
+            let x = frame_of_reference;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRODUCT",
+                    attribute: "frame_of_reference",
+                });
+            }
+        }
+        PartialEntity::ProductDefinitionWithAssociatedDocuments {
+            documentation_ids, ..
+        } => {
+            let x = documentation_ids;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
+                    attribute: "documentation_ids",
+                });
+            }
+        }
+        PartialEntity::ProductRelatedProductCategory { products, .. } => {
+            let x = products;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "PRODUCT_RELATED_PRODUCT_CATEGORY",
+                    attribute: "products",
+                });
+            }
+        }
+        PartialEntity::QualifiedRepresentationItem { qualifiers, .. } => {
+            let x = qualifiers;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "QUALIFIED_REPRESENTATION_ITEM",
+                    attribute: "qualifiers",
+                });
+            }
+        }
+        PartialEntity::Representation { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "REPRESENTATION",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::ShellBasedSurfaceModel { sbsm_boundary, .. } => {
+            let x = sbsm_boundary;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SHELL_BASED_SURFACE_MODEL",
+                    attribute: "sbsm_boundary",
+                });
+            }
+        }
+        PartialEntity::StartRequest { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "START_REQUEST",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::StartWork { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "START_WORK",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::StyledItem { styles, .. } => {
+            let x = styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "STYLED_ITEM",
+                    attribute: "styles",
+                });
+            }
+        }
+        PartialEntity::SurfaceSideStyle { styles, .. } => {
+            let x = styles;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SURFACE_SIDE_STYLE",
+                    attribute: "styles",
+                });
+            }
+        }
+        PartialEntity::SurfaceStyleParameterLine {
+            direction_counts, ..
+        } => {
+            let x = direction_counts;
+            if repeats_with(x, |a, b| {
+                a.value == b.value && type_text(model, a.type_name) == type_text(model, b.type_name)
+            }) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SURFACE_STYLE_PARAMETER_LINE",
+                    attribute: "direction_counts",
+                });
+            }
+        }
+        PartialEntity::SurfaceStyleRenderingWithProperties { properties, .. } => {
+            let x = properties;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SURFACE_STYLE_RENDERING_WITH_PROPERTIES",
+                    attribute: "properties",
+                });
+            }
+        }
+        PartialEntity::TessellatedGeometricSet { children, .. } => {
+            let x = children;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_GEOMETRIC_SET",
+                    attribute: "children",
+                });
+            }
+        }
+        PartialEntity::TessellatedShell { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_SHELL",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::TessellatedSolid { items, .. } => {
+            let x = items;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TESSELLATED_SOLID",
+                    attribute: "items",
+                });
+            }
+        }
+        PartialEntity::TextStyleWithBoxCharacteristics {
+            characteristics, ..
+        } => {
+            let x = characteristics;
+            if repeats_with(x, |a, b| {
+                a.value == b.value && type_text(model, a.type_name) == type_text(model, b.type_name)
+            }) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+                    attribute: "characteristics",
+                });
+            }
+        }
+        PartialEntity::ToleranceZone {
+            defining_tolerance, ..
+        } => {
+            let x = defining_tolerance;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TOLERANCE_ZONE",
+                    attribute: "defining_tolerance",
+                });
+            }
+        }
+        PartialEntity::ToleranceZoneDefinition { boundaries, .. } => {
+            let x = boundaries;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "TOLERANCE_ZONE_DEFINITION",
+                    attribute: "boundaries",
+                });
+            }
+        }
+        PartialEntity::TrimmedCurve { trim_1, trim_2, .. } => {
+            {
+                let x = trim_1;
+                if repeats_with(x, |a, b| a == b) {
+                    return Err(AuthorError::RepeatedElement {
+                        entity: "TRIMMED_CURVE",
+                        attribute: "trim_1",
+                    });
+                }
+            }
+            {
+                let x = trim_2;
+                if repeats_with(x, |a, b| a == b) {
+                    return Err(AuthorError::RepeatedElement {
+                        entity: "TRIMMED_CURVE",
+                        attribute: "trim_2",
+                    });
+                }
+            }
+        }
+        PartialEntity::WireShell {
+            wire_shell_extent, ..
+        } => {
+            let x = wire_shell_extent;
+            if repeats_by(x, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "WIRE_SHELL",
+                    attribute: "wire_shell_extent",
+                });
             }
         }
         _ => {}
@@ -31957,6 +33772,12 @@ fn check_compound_item_definition_ref(
             }
             for e in v {
                 check_representation_item_ref(model, e)?;
+            }
+            if repeats_by(v, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SET_REPRESENTATION_ITEM",
+                    attribute: "value",
+                });
             }
         }
         CompoundItemDefinitionRef::Complex(i) => {
@@ -47734,7 +49555,7 @@ fn check_item_identified_representation_usage_select_ref(
         ItemIdentifiedRepresentationUsageSelectRef::VertexShell(i) => { if i.0 as usize >= model.vertex_shell_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "VERTEX_SHELL" }); } }
         ItemIdentifiedRepresentationUsageSelectRef::WireShell(i) => { if i.0 as usize >= model.wire_shell_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "WIRE_SHELL" }); } }
         ItemIdentifiedRepresentationUsageSelectRef::ListRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "LIST_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } }
-        ItemIdentifiedRepresentationUsageSelectRef::SetRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "SET_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } }
+        ItemIdentifiedRepresentationUsageSelectRef::SetRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "SET_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } if repeats_by(v, |e| e.entity_key()) { return Err(AuthorError::RepeatedElement { entity: "SET_REPRESENTATION_ITEM", attribute: "value" }); } }
         ItemIdentifiedRepresentationUsageSelectRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "FILL_AREA_STYLE_TILES", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLY_LOOP", "POLYLINE", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION_ITEM", "SEAM_CURVE", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a ITEM_IDENTIFIED_REPRESENTATION_USAGE_SELECT" }); } }
     }
     Ok(())
@@ -56854,7 +58675,7 @@ fn check_styled_item_target_or_representation_item_ref(
         StyledItemTargetOrRepresentationItemRef::VertexPoint(i) => { if i.0 as usize >= model.vertex_point_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "VERTEX_POINT" }); } }
         StyledItemTargetOrRepresentationItemRef::VertexShell(i) => { if i.0 as usize >= model.vertex_shell_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "VERTEX_SHELL" }); } }
         StyledItemTargetOrRepresentationItemRef::WireShell(i) => { if i.0 as usize >= model.wire_shell_arena.items.len() { return Err(AuthorError::DanglingRef { entity: "WIRE_SHELL" }); } }
-        StyledItemTargetOrRepresentationItemRef::SetRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "SET_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } }
+        StyledItemTargetOrRepresentationItemRef::SetRepresentationItem(v) => { if v.len() < 1 { return Err(AuthorError::Cardinality { entity: "SET_REPRESENTATION_ITEM", attribute: "value", got: v.len(), min: 1, max: None }); } for e in v { check_representation_item_ref(model, e)?; } if repeats_by(v, |e| e.entity_key()) { return Err(AuthorError::RepeatedElement { entity: "SET_REPRESENTATION_ITEM", attribute: "value" }); } }
         StyledItemTargetOrRepresentationItemRef::Complex(i) => { let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else { return Err(AuthorError::DanglingRef { entity: "COMPLEX" }); }; if !c.parts.iter().any(|p| ["ADVANCED_BREP_SHAPE_REPRESENTATION", "ADVANCED_FACE", "ANNOTATION_CURVE_OCCURRENCE", "ANNOTATION_OCCURRENCE", "ANNOTATION_PLACEHOLDER_LEADER_LINE", "ANNOTATION_PLACEHOLDER_OCCURRENCE", "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE", "ANNOTATION_PLANE", "ANNOTATION_SYMBOL_OCCURRENCE", "ANNOTATION_TEXT", "ANNOTATION_TEXT_CHARACTER", "ANNOTATION_TEXT_OCCURRENCE", "ANNOTATION_TO_ANNOTATION_LEADER_LINE", "ANNOTATION_TO_MODEL_LEADER_LINE", "APLL_POINT", "APLL_POINT_WITH_SURFACE", "AUXILIARY_LEADER_LINE", "AXIS1_PLACEMENT", "AXIS2_PLACEMENT_2D", "AXIS2_PLACEMENT_3D", "B_SPLINE_CURVE", "B_SPLINE_CURVE_WITH_KNOTS", "B_SPLINE_SURFACE", "B_SPLINE_SURFACE_WITH_KNOTS", "BEZIER_CURVE", "BEZIER_SURFACE", "BOUNDED_CURVE", "BOUNDED_PCURVE", "BOUNDED_SURFACE", "BOUNDED_SURFACE_CURVE", "BREP_WITH_VOIDS", "CAMERA_IMAGE", "CAMERA_IMAGE_3D_WITH_SCALE", "CAMERA_MODEL", "CAMERA_MODEL_D3", "CAMERA_MODEL_D3_MULTI_CLIPPING", "CAMERA_MODEL_D3_WITH_HLHSR", "CARTESIAN_POINT", "CHARACTERIZED_REPRESENTATION", "CIRCLE", "CLOSED_SHELL", "COMPLEX_TRIANGULATED_FACE", "COMPLEX_TRIANGULATED_SURFACE_SET", "COMPOSITE_CURVE", "COMPOSITE_TEXT", "COMPOUND_REPRESENTATION_ITEM", "CONIC", "CONICAL_SURFACE", "CONNECTED_FACE_SET", "CONSTRUCTIVE_GEOMETRY_REPRESENTATION", "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM", "COORDINATES_LIST", "CURVE", "CYLINDRICAL_SURFACE", "DEFINED_CHARACTER_GLYPH", "DEFINED_SYMBOL", "DEFINITIONAL_REPRESENTATION", "DEGENERATE_TOROIDAL_SURFACE", "DESCRIPTIVE_REPRESENTATION_ITEM", "DIRECTION", "DRAUGHTING_ANNOTATION_OCCURRENCE", "DRAUGHTING_CALLOUT", "DRAUGHTING_MODEL", "EDGE", "EDGE_CURVE", "EDGE_LOOP", "ELEMENTARY_SURFACE", "ELLIPSE", "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT", "EXTERNALLY_DEFINED_HATCH_STYLE", "EXTERNALLY_DEFINED_TILE_STYLE", "FACE", "FACE_BOUND", "FACE_OUTER_BOUND", "FACE_SURFACE", "FILL_AREA_STYLE_HATCHING", "FILL_AREA_STYLE_TILE_COLOURED_REGION", "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE", "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE", "FILL_AREA_STYLE_TILES", "GEOMETRIC_CURVE_SET", "GEOMETRIC_REPRESENTATION_ITEM", "GEOMETRIC_SET", "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION", "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION", "HYPERBOLA", "INTEGER_REPRESENTATION_ITEM", "INTERSECTION_CURVE", "LEADER_CURVE", "LEADER_DIRECTED_CALLOUT", "LEADER_TERMINATOR", "LINE", "LOOP", "MANIFOLD_SOLID_BREP", "MANIFOLD_SURFACE_SHAPE_REPRESENTATION", "MAPPED_ITEM", "MEASURE_REPRESENTATION_ITEM", "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING", "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION", "OFFSET_SURFACE", "ONE_DIRECTION_REPEAT_FACTOR", "OPEN_SHELL", "ORIENTED_CLOSED_SHELL", "ORIENTED_EDGE", "OVER_RIDING_STYLED_ITEM", "PARABOLA", "PATH", "PCURVE", "PLACEMENT", "PLANAR_BOX", "PLANAR_EXTENT", "PLANE", "POINT", "POLY_LOOP", "POLYLINE", "PRESENTATION_AREA", "PRESENTATION_REPRESENTATION", "PRESENTATION_VIEW", "QUALIFIED_REPRESENTATION_ITEM", "QUASI_UNIFORM_CURVE", "QUASI_UNIFORM_SURFACE", "RATIONAL_B_SPLINE_CURVE", "RATIONAL_B_SPLINE_SURFACE", "REAL_REPRESENTATION_ITEM", "REPOSITIONED_TESSELLATED_ITEM", "REPRESENTATION", "REPRESENTATION_ITEM", "REPRESENTATION_REFERENCE", "SEAM_CURVE", "SHAPE_DIMENSION_REPRESENTATION", "SHAPE_REPRESENTATION", "SHAPE_REPRESENTATION_WITH_PARAMETERS", "SHELL_BASED_SURFACE_MODEL", "SOLID_MODEL", "SPHERICAL_SURFACE", "STYLED_ITEM", "SURFACE", "SURFACE_CURVE", "SURFACE_OF_LINEAR_EXTRUSION", "SURFACE_OF_REVOLUTION", "SWEPT_SURFACE", "SYMBOL_REPRESENTATION", "SYMBOL_TARGET", "TERMINATOR_SYMBOL", "TESSELLATED_ANNOTATION_OCCURRENCE", "TESSELLATED_CURVE_SET", "TESSELLATED_FACE", "TESSELLATED_GEOMETRIC_SET", "TESSELLATED_ITEM", "TESSELLATED_SHAPE_REPRESENTATION", "TESSELLATED_SHELL", "TESSELLATED_SOLID", "TESSELLATED_STRUCTURED_ITEM", "TESSELLATED_SURFACE_SET", "TEXT_LITERAL", "TOPOLOGICAL_REPRESENTATION_ITEM", "TOROIDAL_SURFACE", "TRIMMED_CURVE", "TWO_DIRECTION_REPEAT_FACTOR", "UNIFORM_CURVE", "UNIFORM_SURFACE", "VALUE_REPRESENTATION_ITEM", "VECTOR", "VERTEX", "VERTEX_LOOP", "VERTEX_POINT", "VERTEX_SHELL", "WIRE_SHELL"].contains(&p.keyword())) { return Err(AuthorError::InvalidComplex { reason: "not a STYLED_ITEM_TARGET_OR_REPRESENTATION_ITEM" }); } }
     }
     Ok(())
@@ -57986,6 +59807,12 @@ fn check_transformation_ref(model: &StepModel, r: &TransformationRef) -> Result<
             for e in v {
                 check_item_defined_transformation_ref(model, e)?;
             }
+            if repeats_by(v, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SET_ITEM_DEFINED_TRANSFORMATION",
+                    attribute: "value",
+                });
+            }
         }
         TransformationRef::ListItemDefinedTransformation(v) => {
             for e in v {
@@ -59064,6 +60891,12 @@ fn check_ap242_compound_item_definition_ref(
             }
             for e in v {
                 check_representation_item_ref(model, e)?;
+            }
+            if repeats_by(v, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SET_REPRESENTATION_ITEM",
+                    attribute: "value",
+                });
             }
         }
     }
@@ -62232,6 +64065,12 @@ fn check_ap242_styled_item_item_ref(
             for e in v {
                 check_ap242_styled_item_item_set_representation_item_ref(model, e)?;
             }
+            if repeats_by(v, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SET_REPRESENTATION_ITEM",
+                    attribute: "value",
+                });
+            }
         }
         Ap242StyledItemItemRef::Complex(i) => {
             let Some(c) = model.complex_entity_arena.items.get(i.0 as usize) else {
@@ -62684,6 +64523,12 @@ fn check_ap242_transformation_ref(
             }
             for e in v {
                 check_item_defined_transformation_ref(model, e)?;
+            }
+            if repeats_by(v, |e| e.entity_key()) {
+                return Err(AuthorError::RepeatedElement {
+                    entity: "SET_ITEM_DEFINED_TRANSFORMATION",
+                    attribute: "value",
+                });
             }
         }
         Ap242TransformationRef::Complex(i) => {

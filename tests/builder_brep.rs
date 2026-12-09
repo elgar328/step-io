@@ -456,6 +456,21 @@ fn empty_bounds_and_faces_are_rejected() {
 }
 
 #[test]
+fn a_face_given_twice_to_a_solid_is_refused() {
+    let mut b = StepBuilder::new();
+    let part = b.part("cube");
+    let mut faces = box_faces(&mut b, [0.0; 3], 1.0, false);
+    faces.push(faces[0]);
+    assert_eq!(
+        b.solid(part, "cube body", faces),
+        Err(step_io::AuthorError::RepeatedElement {
+            entity: "CLOSED_SHELL",
+            attribute: "cfs_faces",
+        })
+    );
+}
+
+#[test]
 fn void_solid_round_trips_and_reads_back() {
     let mut b = StepBuilder::new();
     let part = b.part("hollow block");

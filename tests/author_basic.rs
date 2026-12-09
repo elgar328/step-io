@@ -2177,3 +2177,270 @@ fn a_literal_holds_its_kind_of_number() {
     }
     reads_clean(a);
 }
+
+#[test]
+fn a_set_holding_an_element_twice_is_refused() {
+    let mut a = Ap242Author::new();
+    let repeated = |entity: &'static str, attribute: &'static str| AuthorError::RepeatedElement {
+        entity,
+        attribute,
+    };
+    // References, by the entity they name.
+    let app = a.add_application_context("design").unwrap();
+    let ctx = a
+        .add_product_context("", m::ApplicationContextRef::ApplicationContext(app), "")
+        .unwrap();
+    let c = m::ProductContextRef::ProductContext(ctx);
+    assert_eq!(
+        a.add_product("p", "p", None, vec![c.clone(), c.clone()]),
+        Err(repeated("PRODUCT", "frame_of_reference"))
+    );
+    a.add_product("p", "p", None, vec![c]).unwrap();
+    // A reference AP242 narrows.
+    let p = a
+        .add_cartesian_point("", m::Reals3::from_slice(&[0.0, 0.0, 0.0]).unwrap())
+        .unwrap();
+    let q = a
+        .add_cartesian_point("", m::Reals3::from_slice(&[1.0, 0.0, 0.0]).unwrap())
+        .unwrap();
+    let point = m::Ap242GeometricCurveSetElementsRef::CartesianPoint;
+    assert_eq!(
+        a.add_geometric_curve_set("", vec![point(p), point(q), point(p)]),
+        Err(repeated("GEOMETRIC_CURVE_SET", "elements"))
+    );
+    a.add_geometric_curve_set("", vec![point(p), point(q)])
+        .unwrap();
+    // A reference that may be an enumeration item.
+    let null = m::PresentationStyleSelectRef::NullStyle(m::NullStyle::Null);
+    assert_eq!(
+        a.add_presentation_style_assignment(vec![null.clone(), null.clone()]),
+        Err(repeated("PRESENTATION_STYLE_ASSIGNMENT", "styles"))
+    );
+    let style = a.add_presentation_style_assignment(vec![null]).unwrap();
+    // A SET held in a SELECT.
+    let set = m::Ap242StyledItemItemSetRepresentationItemRef::CartesianPoint;
+    let styles = vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(style)];
+    assert_eq!(
+        a.add_styled_item(
+            "",
+            styles.clone(),
+            m::Ap242StyledItemItemRef::SetRepresentationItem(vec![set(p), set(p)]),
+        ),
+        Err(repeated("SET_REPRESENTATION_ITEM", "value"))
+    );
+    a.add_styled_item(
+        "",
+        styles,
+        m::Ap242StyledItemItemRef::SetRepresentationItem(vec![set(p), set(q)]),
+    )
+    .unwrap();
+}
+
+#[test]
+fn an_element_given_twice_is_refused_first_for_itself() {
+    let mut a = Ap242Author::new();
+    // A reference to nothing.
+    let none = m::ProductContextRef::ProductContext(m::ProductContextId(9));
+    assert_eq!(
+        a.add_product("p", "p", None, vec![none.clone(), none]),
+        Err(AuthorError::DanglingRef {
+            entity: "PRODUCT_CONTEXT"
+        })
+    );
+    // A parameter that is no finite number.
+    let p = a
+        .add_cartesian_point("", m::Reals3::from_slice(&[0.0, 0.0, 0.0]).unwrap())
+        .unwrap();
+    let d = a.add_direction("", [1.0, 0.0, 0.0].into()).unwrap();
+    let v = a
+        .add_vector("", m::DirectionRef::Direction(d), 1.0)
+        .unwrap();
+    let line = a
+        .add_line(
+            "",
+            m::CartesianPointRef::CartesianPoint(p),
+            m::VectorRef::Vector(v),
+        )
+        .unwrap();
+    let infinite = m::TrimmingSelectRef::ParameterValue(f64::INFINITY);
+    assert_eq!(
+        a.add_trimmed_curve(
+            "",
+            m::CurveRef::Line(line),
+            vec![infinite.clone(), infinite],
+            vec![m::TrimmingSelectRef::ParameterValue(1.0)],
+            true,
+            m::TrimmingPreference::Parameter,
+        ),
+        Err(AuthorError::NonFiniteReal {
+            entity: "PARAMETER_VALUE",
+            attribute: "value",
+        })
+    );
+    // An element a complex instance's other part narrows out.
+    let app = a.add_application_context("design").unwrap();
+    let ctx = a
+        .add_product_context("", m::ApplicationContextRef::ApplicationContext(app), "")
+        .unwrap();
+    let product = a
+        .add_product(
+            "p",
+            "p",
+            None,
+            vec![m::ProductContextRef::ProductContext(ctx)],
+        )
+        .unwrap();
+    let formation = a
+        .add_product_definition_formation("1", None, m::ProductRef::Product(product))
+        .unwrap();
+    let status = a.add_approval_status("approved").unwrap();
+    let approval = a
+        .add_approval(m::ApprovalStatusRef::ApprovalStatus(status), "")
+        .unwrap();
+    let approved = |items| {
+        vec![
+            m::PartialEntity::AppliedApprovalAssignment {
+                items: vec![m::ApprovalItemRef::Product(product)],
+            },
+            m::PartialEntity::ApprovalAssignment {
+                assigned_approval: m::ApprovalRef::Approval(approval),
+            },
+            m::PartialEntity::CcDesignApproval { items },
+        ]
+    };
+    let formation = m::ApprovedItemRef::ProductDefinitionFormation(formation);
+    assert_eq!(
+        a.add_complex(approved(vec![formation.clone(), formation])),
+        Err(AuthorError::NarrowedReference {
+            entity: "CC_DESIGN_APPROVAL",
+            attribute: "items",
+        })
+    );
+    let product = m::ApprovedItemRef::Product(product);
+    assert_eq!(
+        a.add_complex(approved(vec![product.clone(), product.clone()])),
+        Err(AuthorError::RepeatedElement {
+            entity: "CC_DESIGN_APPROVAL",
+            attribute: "items",
+        })
+    );
+    a.add_complex(approved(vec![product])).unwrap();
+}
+
+#[test]
+fn a_set_holding_a_value_twice_is_refused() {
+    let mut a = Ap242Author::new();
+    let repeated = |entity: &'static str, attribute: &'static str| AuthorError::RepeatedElement {
+        entity,
+        attribute,
+    };
+    // Values: a measure's type and number.
+    let colour = a.add_draughting_pre_defined_colour("black").unwrap();
+    let font = a
+        .add_text_style_for_defined_font(m::ColourRef::DraughtingPreDefinedColour(colour))
+        .unwrap();
+    let appearance = m::CharacterStyleSelectRef::TextStyleForDefinedFont(font);
+    let (height, width) = (a.text("BOX_HEIGHT"), a.text("BOX_WIDTH"));
+    let measure = |t, v| m::MeasureValue {
+        type_name: Some(t),
+        value: m::MeasureScalar::Real(v),
+    };
+    assert_eq!(
+        a.add_text_style_with_box_characteristics(
+            "",
+            appearance.clone(),
+            vec![measure(height, 1.0), measure(height, 1.0)],
+        ),
+        Err(repeated(
+            "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+            "characteristics"
+        ))
+    );
+    a.add_text_style_with_box_characteristics(
+        "",
+        appearance,
+        vec![
+            measure(height, 1.0),
+            measure(width, 1.0),
+            measure(height, 2.0),
+        ],
+    )
+    .unwrap();
+    // A complex instance's part.
+    let mm = a
+        .add_complex(vec![
+            m::PartialEntity::LengthUnit,
+            m::PartialEntity::NamedUnit { dimensions: None },
+            m::PartialEntity::SiUnit {
+                prefix: Some(m::SiPrefix::Milli),
+                name: m::SiUnitName::Metre,
+            },
+        ])
+        .unwrap();
+    let ctx = |units| {
+        vec![
+            m::PartialEntity::GeometricRepresentationContext {
+                coordinate_space_dimension: 3,
+            },
+            m::PartialEntity::GlobalUnitAssignedContext { units },
+            m::PartialEntity::RepresentationContext {
+                context_identifier: height,
+                context_type: width,
+            },
+        ]
+    };
+    let unit = m::UnitRef::Complex(mm);
+    assert_eq!(
+        a.add_complex(ctx(vec![unit.clone(), unit.clone()])),
+        Err(repeated("GLOBAL_UNIT_ASSIGNED_CONTEXT", "units"))
+    );
+    a.add_complex(ctx(vec![unit])).unwrap();
+}
+
+#[test]
+fn a_set_held_as_option_or_given_to_a_self_referencing_constructor_is_checked() {
+    let mut a = Ap242Author::new();
+    let repeated = |entity: &'static str, attribute: &'static str| AuthorError::RepeatedElement {
+        entity,
+        attribute,
+    };
+    // A SET a subtype may derive, given.
+    let vertex = a.add_vertex("").unwrap();
+    let lp = a.add_vertex_loop("", m::VertexRef::Vertex(vertex)).unwrap();
+    let bound = a
+        .add_face_bound("", m::LoopRef::VertexLoop(lp), true)
+        .unwrap();
+    let face = a
+        .add_face("", vec![m::FaceBoundRef::FaceBound(bound)])
+        .unwrap();
+    let face = m::FaceRef::Face(face);
+    assert_eq!(
+        a.add_connected_face_set("", Some(vec![face.clone(), face.clone()])),
+        Err(repeated("CONNECTED_FACE_SET", "cfs_faces"))
+    );
+    a.add_connected_face_set("", Some(vec![face])).unwrap();
+    // A self-referencing constructor.
+    let name = a.text("");
+    let point = a.add_cartesian_point("", [0.0, 0.0, 0.0].into()).unwrap();
+    let styled = a
+        .add_styled_item("", vec![], m::Ap242StyledItemItemRef::CartesianPoint(point))
+        .unwrap();
+    let style = a
+        .add_presentation_style_assignment(vec![m::PresentationStyleSelectRef::NullStyle(
+            m::NullStyle::Null,
+        )])
+        .unwrap();
+    let style = m::PresentationStyleAssignmentRef::PresentationStyleAssignment(style);
+    let over_riding = |styles| m::OverRidingStyledItem {
+        name,
+        styles,
+        item: m::StyledItemTargetOrRepresentationItemRef::CartesianPoint(point),
+        over_ridden_style: m::StyledItemRef::StyledItem(styled),
+    };
+    assert_eq!(
+        a.add_over_riding_styled_item_cyclic(|_| over_riding(vec![style.clone(), style.clone()])),
+        Err(repeated("OVER_RIDING_STYLED_ITEM", "styles"))
+    );
+    a.add_over_riding_styled_item_cyclic(|_| over_riding(vec![style]))
+        .unwrap();
+}

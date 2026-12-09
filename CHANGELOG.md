@@ -47,6 +47,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AuthorError::DerivedAttribute`: an attribute a subtype may derive is given
   a value although a part beside it derives it, or is left unset although
   nothing derives it and it is not OPTIONAL (see Fixed).
+- `AuthorError::RepeatedElement`: `Ap242Author` refuses a SET given one
+  element twice, in an entity, a complex instance's part, or a SET a SELECT
+  holds (`SET_REPRESENTATION_ITEM`): one entity (`PRODUCT` with one context
+  twice), one enumeration item, or a measure of one type and number. Such a
+  SET used to be written as given, though a SET holds no element twice
+  (ISO 10303-11). The reference enums AP242 narrows (`Ap242…Ref`) get
+  `entity_key()`, as the model's have.
 - `StepBuilder` writes centimetre and inch files: `LengthUnit::Centimetre`
   (`SI_UNIT(.CENTI.,.METRE.)`) and `LengthUnit::Inch`
   (`CONVERSION_BASED_UNIT('INCH', …)` of 25.4 mm). The uncertainty is in the
@@ -55,6 +62,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `LengthUnit` is `#[non_exhaustive]`: a `match` on it needs a wildcard arm.
+- `StepBuilder::layer` refuses a target given twice, and `solid` and
+  `solid_with_voids` a face given twice (`AuthorError::RepeatedElement`);
+  each used to write the SET with the element twice.
+  `StepBuilder::hide_layer` given a layer it has hidden does nothing more;
+  it used to list the layer twice in `INVISIBILITY`.
 - `read()` puts a complex entity's parts in name order, as Part 21
   requires, and removes an element repeated in a SET. An OPTIONAL list given
   no elements where its bounds need some reads as unset (`$`). Each used to

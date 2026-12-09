@@ -939,6 +939,28 @@ fn emit_author_ref_enums(
             writeln!(s, "    Complex(ComplexEntityId),").unwrap();
         }
         writeln!(s, "}}\n").unwrap();
+        if keyed(re) {
+            writeln!(
+                s,
+                "impl {rust} {{\n    /// The key of the entity this reference names.\n    pub fn entity_key(&self) -> EntityKey {{\n        match self {{"
+            )
+            .unwrap();
+            for (variant, target) in &re.simple_arms {
+                writeln!(
+                    s,
+                    "            {rust}::{variant}(i) => EntityKey::{target}(*i),"
+                )
+                .unwrap();
+            }
+            if re.has_complex {
+                writeln!(
+                    s,
+                    "            {rust}::Complex(i) => EntityKey::ComplexEntity(*i),"
+                )
+                .unwrap();
+            }
+            writeln!(s, "        }}\n    }}\n}}\n").unwrap();
+        }
     }
     for (narrow, wide) in &narrowing.conversions {
         let n = narrowing
@@ -3673,6 +3695,54 @@ fn author_select_check(
     }
 }
 
+/// Whether a reference enum names one entity by `entity_key()` (an
+/// `EntityKey`): entity arms only. One with an enumeration or scalar arm is
+/// compared whole.
+fn keyed(re: &RefEnum) -> bool {
+    !re.simple_arms.is_empty()
+        && re.enum_arms.is_empty()
+        && re.scalar_arms.is_empty()
+        && re.aggregate.is_empty()
+}
+
+/// Code returning `RepeatedElement` where the SET field `f` at `expr` holds
+/// one element twice; nothing for a field that is no SET. A reference is
+/// compared by the entity it names (hashed), a value by `==`, a SELECT value
+/// by its type's name and its number.
+fn author_repeat_check(
+    ir: &ModelIr,
+    entity_upper: &str,
+    attribute: &str,
+    f: &Field,
+    expr: &str,
+    expr_is_ref: bool,
+    model: &str,
+) -> String {
+    if !f.set {
+        return String::new();
+    }
+    let Kind::Vec(inner) = &f.kind else {
+        panic!("{entity_upper}.{attribute}: a SET held as {:?}", f.kind);
+    };
+    let repeats = match inner.as_ref() {
+        Kind::Ref(t) if keyed(&ir.ref_enums[t]) => "repeats_by(x, |e| e.entity_key())".to_string(),
+        Kind::Ref(_) | Kind::Enum(_) => "repeats_with(x, |a, b| a == b)".to_string(),
+        Kind::MeasureSelect(_) | Kind::IntSelect(_) => format!(
+            "repeats_with(x, |a, b| a.value == b.value && type_text({model}, a.type_name) == type_text({model}, b.type_name))"
+        ),
+        k => panic!("{entity_upper}.{attribute}: a SET of {k:?}"),
+    };
+    let amp = if expr_is_ref { "" } else { "&" };
+    let err = format!(
+        "return Err(AuthorError::RepeatedElement {{ entity: {entity_upper:?}, attribute: {attribute:?} }});"
+    );
+    if f.optional || f.derivable {
+        format!("        if let Some(x) = {amp}{expr} {{ if {repeats} {{ {err} }} }}\n")
+    } else {
+        format!("        {{ let x = {amp}{expr}; if {repeats} {{ {err} }} }}\n")
+    }
+}
+
 /// Code rejecting a non-finite real anywhere in the field at `expr`: Part 21
 /// has no spelling for NaN or an infinity, so such a value would make the
 /// file unreadable.
@@ -3856,6 +3926,14 @@ pub enum AuthorError {
         entity: &'static str,
         attribute: &'static str,
     },
+    /// A SET holds one element twice: one entity, or two equal values (a
+    /// measure of one type and number). For a SET held in a SELECT, `entity`
+    /// is the SET type (such as `SET_REPRESENTATION_ITEM`) and `attribute`
+    /// is `"value"`.
+    RepeatedElement {
+        entity: &'static str,
+        attribute: &'static str,
+    },
 }
 
 impl std::fmt::Display for AuthorError {
@@ -3902,6 +3980,9 @@ impl std::fmt::Display for AuthorError {
             AuthorError::SelectValue { entity, attribute } => {
                 write!(f, "{entity}.{attribute}: not a typed value of a member of its SELECT")
             }
+            AuthorError::RepeatedElement { entity, attribute } => {
+                write!(f, "{entity}.{attribute}: a SET holds an element twice")
+            }
         }
     }
 }
@@ -3937,6 +4018,22 @@ fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -
     )
 }
 
+/// Whether two elements of `v` have one key.
+fn repeats_by<T, K: Eq + std::hash::Hash>(v: &[T], key: impl Fn(&T) -> K) -> bool {
+    let mut seen = std::collections::HashSet::with_capacity(v.len());
+    !v.iter().all(|e| seen.insert(key(e)))
+}
+
+/// Whether two elements of `v` are `same`: for the small SETs of values.
+fn repeats_with<T>(v: &[T], same: impl Fn(&T, &T) -> bool) -> bool {
+    v.iter().enumerate().any(|(i, e)| v[..i].iter().any(|d| same(d, e)))
+}
+
+/// A SELECT value's type name as text: two handles may hold one name.
+fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
+    t.map(|t| model.text(t))
+}
+
 /// Strict AP242 authoring handle. Owns the model privately: entities enter
 /// only through the generated constructors, which check every value against
 /// the schema's types, the size of each aggregate attribute, of each list
@@ -3945,7 +4042,8 @@ fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -
 /// for an entity of a fitting type that exists in this model, every complex
 /// instance against the schema's rules for combining types, every value of
 /// a SELECT of scalars for a typed member of edition 4 holding its kind of
-/// value, every real for being finite, and the `WHERE` rules that limit
+/// value, every real for being finite, every SET for an element given
+/// twice, and the `WHERE` rules that limit
 /// which types a reference may be ([the crate
 /// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id from another author that is
@@ -4082,6 +4180,17 @@ impl Ap242Author {
             if let Some((r, rules)) = narrowing.part_rules.get(&(se.rust.clone(), f.name.clone())) {
                 s.push_str(&part_rule_check(r, rules, f, ident, &se.name));
             }
+            // After the elements' own checks: an element refused for itself
+            // is refused as such, though given twice.
+            s.push_str(&author_repeat_check(
+                ir,
+                &se.name,
+                &f.name,
+                f,
+                ident,
+                false,
+                "&self.model",
+            ));
         }
         for (ident, f) in &params {
             if !f.derived {
@@ -4205,6 +4314,9 @@ impl Ap242Author {
                 0,
             );
             cyclic_checks.push_str(&check);
+            cyclic_checks.push_str(&author_repeat_check(
+                ir, &se.name, &f.name, f, &expr, false, "model",
+            ));
         }
         cyclic_checks.push_str("    Ok(())\n}\n\n");
     }
@@ -4220,7 +4332,9 @@ impl Ap242Author {
     /// parts beside it (unset, `None`, where one of them derives it, and given
     /// where none does unless it is OPTIONAL),
     /// then every part's fields are checked (types, sizes, references,
-    /// finite reals, SELECT values, narrowings, a literal's kind of number); parts are stored in Part 21 order
+    /// finite reals, SELECT values, narrowings, a literal's kind of number),
+    /// and last every SET attribute for an element given twice (a SET a SELECT
+    /// holds is checked with its SELECT value); parts are stored in Part 21 order
     /// (alphabetical).
     pub fn add_complex(&mut self, mut parts: Vec<PartialEntity>) -> Result<ComplexEntityId, AuthorError> {
         let names: Vec<&'static str> = parts.iter().map(PartialEntity::keyword).collect();
@@ -4231,6 +4345,9 @@ impl Ap242Author {
         }
         check_complex_narrowings(&self.model, &parts)?;
         check_number_narrowings(&parts)?;
+        for p in &parts {
+            check_partial_repeats(&self.model, p)?;
+        }
         parts.sort_by(|a, b| a.keyword().cmp(b.keyword()));
         Ok(ComplexEntityId(self.model.complex_entity_arena.push(ComplexEntity { parts })))
     }
@@ -4292,7 +4409,8 @@ pub(crate) fn kind_hits(ir: &ModelIr, k: &Kind, rust: &str) -> bool {
 
 /// The complex-assembler support items for `author.rs`: the
 /// `PART_INFO` / `ONEOF_GROUPS` static tables, the name-set rule
-/// `complex_rule`, and the per-part reference check `check_partial_entity`.
+/// `complex_rule`, the per-part reference check `check_partial_entity`, and
+/// the per-part SET check `check_partial_repeats`.
 fn emit_author_complex(
     ir: &ModelIr,
     legal: &std::collections::BTreeSet<String>,
@@ -4478,9 +4596,12 @@ pub(crate) fn complex_rule(names: &[&'static str]) -> Result<(), AuthorError> {
     s.push_str(
         "fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), AuthorError> {\n    match p {\n",
     );
+    let mut repeats = String::new();
     for p in &ir.parts {
         let mut binds = Vec::new();
         let mut body = String::new();
+        let mut repeat_binds = Vec::new();
+        let mut repeat_body = String::new();
         for (ident, f) in idents(&p.fields) {
             if f.derived {
                 continue;
@@ -4514,12 +4635,26 @@ pub(crate) fn complex_rule(names: &[&'static str]) -> Result<(), AuthorError> {
                 "model",
                 0,
             );
+            let repeat = author_repeat_check(ir, &p.name, &f.name, f, &ident, true, "model");
+            if !repeat.is_empty() {
+                repeat_binds.push(ident.clone());
+                repeat_body.push_str(&repeat);
+            }
             if !card.is_empty() || !finite.is_empty() || !check.is_empty() {
                 binds.push(ident);
                 body.push_str(&card);
                 body.push_str(&finite);
                 body.push_str(&check);
             }
+        }
+        if !repeat_binds.is_empty() {
+            writeln!(
+                repeats,
+                "        PartialEntity::{} {{ {}, .. }} => {{\n{repeat_body}        }}",
+                p.rust,
+                repeat_binds.join(", ")
+            )
+            .unwrap();
         }
         if binds.is_empty() {
             continue;
@@ -4532,6 +4667,14 @@ pub(crate) fn complex_rule(names: &[&'static str]) -> Result<(), AuthorError> {
         )
         .unwrap();
     }
+    s.push_str("        _ => {}\n    }\n    Ok(())\n}\n\n");
+    // A SET attribute after the narrowings, as in a simple entity's
+    // constructor: an element refused for itself is refused as such, though
+    // given twice. A SET a SELECT holds is checked in `check_partial_entity`.
+    s.push_str(
+        "fn check_partial_repeats(model: &StepModel, p: &PartialEntity) -> Result<(), AuthorError> {\n    match p {\n",
+    );
+    s.push_str(&repeats);
     s.push_str("        _ => {}\n    }\n    Ok(())\n}\n\n");
 }
 
@@ -4959,9 +5102,26 @@ fn emit_author_ref_checks(
                     );
                 }
             }
+            let mut repeat = String::new();
+            if ir.aggregate_types.get(wire).is_some_and(|t| t.0) {
+                let elem = ir
+                    .ref_enums
+                    .values()
+                    .find(|re| re.rust == *elem_rust)
+                    .or_else(|| narrowing.new_enums.get(elem_rust).map(|(_, re)| re))
+                    .unwrap_or_else(|| panic!("{elem_rust}: no reference enum"));
+                let repeats = if keyed(elem) {
+                    "repeats_by(v, |e| e.entity_key())"
+                } else {
+                    "repeats_with(v, |a, b| a == b)"
+                };
+                repeat = format!(
+                    "if {repeats} {{ return Err(AuthorError::RepeatedElement {{ entity: {wire:?}, attribute: \"value\" }}); }} "
+                );
+            }
             writeln!(
                 s,
-                "        {r}::{variant}(v) => {{ {size}for e in v {{ check_{}(model, e)?; }} }}",
+                "        {r}::{variant}(v) => {{ {size}for e in v {{ check_{}(model, e)?; }} {repeat}}}",
                 snake_name(elem_rust)
             )
             .unwrap();
