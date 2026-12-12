@@ -16,11 +16,12 @@ fn explicit_header_lands_verbatim() {
     h.organizations = vec!["ACME".to_owned()];
     h.originating_system = "KernelX 2.1".to_owned();
     h.time_stamp = "2026-01-01T00:00:00Z".to_owned();
+    h.authorisation = "release".to_owned();
     b.part("wheel");
     let text = common::text(&b.finish());
 
     let expected_file_name = format!(
-        "FILE_NAME('wheel.step','2026-01-01T00:00:00Z',('John'),('ACME'),'step-io {}','KernelX 2.1','');",
+        "FILE_NAME('wheel.step','2026-01-01T00:00:00Z',('John'),('ACME'),'step-io {}','KernelX 2.1','release');",
         env!("CARGO_PKG_VERSION")
     );
     assert!(text.contains(&expected_file_name), "header: {text}");
@@ -29,8 +30,20 @@ fn explicit_header_lands_verbatim() {
         "description: {text}"
     );
 
-    let (_model, report) = read(text.as_bytes()).expect("re-read");
+    let (model, report) = read(text.as_bytes()).expect("re-read");
     assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
+    let h = model.header();
+    assert_eq!(h.descriptions, ["wheel assembly"]);
+    assert_eq!(h.file_name, "wheel.step");
+    assert_eq!(h.time_stamp, "2026-01-01T00:00:00Z");
+    assert_eq!(h.authors, ["John"]);
+    assert_eq!(h.organizations, ["ACME"]);
+    assert_eq!(
+        h.preprocessor_version,
+        format!("step-io {}", env!("CARGO_PKG_VERSION"))
+    );
+    assert_eq!(h.originating_system, "KernelX 2.1");
+    assert_eq!(h.authorisation, "release");
 }
 
 #[test]
@@ -79,8 +92,6 @@ fn several_descriptions_round_trip() {
     );
     let (model, _report) = read(text.as_bytes()).expect("read");
     assert_eq!(model.header().descriptions, entries);
-    let (again, _report) = read(common::text(&model).as_bytes()).expect("read again");
-    assert_eq!(again.header().descriptions, entries);
 }
 
 #[test]

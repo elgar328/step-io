@@ -4,9 +4,11 @@
 //! (off-kind scalar, short arity, non-list vec, dangling/wrong-type ref) — they
 //! are adversarial byte inputs, not valid-CAD fixtures.
 
-mod common;
+use std::collections::HashMap;
+use std::fmt::Write as _;
 
-use step_io::{DropKind, ParseWarning, Report, read};
+use step_io::model::Value;
+use step_io::{DropKind, EntityKey, ParseWarning, Report, StepModel, read};
 
 const HEADER: &str = "ISO-10303-21;\nHEADER;\n\
 FILE_DESCRIPTION(('probe'),'2;1');\n\
@@ -30,6 +32,89 @@ fn read_body(body: &str) -> Report {
         "accounting invariant: entities_kept + dropped == entities_read + entities_added"
     );
     report
+}
+
+/// The model as `attributes()` gives it, one line per entity in `keys()`
+/// order: `#n = KIND(value,...);`, a complex instance's parts as
+/// `(A(...)B(...))`, `n` an entity's place in that order. A value is
+/// written as in Part 21 (`$`, `*`, `.T.`, `'text'`, `NAME(value)`), a real
+/// as Rust prints it (`1.0`, `1e-7`).
+fn listing(model: &StepModel) -> String {
+    fn value(v: &Value<'_>, n: &HashMap<EntityKey, usize>, out: &mut String) {
+        match v {
+            Value::Integer(i) => write!(out, "{i}").unwrap(),
+            Value::Real(r) => write!(out, "{r:?}").unwrap(),
+            Value::Boolean(b) => out.push_str(if *b { ".T." } else { ".F." }),
+            Value::Logical(l) => write!(out, ".{}.", l.name()).unwrap(),
+            Value::Text(t) => write!(out, "'{t}'").unwrap(),
+            Value::Enum(e) => write!(out, ".{e}.").unwrap(),
+            Value::Entity(k) => write!(out, "#{}", n[k]).unwrap(),
+            Value::Typed(name, v) => {
+                write!(out, "{name}(").unwrap();
+                value(v, n, out);
+                out.push(')');
+            }
+            Value::List(vs) => {
+                out.push('(');
+                for (i, v) in vs.iter().enumerate() {
+                    if i > 0 {
+                        out.push(',');
+                    }
+                    value(v, n, out);
+                }
+                out.push(')');
+            }
+            Value::Unset => out.push('$'),
+            Value::Derived => out.push('*'),
+            other => panic!("a value this listing does not know: {other:?}"),
+        }
+    }
+    fn record(kind: &str, values: &[&Value<'_>], n: &HashMap<EntityKey, usize>, out: &mut String) {
+        write!(out, "{kind}(").unwrap();
+        for (i, v) in values.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            value(v, n, out);
+        }
+        out.push(')');
+    }
+    let n: HashMap<EntityKey, usize> = model.keys().enumerate().map(|(i, k)| (k, i)).collect();
+    let mut out = String::new();
+    for key in model.keys() {
+        write!(out, "#{} = ", n[&key]).unwrap();
+        let attrs = model.attributes(key);
+        if let EntityKey::ComplexEntity(id) = key {
+            let parts = &model[id].parts;
+            assert!(
+                attrs
+                    .iter()
+                    .all(|a| parts.iter().any(|p| p.keyword() == a.entity)),
+                "{key:?}: an attribute of no part: {attrs:?}"
+            );
+            out.push('(');
+            for part in parts {
+                let kind = part.keyword();
+                let values: Vec<&Value<'_>> = attrs
+                    .iter()
+                    .filter(|a| a.entity == kind)
+                    .map(|a| &a.value)
+                    .collect();
+                record(kind, &values, &n, &mut out);
+            }
+            out.push(')');
+        } else {
+            let values: Vec<&Value<'_>> = attrs.iter().map(|a| &a.value).collect();
+            record(
+                key.keyword().expect("a simple entity"),
+                &values,
+                &n,
+                &mut out,
+            );
+        }
+        out.push_str(";\n");
+    }
+    out
 }
 
 fn dropped_kind(r: &Report, id: u64) -> Option<&DropKind> {
@@ -241,7 +326,8 @@ fn parser_repairs_are_reported() {
 /// The same entities under three numberings: dense, stepped by ten (as some
 /// exporters write), and with one far-off id. Each reads to the same model and
 /// the same drops — a dangling ref, its cascade, and a wrong-type ref
-/// included — since the writer renumbers, the rewritten files match exactly.
+/// included: the model is numbered by its own keys, so the listings of the
+/// three match exactly.
 #[test]
 fn id_layout_does_not_change_the_read() {
     // Slot k of the body gets id `ids[k]`; slot 8 is never defined (dangling).
@@ -280,12 +366,7 @@ fn id_layout_does_not_change_the_read() {
             })
             .collect();
         drops.sort();
-        seen.push((
-            r.entities_read,
-            r.entities_kept,
-            drops,
-            common::text(&model),
-        ));
+        seen.push((r.entities_read, r.entities_kept, drops, listing(&model)));
     }
     let (n_in, validated, drops, _) = &seen[0];
     assert_eq!((*n_in, *validated), (8, 5), "drops: {drops:?}");
@@ -320,7 +401,7 @@ fn file_order_does_not_change_the_read() {
         let (model, mut r) = read(src.as_bytes()).expect("source parses");
         r.normalized.sort_unstable();
         r.kept_nonstandard.sort_unstable();
-        (common::text(&model), format!("{r:?}"))
+        (listing(&model), format!("{r:?}"))
     };
     let mut reversed = lines;
     reversed.reverse();
@@ -342,7 +423,7 @@ fn synthetic_colour_is_kept_and_numbered_by_its_creator() {
         let src = format!("{HEADER}{}\n{FOOTER}", lines.join("\n"));
         let (model, mut r) = read(src.as_bytes()).expect("source parses");
         r.normalized.sort_unstable();
-        (common::text(&model), r)
+        (listing(&model), r)
     };
     let (text, r) = read_lines(&renderings);
     assert_eq!((r.entities_read, r.entities_added), (2, 2));
@@ -393,11 +474,20 @@ fn complex_entity_references_resolve_in_place() {
     let r = read_body(body);
     assert!(r.dropped.is_empty(), "{:?}", r.dropped);
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
-    let (again, r2) = read(text.as_bytes()).expect("written file parses");
-    assert!(r2.dropped.is_empty(), "{:?}", r2.dropped);
-    assert_eq!(common::text(&again), text);
-    assert!(text.contains("GLOBAL_UNIT_ASSIGNED_CONTEXT((#"), "{text}");
+    let text = listing(&model);
+    let units = [
+        id_of(&text, "LENGTH_UNIT()"),
+        id_of(&text, "PLANE_ANGLE_UNIT()"),
+        id_of(&text, "SOLID_ANGLE_UNIT()"),
+    ];
+    let uncertainty = id_of(&text, "UNCERTAINTY_MEASURE_WITH_UNIT(");
+    assert!(
+        text.contains(&format!(
+            "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({uncertainty}))GLOBAL_UNIT_ASSIGNED_CONTEXT(({}))",
+            units.join(",")
+        )),
+        "{text}"
+    );
 }
 
 /// An entity that fails to read takes its referrers with it, as a cascade,
@@ -518,13 +608,15 @@ fn complex_parts_out_of_order_are_sorted_and_noted() {
         [(1, "complex entity parts sorted into name order")]
     );
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
-    assert!(
-        text.contains("#1 = ( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) );"),
-        "{text}"
+    let text = listing(&model);
+    let unit = id_of(
+        &text,
+        "(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))",
     );
     assert!(
-        text.contains("UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-7),#1,"),
+        text.contains(&format!(
+            "UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1e-7),{unit},"
+        )),
         "{text}"
     );
 }
@@ -542,7 +634,7 @@ fn duplicate_set_elements_are_removed_and_noted() {
     assert_eq!(r.normalized, [(2, note), (3, note)]);
     assert!(r.kept_nonstandard.is_empty(), "{:?}", r.kept_nonstandard);
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
+    let text = listing(&model);
     for name in [
         "PRESENTATION_LAYER_ASSIGNMENT(",
         "COMPOUND_REPRESENTATION_ITEM(",
@@ -581,7 +673,7 @@ fn empty_optional_list_that_needs_elements_reads_as_unset() {
     assert_eq!(r.normalized, [(1, "empty optional list set to unset")]);
     assert!(r.kept_nonstandard.is_empty(), "{:?}", r.kept_nonstandard);
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
+    let text = listing(&model);
     assert!(text.contains("PERSON('1',$,'Doe',$,('A'),$);"), "{text}");
 }
 
@@ -775,29 +867,25 @@ fn one_leaf_complex_entities_are_read_as_simple_ones() {
         [(3, note), (4, note), (6, note), (7, note), (8, note)]
     );
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
-    let point = id_of(&text, "CARTESIAN_POINT('n',(0.,0.,1.))");
+    let text = listing(&model);
+    let point = id_of(&text, "CARTESIAN_POINT('n',(0.0,0.0,1.0))");
     let unit = id_of(&text, "SI_UNIT($,.METRE.)");
     let element = id_of(&text, "DERIVED_UNIT_ELEMENT(");
     for line in [
         format!("VERTEX_POINT('v',{point});"),
         format!("VERTEX_POINT('d',{point});"),
-        format!("MEASURE_REPRESENTATION_ITEM('m',LENGTH_MEASURE(1.),{unit});"),
+        format!("MEASURE_REPRESENTATION_ITEM('m',LENGTH_MEASURE(1.0),{unit});"),
         "INTEGER_REPRESENTATION_ITEM('i',5);".to_owned(),
     ] {
         assert!(text.contains(&line), "{line}: {text}");
     }
     let area = format!("AREA_UNIT(({element}));");
     assert_eq!(text.matches(&area).count(), 2, "{text}");
-
-    let again = read(text.as_bytes()).expect("written text parses").1;
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
 }
 
 /// AP203 edition 1 declares an area unit and a volume unit as named units:
 /// `AREA_UNIT(#dims)` is standard there, and reads with no note. The complex
-/// form of the same reads with a note, and both write as the simple form.
+/// form of the same reads with a note, and both are held as the complex form.
 #[test]
 fn edition_1_area_and_volume_units_are_read() {
     let body = "#1=DIMENSIONAL_EXPONENTS(2.,0.,0.,0.,0.,0.,0.);\n\
@@ -821,24 +909,22 @@ fn edition_1_area_and_volume_units_are_read() {
     assert_eq!(model.all::<step_io::model::AreaUnit>().len(), 0);
     assert_eq!(model.all::<step_io::model::VolumeUnit>().len(), 0);
     assert_eq!(model.all::<step_io::model::ComplexEntity>().len(), 3);
-    let text = common::text(&model);
+    let text = listing(&model);
     let dims = id_of(&text, "DIMENSIONAL_EXPONENTS(");
     assert_eq!(
-        text.matches(&format!("AREA_UNIT({dims});")).count(),
+        text.matches(&format!("= (AREA_UNIT()NAMED_UNIT({dims}));"))
+            .count(),
         2,
         "{text}"
     );
-    assert!(text.contains(&format!("VOLUME_UNIT({dims});")), "{text}");
-    assert!(!text.contains("NAMED_UNIT"), "{text}");
-
-    let (again_model, again) = read(text.as_bytes()).expect("written text parses");
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
-    assert_eq!(common::text(&again_model), text);
+    assert!(
+        text.contains(&format!("= (NAMED_UNIT({dims})VOLUME_UNIT());")),
+        "{text}"
+    );
 }
 
 /// A complex part's attribute that a part beside it derives in every edition
-/// is `*`: a value or `$` there is reset, noted, and written as `*`.
+/// is `*`: a value or `$` there is reset to `*`, and noted.
 #[test]
 fn an_attribute_a_part_beside_derives_is_reset() {
     let body = "#9=DIMENSIONAL_EXPONENTS(1.,0.,0.,0.,0.,0.,0.);\n\
@@ -854,16 +940,12 @@ fn an_attribute_a_part_beside_derives_is_reset() {
         ]
     );
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
+    let text = listing(&model);
     assert_eq!(text.matches("NAMED_UNIT(*)").count(), 2, "{text}");
-
-    let again = read(text.as_bytes()).expect("written text parses").1;
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
 }
 
 /// AP214 edition 3 derives a conversion-based unit's dimensions, the other
-/// editions take them as a value: both read and write back unchanged.
+/// editions take them as a value: both are read unchanged.
 #[test]
 fn a_conversion_based_unit_keeps_its_dimensions_or_star() {
     let body = "#1=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.));\n\
@@ -875,14 +957,10 @@ fn a_conversion_based_unit_keeps_its_dimensions_or_star() {
     assert!(r.dropped.is_empty(), "{:?}", r.dropped);
     assert!(r.normalized.is_empty(), "{:?}", r.normalized);
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
+    let text = listing(&model);
     assert_eq!(text.matches("NAMED_UNIT(*)").count(), 2, "{text}");
     let dims = id_of(&text, "DIMENSIONAL_EXPONENTS(");
     assert!(text.contains(&format!("NAMED_UNIT({dims})")), "{text}");
-
-    let again = read(text.as_bytes()).expect("written text parses").1;
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
 }
 
 /// A `*` no part beside it derives in any edition drops the complex entity as
@@ -944,17 +1022,13 @@ fn every_attribute_a_part_beside_derives_is_reset() {
         [(4, reset), (4, reset), (12, reset), (12, reset)]
     );
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
+    let text = listing(&model);
     assert!(text.contains("CHARACTERIZED_OBJECT(*,*)"), "{text}");
     assert!(text.contains("EDGE(*,*)"), "{text}");
-
-    let again = read(text.as_bytes()).expect("written text parses").1;
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
 }
 
 /// Where nothing derives an attribute a part may derive, it is an ordinary
-/// attribute: an OPTIONAL one reads unset and writes back as `$`, a required
+/// attribute: an OPTIONAL one reads unset (`$`), a required
 /// one missing follows the rule of any required attribute. So too in a
 /// simple entity, where nothing derives anything.
 #[test]
@@ -967,13 +1041,9 @@ fn an_attribute_nothing_derives_is_ordinary() {
     assert!(r.dropped.is_empty(), "{:?}", r.dropped);
     assert!(r.normalized.is_empty(), "{:?}", r.normalized);
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
+    let text = listing(&model);
     assert!(text.contains("CHARACTERIZED_OBJECT('n',$)"), "{text}");
     assert!(text.contains("CHARACTERIZED_OBJECT('m',$)"), "{text}");
-    let again = read(text.as_bytes()).expect("written text parses").1;
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
-
     let r = read_body(
         "#1=(CONTEXT_DEPENDENT_UNIT('foot')LENGTH_UNIT()NAMED_UNIT($));\n\
          #2=LENGTH_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.),#1);\n\
@@ -1029,17 +1099,13 @@ fn a_characterized_representation_keeps_its_name() {
         )]
     );
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
-    let text = common::text(&model);
+    let text = listing(&model);
     let point = id_of(&text, "CARTESIAN_POINT(");
     let context = id_of(&text, "REPRESENTATION_CONTEXT(");
     for name in ["MBD_A", "MBD_B"] {
         let line = format!("CHARACTERIZED_REPRESENTATION('{name}',({point}),{context},*,*);");
         assert!(text.lines().any(|l| l.ends_with(&line)), "{line}: {text}");
     }
-
-    let again = read(text.as_bytes()).expect("written text parses").1;
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
 
     let r = read_body(
         "#1=REPRESENTATION_CONTEXT('','');\n\

@@ -48,7 +48,7 @@ const COLOUR: &str = "\
 #39=MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(#38),#30);\n";
 
 /// AP242 edition 4 lets a styled item style a set of items: the colour
-/// reaches each of them, and the set reads and writes back whole.
+/// reaches each of them, and the set reads whole.
 #[test]
 fn reads_a_colour_styled_onto_a_set_of_items() {
     let colour = COLOUR.replace(
@@ -75,25 +75,6 @@ fn reads_a_colour_styled_onto_a_set_of_items() {
         panic!("expected a set of items");
     };
     assert_eq!(elements.len(), 2);
-
-    let mut out = Vec::new();
-    step_io::write(&model, &mut out).expect("write");
-    let text = String::from_utf8(out).expect("utf-8");
-    assert!(
-        text.contains("SET_REPRESENTATION_ITEM((#"),
-        "the set is written as a typed aggregate: {text}"
-    );
-    let (again, report) = read(text.as_bytes()).expect("re-read");
-    assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
-    assert!(
-        again
-            .scene()
-            .all_faces()
-            .next()
-            .expect("a face")
-            .color()
-            .is_some()
-    );
 }
 
 #[test]

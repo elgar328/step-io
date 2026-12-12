@@ -1580,6 +1580,13 @@ fn a_styled_item_styles_mapped_and_geometric_items_or_a_set_of_them() {
             m::RepresentationItemRef::CartesianPoint(other),
         ])
     );
+    // The set is written as a typed aggregate, and reads back clean.
+    let text = common::text(&model);
+    assert!(text.contains("SET_REPRESENTATION_ITEM((#"), "{text}");
+    let (again, report) = read(text.as_bytes()).expect("written text parses");
+    assert!(report.dropped.is_empty(), "{:?}", report.dropped);
+    assert!(report.normalized.is_empty(), "{:?}", report.normalized);
+    assert_eq!(again.keys().count(), model.keys().count());
 }
 
 /// A self-referencing constructor checks a set's elements at run time.

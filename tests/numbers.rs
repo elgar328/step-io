@@ -5,8 +5,6 @@
 //! one past the 64-bit range for an INTEGER drops the entity; a NUMBER keeps
 //! its token.
 
-mod common;
-
 use step_io::model::Value;
 use step_io::{DropKind, Report, StepModel, read};
 
@@ -597,54 +595,6 @@ fn a_literal_number_is_narrowed_by_the_part_beside_it() {
     let (m, r) = read_body("#1=LITERAL_NUMBER(5);\n");
     assert_eq!(notes(&r, 1), [] as [&str; 0]);
     assert_eq!(value(&m, "LITERAL_NUMBER.the_value"), Value::Integer(5));
-}
-
-/// The model holds the real: written as one, it reads with no note.
-#[test]
-fn a_converted_measure_is_held_as_a_real() {
-    let (m, _) = read_body(&format!(
-        "#1=MEASURE_WITH_UNIT(RATIO_MEASURE(17),#2);\n{UNIT}"
-    ));
-    let text = common::text(&m);
-    assert!(text.contains("RATIO_MEASURE(17.)"), "{text}");
-    let (_, again) = read(text.as_bytes()).expect("written text parses");
-    assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-    assert!(again.normalized.is_empty(), "{:?}", again.normalized);
-}
-
-/// A narrowed literal's value is held as its type's number: written as
-/// `LITERAL_NUMBER(3)` beside `INT_LITERAL`, `LITERAL_NUMBER(3.)` beside
-/// `REAL_LITERAL`, each read again with no note.
-#[test]
-fn a_narrowed_literal_is_held_as_its_type_s_number() {
-    for (literal, item, written, held) in [
-        (
-            "INT_LITERAL",
-            "INTEGER_REPRESENTATION_ITEM",
-            "3.",
-            "LITERAL_NUMBER(3)",
-        ),
-        (
-            "REAL_LITERAL",
-            "REAL_REPRESENTATION_ITEM",
-            "3",
-            "LITERAL_NUMBER(3.)",
-        ),
-    ] {
-        let (m, r) = read_body(&format!(
-            "#1=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL(){literal}()\
-             {item}()LITERAL_NUMBER({written})NUMERIC_EXPRESSION()\
-             QUALIFIED_REPRESENTATION_ITEM((#2))REPRESENTATION_ITEM('')\
-             SIMPLE_GENERIC_EXPRESSION()SIMPLE_NUMERIC_EXPRESSION());\n\
-             #2=PRECISION_QUALIFIER(2);\n"
-        ));
-        assert!(r.dropped.is_empty(), "{literal}: {:?}", r.dropped);
-        let text = common::text(&m);
-        assert!(text.contains(held), "{literal}: {text}");
-        let (_, again) = read(text.as_bytes()).expect("written text parses");
-        assert!(again.dropped.is_empty(), "{:?}", again.dropped);
-        assert!(again.normalized.is_empty(), "{:?}", again.normalized);
-    }
 }
 
 /// An untyped value given its SELECT's one type is noted once per

@@ -29,31 +29,6 @@ fn read_fills_model_header() {
 }
 
 #[test]
-fn write_round_trips_header() {
-    // read → write → re-read: the header (FILE_SCHEMA included) survives.
-    let src = "ISO-10303-21;\nHEADER;\n\
-         FILE_DESCRIPTION(('a wheel model'),'2;1');\n\
-         FILE_NAME('wheel.step','2026-07-05T12:00:00',('Alice'),('ACME'),\
-         'kernel 1.2','ACME CAD','release');\n\
-         FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 3 1 1 }'));\n\
-         ENDSEC;\nDATA;\n#1=APPLICATION_CONTEXT('');\nENDSEC;\nEND-ISO-10303-21;\n";
-    let (model, _report) = read(src.as_bytes()).expect("read ok");
-    let out = common::text(&model);
-    let (m2, _report2) = read(out.as_bytes()).expect("re-read ok");
-    let h = m2.header();
-    assert_eq!(h.descriptions, ["a wheel model"]);
-    assert_eq!(h.file_name, "wheel.step");
-    assert_eq!(h.time_stamp, "2026-07-05T12:00:00");
-    assert_eq!(h.authors, ["Alice"]);
-    assert_eq!(h.organizations, ["ACME"]);
-    assert_eq!(h.preprocessor_version, "kernel 1.2");
-    assert_eq!(h.originating_system, "ACME CAD");
-    assert_eq!(h.authorisation, "release");
-    assert_eq!(h.schema.family, ApFamily::Ap214);
-    assert_eq!(h.schema.edition, Some(3));
-}
-
-#[test]
 fn builder_output_carries_ap242_schema() {
     // The authoring layer stamps the AP242 ed4 identity on the header, and
     // the application protocol definition agrees with it.

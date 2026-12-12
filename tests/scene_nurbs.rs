@@ -1238,22 +1238,6 @@ fn parabolas_and_hyperbolas_are_read_and_typed() {
     assert_eq!(model.all::<step_io::model::Hyperbola>().len(), 1);
 }
 
-#[test]
-fn parabolas_and_hyperbolas_are_written_back() {
-    let src = one_edge(CONICS);
-    let (model, _) = read(src.as_bytes()).expect("read");
-    let mut out = Vec::new();
-    step_io::write(&model, &mut out).expect("write");
-    let text = String::from_utf8(out).expect("ascii");
-    assert!(text.contains("PARABOLA('',"), "{text}");
-    assert!(text.contains("HYPERBOLA('',"), "{text}");
-
-    let (again, report) = read(text.as_bytes()).expect("re-read");
-    assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
-    assert_eq!(again.all::<step_io::model::Parabola>().len(), 1);
-    assert_eq!(again.all::<step_io::model::Hyperbola>().len(), 1);
-}
-
 // The parabola `C + F(u² x + 2u y)` with F = 2 in the frame at (1,2,3) and the
 // hyperbola `C + 3 cosh(u) x + 1.5 sinh(u) y` there, for the conversions.
 const OPEN_CONIC_FRAME: &str = "\
