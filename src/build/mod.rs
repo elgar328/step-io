@@ -838,10 +838,12 @@ impl StepBuilder {
     /// directly; ids cross freely in both directions (builder-produced ids
     /// feed low-level calls and vice versa — same model, same validation).
     ///
-    /// Only borrowed access is offered: taking the author out would bypass
-    /// [`finish`](Self::finish), which still has to materialize the pending
-    /// shape representations, placements, style anchors, category, and
-    /// header.
+    /// The builder's [`finish`](Self::finish) still adds the pending shape
+    /// representations, placements, style anchors, invisibility, category,
+    /// and header to this author. An author swapped out of the builder (with
+    /// `std::mem::replace` or `std::mem::take`) and finished on its own
+    /// leaves them out, and the builder, whose ids name entities of the
+    /// author taken out, cannot be built on or finished after it.
     pub fn author(&mut self) -> &mut Ap242Author {
         &mut self.author
     }
