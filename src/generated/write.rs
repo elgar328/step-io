@@ -5,9 +5,7 @@ use super::model::*;
 use super::read::single_leaf_form;
 
 fn real(v: f64) -> String {
-    // Normalize signed zero to "0." (matches step-io writer/lexical.rs; -0.0 and
-    // +0.0 are the same value/point). The round-trip gate canonicalizes signed
-    // zero in merkle (`(r+0.0).to_bits()`), so this is NORM, not LOSS.
+    // Signed zero is written "0.": -0.0 and +0.0 are the same value.
     if v == 0.0 {
         return "0.".to_string();
     }

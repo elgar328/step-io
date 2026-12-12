@@ -49,8 +49,8 @@ pub struct SchemaId {
     /// (e.g. AP214 CD/DIS, or an unrecognised AP242 module version).
     pub edition: Option<u8>,
     pub stage: Stage,
-    /// The `FILE_SCHEMA` names as the file gives them, written back as they
-    /// are; empty when the file gives none.
+    /// The `FILE_SCHEMA` names as the file gives them; empty when the file
+    /// gives none.
     pub raw: Vec<String>,
 }
 

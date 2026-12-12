@@ -6,7 +6,7 @@ mod common;
 use step_io::write;
 
 /// A builder model of `n` free vertices — about 100 bytes of text each.
-fn vertices(n: u32) -> step_io::StepModel {
+fn vertices(n: u32) -> step_io::AuthoredModel {
     let mut b = step_io::StepBuilder::new();
     for i in 0..n {
         b.vertex([f64::from(i), 0.0, 0.0]).expect("vertex");

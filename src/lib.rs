@@ -155,8 +155,9 @@
 //! meshes, presentation (colour / transparency / layer / visibility), PLM
 //! metadata (contributors, approvals, documents, security), units, and the
 //! Part 21 header — see the [`build`] module docs. [`StepBuilder::finish`]
-//! returns the finished model, and [`write()`] sends it as Part 21 text to a
-//! file or any other `std::io::Write`.
+//! returns the finished model as an [`AuthoredModel`], and [`write()`] sends
+//! it as Part 21 text to a file or any other `std::io::Write`. `write()`
+//! takes only an authored model, not one [`read()`] makes.
 //!
 //! ```no_run
 //! # use step_io::Orientation;
@@ -226,7 +227,9 @@ pub mod model {
     //! This is the low-level layer under [`scene`](crate::scene) and
     //! [`StepBuilder`](crate::StepBuilder), for the entities their handles do not
     //! cover. [`StepModel::all`] lists the entities of one type with their ids,
-    //! and [`StepModel::get`] or `model[id]` reads the entity an id names.
+    //! and [`StepModel::get`] or `model[id]` reads the entity an id names
+    //! (an [`AuthoredModel`](crate::AuthoredModel) is read through
+    //! [`AuthoredModel::model`](crate::AuthoredModel::model)).
     //! [`StepModel::keys`] lists every entity whatever its type,
     //! [`StepModel::references`] the entities one references,
     //! [`StepModel::attributes`] an entity's attributes by name, and
@@ -265,17 +268,13 @@ pub mod model {
 }
 
 pub use build::StepBuilder;
-pub use emit::write;
+pub use emit::{AuthoredModel, write};
 pub use generated::author::{Ap242Author, AuthorError};
 pub use generated::model::{EntityKey, StepModel};
 pub use header::FileHeader;
 pub use orientation::Orientation;
 pub use reader::{DropKind, DropReason, Report, read};
 
-// Internal round-trip oracle — kept callable for testing a read model end to
-// end, but not part of the supported API surface.
-#[doc(hidden)]
-pub use emit::dump_universal;
 pub use parser::entity::{Error, ParseWarning};
 pub use parser::lexer::{LexError, LexErrorKind};
 pub use parser::schema::{ApFamily, SchemaId, Stage};

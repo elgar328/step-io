@@ -27007,8 +27007,9 @@ pub struct ComplexEntity {
 }
 
 /// A STEP file's entities, held by type, with its HEADER. [`read`](crate::read)
-/// returns one, [`Ap242Author`](crate::Ap242Author) builds one and
-/// [`write`](crate::write) writes one out; see [`crate::model`].
+/// returns one; [`Ap242Author`](crate::Ap242Author) builds one, handed out as an
+/// [`AuthoredModel`](crate::AuthoredModel) for [`write`](crate::write) to write;
+/// see [`crate::model`].
 #[derive(Debug, Default)]
 pub struct StepModel {
     pub(crate) header: crate::header::FileHeader,

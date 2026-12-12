@@ -5,8 +5,8 @@
 //! (application protocol, product contexts, units —
 //! [`new_with`](StepBuilder::new_with) to choose them);
 //! [`finish`](StepBuilder::finish) assembles everything added so far into
-//! the finished model, which [`write`](crate::write) sends out as Part 21
-//! text.
+//! the finished model, an [`AuthoredModel`](crate::AuthoredModel), which
+//! [`write`](crate::write) sends out as Part 21 text.
 //!
 //! The core is parts and their shape. [`part`](StepBuilder::part) adds one
 //! product with its full definition chain
@@ -1909,14 +1909,15 @@ impl StepBuilder {
 
     /// Materialize each part's shape representation (its origin placement
     /// plus the collected items) with its shape-definition link, add the
-    /// customary product category, and return the finished model — AP242,
-    /// ready for [`write`](crate::write).
+    /// customary product category, and return the finished model as an
+    /// [`AuthoredModel`](crate::AuthoredModel) — AP242, ready for
+    /// [`write`](crate::write).
     #[must_use]
-    pub fn finish(self) -> m::StepModel {
+    pub fn finish(self) -> crate::AuthoredModel {
         built(self.try_finish())
     }
 
-    fn try_finish(mut self) -> Result<m::StepModel, AuthorError> {
+    fn try_finish(mut self) -> Result<crate::AuthoredModel, AuthorError> {
         let a = &mut self.author;
         // Pass 1: one shape representation per part, kept by part index for
         // the placement wiring below.

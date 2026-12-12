@@ -7,8 +7,8 @@
 //! models all three, bar `FILE_DESCRIPTION.implementation_level`, which is
 //! written as `'2;1'`, and lives on the [`StepModel`]: reading surfaces the
 //! source file's header as [`StepModel::header`], and authoring fills it
-//! through [`StepBuilder::header_mut`](crate::StepBuilder::header_mut) for
-//! the written file.
+//! through [`StepBuilder::header_mut`](crate::StepBuilder::header_mut), and
+//! [`write`](crate::write) writes it out with the authored model.
 
 use crate::generated::model::StepModel;
 use crate::parser::{Attribute, RawEntity, SchemaId};

@@ -61,6 +61,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `StepBuilder::finish`, `Ap242Author::finish` and
+  `Ap242Author::finish_with_header` return an `AuthoredModel`, and `write()`
+  takes only that, so what is written is always an authored model.
+  `AuthoredModel::model()` gives its `StepModel` to read (`scene()`,
+  `attributes()`, `model[id]`); `write(&b.finish(), out)` is unchanged.
 - `LengthUnit` is `#[non_exhaustive]`: a `match` on it needs a wildcard arm.
 - `StepBuilder::layer` refuses a target given twice, and `solid` and
   `solid_with_voids` a face given twice (`AuthorError::RepeatedElement`);
@@ -128,6 +133,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   INTEGER type outside its SELECT's members
   (`MEASURE_WITH_UNIT(U_DIRECTION_COUNT(2.5),#2)`) drops it as a
   `nonstandard value`; it read as a real.
+
+### Removed
+
+- `dump_universal`, hidden from the documentation, with the
+  `STEPIO_UNIVERSAL` header and application protocol it wrote.
 
 ### Fixed
 

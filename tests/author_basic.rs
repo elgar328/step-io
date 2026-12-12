@@ -1225,9 +1225,9 @@ fn a_self_referencing_entity_plain_constructor_takes_the_ap242_type() {
             m::StyledItemRef::StyledItem(styled),
         )
         .expect("over-riding styled item");
-    let model = a.finish();
+    let authored = a.finish();
     assert_eq!(
-        model[id].item,
+        authored.model()[id].item,
         m::StyledItemTargetOrRepresentationItemRef::CartesianPoint(point)
     );
 }
@@ -1572,7 +1572,8 @@ fn a_styled_item_styles_mapped_and_geometric_items_or_a_set_of_them() {
     a.add_complex(over_riding(Some(context), points))
         .expect("a set of geometric items may be styled");
 
-    let model = a.finish();
+    let authored = a.finish();
+    let model = authored.model();
     assert_eq!(
         model[set].item,
         m::StyledItemTargetOrRepresentationItemRef::SetRepresentationItem(vec![
@@ -1581,7 +1582,7 @@ fn a_styled_item_styles_mapped_and_geometric_items_or_a_set_of_them() {
         ])
     );
     // The set is written as a typed aggregate, and reads back clean.
-    let text = common::text(&model);
+    let text = common::text(&authored);
     assert!(text.contains("SET_REPRESENTATION_ITEM((#"), "{text}");
     let (again, report) = read(text.as_bytes()).expect("written text parses");
     assert!(report.dropped.is_empty(), "{:?}", report.dropped);

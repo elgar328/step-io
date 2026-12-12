@@ -419,18 +419,19 @@ fn an_authored_model_lists_its_attributes_alike() {
             },
         ])
         .unwrap();
-    let model = a.finish();
+    let authored = a.finish();
+    let model = authored.model();
     assert_eq!(
-        oriented_edge(&model),
+        oriented_edge(model),
         expected_edge(EntityKey::EdgeCurve(edge))
     );
     assert_eq!(
-        attrs(&model, EntityKey::ComplexEntity(unit)),
+        attrs(model, EntityKey::ComplexEntity(unit)),
         [
             ("NAMED_UNIT", "dimensions", Value::Derived),
             ("SI_UNIT", "prefix", Value::Unset),
             ("SI_UNIT", "name", Value::Enum("METRE")),
         ]
     );
-    references_agree(&model);
+    references_agree(model);
 }

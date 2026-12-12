@@ -638,7 +638,7 @@ pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
     // Top-level StepModel.
     writeln!(
         s,
-        "/// A STEP file's entities, held by type, with its HEADER. [`read`](crate::read)\n/// returns one, [`Ap242Author`](crate::Ap242Author) builds one and\n/// [`write`](crate::write) writes one out; see [`crate::model`].\n#[derive(Debug, Default)]\npub struct StepModel {{"
+        "/// A STEP file's entities, held by type, with its HEADER. [`read`](crate::read)\n/// returns one; [`Ap242Author`](crate::Ap242Author) builds one, handed out as an\n/// [`AuthoredModel`](crate::AuthoredModel) for [`write`](crate::write) to write;\n/// see [`crate::model`].\n#[derive(Debug, Default)]\npub struct StepModel {{"
     )
     .unwrap();
     // The file's HEADER section (hand-written module; accessor lives there).
@@ -1784,9 +1784,7 @@ pub fn emit_write(ir: &ModelIr) -> String {
     // real formatter (STEP decimal-point form).
     s.push_str(
         r#"fn real(v: f64) -> String {
-    // Normalize signed zero to "0." (matches step-io writer/lexical.rs; -0.0 and
-    // +0.0 are the same value/point). The round-trip gate canonicalizes signed
-    // zero in merkle (`(r+0.0).to_bits()`), so this is NORM, not LOSS.
+    // Signed zero is written "0.": -0.0 and +0.0 are the same value.
     if v == 0.0 { return "0.".to_string(); }
     if v == v.trunc() && v.is_finite() && v.abs() < 1e15 { return format!("{}.", v as i64); }
     let s = format!("{v:E}");
@@ -4048,7 +4046,8 @@ fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
 /// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id from another author that is
 /// in range here is taken as one of this model's.
-/// [`Ap242Author::finish`] returns the model, for [`write`](crate::write) to
+/// [`Ap242Author::finish`] returns the model as an
+/// [`AuthoredModel`](crate::AuthoredModel), for [`write`](crate::write) to
 /// send out as Part 21 text.
 #[derive(Default)]
 pub struct Ap242Author {
@@ -4078,15 +4077,18 @@ impl Ap242Author {
     /// 4 IS) — the authoring layer's schema. Write it out with
     /// [`write`](crate::write).
     #[must_use]
-    pub fn finish(mut self) -> StepModel {
+    pub fn finish(mut self) -> crate::AuthoredModel {
         self.model.header.schema = super::schema::ap242e4_schema_id();
-        self.model
+        crate::AuthoredModel::new(self.model)
     }
 
     /// [`Ap242Author::finish`] with explicit Part 21 HEADER fields. The
     /// header's `schema` is overwritten with AP242 regardless of input.
     #[must_use]
-    pub fn finish_with_header(mut self, header: &crate::header::FileHeader) -> StepModel {
+    pub fn finish_with_header(
+        mut self,
+        header: &crate::header::FileHeader,
+    ) -> crate::AuthoredModel {
         self.model.header = header.clone();
         self.finish()
     }

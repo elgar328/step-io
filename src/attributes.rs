@@ -218,6 +218,6 @@ REPRESENTATION_CONTEXT('',''));\n\
             },
         ])
         .unwrap();
-        written_alike(&a.finish());
+        written_alike(a.finish().model());
     }
 }

@@ -215,7 +215,8 @@ fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
 /// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id from another author that is
 /// in range here is taken as one of this model's.
-/// [`Ap242Author::finish`] returns the model, for [`write`](crate::write) to
+/// [`Ap242Author::finish`] returns the model as an
+/// [`AuthoredModel`](crate::AuthoredModel), for [`write`](crate::write) to
 /// send out as Part 21 text.
 #[derive(Default)]
 pub struct Ap242Author {
@@ -245,15 +246,18 @@ impl Ap242Author {
     /// 4 IS) — the authoring layer's schema. Write it out with
     /// [`write`](crate::write).
     #[must_use]
-    pub fn finish(mut self) -> StepModel {
+    pub fn finish(mut self) -> crate::AuthoredModel {
         self.model.header.schema = super::schema::ap242e4_schema_id();
-        self.model
+        crate::AuthoredModel::new(self.model)
     }
 
     /// [`Ap242Author::finish`] with explicit Part 21 HEADER fields. The
     /// header's `schema` is overwritten with AP242 regardless of input.
     #[must_use]
-    pub fn finish_with_header(mut self, header: &crate::header::FileHeader) -> StepModel {
+    pub fn finish_with_header(
+        mut self,
+        header: &crate::header::FileHeader,
+    ) -> crate::AuthoredModel {
         self.model.header = header.clone();
         self.finish()
     }
