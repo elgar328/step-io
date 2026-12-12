@@ -79,6 +79,15 @@ pub enum AuthorError {
         entity: &'static str,
         attribute: &'static str,
     },
+    /// A [`Text`] past the end of this model's text table: a string handle
+    /// of another model, given in a complex part, a self-referencing
+    /// constructor's struct or a SELECT value. For a string held in a SELECT
+    /// of references (a `DESCRIPTIVE_MEASURE`), `entity` is the string type
+    /// and `attribute` is `"value"`.
+    DanglingText {
+        entity: &'static str,
+        attribute: &'static str,
+    },
 }
 
 impl std::fmt::Display for AuthorError {
@@ -148,6 +157,9 @@ impl std::fmt::Display for AuthorError {
             AuthorError::RepeatedElement { entity, attribute } => {
                 write!(f, "{entity}.{attribute}: a SET holds an element twice")
             }
+            AuthorError::DanglingText { entity, attribute } => {
+                write!(f, "{entity}.{attribute}: a Text this model does not hold")
+            }
         }
     }
 }
@@ -196,6 +208,17 @@ fn repeats_with<T>(v: &[T], same: impl Fn(&T, &T) -> bool) -> bool {
         .any(|(i, e)| v[..i].iter().any(|d| same(d, e)))
 }
 
+/// Whether the string handle `t` is within this model's text table.
+fn held(model: &StepModel, t: &Text) -> bool {
+    model.texts.holds(*t)
+}
+
+/// Whether a SELECT value's type name, if it has one, is within this
+/// model's text table.
+fn type_held(model: &StepModel, t: Option<Text>) -> bool {
+    t.is_none_or(|t| model.texts.holds(t))
+}
+
 /// A SELECT value's type name as text: two handles may hold one name.
 fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
     t.map(|t| model.text(t))
@@ -210,11 +233,12 @@ fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
 /// instance against the schema's rules for combining types, every value of
 /// a SELECT of scalars for a typed member of edition 4 holding its kind of
 /// value, every real for being finite, every SET for an element given
-/// twice, and the `WHERE` rules that limit
+/// twice, every string handle ([`Text`]) given as one for being within this
+/// model's text table, and the `WHERE` rules that limit
 /// which types a reference may be ([the crate
 /// documentation](crate#writing-step) says which). They do
-/// not check the other `WHERE` rules, and an id from another author that is
-/// in range here is taken as one of this model's.
+/// not check the other `WHERE` rules, and an id or a `Text` from another
+/// model that is in range here is taken as one of this model's.
 /// [`Ap242Author::finish`] returns the model as an
 /// [`AuthoredModel`](crate::AuthoredModel), for [`write`](crate::write) to
 /// send out as Part 21 text.
@@ -232,7 +256,9 @@ impl Ap242Author {
 
     /// Store a string in the model, once per distinct string, for the
     /// entities built directly as values (complex parts, self-referencing
-    /// entities); the constructors take `&str`s and store them themselves.
+    /// entities) and the values of SELECTs; the constructors take `&str`s
+    /// and store them themselves. A `Text` of another model is not one of
+    /// this model's strings.
     pub fn text(&mut self, s: &str) -> Text {
         self.dedup.intern(&mut self.model.texts, s)
     }
@@ -6743,6 +6769,12 @@ impl Ap242Author {
         &mut self,
         source_id: StringSelectValue,
     ) -> Result<ExternalSourceId, AuthorError> {
+        if !type_held(&self.model, source_id.type_name) || !held(&self.model, &source_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNAL_SOURCE",
+                attribute: "source_id",
+            });
+        }
         if member_of(&self.model, source_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNAL_SOURCE",
@@ -6762,6 +6794,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedCharacterGlyphId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_CHARACTER_GLYPH",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_CHARACTER_GLYPH",
@@ -6782,6 +6820,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedCurveFontId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_CURVE_FONT",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_CURVE_FONT",
@@ -6803,6 +6847,12 @@ impl Ap242Author {
         source: ExternalSourceRef,
         name: &str,
     ) -> Result<ExternallyDefinedHatchStyleId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_HATCH_STYLE",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_HATCH_STYLE",
@@ -6831,6 +6881,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedItemId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_ITEM",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_ITEM",
@@ -6851,6 +6907,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedStyleId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_STYLE",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_STYLE",
@@ -6871,6 +6933,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedSymbolId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_SYMBOL",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_SYMBOL",
@@ -6891,6 +6959,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedTextFontId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_TEXT_FONT",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_TEXT_FONT",
@@ -6911,6 +6985,12 @@ impl Ap242Author {
         item_id: StringSelectValue,
         source: ExternalSourceRef,
     ) -> Result<ExternallyDefinedTileId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_TILE",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_TILE",
@@ -6932,6 +7012,12 @@ impl Ap242Author {
         source: ExternalSourceRef,
         name: &str,
     ) -> Result<ExternallyDefinedTileStyleId, AuthorError> {
+        if !type_held(&self.model, item_id.type_name) || !held(&self.model, &item_id.value) {
+            return Err(AuthorError::DanglingText {
+                entity: "EXTERNALLY_DEFINED_TILE_STYLE",
+                attribute: "item_id",
+            });
+        }
         if member_of(&self.model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
             return Err(AuthorError::SelectValue {
                 entity: "EXTERNALLY_DEFINED_TILE_STYLE",
@@ -8469,6 +8555,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "LENGTH_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
                 entity: "LENGTH_MEASURE_WITH_UNIT",
@@ -8755,6 +8847,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "MASS_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
                 entity: "MASS_MEASURE_WITH_UNIT",
@@ -8861,6 +8959,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "MEASURE_REPRESENTATION_ITEM",
+                attribute: "value_component",
+            });
+        }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
                 entity: "MEASURE_REPRESENTATION_ITEM",
@@ -8896,6 +9000,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
         }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
@@ -10380,6 +10490,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "PLANE_ANGLE_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
                 entity: "PLANE_ANGLE_MEASURE_WITH_UNIT",
@@ -10569,6 +10685,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
                 entity: "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
@@ -10599,6 +10721,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
         }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
@@ -12032,6 +12160,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "RATIO_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
         }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
@@ -13550,6 +13684,14 @@ impl Ap242Author {
                 });
             }
         }
+        for t0 in &direction_counts {
+            if !type_held(&self.model, t0.type_name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "SURFACE_STYLE_PARAMETER_LINE",
+                    attribute: "direction_counts",
+                });
+            }
+        }
         for s0 in &direction_counts {
             if member_of(&self.model, s0.type_name, SELECT_DIRECTION_COUNT_SELECT)
                 != Some(Held::Int)
@@ -14365,6 +14507,14 @@ impl Ap242Author {
                 }
             }
         }
+        for t0 in &characteristics {
+            if !type_held(&self.model, t0.type_name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+                    attribute: "characteristics",
+                });
+            }
+        }
         for s0 in &characteristics {
             if !measure_fits(&self.model, s0, SELECT_BOX_CHARACTERISTIC_SELECT) {
                 return Err(AuthorError::SelectValue {
@@ -14812,6 +14962,12 @@ impl Ap242Author {
                 });
             }
         }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "UNCERTAINTY_MEASURE_WITH_UNIT",
+                attribute: "value_component",
+            });
+        }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
                 entity: "UNCERTAINTY_MEASURE_WITH_UNIT",
@@ -15023,6 +15179,12 @@ impl Ap242Author {
                     attribute: "value_component",
                 });
             }
+        }
+        if !type_held(&self.model, value_component.type_name) {
+            return Err(AuthorError::DanglingText {
+                entity: "VALUE_REPRESENTATION_ITEM",
+                attribute: "value_component",
+            });
         }
         if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
             return Err(AuthorError::SelectValue {
@@ -15700,7 +15862,8 @@ impl Ap242Author {
     /// parts beside it (unset, `None`, where one of them derives it, and given
     /// where none does unless it is OPTIONAL),
     /// then every part's fields are checked (types, sizes, references,
-    /// finite reals, SELECT values, narrowings, a literal's kind of number),
+    /// finite reals, string handles, SELECT values, narrowings, a literal's
+    /// kind of number),
     /// and last every SET attribute for an element given twice (a SET a SELECT
     /// holds is checked with its SELECT value); parts are stored in Part 21 order
     /// (alphabetical).
@@ -15729,6 +15892,12 @@ impl Ap242Author {
 }
 
 fn cyclic_check_annotation_plane(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(model, &model.annotation_plane_arena.items[id as usize].name) {
+        return Err(AuthorError::DanglingText {
+            entity: "ANNOTATION_PLANE",
+            attribute: "name",
+        });
+    }
     for e0 in &model.annotation_plane_arena.items[id as usize].styles {
         check_presentation_style_assignment_ref(model, e0)?;
     }
@@ -15889,6 +16058,15 @@ fn cyclic_check_applied_document_reference(model: &StepModel, id: u32) -> Result
         model,
         &model.applied_document_reference_arena.items[id as usize].assigned_document,
     )?;
+    if !held(
+        model,
+        &model.applied_document_reference_arena.items[id as usize].source,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "APPLIED_DOCUMENT_REFERENCE",
+            attribute: "source",
+        });
+    }
     {
         let x = &model.applied_document_reference_arena.items[id as usize].items;
         if x.len() < 1 {
@@ -15920,6 +16098,15 @@ fn cyclic_check_applied_external_identification_assignment(
     model: &StepModel,
     id: u32,
 ) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.applied_external_identification_assignment_arena.items[id as usize].assigned_id,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+            attribute: "assigned_id",
+        });
+    }
     check_identification_role_ref(
         model,
         &model.applied_external_identification_assignment_arena.items[id as usize].role,
@@ -16028,6 +16215,15 @@ fn cyclic_check_applied_person_and_organization_assignment(
 }
 
 fn cyclic_check_bounded_surface_curve(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.bounded_surface_curve_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "BOUNDED_SURFACE_CURVE",
+            attribute: "name",
+        });
+    }
     {
         let x = &model.bounded_surface_curve_arena.items[id as usize].curve_3d;
         match x {
@@ -16106,6 +16302,12 @@ fn cyclic_check_bounded_surface_curve(model: &StepModel, id: u32) -> Result<(), 
 }
 
 fn cyclic_check_composite_text(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(model, &model.composite_text_arena.items[id as usize].name) {
+        return Err(AuthorError::DanglingText {
+            entity: "COMPOSITE_TEXT",
+            attribute: "name",
+        });
+    }
     {
         let x = &model.composite_text_arena.items[id as usize].collected_text;
         if x.len() < 2 {
@@ -16137,6 +16339,15 @@ fn cyclic_check_compound_representation_item(
     model: &StepModel,
     id: u32,
 ) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.compound_representation_item_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "COMPOUND_REPRESENTATION_ITEM",
+            attribute: "name",
+        });
+    }
     {
         let x = &model.compound_representation_item_arena.items[id as usize].item_element;
         match x {
@@ -16814,6 +17025,15 @@ fn cyclic_check_context_dependent_over_riding_styled_item(
     model: &StepModel,
     id: u32,
 ) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.context_dependent_over_riding_styled_item_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM",
+            attribute: "name",
+        });
+    }
     for e0 in &model.context_dependent_over_riding_styled_item_arena.items[id as usize].styles {
         check_presentation_style_assignment_ref(model, e0)?;
     }
@@ -17373,6 +17593,23 @@ fn cyclic_check_context_dependent_over_riding_styled_item(
 }
 
 fn cyclic_check_datum_reference_element(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.datum_reference_element_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "DATUM_REFERENCE_ELEMENT",
+            attribute: "name",
+        });
+    }
+    if let Some(x) = &model.datum_reference_element_arena.items[id as usize].description {
+        if !held(model, x) {
+            return Err(AuthorError::DanglingText {
+                entity: "DATUM_REFERENCE_ELEMENT",
+                attribute: "description",
+            });
+        }
+    }
     check_product_definition_shape_ref(
         model,
         &model.datum_reference_element_arena.items[id as usize].of_shape,
@@ -17465,6 +17702,24 @@ fn cyclic_check_dimensional_size_with_datum_feature(
     model: &StepModel,
     id: u32,
 ) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.dimensional_size_with_datum_feature_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+            attribute: "name",
+        });
+    }
+    if let Some(x) = &model.dimensional_size_with_datum_feature_arena.items[id as usize].description
+    {
+        if !held(model, x) {
+            return Err(AuthorError::DanglingText {
+                entity: "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+                attribute: "description",
+            });
+        }
+    }
     check_product_definition_shape_ref(
         model,
         &model.dimensional_size_with_datum_feature_arena.items[id as usize].of_shape,
@@ -17473,10 +17728,28 @@ fn cyclic_check_dimensional_size_with_datum_feature(
         model,
         &model.dimensional_size_with_datum_feature_arena.items[id as usize].applies_to,
     )?;
+    if !held(
+        model,
+        &model.dimensional_size_with_datum_feature_arena.items[id as usize].name_1,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+            attribute: "name",
+        });
+    }
     Ok(())
 }
 
 fn cyclic_check_intersection_curve(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.intersection_curve_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "INTERSECTION_CURVE",
+            attribute: "name",
+        });
+    }
     {
         let x = &model.intersection_curve_arena.items[id as usize].curve_3d;
         match x {
@@ -17575,6 +17848,12 @@ fn cyclic_check_intersection_curve(model: &StepModel, id: u32) -> Result<(), Aut
 }
 
 fn cyclic_check_mapped_item(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(model, &model.mapped_item_arena.items[id as usize].name) {
+        return Err(AuthorError::DanglingText {
+            entity: "MAPPED_ITEM",
+            attribute: "name",
+        });
+    }
     check_representation_map_ref(
         model,
         &model.mapped_item_arena.items[id as usize].mapping_source,
@@ -17587,6 +17866,12 @@ fn cyclic_check_mapped_item(model: &StepModel, id: u32) -> Result<(), AuthorErro
 }
 
 fn cyclic_check_offset_surface(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(model, &model.offset_surface_arena.items[id as usize].name) {
+        return Err(AuthorError::DanglingText {
+            entity: "OFFSET_SURFACE",
+            attribute: "name",
+        });
+    }
     check_surface_ref(
         model,
         &model.offset_surface_arena.items[id as usize].basis_surface,
@@ -17604,6 +17889,15 @@ fn cyclic_check_offset_surface(model: &StepModel, id: u32) -> Result<(), AuthorE
 }
 
 fn cyclic_check_over_riding_styled_item(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.over_riding_styled_item_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "OVER_RIDING_STYLED_ITEM",
+            attribute: "name",
+        });
+    }
     for e0 in &model.over_riding_styled_item_arena.items[id as usize].styles {
         check_presentation_style_assignment_ref(model, e0)?;
     }
@@ -18145,6 +18439,12 @@ fn cyclic_check_over_riding_styled_item(model: &StepModel, id: u32) -> Result<()
 }
 
 fn cyclic_check_seam_curve(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(model, &model.seam_curve_arena.items[id as usize].name) {
+        return Err(AuthorError::DanglingText {
+            entity: "SEAM_CURVE",
+            attribute: "name",
+        });
+    }
     {
         let x = &model.seam_curve_arena.items[id as usize].curve_3d;
         match x {
@@ -18240,6 +18540,12 @@ fn cyclic_check_seam_curve(model: &StepModel, id: u32) -> Result<(), AuthorError
 }
 
 fn cyclic_check_surface_curve(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(model, &model.surface_curve_arena.items[id as usize].name) {
+        return Err(AuthorError::DanglingText {
+            entity: "SURFACE_CURVE",
+            attribute: "name",
+        });
+    }
     {
         let x = &model.surface_curve_arena.items[id as usize].curve_3d;
         match x {
@@ -18338,6 +18644,15 @@ fn cyclic_check_surface_curve(model: &StepModel, id: u32) -> Result<(), AuthorEr
 }
 
 fn cyclic_check_tessellated_geometric_set(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(
+        model,
+        &model.tessellated_geometric_set_arena.items[id as usize].name,
+    ) {
+        return Err(AuthorError::DanglingText {
+            entity: "TESSELLATED_GEOMETRIC_SET",
+            attribute: "name",
+        });
+    }
     {
         let x = &model.tessellated_geometric_set_arena.items[id as usize].children;
         if x.len() < 1 {
@@ -18366,6 +18681,12 @@ fn cyclic_check_tessellated_geometric_set(model: &StepModel, id: u32) -> Result<
 }
 
 fn cyclic_check_trimmed_curve(model: &StepModel, id: u32) -> Result<(), AuthorError> {
+    if !held(model, &model.trimmed_curve_arena.items[id as usize].name) {
+        return Err(AuthorError::DanglingText {
+            entity: "TRIMMED_CURVE",
+            attribute: "name",
+        });
+    }
     check_curve_ref(
         model,
         &model.trimmed_curve_arena.items[id as usize].basis_curve,
@@ -21352,7 +21673,26 @@ pub(crate) fn complex_rule(names: &[&'static str]) -> Result<(), AuthorError> {
 
 fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), AuthorError> {
     match p {
-        PartialEntity::Action { chosen_method, .. } => {
+        PartialEntity::Action {
+            name,
+            description,
+            chosen_method,
+            ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ACTION",
+                        attribute: "description",
+                    });
+                }
+            }
             check_action_method_ref(model, chosen_method)?;
         }
         PartialEntity::ActionAssignment {
@@ -21360,19 +21700,85 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         } => {
             check_action_ref(model, assigned_action)?;
         }
+        PartialEntity::ActionMethod {
+            name,
+            description,
+            consequence,
+            purpose,
+            ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_METHOD",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ACTION_METHOD",
+                        attribute: "description",
+                    });
+                }
+            }
+            if !held(model, consequence) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_METHOD",
+                    attribute: "consequence",
+                });
+            }
+            if !held(model, purpose) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_METHOD",
+                    attribute: "purpose",
+                });
+            }
+        }
         PartialEntity::ActionMethodRelationship {
+            name,
+            description,
             relating_method,
             related_method,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_METHOD_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ACTION_METHOD_RELATIONSHIP",
+                        attribute: "description",
+                    });
+                }
+            }
             check_action_method_ref(model, relating_method)?;
             check_action_method_ref(model, related_method)?;
         }
         PartialEntity::ActionRelationship {
+            name,
+            description,
             relating_action,
             related_action,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ACTION_RELATIONSHIP",
+                        attribute: "description",
+                    });
+                }
+            }
             check_action_ref(model, relating_action)?;
             check_action_ref(model, related_action)?;
         }
@@ -21382,7 +21788,27 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         } => {
             check_versioned_action_request_ref(model, assigned_action_request)?;
         }
-        PartialEntity::ActionResource { usage, kind, .. } => {
+        PartialEntity::ActionResource {
+            name,
+            description,
+            usage,
+            kind,
+            ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_RESOURCE",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ACTION_RESOURCE",
+                        attribute: "description",
+                    });
+                }
+            }
             {
                 let x = usage;
                 if x.len() < 1 {
@@ -21401,8 +21827,24 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_action_resource_type_ref(model, kind)?;
         }
         PartialEntity::ActionResourceRequirement {
-            kind, operations, ..
+            name,
+            description,
+            kind,
+            operations,
+            ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_RESOURCE_REQUIREMENT",
+                    attribute: "name",
+                });
+            }
+            if !held(model, description) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ACTION_RESOURCE_REQUIREMENT",
+                    attribute: "description",
+                });
+            }
             check_resource_requirement_type_ref(model, kind)?;
             {
                 let x = operations;
@@ -21420,11 +21862,137 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_characterized_action_definition_ref(model, e0)?;
             }
         }
+        PartialEntity::Address {
+            internal_location,
+            street_number,
+            street,
+            postal_box,
+            town,
+            region,
+            postal_code,
+            country,
+            facsimile_number,
+            telephone_number,
+            electronic_mail_address,
+            telex_number,
+            ..
+        } => {
+            if let Some(x) = internal_location {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "internal_location",
+                    });
+                }
+            }
+            if let Some(x) = street_number {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "street_number",
+                    });
+                }
+            }
+            if let Some(x) = street {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "street",
+                    });
+                }
+            }
+            if let Some(x) = postal_box {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "postal_box",
+                    });
+                }
+            }
+            if let Some(x) = town {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "town",
+                    });
+                }
+            }
+            if let Some(x) = region {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "region",
+                    });
+                }
+            }
+            if let Some(x) = postal_code {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "postal_code",
+                    });
+                }
+            }
+            if let Some(x) = country {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "country",
+                    });
+                }
+            }
+            if let Some(x) = facsimile_number {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "facsimile_number",
+                    });
+                }
+            }
+            if let Some(x) = telephone_number {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "telephone_number",
+                    });
+                }
+            }
+            if let Some(x) = electronic_mail_address {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "electronic_mail_address",
+                    });
+                }
+            }
+            if let Some(x) = telex_number {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ADDRESS",
+                        attribute: "telex_number",
+                    });
+                }
+            }
+        }
         PartialEntity::AnnotationOccurrenceRelationship {
+            name,
+            description,
             relating_annotation_occurrence,
             related_annotation_occurrence,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ANNOTATION_OCCURRENCE_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if !held(model, description) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ANNOTATION_OCCURRENCE_RELATIONSHIP",
+                    attribute: "description",
+                });
+            }
             check_annotation_occurrence_ref(model, relating_annotation_occurrence)?;
             check_annotation_occurrence_ref(model, related_annotation_occurrence)?;
         }
@@ -21490,14 +22058,30 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 }
             }
         }
+        PartialEntity::AnnotationTextCharacter { alignment, .. } => {
+            if !held(model, alignment) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ANNOTATION_TEXT_CHARACTER",
+                    attribute: "alignment",
+                });
+            }
+        }
         PartialEntity::ApllPointWithSurface {
             associated_surface, ..
         } => {
             check_face_surface_ref(model, associated_surface)?;
         }
         PartialEntity::ApplicationContextElement {
-            frame_of_reference, ..
+            name,
+            frame_of_reference,
+            ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "APPLICATION_CONTEXT_ELEMENT",
+                    attribute: "name",
+                });
+            }
             check_application_context_ref(model, frame_of_reference)?;
         }
         PartialEntity::AppliedApprovalAssignment { items, .. } => {
@@ -21667,6 +22251,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                     }
                 }
             }
+            for t0 in tolerances {
+                if !type_held(model, t0.type_name) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "APPROXIMATION_TOLERANCE_DEVIATION",
+                        attribute: "tolerances",
+                    });
+                }
+            }
         }
         PartialEntity::ApproximationToleranceParameter { tolerances, .. } => {
             {
@@ -21691,18 +22283,55 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                     }
                 }
             }
+            for t0 in tolerances {
+                if !type_held(model, t0.type_name) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "APPROXIMATION_TOLERANCE_PARAMETER",
+                        attribute: "tolerances",
+                    });
+                }
+            }
         }
         PartialEntity::AreaInSet { area, in_set, .. } => {
             check_presentation_area_ref(model, area)?;
             check_presentation_set_ref(model, in_set)?;
         }
         PartialEntity::AscribableStateRelationship {
+            name,
+            description,
             relating_ascribable_state,
             related_ascribable_state,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ASCRIBABLE_STATE_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ASCRIBABLE_STATE_RELATIONSHIP",
+                        attribute: "description",
+                    });
+                }
+            }
             check_ascribable_state_ref(model, relating_ascribable_state)?;
             check_ascribable_state_ref(model, related_ascribable_state)?;
+        }
+        PartialEntity::AssemblyComponentUsage {
+            reference_designator,
+            ..
+        } => {
+            if let Some(x) = reference_designator {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ASSEMBLY_COMPONENT_USAGE",
+                        attribute: "reference_designator",
+                    });
+                }
+            }
         }
         PartialEntity::AuxiliaryLeaderLine {
             controlling_leader_line,
@@ -22086,6 +22715,26 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_representation_item_ref(model, item)?;
             check_representation_ref(model, rep)?;
         }
+        PartialEntity::CharacterizedObject {
+            name, description, ..
+        } => {
+            if let Some(x) = name {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "CHARACTERIZED_OBJECT",
+                        attribute: "name",
+                    });
+                }
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "CHARACTERIZED_OBJECT",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
         PartialEntity::Circle { radius, .. } => {
             if !radius.is_finite() {
                 return Err(AuthorError::NonFiniteReal {
@@ -22113,6 +22762,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 return Err(AuthorError::NonFiniteReal {
                     entity: "COLOUR_RGB",
                     attribute: "blue",
+                });
+            }
+        }
+        PartialEntity::ColourSpecification { name, .. } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "COLOUR_SPECIFICATION",
+                    attribute: "name",
                 });
             }
         }
@@ -22227,8 +22884,43 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         PartialEntity::ConfigurationEffectivity { configuration, .. } => {
             check_configuration_design_ref(model, configuration)?;
         }
-        PartialEntity::ConfigurationItem { item_concept, .. } => {
+        PartialEntity::ConfigurationItem {
+            id,
+            name,
+            description,
+            item_concept,
+            purpose,
+            ..
+        } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "CONFIGURATION_ITEM",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "CONFIGURATION_ITEM",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "CONFIGURATION_ITEM",
+                        attribute: "description",
+                    });
+                }
+            }
             check_product_concept_ref(model, item_concept)?;
+            if let Some(x) = purpose {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "CONFIGURATION_ITEM",
+                        attribute: "purpose",
+                    });
+                }
+            }
         }
         PartialEntity::Conic { position, .. } => {
             check_axis2_placement_ref(model, position)?;
@@ -22284,9 +22976,25 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_style_context_select_ref(model, e0)?;
             }
         }
+        PartialEntity::ContextDependentUnit { name, .. } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "CONTEXT_DEPENDENT_UNIT",
+                    attribute: "name",
+                });
+            }
+        }
         PartialEntity::ConversionBasedUnit {
-            conversion_factor, ..
+            name,
+            conversion_factor,
+            ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "CONVERSION_BASED_UNIT",
+                    attribute: "name",
+                });
+            }
             check_measure_with_unit_ref(model, conversion_factor)?;
         }
         PartialEntity::CoordinatesList {
@@ -22418,11 +23126,18 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::CurveStyle {
+            name,
             curve_font,
             curve_width,
             curve_colour,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "CURVE_STYLE",
+                    attribute: "name",
+                });
+            }
             if let Some(x) = curve_font {
                 check_curve_font_or_scaled_curve_font_select_ref(model, x)?;
             }
@@ -22433,7 +23148,15 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_colour_ref(model, x)?;
             }
         }
-        PartialEntity::CurveStyleFont { pattern_list, .. } => {
+        PartialEntity::CurveStyleFont {
+            name, pattern_list, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "CURVE_STYLE_FONT",
+                    attribute: "name",
+                });
+            }
             {
                 let x = pattern_list;
                 if x.len() < 1 {
@@ -22451,10 +23174,17 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::CurveStyleFontAndScaling {
+            name,
             curve_font,
             curve_font_scaling,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "CURVE_STYLE_FONT_AND_SCALING",
+                    attribute: "name",
+                });
+            }
             check_curve_style_font_select_ref(model, curve_font)?;
             if !curve_font_scaling.is_finite() {
                 return Err(AuthorError::NonFiniteReal {
@@ -22505,6 +23235,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_date_and_time_ref(model, assigned_date_and_time)?;
             check_date_time_role_ref(model, role)?;
         }
+        PartialEntity::Datum { identification, .. } => {
+            if !held(model, identification) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DATUM",
+                    attribute: "identification",
+                });
+            }
+        }
         PartialEntity::DatumReference {
             referenced_datum, ..
         } => {
@@ -22525,6 +23263,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
             for e0 in constituents {
                 check_datum_reference_compartment_ref(model, e0)?;
+            }
+        }
+        PartialEntity::DatumTarget { target_id, .. } => {
+            if !held(model, target_id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DATUM_TARGET",
+                    attribute: "target_id",
+                });
             }
         }
         PartialEntity::DefinedCharacterGlyph {
@@ -22558,6 +23304,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_derived_unit_element_ref(model, e0)?;
             }
         }
+        PartialEntity::DescriptiveRepresentationItem { description, .. } => {
+            if !held(model, description) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DESCRIPTIVE_REPRESENTATION_ITEM",
+                    attribute: "description",
+                });
+            }
+        }
         PartialEntity::DimensionalCharacteristicRepresentation {
             dimension,
             representation,
@@ -22569,8 +23323,16 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         PartialEntity::DimensionalLocationWithPath { path, .. } => {
             check_shape_aspect_ref(model, path)?;
         }
-        PartialEntity::DimensionalSize { applies_to, .. } => {
+        PartialEntity::DimensionalSize {
+            applies_to, name, ..
+        } => {
             check_shape_aspect_ref(model, applies_to)?;
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DIMENSIONAL_SIZE",
+                    attribute: "name",
+                });
+            }
         }
         PartialEntity::DimensionalSizeWithPath { path, .. } => {
             check_shape_aspect_ref(model, path)?;
@@ -22597,21 +23359,71 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 });
             }
         }
-        PartialEntity::Document { kind, .. } => {
+        PartialEntity::Document {
+            id,
+            name,
+            description,
+            kind,
+            ..
+        } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DOCUMENT",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DOCUMENT",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "DOCUMENT",
+                        attribute: "description",
+                    });
+                }
+            }
             check_document_type_ref(model, kind)?;
         }
         PartialEntity::DocumentProductAssociation {
+            name,
+            description,
             relating_document,
             related_product,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DOCUMENT_PRODUCT_ASSOCIATION",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "DOCUMENT_PRODUCT_ASSOCIATION",
+                        attribute: "description",
+                    });
+                }
+            }
             check_document_ref(model, relating_document)?;
             check_product_or_formation_or_definition_ref(model, related_product)?;
         }
         PartialEntity::DocumentReference {
-            assigned_document, ..
+            assigned_document,
+            source,
+            ..
         } => {
             check_document_ref(model, assigned_document)?;
+            if !held(model, source) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DOCUMENT_REFERENCE",
+                    attribute: "source",
+                });
+            }
         }
         PartialEntity::DraughtingCallout { contents, .. } => {
             {
@@ -22631,10 +23443,24 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::DraughtingCalloutRelationship {
+            name,
+            description,
             relating_draughting_callout,
             related_draughting_callout,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DRAUGHTING_CALLOUT_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if !held(model, description) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DRAUGHTING_CALLOUT_RELATIONSHIP",
+                    attribute: "description",
+                });
+            }
             check_draughting_callout_ref(model, relating_draughting_callout)?;
             check_draughting_callout_ref(model, related_draughting_callout)?;
         }
@@ -22658,6 +23484,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         }
         PartialEntity::EdgeCurve { edge_geometry, .. } => {
             check_curve_ref(model, edge_geometry)?;
+        }
+        PartialEntity::Effectivity { id, .. } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "EFFECTIVITY",
+                    attribute: "id",
+                });
+            }
         }
         PartialEntity::ElementarySurface { position, .. } => {
             check_axis2_placement3d_ref(model, position)?;
@@ -22708,6 +23542,12 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_document_ref(model, image)?;
         }
         PartialEntity::ExternalSource { source_id, .. } => {
+            if !type_held(model, source_id.type_name) || !held(model, &source_id.value) {
+                return Err(AuthorError::DanglingText {
+                    entity: "EXTERNAL_SOURCE",
+                    attribute: "source_id",
+                });
+            }
             if member_of(model, source_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
                 return Err(AuthorError::SelectValue {
                     entity: "EXTERNAL_SOURCE",
@@ -22718,6 +23558,12 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         PartialEntity::ExternallyDefinedItem {
             item_id, source, ..
         } => {
+            if !type_held(model, item_id.type_name) || !held(model, &item_id.value) {
+                return Err(AuthorError::DanglingText {
+                    entity: "EXTERNALLY_DEFINED_ITEM",
+                    attribute: "item_id",
+                });
+            }
             if member_of(model, item_id.type_name, SELECT_SOURCE_ITEM) != Some(Held::Text) {
                 return Err(AuthorError::SelectValue {
                     entity: "EXTERNALLY_DEFINED_ITEM",
@@ -22749,7 +23595,15 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         PartialEntity::FaceSurface { face_geometry, .. } => {
             check_surface_ref(model, face_geometry)?;
         }
-        PartialEntity::FillAreaStyle { fill_styles, .. } => {
+        PartialEntity::FillAreaStyle {
+            name, fill_styles, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "FILL_AREA_STYLE",
+                    attribute: "name",
+                });
+            }
             {
                 let x = fill_styles;
                 if x.len() < 1 {
@@ -22828,6 +23682,24 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 });
             }
         }
+        PartialEntity::FunctionallyDefinedTransformation {
+            name, description, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "FUNCTIONALLY_DEFINED_TRANSFORMATION",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "FUNCTIONALLY_DEFINED_TRANSFORMATION",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
         PartialEntity::GeneralDatumReference {
             base, modifiers, ..
         } => {
@@ -22846,6 +23718,33 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             if let Some(x) = modifiers {
                 for e0 in x {
                     check_datum_reference_modifier_ref(model, e0)?;
+                }
+            }
+        }
+        PartialEntity::GeneralProperty {
+            id,
+            name,
+            description,
+            ..
+        } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "GENERAL_PROPERTY",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "GENERAL_PROPERTY",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "GENERAL_PROPERTY",
+                        attribute: "description",
+                    });
                 }
             }
         }
@@ -22870,10 +23769,26 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::GeometricTolerance {
+            name,
+            description,
             magnitude,
             toleranced_shape_aspect,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "GEOMETRIC_TOLERANCE",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "GEOMETRIC_TOLERANCE",
+                        attribute: "description",
+                    });
+                }
+            }
             if let Some(x) = magnitude {
                 check_measure_with_unit_ref(model, x)?;
             }
@@ -22958,6 +23873,24 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_unit_ref(model, e0)?;
             }
         }
+        PartialEntity::Group {
+            name, description, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "GROUP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "GROUP",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
         PartialEntity::GroupAssignment { assigned_group, .. } => {
             check_group_ref(model, assigned_group)?;
         }
@@ -22979,7 +23912,15 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 });
             }
         }
-        PartialEntity::IdentificationAssignment { role, .. } => {
+        PartialEntity::IdentificationAssignment {
+            assigned_id, role, ..
+        } => {
+            if !held(model, assigned_id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "IDENTIFICATION_ASSIGNMENT",
+                    attribute: "assigned_id",
+                });
+            }
             check_identification_role_ref(model, role)?;
         }
         PartialEntity::Invisibility {
@@ -23002,19 +23943,51 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::ItemDefinedTransformation {
+            name,
+            description,
             transform_item_1,
             transform_item_2,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ITEM_DEFINED_TRANSFORMATION",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ITEM_DEFINED_TRANSFORMATION",
+                        attribute: "description",
+                    });
+                }
+            }
             check_representation_item_ref(model, transform_item_1)?;
             check_representation_item_ref(model, transform_item_2)?;
         }
         PartialEntity::ItemIdentifiedRepresentationUsage {
+            name,
+            description,
             definition,
             used_representation,
             identified_item,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "ITEM_IDENTIFIED_REPRESENTATION_USAGE",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ITEM_IDENTIFIED_REPRESENTATION_USAGE",
+                        attribute: "description",
+                    });
+                }
+            }
             check_item_identified_representation_usage_definition_ref(model, definition)?;
             check_representation_ref(model, used_representation)?;
             check_item_identified_representation_usage_select_ref(model, identified_item)?;
@@ -23033,7 +24006,17 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 }
             }
         }
-        PartialEntity::MakeFromUsageOption { quantity, .. } => {
+        PartialEntity::MakeFromUsageOption {
+            ranking_rationale,
+            quantity,
+            ..
+        } => {
+            if !held(model, ranking_rationale) {
+                return Err(AuthorError::DanglingText {
+                    entity: "MAKE_FROM_USAGE_OPTION",
+                    attribute: "ranking_rationale",
+                });
+            }
             check_measure_with_unit_ref(model, quantity)?;
         }
         PartialEntity::ManifoldSolidBrep { outer, .. } => {
@@ -23059,6 +24042,12 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                         attribute: "value_component",
                     });
                 }
+            }
+            if !type_held(model, value_component.type_name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "MEASURE_WITH_UNIT",
+                    attribute: "value_component",
+                });
             }
             if !measure_fits(model, value_component, SELECT_MEASURE_VALUE) {
                 return Err(AuthorError::SelectValue {
@@ -23089,7 +24078,11 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         PartialEntity::OneDirectionRepeatFactor { repeat_factor, .. } => {
             check_vector_ref(model, repeat_factor)?;
         }
-        PartialEntity::OrganizationalAddress { organizations, .. } => {
+        PartialEntity::OrganizationalAddress {
+            organizations,
+            description,
+            ..
+        } => {
             {
                 let x = organizations;
                 if x.len() < 1 {
@@ -23104,6 +24097,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
             for e0 in organizations {
                 check_organization_ref(model, e0)?;
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "ORGANIZATIONAL_ADDRESS",
+                        attribute: "description",
+                    });
+                }
             }
         }
         PartialEntity::OrientedClosedShell {
@@ -23161,7 +24162,11 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_person_and_organization_ref(model, assigned_person_and_organization)?;
             check_person_and_organization_role_ref(model, role)?;
         }
-        PartialEntity::PersonalAddress { people, .. } => {
+        PartialEntity::PersonalAddress {
+            people,
+            description,
+            ..
+        } => {
             {
                 let x = people;
                 if x.len() < 1 {
@@ -23176,6 +24181,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
             for e0 in people {
                 check_person_ref(model, e0)?;
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PERSONAL_ADDRESS",
+                        attribute: "description",
+                    });
+                }
             }
         }
         PartialEntity::Placement { location, .. } => {
@@ -23203,11 +24216,18 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::PointStyle {
+            name,
             marker,
             marker_size,
             marker_colour,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "POINT_STYLE",
+                    attribute: "name",
+                });
+            }
             if let Some(x) = marker {
                 check_marker_select_ref(model, x)?;
             }
@@ -23252,6 +24272,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_cartesian_point_ref(model, e0)?;
             }
         }
+        PartialEntity::PreDefinedItem { name, .. } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRE_DEFINED_ITEM",
+                    attribute: "name",
+                });
+            }
+        }
         PartialEntity::PresentationStyleAssignment { styles, .. } => {
             {
                 let x = styles;
@@ -23273,8 +24301,32 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_style_context_select_ref(model, style_context)?;
         }
         PartialEntity::Product {
-            frame_of_reference, ..
+            id,
+            name,
+            description,
+            frame_of_reference,
+            ..
         } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT",
+                        attribute: "description",
+                    });
+                }
+            }
             {
                 let x = frame_of_reference;
                 if x.len() < 1 {
@@ -23291,28 +24343,179 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_product_context_ref(model, e0)?;
             }
         }
-        PartialEntity::ProductConcept { market_context, .. } => {
+        PartialEntity::ProductCategory {
+            name, description, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_CATEGORY",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_CATEGORY",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
+        PartialEntity::ProductConcept {
+            id,
+            name,
+            description,
+            market_context,
+            ..
+        } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_CONCEPT",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_CONCEPT",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_CONCEPT",
+                        attribute: "description",
+                    });
+                }
+            }
             check_product_concept_context_ref(model, market_context)?;
         }
+        PartialEntity::ProductConceptFeature {
+            id,
+            name,
+            description,
+            ..
+        } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_CONCEPT_FEATURE",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_CONCEPT_FEATURE",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_CONCEPT_FEATURE",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
+        PartialEntity::ProductContext {
+            discipline_type, ..
+        } => {
+            if !held(model, discipline_type) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_CONTEXT",
+                    attribute: "discipline_type",
+                });
+            }
+        }
         PartialEntity::ProductDefinition {
+            id,
+            description,
             formation,
             frame_of_reference,
             ..
         } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION",
+                    attribute: "id",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_DEFINITION",
+                        attribute: "description",
+                    });
+                }
+            }
             check_product_definition_formation_ref(model, formation)?;
             check_product_definition_context_ref(model, frame_of_reference)?;
+        }
+        PartialEntity::ProductDefinitionContext {
+            life_cycle_stage, ..
+        } => {
+            if !held(model, life_cycle_stage) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION_CONTEXT",
+                    attribute: "life_cycle_stage",
+                });
+            }
         }
         PartialEntity::ProductDefinitionEffectivity { usage, .. } => {
             check_product_definition_relationship_ref(model, usage)?;
         }
-        PartialEntity::ProductDefinitionFormation { of_product, .. } => {
+        PartialEntity::ProductDefinitionFormation {
+            id,
+            description,
+            of_product,
+            ..
+        } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION_FORMATION",
+                    attribute: "id",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_DEFINITION_FORMATION",
+                        attribute: "description",
+                    });
+                }
+            }
             check_product_ref(model, of_product)?;
         }
         PartialEntity::ProductDefinitionOccurrence {
+            id,
+            name,
+            description,
             definition,
             quantity,
             ..
         } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION_OCCURRENCE",
+                    attribute: "id",
+                });
+            }
+            if let Some(x) = name {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_DEFINITION_OCCURRENCE",
+                        attribute: "name",
+                    });
+                }
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_DEFINITION_OCCURRENCE",
+                        attribute: "description",
+                    });
+                }
+            }
             if let Some(x) = definition {
                 check_product_definition_or_reference_ref(model, x)?;
             }
@@ -23321,16 +24524,64 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::ProductDefinitionRelationship {
+            id,
+            name,
+            description,
             relating_product_definition,
             related_product_definition,
             ..
         } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION_RELATIONSHIP",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_DEFINITION_RELATIONSHIP",
+                        attribute: "description",
+                    });
+                }
+            }
             check_product_definition_or_reference_ref(model, relating_product_definition)?;
             check_product_definition_or_reference_ref(model, related_product_definition)?;
         }
         PartialEntity::ProductDefinitionRelationshipRelationship {
-            relating, related, ..
+            id,
+            name,
+            description,
+            relating,
+            related,
+            ..
         } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION_RELATIONSHIP_RELATIONSHIP",
+                    attribute: "id",
+                });
+            }
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PRODUCT_DEFINITION_RELATIONSHIP_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PRODUCT_DEFINITION_RELATIONSHIP_RELATIONSHIP",
+                        attribute: "description",
+                    });
+                }
+            }
             check_product_definition_relationship_ref(model, relating)?;
             check_product_definition_relationship_ref(model, related)?;
         }
@@ -23378,7 +24629,26 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_shape_aspect_ref(model, projection_end)?;
             check_measure_with_unit_ref(model, projected_length)?;
         }
-        PartialEntity::PropertyDefinition { definition, .. } => {
+        PartialEntity::PropertyDefinition {
+            name,
+            description,
+            definition,
+            ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "PROPERTY_DEFINITION",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "PROPERTY_DEFINITION",
+                        attribute: "description",
+                    });
+                }
+            }
             check_characterized_definition_ref(model, definition)?;
         }
         PartialEntity::PropertyDefinitionRepresentation {
@@ -23466,10 +24736,17 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_axis2_placement3d_ref(model, location)?;
         }
         PartialEntity::Representation {
+            name,
             items,
             context_of_items,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "REPRESENTATION",
+                    attribute: "name",
+                });
+            }
             {
                 let x = items;
                 if x.len() < 1 {
@@ -23487,6 +24764,32 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
             check_representation_context_ref(model, context_of_items)?;
         }
+        PartialEntity::RepresentationContext {
+            context_identifier,
+            context_type,
+            ..
+        } => {
+            if !held(model, context_identifier) {
+                return Err(AuthorError::DanglingText {
+                    entity: "REPRESENTATION_CONTEXT",
+                    attribute: "context_identifier",
+                });
+            }
+            if !held(model, context_type) {
+                return Err(AuthorError::DanglingText {
+                    entity: "REPRESENTATION_CONTEXT",
+                    attribute: "context_type",
+                });
+            }
+        }
+        PartialEntity::RepresentationItem { name, .. } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "REPRESENTATION_ITEM",
+                    attribute: "name",
+                });
+            }
+        }
         PartialEntity::RepresentationMap {
             mapping_origin,
             mapped_representation,
@@ -23496,11 +24799,39 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_representation_ref(model, mapped_representation)?;
         }
         PartialEntity::RepresentationReference {
-            context_of_items, ..
+            id,
+            context_of_items,
+            ..
         } => {
+            if !held(model, id) {
+                return Err(AuthorError::DanglingText {
+                    entity: "REPRESENTATION_REFERENCE",
+                    attribute: "id",
+                });
+            }
             check_representation_context_reference_ref(model, context_of_items)?;
         }
-        PartialEntity::RepresentationRelationship { rep_1, rep_2, .. } => {
+        PartialEntity::RepresentationRelationship {
+            name,
+            description,
+            rep_1,
+            rep_2,
+            ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "REPRESENTATION_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "REPRESENTATION_RELATIONSHIP",
+                        attribute: "description",
+                    });
+                }
+            }
             check_representation_or_representation_reference_ref(model, rep_1)?;
             check_representation_or_representation_reference_ref(model, rep_2)?;
         }
@@ -23516,14 +24847,49 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         } => {
             check_security_classification_ref(model, assigned_security_classification)?;
         }
-        PartialEntity::ShapeAspect { of_shape, .. } => {
+        PartialEntity::ShapeAspect {
+            name,
+            description,
+            of_shape,
+            ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "SHAPE_ASPECT",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "SHAPE_ASPECT",
+                        attribute: "description",
+                    });
+                }
+            }
             check_product_definition_shape_ref(model, of_shape)?;
         }
         PartialEntity::ShapeAspectRelationship {
+            name,
+            description,
             relating_shape_aspect,
             related_shape_aspect,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "SHAPE_ASPECT_RELATIONSHIP",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "SHAPE_ASPECT_RELATIONSHIP",
+                        attribute: "description",
+                    });
+                }
+            }
             check_shape_aspect_ref(model, relating_shape_aspect)?;
             check_shape_aspect_ref(model, related_shape_aspect)?;
         }
@@ -23586,6 +24952,42 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 check_work_item_ref(model, e0)?;
             }
         }
+        PartialEntity::StateObserved {
+            name, description, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "STATE_OBSERVED",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "STATE_OBSERVED",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
+        PartialEntity::StateType {
+            name, description, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "STATE_TYPE",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "STATE_TYPE",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
         PartialEntity::StyledItem { styles, item, .. } => {
             for e0 in styles {
                 check_presentation_style_assignment_ref(model, e0)?;
@@ -23620,7 +25022,13 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         PartialEntity::SurfaceOfRevolution { axis_position, .. } => {
             check_axis1_placement_ref(model, axis_position)?;
         }
-        PartialEntity::SurfaceSideStyle { styles, .. } => {
+        PartialEntity::SurfaceSideStyle { name, styles, .. } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "SURFACE_SIDE_STYLE",
+                    attribute: "name",
+                });
+            }
             {
                 let x = styles;
                 if x.len() < 1 || x.len() > 7 {
@@ -23666,6 +25074,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                         got: x.len(),
                         min: 1,
                         max: Some(2),
+                    });
+                }
+            }
+            for t0 in direction_counts {
+                if !type_held(model, t0.type_name) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "SURFACE_STYLE_PARAMETER_LINE",
+                        attribute: "direction_counts",
                     });
                 }
             }
@@ -23729,8 +25145,16 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_curve_ref(model, swept_curve)?;
         }
         PartialEntity::SymbolStyle {
-            style_of_symbol, ..
+            name,
+            style_of_symbol,
+            ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "SYMBOL_STYLE",
+                    attribute: "name",
+                });
+            }
             check_symbol_style_select_ref(model, style_of_symbol)?;
         }
         PartialEntity::SymbolTarget {
@@ -23919,15 +25343,38 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             }
         }
         PartialEntity::TextLiteral {
-            placement, font, ..
+            literal,
+            placement,
+            alignment,
+            font,
+            ..
         } => {
+            if !held(model, literal) {
+                return Err(AuthorError::DanglingText {
+                    entity: "TEXT_LITERAL",
+                    attribute: "literal",
+                });
+            }
             check_axis2_placement_ref(model, placement)?;
+            if !held(model, alignment) {
+                return Err(AuthorError::DanglingText {
+                    entity: "TEXT_LITERAL",
+                    attribute: "alignment",
+                });
+            }
             check_font_select_ref(model, font)?;
         }
         PartialEntity::TextStyle {
+            name,
             character_appearance,
             ..
         } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "TEXT_STYLE",
+                    attribute: "name",
+                });
+            }
             check_character_style_select_ref(model, character_appearance)?;
         }
         PartialEntity::TextStyleWithBoxCharacteristics {
@@ -23953,6 +25400,14 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                             attribute: "characteristics",
                         });
                     }
+                }
+            }
+            for t0 in characteristics {
+                if !type_held(model, t0.type_name) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
+                        attribute: "characteristics",
+                    });
                 }
             }
             for s0 in characteristics {
@@ -24061,6 +25516,24 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
         } => {
             check_vector_ref(model, second_repeat_factor)?;
         }
+        PartialEntity::UncertaintyMeasureWithUnit {
+            name, description, ..
+        } => {
+            if !held(model, name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "UNCERTAINTY_MEASURE_WITH_UNIT",
+                    attribute: "name",
+                });
+            }
+            if let Some(x) = description {
+                if !held(model, x) {
+                    return Err(AuthorError::DanglingText {
+                        entity: "UNCERTAINTY_MEASURE_WITH_UNIT",
+                        attribute: "description",
+                    });
+                }
+            }
+        }
         PartialEntity::UnequallyDisposedGeometricTolerance { displacement, .. } => {
             check_length_measure_with_unit_ref(model, displacement)?;
         }
@@ -24074,6 +25547,12 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                         attribute: "value_component",
                     });
                 }
+            }
+            if !type_held(model, value_component.type_name) {
+                return Err(AuthorError::DanglingText {
+                    entity: "VALUE_REPRESENTATION_ITEM",
+                    attribute: "value_component",
+                });
             }
             if !measure_fits(model, value_component, SELECT_MEASURE_VALUE) {
                 return Err(AuthorError::SelectValue {
@@ -56714,7 +58193,14 @@ fn check_size_select_ref(model: &StepModel, r: &SizeSelectRef) -> Result<(), Aut
                 });
             }
         }
-        SizeSelectRef::DescriptiveMeasure(_) => {}
+        SizeSelectRef::DescriptiveMeasure(v) => {
+            if !held(model, v) {
+                return Err(AuthorError::DanglingText {
+                    entity: "DESCRIPTIVE_MEASURE",
+                    attribute: "value",
+                });
+            }
+        }
         SizeSelectRef::PositiveLengthMeasure(v) => {
             if !v.is_finite() {
                 return Err(AuthorError::NonFiniteReal {

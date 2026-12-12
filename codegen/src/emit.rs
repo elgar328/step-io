@@ -284,9 +284,11 @@ impl From<[f64; 2]> for Reals3 { fn from(v: [f64; 2]) -> Self { Self { len: 2, v
 impl From<[f64; 3]> for Reals3 { fn from(v: [f64; 3]) -> Self { Self { len: 3, values: v } } }
 
 /// A string held by a [`StepModel`]: its index in the model's text table.
-/// Read it with [`StepModel::text`]; it means nothing in another model. The
-/// reader and the authoring layer store each distinct string once, so within
-/// a model equal strings are the same `Text`.
+/// Read it with [`StepModel::text`]; it means nothing in another model.
+/// [`Ap242Author`](crate::Ap242Author) refuses one past the end of its own
+/// table, and takes one of another model that falls within it as its own.
+/// The reader and the authoring layer store each distinct string once, so
+/// within a model equal strings are the same `Text`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Text(std::num::NonZeroU32);
 
@@ -305,6 +307,9 @@ impl Texts {
         self.spans.push((at, s.len() as u32));
         Text(std::num::NonZeroU32::new(self.spans.len() as u32).unwrap_or(std::num::NonZeroU32::MIN))
     }
+    /// Whether `t` is within this table: a `Text` of this model, or one of
+    /// another model that happens to fall within it.
+    pub(crate) fn holds(&self, t: Text) -> bool { t.0.get() as usize <= self.spans.len() }
     /// Whether the table has outgrown its 32-bit positions.
     pub(crate) fn overflowed(&self) -> bool {
         self.buf.len() > u32::MAX as usize || self.spans.len() >= u32::MAX as usize
@@ -3741,6 +3746,90 @@ fn author_repeat_check(
     }
 }
 
+/// Whether a field of kind `k` holds a string handle the author is given as
+/// a `Text`: the type name of a SELECT value of scalars, the string of a
+/// SELECT of strings, and a STRING where `str_text` (where the author is not
+/// given it as a `&str`). A STRING in a SELECT of references is checked
+/// with the reference.
+fn has_text(k: &Kind, str_text: bool) -> bool {
+    match k {
+        Kind::Str => str_text,
+        Kind::MeasureSelect(_) | Kind::IntSelect(_) | Kind::StringSelect(_) => true,
+        Kind::Vec(inner) => has_text(inner, str_text),
+        Kind::Ref(_)
+        | Kind::Reals3 { .. }
+        | Kind::Real
+        | Kind::Int
+        | Kind::Number
+        | Kind::Bool
+        | Kind::Logical
+        | Kind::Binary
+        | Kind::Enum(_) => false,
+    }
+}
+
+/// Code returning `DanglingText` where a string handle in the field at
+/// `expr` ([`has_text`]) is past the end of the model's text table.
+#[allow(clippy::too_many_arguments)]
+fn author_text_check(
+    entity_upper: &str,
+    attribute: &str,
+    k: &Kind,
+    expr: &str,
+    optional: bool,
+    expr_is_ref: bool,
+    str_text: bool,
+    model: &str,
+    depth: usize,
+) -> String {
+    if !has_text(k, str_text) {
+        return String::new();
+    }
+    let amp = if expr_is_ref { "" } else { "&" };
+    let err = format!(
+        "return Err(AuthorError::DanglingText {{ entity: {entity_upper:?}, attribute: {attribute:?} }});"
+    );
+    if optional {
+        let inner = author_text_check(
+            entity_upper,
+            attribute,
+            k,
+            "x",
+            false,
+            true,
+            str_text,
+            model,
+            depth,
+        );
+        return format!("        if let Some(x) = {amp}{expr} {{\n{inner}        }}\n");
+    }
+    match k {
+        Kind::Str => format!("        if !held({model}, {amp}{expr}) {{ {err} }}\n"),
+        Kind::MeasureSelect(_) | Kind::IntSelect(_) => {
+            format!("        if !type_held({model}, {expr}.type_name) {{ {err} }}\n")
+        }
+        Kind::StringSelect(_) => format!(
+            "        if !type_held({model}, {expr}.type_name) || !held({model}, &{expr}.value) {{ {err} }}\n"
+        ),
+        Kind::Vec(inner) => {
+            let var = format!("t{depth}");
+            let body = author_text_check(
+                entity_upper,
+                attribute,
+                inner,
+                &var,
+                false,
+                true,
+                str_text,
+                model,
+                depth + 1,
+            );
+            format!("        for {var} in {amp}{expr} {{\n{body}        }}\n")
+        }
+        k => unreachable!("{entity_upper}.{attribute}: no string handle in {k:?}"),
+    }
+}
+
 /// Code rejecting a non-finite real anywhere in the field at `expr`: Part 21
 /// has no spelling for NaN or an infinity, so such a value would make the
 /// file unreadable.
@@ -3932,6 +4021,15 @@ pub enum AuthorError {
         entity: &'static str,
         attribute: &'static str,
     },
+    /// A [`Text`] past the end of this model's text table: a string handle
+    /// of another model, given in a complex part, a self-referencing
+    /// constructor's struct or a SELECT value. For a string held in a SELECT
+    /// of references (a `DESCRIPTIVE_MEASURE`), `entity` is the string type
+    /// and `attribute` is `"value"`.
+    DanglingText {
+        entity: &'static str,
+        attribute: &'static str,
+    },
 }
 
 impl std::fmt::Display for AuthorError {
@@ -3981,6 +4079,9 @@ impl std::fmt::Display for AuthorError {
             AuthorError::RepeatedElement { entity, attribute } => {
                 write!(f, "{entity}.{attribute}: a SET holds an element twice")
             }
+            AuthorError::DanglingText { entity, attribute } => {
+                write!(f, "{entity}.{attribute}: a Text this model does not hold")
+            }
         }
     }
 }
@@ -4027,6 +4128,17 @@ fn repeats_with<T>(v: &[T], same: impl Fn(&T, &T) -> bool) -> bool {
     v.iter().enumerate().any(|(i, e)| v[..i].iter().any(|d| same(d, e)))
 }
 
+/// Whether the string handle `t` is within this model's text table.
+fn held(model: &StepModel, t: &Text) -> bool {
+    model.texts.holds(*t)
+}
+
+/// Whether a SELECT value's type name, if it has one, is within this
+/// model's text table.
+fn type_held(model: &StepModel, t: Option<Text>) -> bool {
+    t.is_none_or(|t| model.texts.holds(t))
+}
+
 /// A SELECT value's type name as text: two handles may hold one name.
 fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
     t.map(|t| model.text(t))
@@ -4041,11 +4153,12 @@ fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
 /// instance against the schema's rules for combining types, every value of
 /// a SELECT of scalars for a typed member of edition 4 holding its kind of
 /// value, every real for being finite, every SET for an element given
-/// twice, and the `WHERE` rules that limit
+/// twice, every string handle ([`Text`]) given as one for being within this
+/// model's text table, and the `WHERE` rules that limit
 /// which types a reference may be ([the crate
 /// documentation](crate#writing-step) says which). They do
-/// not check the other `WHERE` rules, and an id from another author that is
-/// in range here is taken as one of this model's.
+/// not check the other `WHERE` rules, and an id or a `Text` from another
+/// model that is in range here is taken as one of this model's.
 /// [`Ap242Author::finish`] returns the model as an
 /// [`AuthoredModel`](crate::AuthoredModel), for [`write`](crate::write) to
 /// send out as Part 21 text.
@@ -4063,7 +4176,9 @@ impl Ap242Author {
 
     /// Store a string in the model, once per distinct string, for the
     /// entities built directly as values (complex parts, self-referencing
-    /// entities); the constructors take `&str`s and store them themselves.
+    /// entities) and the values of SELECTs; the constructors take `&str`s
+    /// and store them themselves. A `Text` of another model is not one of
+    /// this model's strings.
     pub fn text(&mut self, s: &str) -> Text {
         self.dedup.intern(&mut self.model.texts, s)
     }
@@ -4148,6 +4263,17 @@ impl Ap242Author {
                 ident,
                 f.optional || f.derivable,
                 false,
+                0,
+            ));
+            s.push_str(&author_text_check(
+                &se.name,
+                &f.name,
+                &f.kind,
+                ident,
+                f.optional || f.derivable,
+                false,
+                !author_takes_strings(&f.kind),
+                "&self.model",
                 0,
             ));
             s.push_str(&author_select_check(
@@ -4295,6 +4421,17 @@ impl Ap242Author {
                 false,
                 0,
             ));
+            cyclic_checks.push_str(&author_text_check(
+                &se.name,
+                &f.name,
+                &f.kind,
+                &expr,
+                f.optional || f.derivable,
+                false,
+                true,
+                "model",
+                0,
+            ));
             cyclic_checks.push_str(&author_select_check(
                 ir,
                 &se.name,
@@ -4334,7 +4471,8 @@ impl Ap242Author {
     /// parts beside it (unset, `None`, where one of them derives it, and given
     /// where none does unless it is OPTIONAL),
     /// then every part's fields are checked (types, sizes, references,
-    /// finite reals, SELECT values, narrowings, a literal's kind of number),
+    /// finite reals, string handles, SELECT values, narrowings, a literal's
+    /// kind of number),
     /// and last every SET attribute for an element given twice (a SET a SELECT
     /// holds is checked with its SELECT value); parts are stored in Part 21 order
     /// (alphabetical).
@@ -4616,6 +4754,16 @@ pub(crate) fn complex_rule(names: &[&'static str]) -> Result<(), AuthorError> {
                 &ident,
                 f.optional || f.derivable,
                 true,
+                0,
+            ) + &author_text_check(
+                &p.name,
+                &f.name,
+                &f.kind,
+                &ident,
+                f.optional || f.derivable,
+                true,
+                true,
+                "model",
                 0,
             ) + &author_select_check(
                 ir,
@@ -5138,7 +5286,17 @@ fn emit_author_ref_checks(
                     "        {r}::{variant}(v) => {{ if !v.is_finite() {{ return Err(AuthorError::NonFiniteReal {{ entity: {wire:?}, attribute: \"value\" }}); }} }}"
                 )
                 .unwrap();
+            } else if matches!(kind, Kind::Str) {
+                writeln!(
+                    s,
+                    "        {r}::{variant}(v) => {{ if !held(model, v) {{ return Err(AuthorError::DanglingText {{ entity: {wire:?}, attribute: \"value\" }}); }} }}"
+                )
+                .unwrap();
             } else {
+                assert!(
+                    !has_text(kind, true),
+                    "{r}::{variant}: a string handle the reference check does not reach"
+                );
                 writeln!(s, "        {r}::{variant}(_) => {{}}").unwrap();
             }
         }

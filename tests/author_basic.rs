@@ -2452,3 +2452,175 @@ fn a_set_held_as_option_or_given_to_a_self_referencing_constructor_is_checked() 
     a.add_over_riding_styled_item_cyclic(|_| over_riding(vec![style]))
         .unwrap();
 }
+
+/// A string handle past the end of the author's text table: one of another
+/// model's.
+fn foreign_text() -> m::Text {
+    let mut other = Ap242Author::new();
+    for i in 0..100 {
+        other.text(&i.to_string());
+    }
+    other.text("foreign")
+}
+
+fn dangling(entity: &'static str, attribute: &'static str) -> AuthorError {
+    AuthorError::DanglingText { entity, attribute }
+}
+
+/// A `Text` of another model past the end of the author's table is refused
+/// in a complex part's string, required or OPTIONAL, and in a SELECT
+/// value's type name and string. A type name is refused as such before its
+/// member is looked up.
+#[test]
+fn a_foreign_text_is_refused_in_a_part_or_a_select_value() {
+    let foreign = foreign_text();
+    let mut a = Ap242Author::new();
+    let unit = millimetre(&mut a);
+    let length = a.text("LENGTH_MEASURE");
+    let label = a.text("");
+    let measure = |type_name| m::MeasureValue {
+        type_name: Some(type_name),
+        value: m::MeasureScalar::Real(2.0),
+    };
+    let item = |name, value_component| {
+        vec![
+            m::PartialEntity::LengthMeasureWithUnit,
+            m::PartialEntity::MeasureRepresentationItem,
+            m::PartialEntity::MeasureWithUnit {
+                value_component,
+                unit_component: unit.clone(),
+            },
+            m::PartialEntity::RepresentationItem { name },
+        ]
+    };
+    let uncertainty = |description| {
+        vec![
+            m::PartialEntity::LengthMeasureWithUnit,
+            m::PartialEntity::MeasureWithUnit {
+                value_component: measure(length),
+                unit_component: unit.clone(),
+            },
+            m::PartialEntity::UncertaintyMeasureWithUnit {
+                name: label,
+                description,
+            },
+        ]
+    };
+    assert_eq!(
+        a.add_complex(item(foreign, measure(length))),
+        Err(dangling("REPRESENTATION_ITEM", "name"))
+    );
+    assert_eq!(
+        a.add_complex(uncertainty(Some(foreign))),
+        Err(dangling("UNCERTAINTY_MEASURE_WITH_UNIT", "description"))
+    );
+    assert_eq!(
+        a.add_complex(item(label, measure(foreign))),
+        Err(dangling("MEASURE_WITH_UNIT", "value_component"))
+    );
+    assert_eq!(
+        a.add_measure_with_unit(measure(foreign), unit.clone()),
+        Err(dangling("MEASURE_WITH_UNIT", "value_component"))
+    );
+    a.add_complex(item(label, measure(length))).unwrap();
+    a.add_complex(uncertainty(None)).unwrap();
+
+    let identifier = a.text("IDENTIFIER");
+    for source_id in [
+        m::StringSelectValue {
+            type_name: Some(foreign),
+            value: label,
+        },
+        m::StringSelectValue {
+            type_name: Some(identifier),
+            value: foreign,
+        },
+        m::StringSelectValue {
+            type_name: None,
+            value: foreign,
+        },
+    ] {
+        assert_eq!(
+            a.add_external_source(source_id),
+            Err(dangling("EXTERNAL_SOURCE", "source_id"))
+        );
+    }
+    a.add_external_source(m::StringSelectValue {
+        type_name: Some(identifier),
+        value: label,
+    })
+    .unwrap();
+
+    reads_clean(a);
+}
+
+/// A `Text` of another model past the end of the author's table is refused
+/// in a SELECT of references (a `DESCRIPTIVE_MEASURE`), in an element of a
+/// list of SELECT values (a direction count), and in a self-referencing
+/// constructor's struct, which is then rolled back.
+#[test]
+fn a_foreign_text_is_refused_in_a_reference_a_list_or_a_self_referencing_struct() {
+    let foreign = foreign_text();
+    let mut a = Ap242Author::new();
+    let label = a.text("");
+    assert_eq!(
+        a.add_curve_style(
+            "",
+            None,
+            Some(m::SizeSelectRef::DescriptiveMeasure(foreign)),
+            None
+        ),
+        Err(dangling("DESCRIPTIVE_MEASURE", "value"))
+    );
+    let thin = a.text("thin");
+    let curve = a
+        .add_curve_style(
+            "",
+            None,
+            Some(m::SizeSelectRef::DescriptiveMeasure(thin)),
+            None,
+        )
+        .unwrap();
+
+    let u = a.text("U_DIRECTION_COUNT");
+    let count = |type_name| m::IntMeasureValue {
+        type_name: Some(type_name),
+        value: 2,
+    };
+    let style = m::CurveOrRenderRef::CurveStyle(curve);
+    assert_eq!(
+        a.add_surface_style_parameter_line(style.clone(), vec![count(u), count(foreign)]),
+        Err(dangling("SURFACE_STYLE_PARAMETER_LINE", "direction_counts"))
+    );
+    a.add_surface_style_parameter_line(style, vec![count(u)])
+        .unwrap();
+
+    let point = a.add_cartesian_point("", [0.0, 0.0, 0.0].into()).unwrap();
+    let styled = a
+        .add_styled_item("", vec![], m::Ap242StyledItemItemRef::CartesianPoint(point))
+        .unwrap();
+    let style = a
+        .add_presentation_style_assignment(vec![m::PresentationStyleSelectRef::NullStyle(
+            m::NullStyle::Null,
+        )])
+        .unwrap();
+    let over_riding = |name| m::OverRidingStyledItem {
+        name,
+        styles: vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(style)],
+        item: m::StyledItemTargetOrRepresentationItemRef::CartesianPoint(point),
+        over_ridden_style: m::StyledItemRef::StyledItem(styled),
+    };
+    assert_eq!(
+        a.add_over_riding_styled_item_cyclic(|_| over_riding(foreign)),
+        Err(dangling("OVER_RIDING_STYLED_ITEM", "name"))
+    );
+    a.add_over_riding_styled_item_cyclic(|_| over_riding(label))
+        .unwrap();
+
+    let text = common::text(&a.finish());
+    let (model, report) = read(text.as_bytes()).expect("written text parses");
+    assert!(report.dropped.is_empty(), "{:?}", report.dropped);
+    assert_eq!(model.all::<m::OverRidingStyledItem>().len(), 1);
+    assert_eq!(model.all::<m::CurveStyle>().len(), 1);
+    assert_eq!(model.all::<m::SurfaceStyleParameterLine>().len(), 1);
+}

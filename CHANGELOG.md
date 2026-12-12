@@ -54,6 +54,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   SET used to be written as given, though a SET holds no element twice
   (ISO 10303-11). The reference enums AP242 narrows (`Ap242…Ref`) get
   `entity_key()`, as the model's have.
+- `AuthorError::DanglingText`: `Ap242Author` refuses a `Text` past the end
+  of its text table, a string handle of another model, wherever it is given
+  one: a string of a complex instance's part or of a self-referencing
+  constructor's struct, the type name of a `MeasureValue` or
+  `IntMeasureValue`, a `StringSelectValue`, a `DESCRIPTIVE_MEASURE`. Such a
+  handle for a string used to be written as `''`; one for a type name was
+  refused as `SelectValue`. One of another model that falls within the
+  table is taken as this model's, as an id is.
 - `StepBuilder` writes centimetre and inch files: `LengthUnit::Centimetre`
   (`SI_UNIT(.CENTI.,.METRE.)`) and `LengthUnit::Inch`
   (`CONVERSION_BASED_UNIT('INCH', …)` of 25.4 mm). The uncertainty is in the

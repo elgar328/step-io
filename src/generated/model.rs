@@ -168,9 +168,11 @@ impl From<[f64; 3]> for Reals3 {
 }
 
 /// A string held by a [`StepModel`]: its index in the model's text table.
-/// Read it with [`StepModel::text`]; it means nothing in another model. The
-/// reader and the authoring layer store each distinct string once, so within
-/// a model equal strings are the same `Text`.
+/// Read it with [`StepModel::text`]; it means nothing in another model.
+/// [`Ap242Author`](crate::Ap242Author) refuses one past the end of its own
+/// table, and takes one of another model that falls within it as its own.
+/// The reader and the authoring layer store each distinct string once, so
+/// within a model equal strings are the same `Text`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Text(std::num::NonZeroU32);
 
@@ -194,6 +196,11 @@ impl Texts {
         Text(
             std::num::NonZeroU32::new(self.spans.len() as u32).unwrap_or(std::num::NonZeroU32::MIN),
         )
+    }
+    /// Whether `t` is within this table: a `Text` of this model, or one of
+    /// another model that happens to fall within it.
+    pub(crate) fn holds(&self, t: Text) -> bool {
+        t.0.get() as usize <= self.spans.len()
     }
     /// Whether the table has outgrown its 32-bit positions.
     pub(crate) fn overflowed(&self) -> bool {
