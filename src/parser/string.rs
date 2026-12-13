@@ -2,9 +2,10 @@
 //! form step-io writes.
 //!
 //! The lexer strips the quotes and undoes `''`; [`decode`] does the rest.
-//! [`encode`] writes printable ASCII as itself and every other character as a
-//! `\X2\` or `\X4\` run, so decoding what `encode` writes, once the lexer
-//! has stripped it, gives back `s` for any string.
+//! [`encode`] writes printable ASCII as itself, a control character as
+//! `\X\hh`, and every other character as a `\X2\` or `\X4\` run, so
+//! decoding what `encode` writes, once the lexer has stripped it, gives back
+//! `s` for any string.
 
 use std::fmt::Write as _;
 
@@ -184,9 +185,10 @@ fn hex_value(digits: Option<&[u8]>) -> Option<(u32, bool)> {
 }
 
 /// A STRING literal, quotes included. Printable ASCII is written as itself
-/// (`'` doubled, `\` doubled); every other character goes into a
-/// `\X2\…\X0\` run, or a `\X4\…\X0\` run beyond the BMP, so the file stays
-/// plain ASCII.
+/// (`'` doubled, `\` doubled); a control character (U+0000 to U+001F, U+007F)
+/// as `\X\hh`, the form ISO 10303-21 gives them; every other character goes
+/// into a `\X2\…\X0\` run, or a `\X4\…\X0\` run beyond the BMP, so the file
+/// stays plain ASCII.
 pub(crate) fn encode(s: &str) -> String {
     #[derive(Clone, Copy, PartialEq, Eq)]
     enum Run {
@@ -199,6 +201,14 @@ pub(crate) fn encode(s: &str) -> String {
     let mut run = Run::Ascii;
     for ch in s.chars() {
         let code = u32::from(ch);
+        if ch.is_ascii_control() {
+            if run != Run::Ascii {
+                out.push_str("\\X0\\");
+                run = Run::Ascii;
+            }
+            let _ = write!(out, "\\X\\{code:02X}");
+            continue;
+        }
         let want = match ch {
             ' '..='~' => Run::Ascii,
             _ if code <= 0xFFFF => Run::X2,
@@ -322,7 +332,7 @@ mod tests {
     }
 
     #[test]
-    fn encodes_like_brep_to_step() {
+    fn encodes_to_plain_ascii() {
         let cases = [
             ("", "''"),
             ("abc", "'abc'"),
@@ -333,8 +343,11 @@ mod tests {
             ("a한글b", r"'a\X2\D55CAE00\X0\b'"),
             ("😀", r"'\X4\0001F600\X0\'"),
             ("한😀a", r"'\X2\D55C\X0\\X4\0001F600\X0\a'"),
-            ("line1\nline2", r"'line1\X2\000A\X0\line2'"),
-            ("\u{7F}", r"'\X2\007F\X0\'"),
+            ("line1\nline2", r"'line1\X\0Aline2'"),
+            ("\u{7F}", r"'\X\7F'"),
+            ("\u{0}\t", r"'\X\00\X\09'"),
+            ("한\r한", r"'\X2\D55C\X0\\X\0D\X2\D55C\X0\'"),
+            ("é\u{80}", r"'\X2\00E90080\X0\'"),
         ];
         for (input, want) in cases {
             assert_eq!(encode(input), want, "input {input:?}");

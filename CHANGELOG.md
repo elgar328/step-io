@@ -216,6 +216,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     is now removed, noted.
   - The value of a complex entity with `INT_LITERAL` was held as a real:
     `3` as `3.0`, and a fractional `3.5` was kept.
+- `write()` writes a control character in a string (U+0000 to U+001F,
+  U+007F; a carriage return at the end of a name, say) as `\X\hh`, the form
+  ISO 10303-21 gives control characters. It used to write it in a `\X2\`
+  run, which the standard does not allow for them.
 
 ## [0.4.0] - 2026-11-26
 
