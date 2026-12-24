@@ -367,9 +367,11 @@ impl TextDedup {
     }
 }
 
-/// A number as written, integer or real: an EXPRESS NUMBER (`count_measure`,
-/// a literal's value) admits both, and the token is kept (`2` stays `2`, not
-/// `2.0`).
+/// An EXPRESS NUMBER (`count_measure`, a literal's value), an integer or a
+/// real. `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
+/// [`write()`](crate::write) writes both as a real, as Part 21 does a NUMBER
+/// (`Int(2)` as `2.`), so an authored `Int` reads back as `Real`, but for a
+/// literal's beside `INT_LITERAL`, which makes it an integer.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MeasureScalar { Int(i64), Real(f64) }
 impl MeasureScalar {
@@ -1140,9 +1142,11 @@ fn read_int_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Resu
     // ---- the number base of each numeric defined type ----
     s.push_str(
         "/// What a defined type's values are, through defined types: REAL,\n\
-         /// INTEGER or NUMBER (either, its token kept).\n\
+         /// INTEGER or NUMBER (either, its token kept). `NumInt` is no type's: an\n\
+         /// attribute declared NUMBER that a subtype redeclares INTEGER, an\n\
+         /// integer Part 21 writes as a real (`3.`).\n\
          #[derive(Clone, Copy, Debug, PartialEq, Eq)]\n\
-         pub(crate) enum Nb { Real, Int, Num }\n\n\
+         pub(crate) enum Nb { Real, Int, Num, NumInt }\n\n\
          /// The number base of the defined type named `n` (UPPER), if it is a\n\
          /// number.\n\
          pub(crate) fn number_base(n: &str) -> Option<Nb> {\n    match n {\n",
@@ -1784,7 +1788,7 @@ fn emit_complex_read(s: &mut String, ir: &ModelIr) {
 
 pub fn emit_write(ir: &ModelIr) -> String {
     let mut s = String::from(HEADER);
-    s.push_str("use super::model::*;\nuse super::read::single_leaf_form;\n\n");
+    s.push_str("use super::model::*;\nuse super::read::{Nb, number_base, single_leaf_form};\n\n");
 
     // real formatter (STEP decimal-point form).
     s.push_str(
@@ -1799,15 +1803,29 @@ pub fn emit_write(ir: &ModelIr) -> String {
         format!("{mant}{exp}")
     } else { s }
 }
+/// An integer where a NUMBER is declared: Part 21 writes a NUMBER as a real
+/// (12.1.1.7), one a subtype redeclares INTEGER too (12.2.8).
+fn number_int(i: i64) -> String {
+    format!("{i}.")
+}
 fn number(v: &MeasureScalar) -> String {
-    match v { MeasureScalar::Int(i) => format!("{i}"), MeasureScalar::Real(r) => real(*r) }
+    match v { MeasureScalar::Int(i) => number_int(*i), MeasureScalar::Real(r) => real(*r) }
+}
+/// An integer of the type `name`: a NUMBER type's as a NUMBER, another's, or
+/// one without a type, as an integer.
+fn typed_int(name: Option<&str>, i: i64) -> String {
+    if name.and_then(number_base) == Some(Nb::Num) { number_int(i) } else { format!("{i}") }
+}
+fn typed(name: Option<&str>, v: String) -> String {
+    match name { Some(t) => format!("{t}({v})"), None => v }
 }
 fn measure(model: &StepModel, m: &MeasureValue) -> String {
-    let v = number(&m.value);
-    match m.type_name { Some(t) => format!("{}({v})", model.text(t)), None => v }
+    let name = m.type_name.map(|t| model.text(t));
+    typed(name, match &m.value { MeasureScalar::Int(i) => typed_int(name, *i), MeasureScalar::Real(r) => real(*r) })
 }
 fn int_measure(model: &StepModel, m: &IntMeasureValue) -> String {
-    match m.type_name { Some(t) => format!("{}({})", model.text(t), m.value), None => format!("{}", m.value) }
+    let name = m.type_name.map(|t| model.text(t));
+    typed(name, typed_int(name, m.value))
 }
 fn string_select(model: &StepModel, m: &StringSelectValue) -> String {
     let v = step_str(model.text(m.value));
@@ -2050,6 +2068,11 @@ fn emit_render_one(s: &mut String, ir: &ModelIr) {
                 continue;
             }
             let none = unset_rule(ir, None, f).map(|u| u.token());
+            if f.narrowed_number {
+                assert!(none.is_none(), "{}.{id} may be unset", se.name);
+                parts.push(format!("number_int(it.{id})"));
+                continue;
+            }
             parts.push(render_attr(
                 ir,
                 &f.kind,
@@ -2909,7 +2932,11 @@ fn emit_slot_table<'a>(
                     "Slot{{k:Sk::{k},req:{req},opt:{},der:{},swire:{swire},r3:{r3},n:{},t:{},b:{},set:{},lo:{},hi:{},nest:&[{}]}}",
                     f.optional,
                     f.derived,
-                    slot_number_base(ir, &f.kind),
+                    if f.narrowed_number {
+                        "Some(Nb::NumInt)".into()
+                    } else {
+                        slot_number_base(ir, &f.kind)
+                    },
                     slot_holds_typed_number(ir, &f.kind),
                     slot_bare_kind(&f.kind),
                     f.set,
@@ -3066,15 +3093,17 @@ const REAL_TO_INT: u8 = 2;
 /// (a list's elements alike), a typed value's own type for its value. An
 /// integer for a REAL becomes a real, an integral real for an INTEGER an
 /// integer, each kind found marked in `found`; a NUMBER keeps its token. A
-/// real for an INTEGER that is fractional or past the 64-bit range is the
-/// reason the entity is dropped.
+/// NUMBER redeclared INTEGER becomes an integer too, unmarked: a real is how
+/// Part 21 writes it. It is marked from 2^53 on, where the real may not be
+/// the integer written. A real for an INTEGER that is fractional or past the
+/// 64-bit range is the reason the entity is dropped.
 fn norm_number(base: Option<Nb>, a: &mut Attribute, found: &mut u8) -> Result<(), &'static str> {
     match a {
         Attribute::Integer(i) if base == Some(Nb::Real) => {
             *a = Attribute::Real(*i as f64);
             *found |= INT_TO_REAL;
         }
-        Attribute::Real(r) if base == Some(Nb::Int) => {
+        Attribute::Real(r) if matches!(base, Some(Nb::Int | Nb::NumInt)) => {
             if r.fract() != 0.0 {
                 return Err("integer field has a fractional value");
             }
@@ -3082,8 +3111,10 @@ fn norm_number(base: Option<Nb>, a: &mut Attribute, found: &mut u8) -> Result<()
             if !(-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(r) {
                 return Err("integer field value out of range");
             }
+            if base == Some(Nb::Int) || r.abs() >= 9_007_199_254_740_992.0 {
+                *found |= REAL_TO_INT;
+            }
             *a = Attribute::Integer(*r as i64);
-            *found |= REAL_TO_INT;
         }
         Attribute::List(v) => {
             for e in v.iter_mut() {
@@ -3395,6 +3426,12 @@ pub fn edition_form_parts(name: &str, attrs: &[Attribute]) -> Option<Vec<RawEnti
          static NUMBER_NARROWINGS: &[(&str, usize, &str, Nb)] = &[\n",
     );
     for (owner, idx, by, b) in &ir.number_narrowings {
+        let part = ir.parts.iter().find(|p| p.name == *owner);
+        assert!(
+            part.is_some_and(|p| p.fields[*idx].kind == Kind::Number),
+            "{owner} attribute {idx} is no NUMBER"
+        );
+        let b = if *b == "Int" { "NumInt" } else { b };
         writeln!(s, "    ({owner:?}, {idx}, {by:?}, Nb::{b}),").unwrap();
     }
     s.push_str("];\n\n");

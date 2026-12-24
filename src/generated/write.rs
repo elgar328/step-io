@@ -2,7 +2,7 @@
 // Schema-faithful model + generic 2-pass read + topo write.
 
 use super::model::*;
-use super::read::single_leaf_form;
+use super::read::{Nb, number_base, single_leaf_form};
 
 fn real(v: f64) -> String {
     // Signed zero is written "0.": -0.0 and +0.0 are the same value.
@@ -25,24 +25,45 @@ fn real(v: f64) -> String {
         s
     }
 }
+/// An integer where a NUMBER is declared: Part 21 writes a NUMBER as a real
+/// (12.1.1.7), one a subtype redeclares INTEGER too (12.2.8).
+fn number_int(i: i64) -> String {
+    format!("{i}.")
+}
 fn number(v: &MeasureScalar) -> String {
     match v {
-        MeasureScalar::Int(i) => format!("{i}"),
+        MeasureScalar::Int(i) => number_int(*i),
         MeasureScalar::Real(r) => real(*r),
     }
 }
-fn measure(model: &StepModel, m: &MeasureValue) -> String {
-    let v = number(&m.value);
-    match m.type_name {
-        Some(t) => format!("{}({v})", model.text(t)),
+/// An integer of the type `name`: a NUMBER type's as a NUMBER, another's, or
+/// one without a type, as an integer.
+fn typed_int(name: Option<&str>, i: i64) -> String {
+    if name.and_then(number_base) == Some(Nb::Num) {
+        number_int(i)
+    } else {
+        format!("{i}")
+    }
+}
+fn typed(name: Option<&str>, v: String) -> String {
+    match name {
+        Some(t) => format!("{t}({v})"),
         None => v,
     }
 }
+fn measure(model: &StepModel, m: &MeasureValue) -> String {
+    let name = m.type_name.map(|t| model.text(t));
+    typed(
+        name,
+        match &m.value {
+            MeasureScalar::Int(i) => typed_int(name, *i),
+            MeasureScalar::Real(r) => real(*r),
+        },
+    )
+}
 fn int_measure(model: &StepModel, m: &IntMeasureValue) -> String {
-    match m.type_name {
-        Some(t) => format!("{}({})", model.text(t), m.value),
-        None => format!("{}", m.value),
-    }
+    let name = m.type_name.map(|t| model.text(t));
+    typed(name, typed_int(name, m.value))
 }
 fn string_select(model: &StepModel, m: &StringSelectValue) -> String {
     let v = step_str(model.text(m.value));
@@ -32506,17 +32527,15 @@ impl<'a> Writer<'a> {
                 let it = self.model.int_literal_arena.get(id.0);
                 let n = self.get_id(any).expect("id assigned");
                 let kw = Self::name_of(any);
-                let attrs: Vec<String> = vec![format!("{}", it.the_value)];
+                let attrs: Vec<String> = vec![number_int(it.the_value)];
                 format!("#{n} = {kw}({});\n", attrs.join(","))
             }
             EntityKey::IntegerRepresentationItem(id) => {
                 let it = self.model.integer_representation_item_arena.get(id.0);
                 let n = self.get_id(any).expect("id assigned");
                 let kw = Self::name_of(any);
-                let attrs: Vec<String> = vec![
-                    step_str(self.model.text(it.name)),
-                    format!("{}", it.the_value),
-                ];
+                let attrs: Vec<String> =
+                    vec![step_str(self.model.text(it.name)), number_int(it.the_value)];
                 format!("#{n} = {kw}({});\n", attrs.join(","))
             }
             EntityKey::IntersectionCurve(id) => {

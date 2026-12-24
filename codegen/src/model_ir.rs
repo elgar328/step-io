@@ -17,6 +17,10 @@ pub struct Field {
     /// the part itself for a complex part.
     pub origin: String,
     pub kind: Kind,
+    /// `origin` declares the attribute NUMBER and this entity redeclares it
+    /// INTEGER: `kind` is `Int`, and Part 21 (12.2.8) writes it as `origin`
+    /// declares it, a real (`3.`).
+    pub narrowed_number: bool,
     pub optional: bool,
     /// `*` (EXPRESS Derived) slot: the positional slot is kept on the wire as
     /// `*` and the field is dropped from the struct.
@@ -845,6 +849,7 @@ fn make_field(
     derivable: &BTreeSet<String>,
 ) -> Field {
     let (optional, kind) = res.classify_attr(&a.ty);
+    let narrowed_number = narrowed_number(res.schema, origin, a, &kind);
     // A flat `[derived]` entry hard-drops the slot; a complex-case `derived`
     // entry makes it conditionally `*` (kept as Option). The latter only
     // applies when not already a hard drop.
@@ -877,6 +882,7 @@ fn make_field(
         name: a.name.clone(),
         origin: origin.to_string(),
         kind,
+        narrowed_number,
         optional,
         derived: hard,
         derivable: !hard && derivable.contains(&a.name),
@@ -885,6 +891,29 @@ fn make_field(
         set: keyword == Some("SET"),
         nested,
     }
+}
+
+/// Whether `origin` declares `a` NUMBER and `a`, its type here, is INTEGER.
+fn narrowed_number(schema: &Schema, origin: &str, a: &crate::schema::Attr, kind: &Kind) -> bool {
+    let own = schema.own_attrs(origin);
+    let declared = own.iter().find(|o| o.name == a.name).map_or("", |o| &o.ty);
+    let declared = strip_optional(declared).1;
+    // Down to what an aggregate, or an aggregate of them, holds.
+    let (mut ty, mut held) = (declared, kind);
+    while let Some(element) = crate::schema::agg_inner(aggregate_repr(schema, ty)) {
+        ty = element;
+        if let Kind::Vec(k) = held {
+            held = k;
+        }
+    }
+    let number = number_base_of(schema, ty) == Some("Num");
+    // The writer and the reader narrow a single NUMBER, no list of them.
+    assert!(
+        ty == declared || !number || *held == Kind::Number,
+        "{origin}.{}: a narrowed aggregate of NUMBER",
+        a.name
+    );
+    number && *kind == Kind::Int
 }
 
 /// `ty`, or the aggregation a named aggregation type (`TYPE x = LIST [2:?] OF

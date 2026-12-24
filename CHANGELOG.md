@@ -108,13 +108,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   attribute, a list's element at any depth, the value of a typed parameter
   (by that type: `RATIO_MEASURE(17)` holds a REAL), and an attribute a
   complex part narrows (`INT_LITERAL` beside `LITERAL_NUMBER` makes its
-  value an INTEGER, `REAL_LITERAL` a REAL). A bare number in a SELECT of
+  value an integer, `REAL_LITERAL` a REAL). A bare number in a SELECT of
   no entities whose numeric members are all REALs (box characteristics,
   tolerances) or all INTEGERs (direction counts) is taken as that. An
   integer for a REAL reads as the real and an integral real for an INTEGER
   as the integer, noted once per attribute in `Report::normalized`
   (`integer converted to real number`, `real converted to integer`), as a
-  top-level attribute already was. A NUMBER keeps its token as written, as
+  top-level attribute already was, but for a real where a NUMBER is
+  redeclared INTEGER (see below). A NUMBER keeps its token as written, as
   does a bare number in a SELECT whose numeric members differ
   (`MEASURE_WITH_UNIT(17,#2)`: REAL and NUMBER), which has no one type to
   take it by.
@@ -130,8 +131,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `StringSelectValue`), and the other values `AuthorError::SelectValue`
   names (see Added).
 - `LiteralNumber::the_value` and `PartialEntity::LiteralNumber`'s
-  `the_value` are a `MeasureScalar`, the NUMBER as written. A simple
-  `LITERAL_NUMBER(5)` holds `Int(5)`, no longer noted as converted.
+  `the_value` are a `MeasureScalar`, the NUMBER as the file writes it. A simple
+  `LITERAL_NUMBER(5)` reads as `Int(5)`, no longer noted as converted.
+- A real for a NUMBER a subtype redeclares INTEGER (`INT_LITERAL(3.)`,
+  `INTEGER_REPRESENTATION_ITEM('',3.)`, `LITERAL_NUMBER(3.)` beside
+  `INT_LITERAL`) reads as the integer unnoted, since it is how Part 21 writes
+  one. The two simple entities' used to be noted as `real converted to
+  integer`; any is from 2^53 on, where the real may not be the integer
+  written.
 - Among a surface style's direction counts, a value of a type outside the
   SELECT is taken by its type, then must be an integer: a REAL type's
   (`LENGTH_MEASURE(3.)`, `LENGTH_MEASURE(3)`) or a NUMBER's real
@@ -216,6 +223,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     is now removed, noted.
   - The value of a complex entity with `INT_LITERAL` was held as a real:
     `3` as `3.0`, and a fractional `3.5` was kept.
+- `write()` writes an integer `Ap242Author` is given for a NUMBER as a real,
+  as Part 21 requires: `COUNT_MEASURE(2.)`, `NUMERIC_MEASURE(2.)`, and
+  `INT_LITERAL(3.)` and `INTEGER_REPRESENTATION_ITEM('',3.)`, which redeclare
+  a NUMBER as INTEGER. It used to write each as an integer
+  (`COUNT_MEASURE(2)`), so a measure's `MeasureScalar::Int` now reads back as
+  `Real`. Every digit is written, but `read()` takes a real as an `f64`: from
+  2^53 on it may give another number, and it drops an `INT_LITERAL` or
+  `INTEGER_REPRESENTATION_ITEM` whose value rounds to 2^63.
 - `write()` writes a control character in a string (U+0000 to U+001F,
   U+007F; a carriage return at the end of a name, say) as `\X\hh`, the form
   ISO 10303-21 gives control characters. It used to write it in a `\X2\`

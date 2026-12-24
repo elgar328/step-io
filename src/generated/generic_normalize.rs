@@ -161,15 +161,17 @@ const REAL_TO_INT: u8 = 2;
 /// (a list's elements alike), a typed value's own type for its value. An
 /// integer for a REAL becomes a real, an integral real for an INTEGER an
 /// integer, each kind found marked in `found`; a NUMBER keeps its token. A
-/// real for an INTEGER that is fractional or past the 64-bit range is the
-/// reason the entity is dropped.
+/// NUMBER redeclared INTEGER becomes an integer too, unmarked: a real is how
+/// Part 21 writes it. It is marked from 2^53 on, where the real may not be
+/// the integer written. A real for an INTEGER that is fractional or past the
+/// 64-bit range is the reason the entity is dropped.
 fn norm_number(base: Option<Nb>, a: &mut Attribute, found: &mut u8) -> Result<(), &'static str> {
     match a {
         Attribute::Integer(i) if base == Some(Nb::Real) => {
             *a = Attribute::Real(*i as f64);
             *found |= INT_TO_REAL;
         }
-        Attribute::Real(r) if base == Some(Nb::Int) => {
+        Attribute::Real(r) if matches!(base, Some(Nb::Int | Nb::NumInt)) => {
             if r.fract() != 0.0 {
                 return Err("integer field has a fractional value");
             }
@@ -177,8 +179,10 @@ fn norm_number(base: Option<Nb>, a: &mut Attribute, found: &mut u8) -> Result<()
             if !(-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(r) {
                 return Err("integer field value out of range");
             }
+            if base == Some(Nb::Int) || r.abs() >= 9_007_199_254_740_992.0 {
+                *found |= REAL_TO_INT;
+            }
             *a = Attribute::Integer(*r as i64);
-            *found |= REAL_TO_INT;
         }
         Attribute::List(v) => {
             for e in v.iter_mut() {
@@ -14004,7 +14008,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
             der: false,
             swire: None,
             r3: 0,
-            n: Some(Nb::Int),
+            n: Some(Nb::NumInt),
             t: false,
             b: 0,
             set: false,
@@ -14035,7 +14039,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: Some(Nb::Int),
+                n: Some(Nb::NumInt),
                 t: false,
                 b: 0,
                 set: false,
@@ -33657,7 +33661,7 @@ fn part_slots(n: &str) -> Option<&'static [Slot]> {
 /// another number base: (owner part, attribute index, redeclaring
 /// part, base).
 static NUMBER_NARROWINGS: &[(&str, usize, &str, Nb)] = &[
-    ("LITERAL_NUMBER", 0, "INT_LITERAL", Nb::Int),
+    ("LITERAL_NUMBER", 0, "INT_LITERAL", Nb::NumInt),
     ("LITERAL_NUMBER", 0, "REAL_LITERAL", Nb::Real),
 ];
 

@@ -91,12 +91,31 @@ impl StepModel {
 
 #[cfg(test)]
 mod tests {
-    use super::Value;
+    use super::{AttributeValue, Value};
     use crate::StepModel;
     use crate::generated::model::{self as m, EntityKey};
+    use crate::generated::read::{Nb, number_base};
     use crate::generated::write::Writer;
     use crate::parser::{Attribute, RawEntity};
     use std::collections::HashMap;
+
+    /// `v` where a NUMBER is declared: Part 21 writes its integer as a real.
+    #[allow(clippy::cast_precision_loss)]
+    fn number<'m>(v: &Value<'m>) -> Value<'m> {
+        match v {
+            Value::Integer(i) => Value::Real(*i as f64),
+            v => v.clone(),
+        }
+    }
+
+    /// [`agree`] for an attribute: `LITERAL_NUMBER`'s is a NUMBER, also where
+    /// `INT_LITERAL` redeclares it INTEGER.
+    fn written_as(v: &AttributeValue<'_>, a: &Attribute, ids: &HashMap<EntityKey, u64>) -> bool {
+        if (v.entity, v.name) == ("LITERAL_NUMBER", "the_value") {
+            return agree(&number(&v.value), a, ids);
+        }
+        agree(&v.value, a, ids)
+    }
 
     /// Whether the model value `v` is what the writer wrote as `a`, its
     /// references to the ids `ids` gave.
@@ -112,7 +131,12 @@ mod tests {
             (Value::Enum(x), Attribute::Enum(e)) => x == e,
             (Value::Entity(k), Attribute::EntityRef(id)) => ids.get(k) == Some(id),
             (Value::Typed(n, v), Attribute::Typed { type_name, value }) => {
-                n == type_name && agree(v, value, ids)
+                n == type_name
+                    && if number_base(n) == Some(Nb::Num) {
+                        agree(&number(v), value, ids)
+                    } else {
+                        agree(v, value, ids)
+                    }
             }
             (Value::List(vs), Attribute::List(xs)) => {
                 vs.len() == xs.len() && vs.iter().zip(xs).all(|(v, x)| agree(v, x, ids))
@@ -145,7 +169,7 @@ mod tests {
             let values = model.attributes(*key);
             assert_eq!(values.len(), written.len(), "{line}");
             for (v, a) in values.iter().zip(written) {
-                assert!(agree(&v.value, a, &ids), "{line}: {v:?} written {a:?}");
+                assert!(written_as(v, a, &ids), "{line}: {v:?} written {a:?}");
             }
         }
     }
@@ -183,6 +207,14 @@ REPRESENTATION('r',(#3),#1));\n#17=SHAPE_REPRESENTATION('s',(#3),#1);\n\
 FEATURE_DEFINITION());\n\
 #19=MEASURE_REPRESENTATION_ITEM('m',LENGTH_MEASURE(2.),#2);\n\
 #21=MEASURE_REPRESENTATION_ITEM('c',COUNT_MEASURE(3),#2);\n\
+#26=MEASURE_REPRESENTATION_ITEM('u',U_DIRECTION_COUNT(3),#2);\n\
+#27=MEASURE_WITH_UNIT(17,#2);\n#28=CURVE_STYLE('',$,$,$);\n\
+#29=SURFACE_STYLE_PARAMETER_LINE(#28,(COUNT_MEASURE(3),V_DIRECTION_COUNT(4)));\n\
+#30=INT_LITERAL(3.);\n#31=INTEGER_REPRESENTATION_ITEM('',3.);\n\
+#32=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL()INT_LITERAL()\
+INTEGER_REPRESENTATION_ITEM()LITERAL_NUMBER(3.)NUMERIC_EXPRESSION()\
+QUALIFIED_REPRESENTATION_ITEM((#33))REPRESENTATION_ITEM('')\
+SIMPLE_GENERIC_EXPRESSION()SIMPLE_NUMERIC_EXPRESSION());\n#33=PRECISION_QUALIFIER(2);\n\
 #22=PRESENTATION_STYLE_ASSIGNMENT((NULL_STYLE(.NULL.)));\n\
 #23=DIMENSIONAL_EXPONENTS(2.,0.,0.,0.,0.,0.,0.);\n#24=AREA_UNIT(#23);\n\
 #25=AXIS2_PLACEMENT_3D('',#3,$,$);\n",

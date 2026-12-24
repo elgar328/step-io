@@ -270,9 +270,11 @@ impl TextDedup {
     }
 }
 
-/// A number as written, integer or real: an EXPRESS NUMBER (`count_measure`,
-/// a literal's value) admits both, and the token is kept (`2` stays `2`, not
-/// `2.0`).
+/// An EXPRESS NUMBER (`count_measure`, a literal's value), an integer or a
+/// real. `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
+/// [`write()`](crate::write) writes both as a real, as Part 21 does a NUMBER
+/// (`Int(2)` as `2.`), so an authored `Int` reads back as `Real`, but for a
+/// literal's beside `INT_LITERAL`, which makes it an integer.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MeasureScalar {
     Int(i64),

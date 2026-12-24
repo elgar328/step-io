@@ -3,7 +3,8 @@
 //! narrows. An integer for a REAL is the real and an integral real for an
 //! INTEGER the integer, each noted once per attribute; a fractional real or
 //! one past the 64-bit range for an INTEGER drops the entity; a NUMBER keeps
-//! its token.
+//! its token. A NUMBER redeclared INTEGER is the integer, and a real there,
+//! which Part 21 (12.2.8) asks for, is not noted.
 
 use step_io::model::Value;
 use step_io::{DropKind, Report, StepModel, read};
@@ -532,6 +533,52 @@ fn a_complex_part_takes_numbers_by_their_type() {
     );
 }
 
+/// `body(v)`, its `#1` holding `v` in `LITERAL_NUMBER.the_value`, a NUMBER
+/// redeclared INTEGER: `3.`, as Part 21 writes it, and `3` are the integer,
+/// neither noted, but a real from 2^53 on is: it may not be the integer
+/// written. A fractional real, or one past the 64-bit range, drops the entity.
+fn narrowed_to_an_integer(body: impl Fn(&str) -> String) {
+    for (v, held, note) in [
+        ("3.", 3, vec![]),
+        ("3", 3, vec![]),
+        ("-3.E2", -300, vec![]),
+        ("9007199254740991.", (1 << 53) - 1, vec![]),
+        ("-9007199254740991.", 1 - (1 << 53), vec![]),
+        ("9007199254740992.", 1 << 53, vec![REAL_TO_INT]),
+        ("9007199254740993.", 1 << 53, vec![REAL_TO_INT]),
+        ("-9007199254740992.", -(1 << 53), vec![REAL_TO_INT]),
+        ("9007199254740993", (1 << 53) + 1, vec![]),
+    ] {
+        let (m, r) = read_body(&body(v));
+        assert!(r.dropped.is_empty(), "{v}: {:?}", r.dropped);
+        assert_eq!(notes(&r, 1), note, "{v}");
+        assert_eq!(
+            value(&m, "LITERAL_NUMBER.the_value"),
+            Value::Integer(held),
+            "{v}"
+        );
+    }
+    for (v, detail) in [
+        ("3.5", "integer field has a fractional value"),
+        ("1.E19", "integer field value out of range"),
+    ] {
+        let (_, r) = read_body(&body(v));
+        assert_eq!(notes(&r, 1), [] as [&str; 0], "{v}");
+        assert_eq!(
+            dropped(&r, 1),
+            Some((DropKind::NonstandardValue, detail.into())),
+            "{v}"
+        );
+    }
+}
+
+/// The simple entities that inherit `LITERAL_NUMBER`'s NUMBER as an INTEGER.
+#[test]
+fn a_simple_literal_s_number_is_narrowed_to_an_integer() {
+    narrowed_to_an_integer(|v| format!("#1=INT_LITERAL({v});\n"));
+    narrowed_to_an_integer(|v| format!("#1=INTEGER_REPRESENTATION_ITEM('',{v});\n"));
+}
+
 /// `LITERAL_NUMBER`'s NUMBER is narrowed by `INT_LITERAL` (an INTEGER) or
 /// `REAL_LITERAL` (a REAL) beside it; alone it keeps its token.
 #[test]
@@ -545,24 +592,7 @@ fn a_literal_number_is_narrowed_by_the_part_beside_it() {
              #2=PRECISION_QUALIFIER(2);\n"
         )
     };
-    for (v, held, note) in [("3.", 3, vec![REAL_TO_INT]), ("3", 3, vec![])] {
-        let (m, r) = read_body(&int(v));
-        assert!(r.dropped.is_empty(), "{v}: {:?}", r.dropped);
-        assert_eq!(notes(&r, 1), note, "{v}");
-        assert_eq!(
-            value(&m, "LITERAL_NUMBER.the_value"),
-            Value::Integer(held),
-            "{v}"
-        );
-    }
-    let (_, r) = read_body(&int("3.5"));
-    assert_eq!(
-        dropped(&r, 1),
-        Some((
-            DropKind::NonstandardValue,
-            "integer field has a fractional value".into()
-        ))
-    );
+    narrowed_to_an_integer(int);
 
     let (m, r) = read_body(
         "#1=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL()LITERAL_NUMBER(3)\

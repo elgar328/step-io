@@ -1936,7 +1936,7 @@ fn millimetre(a: &mut Ap242Author) -> m::UnitRef {
 }
 
 /// The authored model reads with no note and no drop.
-fn reads_clean(a: Ap242Author) {
+fn reads_clean(a: Ap242Author) -> String {
     let text = common::text(&a.finish());
     let (_, report) = read(text.as_bytes()).expect("written text parses");
     assert!(report.dropped.is_empty(), "{:?}", report.dropped);
@@ -1946,6 +1946,7 @@ fn reads_clean(a: Ap242Author) {
         "{:?}",
         report.kept_nonstandard
     );
+    text
 }
 
 /// A measure is typed by a member of `measure_value` in edition 4, written
@@ -1997,7 +1998,60 @@ fn a_measure_is_typed_by_a_member_holding_its_kind() {
             .unwrap_err();
         assert_eq!(err, refused, "part {name:?} {value:?}");
     }
-    reads_clean(a);
+    // A NUMBER is written as a real, authored as either.
+    let text = reads_clean(a);
+    assert_eq!(text.matches("COUNT_MEASURE(2.)").count(), 2, "{text}");
+}
+
+/// Part 21 writes a NUMBER as a real (12.1.1.7), one a subtype redeclares
+/// INTEGER too (12.2.8), and an INTEGER as an integer.
+#[test]
+fn a_number_is_written_as_a_real() {
+    let mut a = Ap242Author::new();
+    a.add_int_literal(3).unwrap();
+    a.add_integer_representation_item("n", -4).unwrap();
+    a.add_precision_qualifier(5).unwrap();
+    let text = reads_clean(a);
+    for line in [
+        "INT_LITERAL(3.);",
+        "INTEGER_REPRESENTATION_ITEM('n',-4.);",
+        "PRECISION_QUALIFIER(5);",
+    ] {
+        assert!(text.contains(line), "{line}: {text}");
+    }
+
+    // Every digit, past what a real read back holds.
+    let mut a = Ap242Author::new();
+    let unit = millimetre(&mut a);
+    let precision = a.add_precision_qualifier(2).unwrap();
+    for v in [i64::MAX, i64::MIN, (1 << 53) + 1] {
+        a.add_int_literal(v).unwrap();
+        a.add_integer_representation_item("", v).unwrap();
+        complex_literal(&mut a, precision, true, m::MeasureScalar::Int(v)).unwrap();
+        for name in ["COUNT_MEASURE", "NUMERIC_MEASURE"] {
+            let measure = m::MeasureValue {
+                type_name: Some(a.text(name)),
+                value: m::MeasureScalar::Int(v),
+            };
+            a.add_measure_with_unit(measure, unit.clone()).unwrap();
+        }
+    }
+    let text = common::text(&a.finish());
+    for v in [
+        "9223372036854775807.",
+        "-9223372036854775808.",
+        "9007199254740993.",
+    ] {
+        for written in [
+            format!("INT_LITERAL({v});"),
+            format!("INTEGER_REPRESENTATION_ITEM('',{v});"),
+            format!("LITERAL_NUMBER({v})"),
+            format!("COUNT_MEASURE({v})"),
+            format!("NUMERIC_MEASURE({v})"),
+        ] {
+            assert!(text.contains(&written), "{written}: {text}");
+        }
+    }
 }
 
 /// A direction count and a source id are typed by a member of their SELECT.
@@ -2131,43 +2185,51 @@ fn a_listed_and_a_part_s_select_value_is_typed() {
     reads_clean(a);
 }
 
+/// Adds the complex literal of an integer (`int`) or a real, its
+/// `LITERAL_NUMBER` part holding `value`.
+fn complex_literal(
+    a: &mut Ap242Author,
+    precision: m::PrecisionQualifierId,
+    int: bool,
+    value: m::MeasureScalar,
+) -> Result<m::ComplexEntityId, AuthorError> {
+    let name = a.text("");
+    let (kind, item) = if int {
+        (
+            m::PartialEntity::IntLiteral,
+            m::PartialEntity::IntegerRepresentationItem,
+        )
+    } else {
+        (
+            m::PartialEntity::RealLiteral,
+            m::PartialEntity::RealRepresentationItem,
+        )
+    };
+    a.add_complex(vec![
+        m::PartialEntity::Expression,
+        m::PartialEntity::GenericExpression,
+        m::PartialEntity::GenericLiteral,
+        kind,
+        item,
+        m::PartialEntity::LiteralNumber { the_value: value },
+        m::PartialEntity::NumericExpression,
+        m::PartialEntity::QualifiedRepresentationItem {
+            qualifiers: vec![m::ValueQualifierRef::PrecisionQualifier(precision)],
+        },
+        m::PartialEntity::RepresentationItem { name },
+        m::PartialEntity::SimpleGenericExpression,
+        m::PartialEntity::SimpleNumericExpression,
+    ])
+}
+
 /// A `LITERAL_NUMBER` part beside `INT_LITERAL` holds an integer, beside
 /// `REAL_LITERAL` a real.
 #[test]
 fn a_literal_holds_its_kind_of_number() {
     let mut a = Ap242Author::new();
     let precision = a.add_precision_qualifier(2).expect("qualifier");
-    let literal = |a: &mut Ap242Author, int: bool, value| {
-        let name = a.text("");
-        let (kind, item) = if int {
-            (
-                m::PartialEntity::IntLiteral,
-                m::PartialEntity::IntegerRepresentationItem,
-            )
-        } else {
-            (
-                m::PartialEntity::RealLiteral,
-                m::PartialEntity::RealRepresentationItem,
-            )
-        };
-        a.add_complex(vec![
-            m::PartialEntity::Expression,
-            m::PartialEntity::GenericExpression,
-            m::PartialEntity::GenericLiteral,
-            kind,
-            item,
-            m::PartialEntity::LiteralNumber { the_value: value },
-            m::PartialEntity::NumericExpression,
-            m::PartialEntity::QualifiedRepresentationItem {
-                qualifiers: vec![m::ValueQualifierRef::PrecisionQualifier(precision)],
-            },
-            m::PartialEntity::RepresentationItem { name },
-            m::PartialEntity::SimpleGenericExpression,
-            m::PartialEntity::SimpleNumericExpression,
-        ])
-    };
-    literal(&mut a, true, m::MeasureScalar::Int(3)).expect("integer literal");
-    literal(&mut a, false, m::MeasureScalar::Real(3.0)).expect("real literal");
+    complex_literal(&mut a, precision, true, m::MeasureScalar::Int(3)).expect("integer literal");
+    complex_literal(&mut a, precision, false, m::MeasureScalar::Real(3.0)).expect("real literal");
     for (int, value, reason) in [
         (
             true,
@@ -2180,10 +2242,12 @@ fn a_literal_holds_its_kind_of_number() {
             "LITERAL_NUMBER holds an integer beside REAL_LITERAL",
         ),
     ] {
-        let err = literal(&mut a, int, value).unwrap_err();
+        let err = complex_literal(&mut a, precision, int, value).unwrap_err();
         assert_eq!(err, AuthorError::InvalidComplex { reason });
     }
-    reads_clean(a);
+    // Both are written as the NUMBER `LITERAL_NUMBER` declares, a real.
+    let text = reads_clean(a);
+    assert_eq!(text.matches("LITERAL_NUMBER(3.)").count(), 2, "{text}");
 }
 
 #[test]

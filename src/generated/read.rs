@@ -167,12 +167,15 @@ fn read_int_measure_value(
 }
 
 /// What a defined type's values are, through defined types: REAL,
-/// INTEGER or NUMBER (either, its token kept).
+/// INTEGER or NUMBER (either, its token kept). `NumInt` is no type's: an
+/// attribute declared NUMBER that a subtype redeclares INTEGER, an
+/// integer Part 21 writes as a real (`3.`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Nb {
     Real,
     Int,
     Num,
+    NumInt,
 }
 
 /// The number base of the defined type named `n` (UPPER), if it is a
