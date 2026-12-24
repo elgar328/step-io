@@ -739,6 +739,8 @@ pub struct StepBuilder {
     /// given; [`finish`](Self::finish) writes them.
     hidden: Vec<StyleTarget>,
     hidden_layers: Vec<m::PresentationLayerAssignmentId>,
+    /// Whether [`layer`](Self::layer) made a layer.
+    layered: bool,
     header: FileHeader,
 }
 
@@ -858,6 +860,7 @@ impl StepBuilder {
             styles: Vec::new(),
             hidden: Vec::new(),
             hidden_layers: Vec::new(),
+            layered: false,
             header: FileHeader {
                 time_stamp: now_iso_utc(),
                 preprocessor_version: concat!("step-io ", env!("CARGO_PKG_VERSION")).to_owned(),
@@ -868,7 +871,8 @@ impl StepBuilder {
 
     /// The Part 21 HEADER the finished model will carry: as the builder
     /// starts it, the time it was made (UTC) and the preprocessor stamp
-    /// `step-io <version>`, the rest empty.
+    /// `step-io <version>`, the rest empty. [`finish`](Self::finish) adds to
+    /// it (see [`header_mut`](Self::header_mut)).
     #[must_use]
     pub fn header(&self) -> &FileHeader {
         &self.header
@@ -880,7 +884,12 @@ impl StepBuilder {
     /// from another file can go in whole (`*b.header_mut() =
     /// model.header().clone()`), its preprocessor stamp with it.
     /// [`finish`](Self::finish) stamps `FILE_SCHEMA` with the AP242 identity
-    /// whatever `schema` holds.
+    /// whatever `schema` holds, and adds the MBx-IF Recommended Practices it
+    /// followed for styles and layers, meshes and alternative shapes to
+    /// `descriptions`, in the form they ask for, each unless an edition of it
+    /// is named there already. That speaks for what the builder wrote, not
+    /// for what was added through [`author`](Self::author); the practice for
+    /// styles is left out if a `DRAUGHTING_MODEL` named `""` was made there.
     pub fn header_mut(&mut self) -> &mut FileHeader {
         &mut self.header
     }
@@ -978,7 +987,9 @@ impl StepBuilder {
 
     /// Assign `targets` to a named presentation layer; the returned id can
     /// be fed to [`hide_layer`](Self::hide_layer) to switch the whole layer
-    /// off by default.
+    /// off by default. Give a layer all its targets in one call, and a name of
+    /// its own that is not empty: some readers ignore a layer without a name,
+    /// and readers may merge layers of one name.
     ///
     /// # Errors
     /// See [the builder's errors](Self#errors).
@@ -995,8 +1006,11 @@ impl StepBuilder {
                 StyleTarget::VoidSolid(s) => m::LayeredItemRef::BrepWithVoids(s),
             })
             .collect();
-        self.author
-            .add_presentation_layer_assignment(name, "", items)
+        let layer = self
+            .author
+            .add_presentation_layer_assignment(name, "", items)?;
+        self.layered = true;
+        Ok(layer)
     }
 
     /// Mark `target` invisible by default. [`finish`](Self::finish) hides it
@@ -1993,7 +2007,8 @@ impl StepBuilder {
     /// Materialize each part's shape representation (its origin placement
     /// plus the collected items) with its shape-definition link, write the
     /// styles ([`style`](Self::style)) and what is hidden, add the
-    /// customary product category, and return the finished model as an
+    /// customary product category, name the recommended practices followed in
+    /// the header ([`header_mut`](Self::header_mut)), and return the finished model as an
     /// [`AuthoredModel`](crate::AuthoredModel) — AP242, ready for
     /// [`write`](crate::write).
     #[must_use]
@@ -2036,7 +2051,9 @@ impl StepBuilder {
                     .collect(),
             )?;
         }
-        bind_styles(
+        // Asked before the builder's own is written.
+        let unnamed_taken = has_unnamed_draughting_model(a.model());
+        let styled = bind_styles(
             a,
             &self.parts,
             &contexts,
@@ -2045,9 +2062,57 @@ impl StepBuilder {
             &self.hidden,
         )?;
         bind_hidden(a, &self.hidden, &self.hidden_layers)?;
+        let meshed = self.parts.iter().filter(|p| !p.meshes.is_empty());
+        name_practices(
+            &mut self.header.descriptions,
+            [
+                // With the caller's global representation the styles are not
+                // the builder's alone.
+                (STYLE_PRACTICE, (styled || self.layered) && !unnamed_taken),
+                (MESH_PRACTICE, meshed.clone().next().is_some()),
+                (
+                    ALTERNATIVE_PRACTICE,
+                    meshed.clone().any(|p| !p.items.is_empty()),
+                ),
+            ],
+        );
         // `finish_with_header` stamps the AP242 schema identity.
         Ok(self.author.finish_with_header(&self.header))
     }
+}
+
+/// The documents the builder follows, as each asks to be named in
+/// `FILE_DESCRIPTION`: the document, then its edition.
+type Practice = [&'static str; 2];
+const STYLE_PRACTICE: Practice = [
+    "CAx-IF Rec.Pracs.---Model Styling and Organization---",
+    "1.10---2025-08-01",
+];
+const MESH_PRACTICE: Practice = [
+    "CAx-IF Rec.Pracs.---3D Tessellated Geometry---",
+    "1.1---2019-08-22",
+];
+const ALTERNATIVE_PRACTICE: Practice = [
+    "CAx-IF Rec.Pracs.---Alternative Shapes---",
+    "1.0---2025-10-20",
+];
+
+/// Add each practice followed to `descriptions`, unless the caller has named
+/// an edition of it.
+fn name_practices(descriptions: &mut Vec<String>, practices: [(Practice, bool); 3]) {
+    for ([document, edition], followed) in practices {
+        if followed && !descriptions.iter().any(|d| d.starts_with(document)) {
+            descriptions.push(format!("{document}{edition}"));
+        }
+    }
+}
+
+/// Whether the model has the `DRAUGHTING_MODEL` named `""`, the file's global
+/// one.
+fn has_unnamed_draughting_model(model: &m::StepModel) -> bool {
+    model
+        .all::<m::DraughtingModel>()
+        .any(|(_, d)| model.text(d.name).is_empty())
 }
 
 /// A styled item [`bind_styles`] wrote, or one it found on a target.
@@ -2294,9 +2359,7 @@ fn bind_styles(
         }
     }
     let owning: HashSet<usize> = owners.values().copied().collect();
-    let unnamed_taken = model
-        .all::<m::DraughtingModel>()
-        .any(|(_, d)| model.text(d.name).is_empty());
+    let unnamed_taken = has_unnamed_draughting_model(model);
 
     let mut groups = vec![StyleGroup::default(); parts.len() + 1];
     let mut w = StyleWriter { a, null: None };

@@ -110,6 +110,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `TESSELLATED_SHAPE_REPRESENTATION` of a part with meshes and no solid
   is the part's one shape representation, and the one an assembly places. It
   used to stand beside a `SHAPE_REPRESENTATION` holding only the origin.
+- `StepBuilder::finish` names the MBx-IF Recommended Practices it followed in
+  `FILE_DESCRIPTION`, as they ask: Model Styling and Organization 1.10 for a
+  file it wrote styles or layers in, so for every one with a part whose solid
+  was not styled through `author()`, 3D Tessellated Geometry 1.1 for one with
+  meshes, and Alternative Shapes 1.0 for one with meshes beside a solid. Each
+  goes after the caller's `descriptions`, and is left out if those name an
+  edition of it. The first is also left out if the caller made a
+  `DRAUGHTING_MODEL` named `""` through `author()`.
 - `read()` puts a complex entity's parts in name order, as Part 21
   requires, and removes an element repeated in a SET. An OPTIONAL list given
   no elements where its bounds need some reads as unset (`$`). Each used to
