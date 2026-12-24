@@ -133,7 +133,7 @@
 //! # let _ = model;
 //! ```
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 // Shared with the read side (`scene`): the NURBS forms `to_nurbs()` returns are
 // exactly what the builder accepts, and colours round-trip as the same type.
@@ -542,6 +542,25 @@ pub enum StyleTarget {
     VoidSolid(m::BrepWithVoidsId),
 }
 
+impl StyleTarget {
+    fn key(self) -> m::EntityKey {
+        match self {
+            StyleTarget::Face(f) => m::EntityKey::AdvancedFace(f),
+            StyleTarget::Solid(s) => m::EntityKey::ManifoldSolidBrep(s),
+            StyleTarget::VoidSolid(s) => m::EntityKey::BrepWithVoids(s),
+        }
+    }
+
+    /// The target as what a styled item styles.
+    fn item(self) -> m::Ap242StyledItemItemRef {
+        match self {
+            StyleTarget::Face(f) => m::Ap242StyledItemItemRef::AdvancedFace(f),
+            StyleTarget::Solid(s) => m::Ap242StyledItemItemRef::ManifoldSolidBrep(s),
+            StyleTarget::VoidSolid(s) => m::Ap242StyledItemItemRef::BrepWithVoids(s),
+        }
+    }
+}
+
 /// Which solid a display mesh tessellates ([`StepBuilder::mesh`]): a plain
 /// [`solid`](StepBuilder::solid) or one with voids
 /// ([`solid_with_voids`](StepBuilder::solid_with_voids)). The id types convert
@@ -686,7 +705,10 @@ pub struct StepBuilder {
     placements: Vec<PendingPlacement>,
     vertices: Vec<(m::VertexPointId, [f64; 3])>,
     styles: Vec<m::StyledItemId>,
-    hidden: Vec<m::InvisibleItemRef>,
+    /// What [`hide`](Self::hide) and [`hide_layer`](Self::hide_layer) were
+    /// given; [`finish`](Self::finish) writes them.
+    hidden: Vec<StyleTarget>,
+    hidden_layers: Vec<m::PresentationLayerAssignmentId>,
     header: FileHeader,
 }
 
@@ -805,6 +827,7 @@ impl StepBuilder {
             vertices: Vec::new(),
             styles: Vec::new(),
             hidden: Vec::new(),
+            hidden_layers: Vec::new(),
             header: FileHeader {
                 time_stamp: now_iso_utc(),
                 preprocessor_version: concat!("step-io ", env!("CARGO_PKG_VERSION")).to_owned(),
@@ -844,6 +867,13 @@ impl StepBuilder {
     /// `std::mem::replace` or `std::mem::take`) and finished on its own
     /// leaves them out, and the builder, whose ids name entities of the
     /// author taken out, cannot be built on or finished after it.
+    ///
+    /// `finish` puts only the styled items the builder made into a
+    /// presentation representation; one added here needs one added here too,
+    /// in a geometric context.
+    /// Do not name a `DRAUGHTING_MODEL` `""` if [`hide`](Self::hide) is given
+    /// a target without a style: the builder's own then has that name, which
+    /// is unique among them.
     pub fn author(&mut self) -> &mut Ap242Author {
         &mut self.author
     }
@@ -892,15 +922,10 @@ impl StepBuilder {
         let assignment = a.add_presentation_style_assignment(vec![
             m::PresentationStyleSelectRef::SurfaceStyleUsage(usage),
         ])?;
-        let item = match target {
-            StyleTarget::Face(f) => m::Ap242StyledItemItemRef::AdvancedFace(f),
-            StyleTarget::Solid(s) => m::Ap242StyledItemItemRef::ManifoldSolidBrep(s),
-            StyleTarget::VoidSolid(s) => m::Ap242StyledItemItemRef::BrepWithVoids(s),
-        };
         let styled = a.add_styled_item(
             "",
             vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(assignment)],
-            item,
+            target.item(),
         )?;
         self.styles.push(styled);
         Ok(styled)
@@ -929,31 +954,34 @@ impl StepBuilder {
             .add_presentation_layer_assignment(name, "", items)
     }
 
-    /// Mark `target` invisible by default. Implemented the way STEP requires
-    /// it: an `INVISIBILITY` cannot point at geometry directly, so the
-    /// builder attaches an empty (`.NULL.`-styled) styled item to the target
-    /// and registers that — colour styles on the same target are unaffected.
+    /// Mark `target` invisible by default. [`finish`](Self::finish) hides it
+    /// through its own styled items, whether [`style`](Self::style) made them
+    /// (before or after this call) or [`author`](Self::author) did, so a
+    /// reader that ignores invisibility still shows its colour. A target
+    /// without one gets a styled item of a null style, and the file's styles
+    /// then go into a `DRAUGHTING_MODEL`, as the representation they go into
+    /// otherwise takes no null style. Hiding a target again does nothing more.
+    ///
+    /// Only the target itself is hidden: a face styled on its own may still
+    /// show when its solid is hidden, so hide it too. A style given through
+    /// `author` to a set of items or in a complex instance, or one for an
+    /// assembly context, is not counted as the target's own.
     ///
     /// # Errors
-    /// See [the builder's errors](Self#errors).
+    /// [`AuthorError::DanglingRef`] for a target out of this builder's
+    /// range; one from another builder that happens to be in range is not
+    /// caught.
     pub fn hide(&mut self, target: StyleTarget) -> Result<(), AuthorError> {
-        let a = &mut self.author;
-        let assignment =
-            a.add_presentation_style_assignment(vec![m::PresentationStyleSelectRef::NullStyle(
-                m::NullStyle::Null,
-            )])?;
-        let item = match target {
-            StyleTarget::Face(f) => m::Ap242StyledItemItemRef::AdvancedFace(f),
-            StyleTarget::Solid(s) => m::Ap242StyledItemItemRef::ManifoldSolidBrep(s),
-            StyleTarget::VoidSolid(s) => m::Ap242StyledItemItemRef::BrepWithVoids(s),
+        let model = self.author.model();
+        let (held, entity) = match target {
+            StyleTarget::Face(f) => (model.get(f).is_some(), "ADVANCED_FACE"),
+            StyleTarget::Solid(s) => (model.get(s).is_some(), "MANIFOLD_SOLID_BREP"),
+            StyleTarget::VoidSolid(s) => (model.get(s).is_some(), "BREP_WITH_VOIDS"),
         };
-        let styled = a.add_styled_item(
-            "",
-            vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(assignment)],
-            item,
-        )?;
-        self.styles.push(styled);
-        self.hidden.push(m::InvisibleItemRef::StyledItem(styled));
+        if !held {
+            return Err(AuthorError::DanglingRef { entity });
+        }
+        self.hidden.push(target);
         Ok(())
     }
 
@@ -973,9 +1001,8 @@ impl StepBuilder {
                 entity: "PRESENTATION_LAYER_ASSIGNMENT",
             });
         }
-        let item = m::InvisibleItemRef::PresentationLayerAssignment(layer);
-        if !self.hidden.contains(&item) {
-            self.hidden.push(item);
+        if !self.hidden_layers.contains(&layer) {
+            self.hidden_layers.push(layer);
         }
         Ok(())
     }
@@ -1952,25 +1979,103 @@ impl StepBuilder {
                     .collect(),
             )?;
         }
-        // Hidden items (individual styled items and whole layers) collect
-        // into one INVISIBILITY.
-        if !self.hidden.is_empty() {
-            a.add_invisibility(std::mem::take(&mut self.hidden))?;
-        }
-        // Styles are anchored in the customary presentation representation.
-        if !self.styles.is_empty() {
-            a.add_mechanical_design_geometric_presentation_representation(
-                "",
-                self.styles
-                    .iter()
-                    .map(|&s| m::Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::StyledItem(s))
-                    .collect(),
-                m::RepresentationContextRef::Complex(self.ctx),
-            )?;
-        }
+        let null_styled = bind_hidden(a, &self.hidden, &self.hidden_layers)?;
+        bind_styles(a, &self.styles, &null_styled, self.ctx)?;
         // `finish_with_header` stamps the AP242 schema identity.
         Ok(self.author.finish_with_header(&self.header))
     }
+}
+
+/// Hide `targets` and `layers` in one `INVISIBILITY`. A target is hidden
+/// through every styled item it has; one that has none gets one of a null
+/// style, and those are returned.
+fn bind_hidden(
+    a: &mut Ap242Author,
+    targets: &[StyleTarget],
+    layers: &[m::PresentationLayerAssignmentId],
+) -> Result<Vec<m::StyledItemId>, AuthorError> {
+    let mut styled: HashMap<m::EntityKey, Vec<m::InvisibleItemRef>> =
+        targets.iter().map(|t| (t.key(), Vec::new())).collect();
+    if !targets.is_empty() {
+        let model = a.model();
+        let plain = model
+            .all::<m::StyledItem>()
+            .map(|(id, s)| (&s.item, m::InvisibleItemRef::StyledItem(id)));
+        let over_riding = model
+            .all::<m::OverRidingStyledItem>()
+            .map(|(id, s)| (&s.item, m::InvisibleItemRef::OverRidingStyledItem(id)));
+        for (item, by) in plain.chain(over_riding) {
+            // `None` for a set, whose style is not the target's alone.
+            if let Some(items) = item.entity_key().and_then(|k| styled.get_mut(&k)) {
+                items.push(by);
+            }
+        }
+    }
+    let mut hidden = Vec::new();
+    let mut null_styled = Vec::new();
+    for t in targets {
+        // Taken already if the target was hidden twice.
+        let Some(items) = styled.remove(&t.key()) else {
+            continue;
+        };
+        if items.is_empty() {
+            let null = m::PresentationStyleSelectRef::NullStyle(m::NullStyle::Null);
+            let assignment = a.add_presentation_style_assignment(vec![null])?;
+            let id = a.add_styled_item(
+                "",
+                vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(assignment)],
+                t.item(),
+            )?;
+            null_styled.push(id);
+            hidden.push(m::InvisibleItemRef::StyledItem(id));
+        }
+        hidden.extend(items);
+    }
+    hidden.extend(
+        layers
+            .iter()
+            .map(|&l| m::InvisibleItemRef::PresentationLayerAssignment(l)),
+    );
+    if !hidden.is_empty() {
+        a.add_invisibility(hidden)?;
+    }
+    Ok(null_styled)
+}
+
+/// Anchor the styled items in one presentation representation: the customary
+/// one, or a `DRAUGHTING_MODEL` if any has a null style, which the customary
+/// one does not take (its WR3).
+fn bind_styles(
+    a: &mut Ap242Author,
+    colored: &[m::StyledItemId],
+    null_styled: &[m::StyledItemId],
+    ctx: m::ComplexEntityId,
+) -> Result<(), AuthorError> {
+    let ctx = m::RepresentationContextRef::Complex(ctx);
+    if !null_styled.is_empty() {
+        let items = colored.iter().chain(null_styled);
+        a.add_draughting_model(
+            "",
+            items
+                .map(|&s| m::Ap242DraughtingModelItemSelectRef::StyledItem(s))
+                .collect(),
+            ctx,
+        )?;
+    } else if !colored.is_empty() {
+        a.add_mechanical_design_geometric_presentation_representation(
+            "",
+            colored
+                .iter()
+                .map(|&s| {
+                    m::Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::StyledItem(
+                        s,
+                    )
+                })
+                .collect(),
+            ctx,
+        )?;
+    }
+    Ok(())
 }
 
 /// One part's shape representation in `ctx`, linked to the part's

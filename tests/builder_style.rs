@@ -2,6 +2,8 @@
 //! read back through the Scene's presentation accessors on solids and faces.
 
 mod common;
+#[path = "common/hidden.rs"]
+mod hidden;
 
 use step_io::build::{
     CurveInput, FaceBoundInput, Frame, StyleTarget, SurfaceInput, VoidShellNormals,
@@ -179,7 +181,14 @@ fn void_solid_layer_and_hide_round_trip() {
     b.layer("BODY", vec![StyleTarget::VoidSolid(body)])
         .expect("layer");
     b.hide(StyleTarget::VoidSolid(body)).expect("hide");
-    let text = common::text(&b.finish());
+    let written = b.finish();
+    hidden::check_hidden(
+        written.model(),
+        &[],
+        &[step_io::model::StyledItemTargetOrRepresentationItemRef::BrepWithVoids(body)],
+        [0, 1],
+    );
+    let text = common::text(&written);
 
     let (model, report) = read(text.as_bytes()).expect("re-read");
     assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
@@ -189,4 +198,34 @@ fn void_solid_layer_and_hide_round_trip() {
     assert_eq!(solids.len(), 1);
     assert_eq!(solids[0].layer(), Some("BODY"));
     assert!(!solids[0].is_visible(), "hidden void solid");
+}
+
+#[test]
+fn a_coloured_void_solid_is_hidden_through_its_colour() {
+    let mut b = StepBuilder::new();
+    let part = b.part("hollow");
+    let body = void_body(&mut b, part);
+    let red = Rgb {
+        red: 0.8,
+        green: 0.2,
+        blue: 0.1,
+    };
+    let styled = b
+        .style(StyleTarget::VoidSolid(body), red, None)
+        .expect("style");
+    b.hide(StyleTarget::VoidSolid(body)).expect("hide");
+    let written = b.finish();
+    hidden::check_hidden(
+        written.model(),
+        &[step_io::model::InvisibleItemRef::StyledItem(styled)],
+        &[],
+        [1, 0],
+    );
+
+    let (model, report) = read(common::text(&written).as_bytes()).expect("re-read");
+    assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
+    let scene = model.scene();
+    let solid = scene.all_solids().next().expect("a solid");
+    assert!(!solid.is_visible());
+    assert_eq!(solid.color(), Some(red));
 }

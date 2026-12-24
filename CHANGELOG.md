@@ -156,6 +156,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `StepBuilder::hide` hides a target through the styled items it has, as the
+  MBx-IF recommended practice asks, whichever of `hide` and `style` is called
+  first. It used to add a styled item of a null style, even to a coloured
+  target, and to put it in a
+  `MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION`, which takes none
+  (its WR3). A target without a style still gets one of a null style; the
+  file's styles are then in a `DRAUGHTING_MODEL` instead. A refused `hide`
+  no longer leaves a `PRESENTATION_STYLE_ASSIGNMENT` behind.
 - A BOOLEAN attribute that is neither `.T.` nor `.F.` (`.U.`, `$`, a number)
   read as false; the entity is now dropped as `unclassified`.
 - An entity referencing one that fails to read is dropped as a `cascade`
