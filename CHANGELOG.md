@@ -107,6 +107,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Styling a target again replaces its style, where it used to add one that
   the scene did not read. A colour component or transparency not between 0
   and 1 is refused (`AuthorError::InvalidInput`), as the standard has it.
+- The `TESSELLATED_SHAPE_REPRESENTATION` of a part with meshes and no solid
+  is the part's one shape representation, and the one an assembly places. It
+  used to stand beside a `SHAPE_REPRESENTATION` holding only the origin.
 - `read()` puts a complex entity's parts in name order, as Part 21
   requires, and removes an element repeated in a SET. An OPTIONAL list given
   no elements where its bounds need some reads as unset (`$`). Each used to

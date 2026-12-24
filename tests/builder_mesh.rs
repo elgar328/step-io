@@ -9,6 +9,7 @@ mod common;
 use step_io::build::{
     CurveInput, FaceBoundInput, Frame, MeshInput, MeshNormalsInput, SurfaceInput, VoidShellNormals,
 };
+use step_io::model as m;
 use step_io::model::{NameAttribute, NameAttributeSelectRef, RepresentationRef};
 use step_io::scene::MeshNormals;
 use step_io::{Orientation, StepBuilder, StepModel, read};
@@ -238,5 +239,96 @@ fn meshes_that_break_the_standard_are_rejected() {
             matches!(err, step_io::AuthorError::InvalidInput { .. }),
             "{what}: {err}"
         );
+    }
+}
+
+/// The items of a shape representation a placement relates.
+fn items(
+    model: &m::StepModel,
+    rep: &m::RepresentationOrRepresentationReferenceRef,
+) -> Vec<m::RepresentationItemRef> {
+    use m::RepresentationOrRepresentationReferenceRef as Rep;
+    match rep {
+        Rep::TessellatedShapeRepresentation(i) => model[*i].items.clone(),
+        Rep::ShapeRepresentation(i) => model[*i].items.clone(),
+        other => panic!("{other:?}"),
+    }
+}
+
+/// A part with meshes only has its tessellated representation for its one
+/// shape, and is placed, and has parts placed in it, through that. A part
+/// without a shape keeps the plain representation.
+#[test]
+fn a_mesh_only_part_is_placed_through_its_tessellated_representation() {
+    let mut b = StepBuilder::new();
+    let [assembly, holder, pin] = ["assembly", "holder", "pin"].map(|n| b.part(n));
+    for part in [holder, pin] {
+        b.mesh(part, "mesh", &quad_mesh(), None).expect("mesh");
+    }
+    let at = |x: f64| frame([x, 0.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]);
+    b.place(assembly, holder, at(3.0)).expect("place");
+    b.place(holder, pin, at(5.0)).expect("place");
+    let written = b.finish();
+    let model = written.model();
+    assert_eq!(model.all::<m::ShapeDefinitionRepresentation>().len(), 3);
+    assert_eq!(model.all::<m::TessellatedShapeRepresentation>().len(), 2);
+    assert_eq!(model.all::<m::ShapeRepresentation>().len(), 1);
+    assert_eq!(alternative_marks(model), 0);
+
+    // Each placement: its child and parent representation, each holding the
+    // item the transformation names of it.
+    let mut parents = Vec::new();
+    for (_, c) in model.all::<m::ComplexEntity>() {
+        let (mut reps, mut operator) = (None, None);
+        for p in &c.parts {
+            match p {
+                m::PartialEntity::RepresentationRelationship { rep_1, rep_2, .. } => {
+                    reps = Some((rep_1, rep_2));
+                }
+                m::PartialEntity::RepresentationRelationshipWithTransformation {
+                    transformation_operator: m::TransformationRef::ItemDefinedTransformation(t),
+                } => operator = Some(&model[*t]),
+                _ => {}
+            }
+        }
+        let Some((child, parent)) = reps else {
+            continue;
+        };
+        let t = operator.expect("a transformation");
+        assert!(items(model, child).contains(&t.transform_item_1));
+        assert!(items(model, parent).contains(&t.transform_item_2));
+        assert!(matches!(
+            child,
+            m::RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(_)
+        ));
+        parents.push(parent.clone());
+    }
+    parents.sort_by_key(|p| {
+        matches!(
+            p,
+            m::RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(_)
+        )
+    });
+    assert!(
+        matches!(
+            parents[..],
+            [
+                m::RepresentationOrRepresentationReferenceRef::ShapeRepresentation(_),
+                m::RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(_)
+            ]
+        ),
+        "{parents:?}"
+    );
+
+    let (model, report) = read(common::text(&written).as_bytes()).expect("re-read");
+    assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
+    let scene = model.scene();
+    assert_eq!(scene.all_mesh_groups().count(), 2);
+    let mut def = scene.root_definitions().next().expect("a root");
+    for x in [3.0, 5.0] {
+        let placed = def.occurrences().next().expect("an occurrence");
+        let matrix = placed.transform().and_then(|t| t.matrix()).expect("matrix");
+        assert_eq!(matrix[0], [1.0, 0.0, 0.0, x]);
+        def = placed.definition().expect("a definition");
     }
 }

@@ -1702,10 +1702,11 @@ impl StepBuilder {
     /// it tessellates (the link is what `MeshGroup::solid()` resolves on the
     /// read side). Triangle indices are 0-based into `points`; the builder
     /// converts to STEP's 1-based strip encoding. On [`finish`](Self::finish)
-    /// the part's meshes land in one `TESSELLATED_SHAPE_REPRESENTATION` of
-    /// their own. When the part also has a solid, that representation is
-    /// marked as an alternative representation of the part's shape — a
-    /// `NAME_ATTRIBUTE` 'alternative shape representation' on its
+    /// the part's meshes land in one `TESSELLATED_SHAPE_REPRESENTATION`, which
+    /// is the part's shape if it has no solid. If it has one, the
+    /// representation is a second one beside the solid's, marked as an
+    /// alternative representation of the part's shape — a `NAME_ATTRIBUTE`
+    /// 'alternative shape representation' on its
     /// `SHAPE_DEFINITION_REPRESENTATION`, as the MBx-IF Recommended Practices
     /// for Alternative Shapes (1.0) describe. The mark belongs to the part, so
     /// it takes a part's meshes to be its own shape, whether or not
@@ -2387,74 +2388,73 @@ fn bind_hidden(
 }
 
 /// One part's shape representation in `ctx`, linked to the part's
-/// definition, plus its tessellated representation if it carries display
-/// meshes. A part carrying a solid is emitted as the customary
-/// `ADVANCED_BREP_SHAPE_REPRESENTATION`, and its tessellated representation
-/// is then marked as an alternative one. `children` are the frames the part's
-/// children are placed at.
+/// definition. A part carrying a solid is emitted as the customary
+/// `ADVANCED_BREP_SHAPE_REPRESENTATION`, with its display meshes in an
+/// alternative representation of their own; a part with meshes only as the
+/// `TESSELLATED_SHAPE_REPRESENTATION` of those. `children` are the frames the
+/// part's children are placed at.
 fn bind_part(
     a: &mut Ap242Author,
     part: &PendingPart,
     children: impl Iterator<Item = m::Axis2Placement3dId>,
     ctx: m::ComplexEntityId,
 ) -> Result<m::RepresentationOrRepresentationReferenceRef, AuthorError> {
-    // The origin, then where each child is placed, then the shape.
-    let mut items =
-        vec![m::Ap242AdvancedBrepShapeRepresentationItemsSelectRef::Axis2Placement3d(part.origin)];
-    items.extend(
-        children.map(m::Ap242AdvancedBrepShapeRepresentationItemsSelectRef::Axis2Placement3d),
-    );
-    items.extend(part.items.iter().cloned());
+    use m::Ap242AdvancedBrepShapeRepresentationItemsSelectRef as Item;
     let has_solid = !part.items.is_empty();
+    let meshes = part
+        .meshes
+        .iter()
+        .map(|&t| m::RepresentationItemRef::TessellatedSolid(t));
+    // The origin, then where each child is placed, then the shape.
+    let mut items = vec![Item::Axis2Placement3d(part.origin)];
+    items.extend(children.map(Item::Axis2Placement3d));
+    let context = m::RepresentationContextRef::Complex(ctx);
     let (rep, rep_or_ref) = if has_solid {
-        let id = a.add_advanced_brep_shape_representation(
-            "",
-            items,
-            m::RepresentationContextRef::Complex(ctx),
-        )?;
+        items.extend(part.items.iter().cloned());
+        let id = a.add_advanced_brep_shape_representation("", items, context)?;
         (
             m::ShapeRepresentationRef::AdvancedBrepShapeRepresentation(id),
             m::RepresentationOrRepresentationReferenceRef::AdvancedBrepShapeRepresentation(id),
         )
     } else {
-        let id = a.add_shape_representation(
-            "",
-            items.into_iter().map(Into::into).collect(),
-            m::RepresentationContextRef::Complex(ctx),
-        )?;
-        (
-            m::ShapeRepresentationRef::ShapeRepresentation(id),
-            m::RepresentationOrRepresentationReferenceRef::ShapeRepresentation(id),
-        )
+        let items = items.into_iter().map(Into::into);
+        if part.meshes.is_empty() {
+            let id = a.add_shape_representation("", items.collect(), context)?;
+            (
+                m::ShapeRepresentationRef::ShapeRepresentation(id),
+                m::RepresentationOrRepresentationReferenceRef::ShapeRepresentation(id),
+            )
+        } else {
+            let id = a.add_tessellated_shape_representation(
+                "",
+                items.chain(meshes.clone()).collect(),
+                m::Ap242GlobalUnitAssignedContextRef::Complex(ctx),
+            )?;
+            (
+                m::ShapeRepresentationRef::TessellatedShapeRepresentation(id),
+                m::RepresentationOrRepresentationReferenceRef::TessellatedShapeRepresentation(id),
+            )
+        }
     };
-    a.add_shape_definition_representation(
-        m::PropertyDefinitionRef::ProductDefinitionShape(part.shape),
-        rep,
-    )?;
+    let shape = m::PropertyDefinitionRef::ProductDefinitionShape(part.shape);
+    a.add_shape_definition_representation(shape.clone(), rep)?;
 
-    // A part with display meshes gets its own tessellated representation,
-    // bound to the same shape. Beside a solid it is an alternative
-    // representation of that shape, named so on its binding; a part with
-    // meshes only has no other shape, so its meshes are not marked.
-    if !part.meshes.is_empty() {
+    // Beside a solid the meshes are an alternative representation of the
+    // shape, named so on its binding.
+    if has_solid && !part.meshes.is_empty() {
         let tsr = a.add_tessellated_shape_representation(
             "",
-            part.meshes
-                .iter()
-                .map(|&t| m::RepresentationItemRef::TessellatedSolid(t))
-                .collect(),
+            meshes.collect(),
             m::Ap242GlobalUnitAssignedContextRef::Complex(ctx),
         )?;
         let binding = a.add_shape_definition_representation(
-            m::PropertyDefinitionRef::ProductDefinitionShape(part.shape),
+            shape,
             m::ShapeRepresentationRef::TessellatedShapeRepresentation(tsr),
         )?;
-        if has_solid {
-            a.add_name_attribute(
-                "alternative shape representation",
-                m::NameAttributeSelectRef::ShapeDefinitionRepresentation(binding),
-            )?;
-        }
+        a.add_name_attribute(
+            "alternative shape representation",
+            m::NameAttributeSelectRef::ShapeDefinitionRepresentation(binding),
+        )?;
     }
     Ok(rep_or_ref)
 }
