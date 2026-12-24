@@ -88,6 +88,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`AuthorError::InvalidInput`). Each used to be written as given. A NaN or
   negative infinite semi-axis of a hyperbola is now a `NonFiniteReal`, as
   documented; it was an `InvalidInput`.
+- `StepBuilder::style` given a transparency writes the colour as a fill too,
+  beside the rendering that carries both, for readers that take only one of
+  them (MBx-IF Recommended Practices for Model Styling and Organization
+  1.10, section 4.2.4). It used to write the rendering alone.
 - `read()` puts a complex entity's parts in name order, as Part 21
   requires, and removes an element repeated in a SET. An OPTIONAL list given
   no elements where its bounds need some reads as unset (`$`). Each used to

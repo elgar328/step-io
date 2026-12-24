@@ -911,9 +911,19 @@ impl StepBuilder {
     ) -> Result<m::StyledItemId, AuthorError> {
         let a = &mut self.author;
         let rgb = a.add_colour_rgb("", color.red, color.green, color.blue)?;
-        // Colour alone rides the customary fill-area chain; with a
-        // transparency the rendering form carries both.
-        let element = if let Some(t) = transparency {
+        let fill_colour = a.add_fill_area_style_colour("", m::ColourRef::ColourRgb(rgb))?;
+        let fill_style = a.add_fill_area_style(
+            "",
+            vec![m::FillStyleSelectRef::FillAreaStyleColour(fill_colour)],
+        )?;
+        let fill_area =
+            a.add_surface_style_fill_area(m::FillAreaStyleRef::FillAreaStyle(fill_style))?;
+        let mut elements = vec![m::SurfaceStyleElementSelectRef::SurfaceStyleFillArea(
+            fill_area,
+        )];
+        // The rendering of a transparency carries the colour again, for the
+        // readers that take only one of the two.
+        if let Some(t) = transparency {
             let transparent = a.add_surface_style_transparent(t)?;
             let rendering = a.add_surface_style_rendering_with_properties(
                 m::ShadingSurfaceMethod::NormalShading,
@@ -922,18 +932,11 @@ impl StepBuilder {
                     transparent,
                 )],
             )?;
-            m::SurfaceStyleElementSelectRef::SurfaceStyleRenderingWithProperties(rendering)
-        } else {
-            let fill_colour = a.add_fill_area_style_colour("", m::ColourRef::ColourRgb(rgb))?;
-            let fill_style = a.add_fill_area_style(
-                "",
-                vec![m::FillStyleSelectRef::FillAreaStyleColour(fill_colour)],
-            )?;
-            let fill_area =
-                a.add_surface_style_fill_area(m::FillAreaStyleRef::FillAreaStyle(fill_style))?;
-            m::SurfaceStyleElementSelectRef::SurfaceStyleFillArea(fill_area)
-        };
-        let side_style = a.add_surface_side_style("", vec![element])?;
+            elements.push(
+                m::SurfaceStyleElementSelectRef::SurfaceStyleRenderingWithProperties(rendering),
+            );
+        }
+        let side_style = a.add_surface_side_style("", elements)?;
         let usage = a.add_surface_style_usage(
             m::SurfaceSide::Both,
             m::SurfaceSideStyleSelectRef::SurfaceSideStyle(side_style),

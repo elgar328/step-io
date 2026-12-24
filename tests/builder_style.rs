@@ -229,3 +229,70 @@ fn a_coloured_void_solid_is_hidden_through_its_colour() {
     assert!(!solid.is_visible());
     assert_eq!(solid.color(), Some(red));
 }
+
+/// The elements of each surface side style.
+fn side_styles(
+    model: &step_io::model::StepModel,
+) -> Vec<Vec<step_io::model::SurfaceStyleElementSelectRef>> {
+    model
+        .all::<step_io::model::SurfaceSideStyle>()
+        .map(|(_, s)| s.styles.clone())
+        .collect()
+}
+
+/// An opaque colour is a fill alone; a transparency adds a rendering of the
+/// same colour beside it.
+#[test]
+fn a_transparency_writes_a_rendering_beside_the_fill() {
+    use step_io::model::{
+        ColourRef, FillAreaStyleRef, FillStyleSelectRef, SurfaceStyleElementSelectRef as Element,
+    };
+    let red = Rgb {
+        red: 0.8,
+        green: 0.2,
+        blue: 0.1,
+    };
+    for transparency in [None, Some(0.0), Some(0.25)] {
+        let mut b = StepBuilder::new();
+        let part = b.part("plate");
+        let (_face, body) = plate(&mut b, part);
+        b.style(StyleTarget::Solid(body), red, transparency)
+            .expect("style");
+        let written = b.finish();
+        let model = written.model();
+
+        let styles = side_styles(model);
+        let [style] = &styles[..] else {
+            panic!("{} side styles", styles.len());
+        };
+        let Element::SurfaceStyleFillArea(fill) = &style[0] else {
+            panic!("a fill first: {style:?}");
+        };
+        let FillAreaStyleRef::FillAreaStyle(fill) = &model[*fill].fill_area else {
+            panic!("a fill area style");
+        };
+        let [FillStyleSelectRef::FillAreaStyleColour(fill)] = &model[*fill].fill_styles[..] else {
+            panic!("one fill colour");
+        };
+        let ColourRef::ColourRgb(filled) = &model[*fill].fill_colour else {
+            panic!("an RGB colour");
+        };
+        match (&style[1..], transparency) {
+            ([], None) => {}
+            ([Element::SurfaceStyleRenderingWithProperties(rendering)], Some(_)) => {
+                assert_eq!(
+                    model[*rendering].surface_colour,
+                    ColourRef::ColourRgb(*filled)
+                );
+            }
+            (rest, _) => panic!("{transparency:?}: {rest:?}"),
+        }
+
+        let (read_back, report) = read(common::text(&written).as_bytes()).expect("re-read");
+        assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
+        let scene = read_back.scene();
+        let solid = scene.all_solids().next().expect("a solid");
+        assert_eq!(solid.color(), Some(red));
+        assert_eq!(solid.transparency(), transparency);
+    }
+}
