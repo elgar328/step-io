@@ -94,15 +94,14 @@ fn hide_solid_keeps_color_and_face_visibility() {
     let part = b.part("plate");
     let (_faces, solid) = three_face_plate(&mut b, part);
 
-    let red = b
-        .style(StyleTarget::Solid(solid), RED, None)
+    b.style(StyleTarget::Solid(solid), RED, None)
         .expect("style");
     b.hide(StyleTarget::Solid(solid)).expect("hide");
 
     let written = b.finish();
     hidden::check_hidden(
         written.model(),
-        &[m::InvisibleItemRef::StyledItem(red)],
+        &[Target::ManifoldSolidBrep(solid)],
         &[],
         [1, 0],
     );
@@ -224,46 +223,20 @@ fn hiding_a_target_before_styling_it_hides_its_colour() {
     let part = b.part("plate");
     let (_faces, solid) = three_face_plate(&mut b, part);
     b.hide(StyleTarget::Solid(solid)).expect("hide");
-    let red = b
-        .style(StyleTarget::Solid(solid), RED, None)
+    b.style(StyleTarget::Solid(solid), RED, None)
         .expect("style");
     let written = b.finish();
     hidden::check_hidden(
         written.model(),
-        &[m::InvisibleItemRef::StyledItem(red)],
+        &[Target::ManifoldSolidBrep(solid)],
         &[],
         [1, 0],
     );
     assert_eq!(looks(&written), ((false, Some(RED)), vec![SHOWN; 3]));
 }
 
-/// A target styled twice is hidden through both of its styled items, once
-/// each however often it is hidden.
-#[test]
-fn a_target_styled_twice_is_hidden_through_both() {
-    let mut b = StepBuilder::new();
-    let part = b.part("plate");
-    let (_faces, solid) = three_face_plate(&mut b, part);
-    let target = StyleTarget::Solid(solid);
-    let red = b.style(target, RED, None).expect("style");
-    b.hide(target).expect("hide");
-    let blue = b.style(target, BLUE, Some(0.5)).expect("style again");
-    b.hide(target).expect("hide again");
-    let written = b.finish();
-    hidden::check_hidden(
-        written.model(),
-        &[
-            m::InvisibleItemRef::StyledItem(red),
-            m::InvisibleItemRef::StyledItem(blue),
-        ],
-        &[],
-        [1, 0],
-    );
-    assert_eq!(looks(&written), ((false, Some(RED)), vec![SHOWN; 3]));
-}
-
-/// A target without a style gets one styled item of a null style, however
-/// often it is hidden, and a `DRAUGHTING_MODEL` holds it.
+/// A target without a style is hidden through one styled item of a null
+/// style, however often it is hidden.
 #[test]
 fn an_unstyled_target_is_hidden_through_one_null_style() {
     let mut b = StepBuilder::new();
@@ -272,35 +245,41 @@ fn an_unstyled_target_is_hidden_through_one_null_style() {
     b.hide(StyleTarget::Solid(solid)).expect("hide");
     b.hide(StyleTarget::Solid(solid)).expect("hide again");
     let written = b.finish();
-    hidden::check_hidden(
-        written.model(),
-        &[],
-        &[Target::ManifoldSolidBrep(solid)],
-        [0, 1],
-    );
+    let target = Target::ManifoldSolidBrep(solid);
+    hidden::check_hidden(written.model(), std::slice::from_ref(&target), &[], [0, 1]);
+    let [item] = &hidden::styled_items(written.model())[..] else {
+        panic!("one styled item");
+    };
+    assert!(item.null && item.item == target, "{item:?}");
     assert_eq!(looks(&written), ((false, None), vec![SHOWN; 3]));
 }
 
-/// The colours go into the `DRAUGHTING_MODEL` a null style needs, too.
+/// A face is hidden through a styled item over its solid's: its own colour,
+/// or a null style if it has none.
 #[test]
-fn hiding_faces_of_a_coloured_solid_keeps_the_colours() {
+fn hidden_faces_are_styled_over_their_solid() {
     let mut b = StepBuilder::new();
     let part = b.part("plate");
     let (faces, solid) = three_face_plate(&mut b, part);
     b.style(StyleTarget::Solid(solid), RED, None)
         .expect("solid colour");
-    let blue = b
-        .style(StyleTarget::Face(faces[1]), BLUE, None)
+    b.style(StyleTarget::Face(faces[1]), BLUE, None)
         .expect("face colour");
     b.hide(StyleTarget::Face(faces[0])).expect("hide");
     b.hide(StyleTarget::Face(faces[1])).expect("hide");
     let written = b.finish();
-    hidden::check_hidden(
-        written.model(),
-        &[m::InvisibleItemRef::StyledItem(blue)],
-        &[Target::AdvancedFace(faces[0])],
-        [0, 1],
-    );
+    let model = written.model();
+    let [plain, coloured] = [faces[0], faces[1]].map(Target::AdvancedFace);
+    hidden::check_hidden(model, &[plain.clone(), coloured.clone()], &[], [0, 1]);
+    let [base] = &hidden::styled_items_of(model, &Target::ManifoldSolidBrep(solid))[..] else {
+        panic!("one styled item of the solid");
+    };
+    for (face, null) in [(plain, true), (coloured, false)] {
+        let [item] = &hidden::styled_items_of(model, &face)[..] else {
+            panic!("one styled item of {face:?}");
+        };
+        assert_eq!((&item.over, item.null), (&Some(base.id.clone()), null));
+    }
     assert_eq!(
         looks(&written),
         (
@@ -318,14 +297,13 @@ fn hiding_a_coloured_face_hides_its_own_colour() {
     let (faces, solid) = three_face_plate(&mut b, part);
     b.style(StyleTarget::Solid(solid), RED, None)
         .expect("solid colour");
-    let blue = b
-        .style(StyleTarget::Face(faces[1]), BLUE, None)
+    b.style(StyleTarget::Face(faces[1]), BLUE, None)
         .expect("face colour");
     b.hide(StyleTarget::Face(faces[1])).expect("hide");
     let written = b.finish();
     hidden::check_hidden(
         written.model(),
-        &[m::InvisibleItemRef::StyledItem(blue)],
+        &[Target::AdvancedFace(faces[1])],
         &[],
         [1, 0],
     );
@@ -333,6 +311,69 @@ fn hiding_a_coloured_face_hides_its_own_colour() {
         looks(&written),
         ((true, Some(RED)), vec![SHOWN, (false, Some(BLUE)), SHOWN])
     );
+}
+
+/// A coloured face shows although its solid is hidden, unless it is hidden
+/// too: its style over the solid's has no invisibility of its own.
+#[test]
+fn a_coloured_face_of_a_hidden_solid_is_hidden_on_its_own() {
+    for both in [false, true] {
+        let mut b = StepBuilder::new();
+        let part = b.part("plate");
+        let (faces, solid) = three_face_plate(&mut b, part);
+        b.style(StyleTarget::Face(faces[0]), BLUE, None)
+            .expect("face colour");
+        b.hide(StyleTarget::Solid(solid)).expect("hide");
+        let mut targets = vec![Target::ManifoldSolidBrep(solid)];
+        if both {
+            b.hide(StyleTarget::Face(faces[0])).expect("hide");
+            targets.push(Target::AdvancedFace(faces[0]));
+        }
+        let written = b.finish();
+        hidden::check_hidden(written.model(), &targets, &[], [0, 1]);
+        assert_eq!(
+            looks(&written),
+            ((false, None), vec![(!both, Some(BLUE)), SHOWN, SHOWN])
+        );
+    }
+}
+
+/// A face in no solid has no style to go over.
+#[test]
+fn a_free_face_is_hidden_through_a_plain_null_style() {
+    let mut b = StepBuilder::new();
+    let part = b.part("plate");
+    let (_faces, solid) = three_face_plate(&mut b, part);
+    let free_face = {
+        let v: Vec<_> = [[0.0; 3], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]
+            .into_iter()
+            .map(|p| b.vertex(p).expect("vertex"))
+            .collect();
+        let edges = (0..3)
+            .map(|i| {
+                let edge = b
+                    .edge(v[i], v[(i + 1) % 3], CurveInput::Line)
+                    .expect("edge");
+                (edge, Orientation::Forward)
+            })
+            .collect();
+        b.face(
+            SurfaceInput::Plane(frame([0.0; 3], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0])),
+            Orientation::Forward,
+            vec![FaceBoundInput::outer(edges)],
+        )
+        .expect("face")
+    };
+    b.style(StyleTarget::Solid(solid), RED, None)
+        .expect("style");
+    b.hide(StyleTarget::Face(free_face)).expect("hide");
+    let written = b.finish();
+    let target = Target::AdvancedFace(free_face);
+    hidden::check_hidden(written.model(), std::slice::from_ref(&target), &[], [1, 1]);
+    let [item] = &hidden::styled_items_of(written.model(), &target)[..] else {
+        panic!("one styled item");
+    };
+    assert!(item.null && item.over.is_none(), "{item:?}");
 }
 
 /// Colours alone write no invisibility and no null style.
@@ -362,8 +403,8 @@ fn a_target_and_a_layer_are_hidden_together() {
     let written = b.finish();
     hidden::check_hidden(
         written.model(),
-        &[m::InvisibleItemRef::PresentationLayerAssignment(l1)],
         &[Target::AdvancedFace(faces[1])],
+        &[l1],
         [0, 1],
     );
     let hidden = (false, None);
@@ -418,6 +459,23 @@ fn represent(
     .expect("representation");
 }
 
+/// A `STYLED_ITEM` of `solid`, made through `author()` and put into a
+/// representation of the caller's.
+fn styled_by_the_author(b: &mut StepBuilder, solid: m::ManifoldSolidBrepId) -> m::StyledItemId {
+    use m::Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef as Item;
+    let a = b.author();
+    let style = blue_style(a);
+    let id = a
+        .add_styled_item(
+            "",
+            style,
+            m::Ap242StyledItemItemRef::ManifoldSolidBrep(solid),
+        )
+        .expect("style");
+    represent(a, vec![Item::StyledItem(id)]);
+    id
+}
+
 /// Styles given through `author()` are the target's own as well: here a
 /// face's, and one over-riding its solid's, in a representation of the
 /// caller's.
@@ -427,9 +485,7 @@ fn styles_of_the_author_are_hidden() {
     let mut b = StepBuilder::new();
     let part = b.part("plate");
     let (faces, solid) = three_face_plate(&mut b, part);
-    let red = b
-        .style(StyleTarget::Solid(solid), RED, None)
-        .expect("style");
+    let base = styled_by_the_author(&mut b, solid);
     b.hide(StyleTarget::Face(faces[0])).expect("hide");
 
     let face = m::Ap242StyledItemItemRef::AdvancedFace(faces[0]);
@@ -439,7 +495,7 @@ fn styles_of_the_author_are_hidden() {
         .add_styled_item("", style.clone(), face.clone())
         .expect("style");
     let over = a
-        .add_over_riding_styled_item("", style, face, m::StyledItemRef::StyledItem(red))
+        .add_over_riding_styled_item("", style, face, m::StyledItemRef::StyledItem(base))
         .expect("over-riding style");
     represent(
         a,
@@ -447,19 +503,30 @@ fn styles_of_the_author_are_hidden() {
     );
 
     let written = b.finish();
-    hidden::check_hidden(
-        written.model(),
-        &[
-            m::InvisibleItemRef::StyledItem(plain),
-            m::InvisibleItemRef::OverRidingStyledItem(over),
-        ],
-        &[],
-        [2, 0],
-    );
+    let target = Target::AdvancedFace(faces[0]);
+    hidden::check_hidden(written.model(), std::slice::from_ref(&target), &[], [2, 0]);
+    assert_eq!(hidden::styled_items_of(written.model(), &target).len(), 2);
     assert_eq!(
         looks(&written),
-        ((true, Some(RED)), vec![(false, Some(BLUE)), SHOWN, SHOWN])
+        ((true, Some(BLUE)), vec![(false, Some(BLUE)), SHOWN, SHOWN])
     );
+}
+
+/// A target styled here and through `author()` is hidden through both.
+#[test]
+fn a_target_styled_both_ways_is_hidden_through_both() {
+    let mut b = StepBuilder::new();
+    let part = b.part("plate");
+    let (_faces, solid) = three_face_plate(&mut b, part);
+    styled_by_the_author(&mut b, solid);
+    b.style(StyleTarget::Solid(solid), RED, None)
+        .expect("style");
+    b.hide(StyleTarget::Solid(solid)).expect("hide");
+    let written = b.finish();
+    let target = Target::ManifoldSolidBrep(solid);
+    hidden::check_hidden(written.model(), std::slice::from_ref(&target), &[], [2, 0]);
+    assert_eq!(hidden::styled_items_of(written.model(), &target).len(), 2);
+    assert!(!looks(&written).0.0);
 }
 
 /// A style for one context is not the target's own, so the target gets a
@@ -470,9 +537,7 @@ fn a_style_for_a_context_is_not_hidden() {
     let mut b = StepBuilder::new();
     let part = b.part("plate");
     let (faces, solid) = three_face_plate(&mut b, part);
-    let red = b
-        .style(StyleTarget::Solid(solid), RED, None)
-        .expect("style");
+    let base = styled_by_the_author(&mut b, solid);
     b.hide(StyleTarget::Face(faces[0])).expect("hide");
 
     let a = b.author();
@@ -482,29 +547,32 @@ fn a_style_for_a_context_is_not_hidden() {
             "",
             style,
             m::Ap242StyledItemItemRef::AdvancedFace(faces[0]),
-            m::StyledItemRef::StyledItem(red),
+            m::StyledItemRef::StyledItem(base),
             vec![m::StyleContextSelectRef::ManifoldSolidBrep(solid)],
         )
         .expect("style for a context");
     represent(a, vec![Item::ContextDependentOverRidingStyledItem(over)]);
 
     let written = b.finish();
-    hidden::check_hidden(
-        written.model(),
-        &[],
-        &[Target::AdvancedFace(faces[0])],
-        [1, 1],
-    );
+    let target = Target::AdvancedFace(faces[0]);
+    hidden::check_hidden(written.model(), std::slice::from_ref(&target), &[], [2, 1]);
+    let [item] = &hidden::styled_items_of(written.model(), &target)[..] else {
+        panic!("one styled item of the face");
+    };
+    assert!(item.null);
+    assert_eq!(item.over, Some(m::StyledItemRef::StyledItem(base)));
     assert!(!looks(&written).1[0].0, "the face is hidden");
 }
 
-/// A target this builder does not hold is refused at once, and leaves
-/// nothing behind.
+/// A target this builder does not hold is refused at once, to hide or to
+/// style, and so is a value that is no colour or transparency; none leaves
+/// anything behind.
 #[test]
-fn hiding_an_unknown_target_is_refused_at_once() {
+fn a_bad_target_or_colour_is_refused_at_once() {
+    use step_io::AuthorError;
     let mut b = StepBuilder::new();
     let part = b.part("plate");
-    three_face_plate(&mut b, part);
+    let (_faces, solid) = three_face_plate(&mut b, part);
     for (target, entity) in [
         (StyleTarget::Face(m::AdvancedFaceId(3)), "ADVANCED_FACE"),
         (
@@ -516,14 +584,54 @@ fn hiding_an_unknown_target_is_refused_at_once() {
             "BREP_WITH_VOIDS",
         ),
     ] {
+        assert_eq!(b.hide(target), Err(AuthorError::DanglingRef { entity }));
         assert_eq!(
-            b.hide(target),
-            Err(step_io::AuthorError::DanglingRef { entity })
+            b.style(target, RED, None),
+            Err(AuthorError::DanglingRef { entity })
         );
     }
+
+    let target = StyleTarget::Solid(solid);
+    let with = |i: usize, value: f64| {
+        let mut c = [0.5; 3];
+        if i < 3 {
+            c[i] = value;
+        }
+        let color = Rgb {
+            red: c[0],
+            green: c[1],
+            blue: c[2],
+        };
+        (color, (i == 3).then_some(value))
+    };
+    for (i, attribute) in ["red", "green", "blue", "transparency"].iter().enumerate() {
+        let entity = if i < 3 {
+            "COLOUR_RGB"
+        } else {
+            "SURFACE_STYLE_TRANSPARENT"
+        };
+        for value in [f64::NAN, f64::INFINITY] {
+            let (color, transparency) = with(i, value);
+            assert_eq!(
+                b.style(target, color, transparency),
+                Err(AuthorError::NonFiniteReal { entity, attribute })
+            );
+        }
+        for value in [-0.1, 1.1] {
+            let (color, transparency) = with(i, value);
+            let err = b.style(target, color, transparency).expect_err(attribute);
+            assert!(matches!(err, AuthorError::InvalidInput { .. }), "{err}");
+        }
+    }
+
     let written = b.finish();
-    hidden::check_hidden(written.model(), &[], &[], [0, 0]);
-    let assignments = written.model().all::<m::PresentationStyleAssignment>();
-    assert_eq!(assignments.len(), 0);
+    let mut untried = StepBuilder::new();
+    let part = untried.part("plate");
+    three_face_plate(&mut untried, part);
+    assert_eq!(
+        written.model().keys().count(),
+        untried.finish().model().keys().count()
+    );
+    hidden::check_hidden(written.model(), &[], &[], [0, 1]);
     assert_eq!(looks(&written), (SHOWN, vec![SHOWN; 3]));
 }

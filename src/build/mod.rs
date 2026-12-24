@@ -668,6 +668,13 @@ struct PendingPart {
     placements: Vec<usize>,
 }
 
+/// The look [`StepBuilder::style`] was given for a target.
+#[derive(Clone, Copy)]
+struct Paint {
+    color: Rgb,
+    transparency: Option<f64>,
+}
+
 /// One [`StepBuilder::place`] call: the eagerly-created usage occurrence
 /// plus the wiring deferred to [`StepBuilder::finish`] (the transformation
 /// relationship needs both parts' shape representations, which exist only
@@ -689,8 +696,9 @@ struct PendingPlacement {
 /// - [`NonFiniteReal`](AuthorError::NonFiniteReal) for a NaN or infinite
 ///   coordinate, length or other real, which Part 21 cannot write;
 /// - [`InvalidInput`](AuthorError::InvalidInput) for a curve, a surface, a
-///   face's bounds or a mesh that breaks the standard's rules (see
-///   [`edge`](Self::edge), [`face`](Self::face) and [`mesh`](Self::mesh));
+///   face's bounds, a mesh, a colour or a transparency that breaks the
+///   standard's rules (see [`edge`](Self::edge), [`face`](Self::face),
+///   [`mesh`](Self::mesh) and [`style`](Self::style));
 /// - [`DanglingRef`](AuthorError::DanglingRef) for an id out of this
 ///   builder's range. An id from another builder that happens to be in range
 ///   is not caught, and stands for whatever this builder holds there;
@@ -713,7 +721,8 @@ struct PendingPlacement {
 pub struct StepBuilder {
     author: Ap242Author,
     /// The geometric context of every part not placed in an assembly, and of
-    /// the presentation; a placed part gets one of its own.
+    /// the styles that are not one part's alone; a placed part gets one of its
+    /// own.
     ctx: m::ComplexEntityId,
     /// The length uncertainty and the units every geometric context shares.
     uncertainty: m::UncertaintyMeasureWithUnitId,
@@ -723,7 +732,9 @@ pub struct StepBuilder {
     parts: Vec<PendingPart>,
     placements: Vec<PendingPlacement>,
     vertices: Vec<(m::VertexPointId, [f64; 3])>,
-    styles: Vec<m::StyledItemId>,
+    /// What [`style`](Self::style) was given, in call order;
+    /// [`finish`](Self::finish) writes the last of each target.
+    styles: Vec<(StyleTarget, Paint)>,
     /// What [`hide`](Self::hide) and [`hide_layer`](Self::hide_layer) were
     /// given; [`finish`](Self::finish) writes them.
     hidden: Vec<StyleTarget>,
@@ -890,67 +901,79 @@ impl StepBuilder {
     /// `finish` puts only the styled items the builder made into a
     /// presentation representation; one added here needs one added here too,
     /// in a geometric context.
-    /// Do not name a `DRAUGHTING_MODEL` `""` if [`hide`](Self::hide) is given
-    /// a target without a style: the builder's own then has that name, which
-    /// is unique among them.
+    /// A `DRAUGHTING_MODEL` named `""` made here is taken to be the file's
+    /// global one: `finish` then makes none for the solids without a style, and
+    /// leaves them without. It still makes one if [`hide`](Self::hide) is given
+    /// a target without a style, and the two then break the rule that their
+    /// names are unique; so give such a target a style. One in a complex
+    /// instance is not seen.
     pub fn author(&mut self) -> &mut Ap242Author {
         &mut self.author
     }
 
     /// Colour `target` (a solid or one face), optionally with a transparency
     /// (`0.0` = opaque, `1.0` = fully transparent). Styling the same target
-    /// again adds another style record; readers use the first they find.
+    /// again replaces its style.
+    ///
+    /// [`finish`](Self::finish) writes the styles as the MBx-IF Recommended
+    /// Practices for Model Styling and Organization (1.10) describe: a face's
+    /// over that of its solid (`OVER_RIDING_STYLED_ITEM`), whichever was styled
+    /// first, and a part's solid given none with a null style, which leaves its
+    /// look to the reader. To name a target's `STYLED_ITEM` in entities of your
+    /// own, make it through [`author`](Self::author) instead: a face styled
+    /// here goes over it. Do not style one target both ways, as readers then
+    /// differ in which of the two they show.
     ///
     /// # Errors
-    /// See [the builder's errors](Self#errors).
+    /// [`AuthorError::InvalidInput`] for a colour component or a transparency
+    /// not between 0 and 1. See also [the builder's errors](Self#errors).
     pub fn style(
         &mut self,
         target: StyleTarget,
         color: Rgb,
         transparency: Option<f64>,
-    ) -> Result<m::StyledItemId, AuthorError> {
-        let a = &mut self.author;
-        let rgb = a.add_colour_rgb("", color.red, color.green, color.blue)?;
-        let fill_colour = a.add_fill_area_style_colour("", m::ColourRef::ColourRgb(rgb))?;
-        let fill_style = a.add_fill_area_style(
-            "",
-            vec![m::FillStyleSelectRef::FillAreaStyleColour(fill_colour)],
-        )?;
-        let fill_area =
-            a.add_surface_style_fill_area(m::FillAreaStyleRef::FillAreaStyle(fill_style))?;
-        let mut elements = vec![m::SurfaceStyleElementSelectRef::SurfaceStyleFillArea(
-            fill_area,
-        )];
-        // The rendering of a transparency carries the colour again, for the
-        // readers that take only one of the two.
-        if let Some(t) = transparency {
-            let transparent = a.add_surface_style_transparent(t)?;
-            let rendering = a.add_surface_style_rendering_with_properties(
-                m::ShadingSurfaceMethod::NormalShading,
-                m::ColourRef::ColourRgb(rgb),
-                vec![m::RenderingPropertiesSelectRef::SurfaceStyleTransparent(
-                    transparent,
-                )],
-            )?;
-            elements.push(
-                m::SurfaceStyleElementSelectRef::SurfaceStyleRenderingWithProperties(rendering),
-            );
+    ) -> Result<(), AuthorError> {
+        self.check_target(target)?;
+        let values = [
+            (Some(color.red), "COLOUR_RGB", "red"),
+            (Some(color.green), "COLOUR_RGB", "green"),
+            (Some(color.blue), "COLOUR_RGB", "blue"),
+            (transparency, "SURFACE_STYLE_TRANSPARENT", "transparency"),
+        ];
+        for (value, entity, attribute) in values {
+            let Some(value) = value else { continue };
+            if !value.is_finite() {
+                return Err(AuthorError::NonFiniteReal { entity, attribute });
+            }
+            if !(0.0..=1.0).contains(&value) {
+                return Err(AuthorError::InvalidInput {
+                    reason: "a colour component or transparency not between 0 and 1",
+                });
+            }
         }
-        let side_style = a.add_surface_side_style("", elements)?;
-        let usage = a.add_surface_style_usage(
-            m::SurfaceSide::Both,
-            m::SurfaceSideStyleSelectRef::SurfaceSideStyle(side_style),
-        )?;
-        let assignment = a.add_presentation_style_assignment(vec![
-            m::PresentationStyleSelectRef::SurfaceStyleUsage(usage),
-        ])?;
-        let styled = a.add_styled_item(
-            "",
-            vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(assignment)],
-            target.item(),
-        )?;
-        self.styles.push(styled);
-        Ok(styled)
+        self.styles.push((
+            target,
+            Paint {
+                color,
+                transparency,
+            },
+        ));
+        Ok(())
+    }
+
+    /// Refuse a target out of this builder's range.
+    fn check_target(&self, target: StyleTarget) -> Result<(), AuthorError> {
+        let model = self.author.model();
+        let (held, entity) = match target {
+            StyleTarget::Face(f) => (model.get(f).is_some(), "ADVANCED_FACE"),
+            StyleTarget::Solid(s) => (model.get(s).is_some(), "MANIFOLD_SOLID_BREP"),
+            StyleTarget::VoidSolid(s) => (model.get(s).is_some(), "BREP_WITH_VOIDS"),
+        };
+        if held {
+            Ok(())
+        } else {
+            Err(AuthorError::DanglingRef { entity })
+        }
     }
 
     /// Assign `targets` to a named presentation layer; the returned id can
@@ -980,9 +1003,8 @@ impl StepBuilder {
     /// through its own styled items, whether [`style`](Self::style) made them
     /// (before or after this call) or [`author`](Self::author) did, so a
     /// reader that ignores invisibility still shows its colour. A target
-    /// without one gets a styled item of a null style, and the file's styles
-    /// then go into a `DRAUGHTING_MODEL`, as the representation they go into
-    /// otherwise takes no null style. Hiding a target again does nothing more.
+    /// without one gets one of a null style, a face over its solid's. Hiding a
+    /// target again does nothing more.
     ///
     /// Only the target itself is hidden: a face styled on its own may still
     /// show when its solid is hidden, so hide it too. A style given through
@@ -994,15 +1016,7 @@ impl StepBuilder {
     /// range; one from another builder that happens to be in range is not
     /// caught.
     pub fn hide(&mut self, target: StyleTarget) -> Result<(), AuthorError> {
-        let model = self.author.model();
-        let (held, entity) = match target {
-            StyleTarget::Face(f) => (model.get(f).is_some(), "ADVANCED_FACE"),
-            StyleTarget::Solid(s) => (model.get(s).is_some(), "MANIFOLD_SOLID_BREP"),
-            StyleTarget::VoidSolid(s) => (model.get(s).is_some(), "BREP_WITH_VOIDS"),
-        };
-        if !held {
-            return Err(AuthorError::DanglingRef { entity });
-        }
+        self.check_target(target)?;
         self.hidden.push(target);
         Ok(())
     }
@@ -1976,7 +1990,8 @@ impl StepBuilder {
     }
 
     /// Materialize each part's shape representation (its origin placement
-    /// plus the collected items) with its shape-definition link, add the
+    /// plus the collected items) with its shape-definition link, write the
+    /// styles ([`style`](Self::style)) and what is hidden, add the
     /// customary product category, and return the finished model as an
     /// [`AuthoredModel`](crate::AuthoredModel) — AP242, ready for
     /// [`write`](crate::write).
@@ -1997,12 +2012,14 @@ impl StepBuilder {
         for placement in &self.placements {
             placed[placement.child] = true;
         }
+        let mut contexts = Vec::with_capacity(self.parts.len());
         for (i, part) in self.parts.iter().enumerate() {
             let ctx = if placed[i] {
                 geometric_context(a, self.uncertainty, self.units)?
             } else {
                 self.ctx
             };
+            contexts.push(ctx);
             let children = part.placements.iter().map(|&p| self.placements[p].to);
             part_reps.push(bind_part(a, part, children, ctx)?);
         }
@@ -2018,58 +2035,346 @@ impl StepBuilder {
                     .collect(),
             )?;
         }
-        let null_styled = bind_hidden(a, &self.hidden, &self.hidden_layers)?;
-        bind_styles(a, &self.styles, &null_styled, self.ctx)?;
+        bind_styles(
+            a,
+            &self.parts,
+            &contexts,
+            self.ctx,
+            &self.styles,
+            &self.hidden,
+        )?;
+        bind_hidden(a, &self.hidden, &self.hidden_layers)?;
         // `finish_with_header` stamps the AP242 schema identity.
         Ok(self.author.finish_with_header(&self.header))
     }
 }
 
-/// Hide `targets` and `layers` in one `INVISIBILITY`. A target is hidden
-/// through every styled item it has; one that has none gets one of a null
-/// style, and those are returned.
+/// A styled item [`bind_styles`] wrote, or one it found on a target.
+#[derive(Clone, Copy)]
+enum Styled {
+    Plain(m::StyledItemId),
+    OverRiding(m::OverRidingStyledItemId),
+}
+
+impl Styled {
+    /// As what an over-riding styled item overrides.
+    fn overridden(self) -> m::StyledItemRef {
+        match self {
+            Styled::Plain(s) => m::StyledItemRef::StyledItem(s),
+            Styled::OverRiding(s) => m::StyledItemRef::OverRidingStyledItem(s),
+        }
+    }
+
+    fn invisible(self) -> m::InvisibleItemRef {
+        match self {
+            Styled::Plain(s) => m::InvisibleItemRef::StyledItem(s),
+            Styled::OverRiding(s) => m::InvisibleItemRef::OverRidingStyledItem(s),
+        }
+    }
+}
+
+/// The styled items of each of `targets`, plain ones first, by the target's
+/// key. A set, whose style is not the target's alone, a complex instance and
+/// a style for one context are not counted.
+fn styled_items_of(
+    model: &m::StepModel,
+    targets: impl Iterator<Item = m::EntityKey>,
+) -> HashMap<m::EntityKey, Vec<Styled>> {
+    let mut styled: HashMap<_, _> = targets.map(|t| (t, Vec::new())).collect();
+    if styled.is_empty() {
+        return styled;
+    }
+    let plain = model
+        .all::<m::StyledItem>()
+        .map(|(id, s)| (&s.item, Styled::Plain(id)));
+    let over_riding = model
+        .all::<m::OverRidingStyledItem>()
+        .map(|(id, s)| (&s.item, Styled::OverRiding(id)));
+    for (item, by) in plain.chain(over_riding) {
+        if let Some(items) = item.entity_key().and_then(|k| styled.get_mut(&k)) {
+            items.push(by);
+        }
+    }
+    styled
+}
+
+/// The styled items one presentation representation holds, and whether one of
+/// them has a null style.
+#[derive(Clone, Default)]
+struct StyleGroup {
+    items: Vec<Styled>,
+    null: bool,
+}
+
+/// Writes the styled items of [`bind_styles`].
+struct StyleWriter<'a> {
+    a: &'a mut Ap242Author,
+    /// The null style, once one is needed.
+    null: Option<m::PresentationStyleAssignmentId>,
+}
+
+impl StyleWriter<'_> {
+    /// Style `target` as `paint` says, or with the null style if there is
+    /// none, over `base` if there is one, and count it in `group`.
+    fn style(
+        &mut self,
+        target: StyleTarget,
+        paint: Option<&Paint>,
+        base: Option<Styled>,
+        group: &mut StyleGroup,
+    ) -> Result<Styled, AuthorError> {
+        let assignment = match (paint, self.null) {
+            (Some(paint), _) => surface_style(self.a, paint)?,
+            (None, Some(null)) => null,
+            (None, None) => {
+                let null = m::PresentationStyleSelectRef::NullStyle(m::NullStyle::Null);
+                *self
+                    .null
+                    .insert(self.a.add_presentation_style_assignment(vec![null])?)
+            }
+        };
+        group.null |= paint.is_none();
+        let look = vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(assignment)];
+        let styled = match base {
+            Some(base) => Styled::OverRiding(self.a.add_over_riding_styled_item(
+                "",
+                look,
+                target.item(),
+                base.overridden(),
+            )?),
+            None => Styled::Plain(self.a.add_styled_item("", look, target.item())?),
+        };
+        group.items.push(styled);
+        Ok(styled)
+    }
+}
+
+/// The surface style of `paint`: a fill, and for a transparency a rendering
+/// beside it that carries the colour again, for the readers that take only one
+/// of the two.
+fn surface_style(
+    a: &mut Ap242Author,
+    paint: &Paint,
+) -> Result<m::PresentationStyleAssignmentId, AuthorError> {
+    let Rgb { red, green, blue } = paint.color;
+    let rgb = a.add_colour_rgb("", red, green, blue)?;
+    let fill_colour = a.add_fill_area_style_colour("", m::ColourRef::ColourRgb(rgb))?;
+    let fill_style = a.add_fill_area_style(
+        "",
+        vec![m::FillStyleSelectRef::FillAreaStyleColour(fill_colour)],
+    )?;
+    let fill_area =
+        a.add_surface_style_fill_area(m::FillAreaStyleRef::FillAreaStyle(fill_style))?;
+    let mut elements = vec![m::SurfaceStyleElementSelectRef::SurfaceStyleFillArea(
+        fill_area,
+    )];
+    if let Some(t) = paint.transparency {
+        let transparent = a.add_surface_style_transparent(t)?;
+        let rendering = a.add_surface_style_rendering_with_properties(
+            m::ShadingSurfaceMethod::NormalShading,
+            m::ColourRef::ColourRgb(rgb),
+            vec![m::RenderingPropertiesSelectRef::SurfaceStyleTransparent(
+                transparent,
+            )],
+        )?;
+        elements
+            .push(m::SurfaceStyleElementSelectRef::SurfaceStyleRenderingWithProperties(rendering));
+    }
+    let side_style = a.add_surface_side_style("", elements)?;
+    let usage = a.add_surface_style_usage(
+        m::SurfaceSide::Both,
+        m::SurfaceSideStyleSelectRef::SurfaceSideStyle(side_style),
+    )?;
+    a.add_presentation_style_assignment(vec![m::PresentationStyleSelectRef::SurfaceStyleUsage(
+        usage,
+    )])
+}
+
+/// Every solid of the model with the part it is of, as an index into `parts`,
+/// or `parts.len()` for a solid of no part: those of the parts first.
+fn solids_by_part(model: &m::StepModel, parts: &[PendingPart]) -> Vec<(StyleTarget, usize)> {
+    use m::Ap242AdvancedBrepShapeRepresentationItemsSelectRef as Item;
+    let mut solids: Vec<_> = parts
+        .iter()
+        .enumerate()
+        .flat_map(|(i, part)| {
+            part.items.iter().filter_map(move |item| match item {
+                Item::ManifoldSolidBrep(s) => Some((StyleTarget::Solid(*s), i)),
+                Item::BrepWithVoids(s) => Some((StyleTarget::VoidSolid(*s), i)),
+                _ => None,
+            })
+        })
+        .collect();
+    let of_parts: HashSet<_> = solids.iter().map(|(s, _)| s.key()).collect();
+    let plain = model.all::<m::ManifoldSolidBrep>();
+    let hollow = model.all::<m::BrepWithVoids>();
+    solids.extend(
+        plain
+            .map(|(id, _)| StyleTarget::Solid(id))
+            .chain(hollow.map(|(id, _)| StyleTarget::VoidSolid(id)))
+            .filter(|s| !of_parts.contains(&s.key()))
+            .map(|s| (s, parts.len())),
+    );
+    solids
+}
+
+/// The faces of a solid, those of its voids included.
+fn faces_of(model: &m::StepModel, solid: StyleTarget) -> Vec<m::EntityKey> {
+    let (outer, voids) = match solid {
+        StyleTarget::Face(_) => return Vec::new(),
+        StyleTarget::Solid(s) => (&model[s].outer, &[][..]),
+        StyleTarget::VoidSolid(s) => (&model[s].outer, &model[s].voids[..]),
+    };
+    let voids = voids.iter().filter_map(|v| match v {
+        m::OrientedClosedShellRef::OrientedClosedShell(v) => Some(&model[*v].closed_shell_element),
+        m::OrientedClosedShellRef::Complex(_) => None,
+    });
+    std::iter::once(outer)
+        .chain(voids)
+        .filter_map(|shell| match shell {
+            m::ClosedShellRef::ClosedShell(s) => Some(&model[*s].cfs_faces),
+            _ => None,
+        })
+        .flatten()
+        .map(m::FaceRef::entity_key)
+        .collect()
+}
+
+/// Write the styles of solids and faces, each part's into a presentation
+/// representation in the part's context (`contexts`), and return whether any
+/// was written.
+///
+/// A solid of a part has a style in any case: the null style, which leaves its
+/// look to the reader, if it was given none, for an item without a style is
+/// one not to be shown. A face is styled over its solid.
+///
+/// A representation with a null style is a `DRAUGHTING_MODEL`, as the
+/// customary one does not take it (its WR3). Those have unique names (UR1),
+/// so the parts that need one share it, and the null style is left out where
+/// it is not needed to hide something if the caller has made the unnamed one.
+fn bind_styles(
+    a: &mut Ap242Author,
+    parts: &[PendingPart],
+    contexts: &[m::ComplexEntityId],
+    shared: m::ComplexEntityId,
+    styles: &[(StyleTarget, Paint)],
+    hidden: &[StyleTarget],
+) -> Result<bool, AuthorError> {
+    use m::Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef as Item;
+    let model = a.model();
+    let solids = solids_by_part(model, parts);
+    let paints: HashMap<_, _> = styles.iter().map(|(t, p)| (t.key(), p)).collect();
+    let hide: HashSet<_> = hidden.iter().map(|t| t.key()).collect();
+    let given = styled_items_of(
+        model,
+        solids
+            .iter()
+            .map(|(s, _)| s.key())
+            .chain(hide.iter().copied()),
+    );
+    let given = |k: m::EntityKey| given.get(&k).and_then(|s| s.first()).copied();
+
+    // The faces to style, once each, and the solid each is of.
+    let mut seen = HashSet::new();
+    let faces: Vec<StyleTarget> = styles
+        .iter()
+        .map(|(t, _)| *t)
+        .chain(hidden.iter().copied().filter(|t| given(t.key()).is_none()))
+        .filter(|t| matches!(t, StyleTarget::Face(_)) && seen.insert(t.key()))
+        .collect();
+    let mut owners: HashMap<m::EntityKey, usize> = HashMap::new();
+    if !faces.is_empty() {
+        for (i, (solid, _)) in solids.iter().enumerate() {
+            for face in faces_of(model, *solid) {
+                if seen.contains(&face) {
+                    owners.entry(face).or_insert(i);
+                }
+            }
+        }
+    }
+    let owning: HashSet<usize> = owners.values().copied().collect();
+    let unnamed_taken = model
+        .all::<m::DraughtingModel>()
+        .any(|(_, d)| model.text(d.name).is_empty());
+
+    let mut groups = vec![StyleGroup::default(); parts.len() + 1];
+    let mut w = StyleWriter { a, null: None };
+    let mut bases = Vec::with_capacity(solids.len());
+    for (i, &(solid, part)) in solids.iter().enumerate() {
+        let paint = paints.get(&solid.key()).copied();
+        let null = hide.contains(&solid.key())
+            || !unnamed_taken && (part < parts.len() || owning.contains(&i));
+        bases.push(match (paint, given(solid.key())) {
+            (None, Some(given)) => Some(given),
+            (None, None) if !null => None,
+            _ => Some(w.style(solid, paint, None, &mut groups[part])?),
+        });
+    }
+    for face in faces {
+        let owner = owners.get(&face.key()).copied();
+        let base = owner.and_then(|i| bases[i]);
+        let group = &mut groups[owner.map_or(parts.len(), |i| solids[i].1)];
+        w.style(face, paints.get(&face.key()).copied(), base, group)?;
+    }
+
+    let context = |i: usize| contexts.get(i).copied().unwrap_or(shared);
+    let mut written = false;
+    let mut null_items = Vec::new();
+    let mut null_contexts = Vec::new();
+    for (i, group) in groups.iter().enumerate() {
+        if group.items.is_empty() {
+            continue;
+        }
+        written = true;
+        if group.null {
+            null_items.extend(group.items.iter().map(|&s| match s {
+                Styled::Plain(s) => m::Ap242DraughtingModelItemSelectRef::StyledItem(s),
+                Styled::OverRiding(s) => {
+                    m::Ap242DraughtingModelItemSelectRef::OverRidingStyledItem(s)
+                }
+            }));
+            null_contexts.push(context(i));
+            continue;
+        }
+        let items = group.items.iter().map(|&s| match s {
+            Styled::Plain(s) => Item::StyledItem(s),
+            Styled::OverRiding(s) => Item::OverRidingStyledItem(s),
+        });
+        a.add_mechanical_design_geometric_presentation_representation(
+            "",
+            items.collect(),
+            m::RepresentationContextRef::Complex(context(i)),
+        )?;
+    }
+    if !null_items.is_empty() {
+        let context = match null_contexts[..] {
+            [only] => only,
+            _ => shared,
+        };
+        a.add_draughting_model(
+            "",
+            null_items,
+            m::RepresentationContextRef::Complex(context),
+        )?;
+    }
+    Ok(written)
+}
+
+/// Hide `targets` and `layers` in one `INVISIBILITY`, a target through every
+/// styled item it has; [`bind_styles`] has seen to it that each has one.
 fn bind_hidden(
     a: &mut Ap242Author,
     targets: &[StyleTarget],
     layers: &[m::PresentationLayerAssignmentId],
-) -> Result<Vec<m::StyledItemId>, AuthorError> {
-    let mut styled: HashMap<m::EntityKey, Vec<m::InvisibleItemRef>> =
-        targets.iter().map(|t| (t.key(), Vec::new())).collect();
-    if !targets.is_empty() {
-        let model = a.model();
-        let plain = model
-            .all::<m::StyledItem>()
-            .map(|(id, s)| (&s.item, m::InvisibleItemRef::StyledItem(id)));
-        let over_riding = model
-            .all::<m::OverRidingStyledItem>()
-            .map(|(id, s)| (&s.item, m::InvisibleItemRef::OverRidingStyledItem(id)));
-        for (item, by) in plain.chain(over_riding) {
-            // `None` for a set, whose style is not the target's alone.
-            if let Some(items) = item.entity_key().and_then(|k| styled.get_mut(&k)) {
-                items.push(by);
-            }
-        }
-    }
-    let mut hidden = Vec::new();
-    let mut null_styled = Vec::new();
-    for t in targets {
-        // Taken already if the target was hidden twice.
-        let Some(items) = styled.remove(&t.key()) else {
-            continue;
-        };
-        if items.is_empty() {
-            let null = m::PresentationStyleSelectRef::NullStyle(m::NullStyle::Null);
-            let assignment = a.add_presentation_style_assignment(vec![null])?;
-            let id = a.add_styled_item(
-                "",
-                vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(assignment)],
-                t.item(),
-            )?;
-            null_styled.push(id);
-            hidden.push(m::InvisibleItemRef::StyledItem(id));
-        }
-        hidden.extend(items);
-    }
+) -> Result<(), AuthorError> {
+    let mut styled = styled_items_of(a.model(), targets.iter().map(|t| t.key()));
+    // A target hidden twice is taken at the first.
+    let mut hidden: Vec<_> = targets
+        .iter()
+        .filter_map(|t| styled.remove(&t.key()))
+        .flatten()
+        .map(Styled::invisible)
+        .collect();
     hidden.extend(
         layers
             .iter()
@@ -2077,42 +2382,6 @@ fn bind_hidden(
     );
     if !hidden.is_empty() {
         a.add_invisibility(hidden)?;
-    }
-    Ok(null_styled)
-}
-
-/// Anchor the styled items in one presentation representation: the customary
-/// one, or a `DRAUGHTING_MODEL` if any has a null style, which the customary
-/// one does not take (its WR3).
-fn bind_styles(
-    a: &mut Ap242Author,
-    colored: &[m::StyledItemId],
-    null_styled: &[m::StyledItemId],
-    ctx: m::ComplexEntityId,
-) -> Result<(), AuthorError> {
-    let ctx = m::RepresentationContextRef::Complex(ctx);
-    if !null_styled.is_empty() {
-        let items = colored.iter().chain(null_styled);
-        a.add_draughting_model(
-            "",
-            items
-                .map(|&s| m::Ap242DraughtingModelItemSelectRef::StyledItem(s))
-                .collect(),
-            ctx,
-        )?;
-    } else if !colored.is_empty() {
-        a.add_mechanical_design_geometric_presentation_representation(
-            "",
-            colored
-                .iter()
-                .map(|&s| {
-                    m::Ap242MechanicalDesignGeometricPresentationRepresentationItemsRef::StyledItem(
-                        s,
-                    )
-                })
-                .collect(),
-            ctx,
-        )?;
     }
     Ok(())
 }

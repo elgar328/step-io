@@ -92,6 +92,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beside the rendering that carries both, for readers that take only one of
   them (MBx-IF Recommended Practices for Model Styling and Organization
   1.10, section 4.2.4). It used to write the rendering alone.
+- `StepBuilder` writes styles as those practices describe (sections 4.1 to
+  4.3): a coloured face over the style of its solid
+  (`OVER_RIDING_STYLED_ITEM`), whichever was coloured first; a solid given no
+  style with a null style, which leaves its look to the reader, as an item
+  without one is not to be shown; and each part's styles in the part's own
+  context. The styles of a part with a null style among them go into the one
+  unnamed `DRAUGHTING_MODEL` a file may have; several such parts share it, all
+  their styles then in one common context. It used to write a `STYLED_ITEM` for
+  each target coloured, all in one representation, and nothing for the others.
+- `StepBuilder::style` returns `Result<(), AuthorError>`, not the id of a
+  `STYLED_ITEM`: `finish()` writes the styles. To name a target's `STYLED_ITEM`
+  in entities of your own, make it through `author()`; faces go over it.
+  Styling a target again replaces its style, where it used to add one that
+  the scene did not read. A colour component or transparency not between 0
+  and 1 is refused (`AuthorError::InvalidInput`), as the standard has it.
 - `read()` puts a complex entity's parts in name order, as Part 21
   requires, and removes an element repeated in a SET. An OPTIONAL list given
   no elements where its bounds need some reads as unset (`$`). Each used to
