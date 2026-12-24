@@ -80,6 +80,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   each used to write the SET with the element twice.
   `StepBuilder::hide_layer` given a layer it has hidden does nothing more;
   it used to list the layer twice in `INVISIBILITY`.
+- `StepBuilder::face` refuses a face with more than one outer bound, which
+  the standard does not allow; where no bound encloses the others, as with the
+  two rims of a cylinder, give each as `FaceBoundInput::inner`. `face` and
+  `edge` refuse a circle, ellipse, cylinder, sphere or torus with a radius or
+  semi-axis not positive, and a cone with a negative radius
+  (`AuthorError::InvalidInput`). Each used to be written as given. A NaN or
+  negative infinite semi-axis of a hyperbola is now a `NonFiniteReal`, as
+  documented; it was an `InvalidInput`.
 - `read()` puts a complex entity's parts in name order, as Part 21
   requires, and removes an element repeated in a SET. An OPTIONAL list given
   no elements where its bounds need some reads as unset (`$`). Each used to

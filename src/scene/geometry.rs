@@ -1026,7 +1026,8 @@ impl<'m> Bound<'m> {
         }
     }
 
-    /// `true` for `FACE_OUTER_BOUND`.
+    /// `true` for `FACE_OUTER_BOUND`. The standard allows a face one at most,
+    /// but some files mark several: both rims of a cylinder, say.
     pub fn is_outer(&self) -> bool {
         matches!(self.which, BoundImpl::Outer(_))
     }

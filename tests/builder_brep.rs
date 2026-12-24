@@ -4,8 +4,10 @@
 
 mod common;
 
-use step_io::build::{CurveInput, FaceBoundInput, Frame, SurfaceInput, VoidShellNormals};
-use step_io::model::AdvancedFaceId;
+use step_io::build::{
+    CurveInput, FaceBoundInput, Frame, ProfileInput, SurfaceInput, VoidShellNormals,
+};
+use step_io::model::{AdvancedFaceId, EdgeCurveId};
 use step_io::scene::{CurveKind, SurfaceKind};
 use step_io::{EntityKey, Orientation, StepBuilder, read};
 
@@ -419,6 +421,128 @@ fn orientations_read_back_as_authored() {
     };
     assert_eq!(as_read(outer_read), outer);
     assert_eq!(as_read(inner_read), hole);
+}
+
+/// A cylinder of radius 2 between z = 0 and z = 5 without a seam edge: its
+/// two rims, and the surface.
+fn rims(b: &mut StepBuilder) -> ([EdgeCurveId; 2], SurfaceInput) {
+    let at = |z| frame([0.0, 0.0, z], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]);
+    let rim = [0.0, 5.0].map(|z| {
+        let v = b.vertex([2.0, 0.0, z]).expect("vertex");
+        b.edge(v, v, CurveInput::Circle(at(z), 2.0)).expect("rim")
+    });
+    (rim, SurfaceInput::Cylinder(at(0.0), 2.0))
+}
+
+/// A bound over one closed edge, told to be the outer one or not.
+fn ring(edge: EdgeCurveId, outer: bool) -> FaceBoundInput {
+    FaceBoundInput {
+        outer,
+        ..FaceBoundInput::inner(vec![(edge, Orientation::Forward)])
+    }
+}
+
+#[test]
+fn more_than_one_outer_bound_is_rejected() {
+    let mut b = StepBuilder::new();
+    let ([low, high], side) = rims(&mut b);
+    for outer in [
+        &[true, true][..],
+        &[true, false, true],
+        &[false, true, true],
+        &[true, true, true],
+    ] {
+        let bounds = outer.iter().zip([low, high, low]);
+        let err = b
+            .face(
+                side.clone(),
+                Orientation::Forward,
+                bounds.map(|(&o, e)| ring(e, o)).collect(),
+            )
+            .expect_err("several outer bounds");
+        assert!(
+            matches!(
+                err,
+                step_io::AuthorError::InvalidInput {
+                    reason: "face with more than one outer bound"
+                }
+            ),
+            "{outer:?}: {err}"
+        );
+    }
+}
+
+#[test]
+fn a_face_may_have_no_outer_bound() {
+    let mut b = StepBuilder::new();
+    let part = b.part("tube");
+    let ([low, high], side) = rims(&mut b);
+    let face = b
+        .face(
+            side,
+            Orientation::Forward,
+            vec![ring(low, false), ring(high, false)],
+        )
+        .expect("face");
+    b.solid(part, "tube", vec![face]).expect("solid");
+    let (model, report) = read(common::text(&b.finish()).as_bytes()).expect("re-read");
+    assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
+    let scene = model.scene();
+    let face = scene.all_faces().next().expect("the face");
+    let outer: Vec<bool> = face.bounds().map(|bound| bound.is_outer()).collect();
+    assert_eq!(outer, [false, false]);
+}
+
+/// Inputs refused as [`InvalidInput`](step_io::AuthorError::InvalidInput)
+/// leave nothing in the file: it is written as if they were never given.
+#[test]
+fn refused_faces_and_edges_leave_nothing_behind() {
+    let write = |refuse: bool| {
+        let mut b = StepBuilder::new();
+        b.header_mut().time_stamp = "2026-01-01T00:00:00Z".to_owned();
+        let part = b.part("tube");
+        let ([low, high], side) = rims(&mut b);
+        let v = b.vertex([2.0, 0.0, 9.0]).expect("vertex");
+        if refuse {
+            let at = frame([0.0; 3], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]);
+            let refused = |err: step_io::AuthorError| {
+                assert!(
+                    matches!(err, step_io::AuthorError::InvalidInput { .. }),
+                    "{err}"
+                );
+            };
+            // One fault to a call, so none hides another.
+            let two = vec![ring(low, true), ring(high, true)];
+            refused(b.face(side.clone(), Orientation::Forward, two).unwrap_err());
+            let up = [0.0, 0.0, 1.0];
+            for surface in [
+                SurfaceInput::Cylinder(at, -1.0),
+                SurfaceInput::Sphere(at, -1.0),
+                SurfaceInput::Torus(at, -1.0, 2.0),
+                SurfaceInput::Torus(at, 2.0, -1.0),
+                SurfaceInput::Cone(at, -1.0, 0.5),
+                SurfaceInput::LinearExtrusion(ProfileInput::Circle(at, -1.0), up),
+                SurfaceInput::LinearExtrusion(ProfileInput::Ellipse(at, 1.0, -1.0), up),
+                SurfaceInput::Revolution(ProfileInput::Circle(at, -1.0), [0.0; 3], up),
+                SurfaceInput::Revolution(ProfileInput::Ellipse(at, -1.0, 1.0), [0.0; 3], up),
+            ] {
+                let one = vec![ring(low, true)];
+                refused(b.face(surface, Orientation::Forward, one).unwrap_err());
+            }
+            for curve in [
+                CurveInput::Circle(at, -1.0),
+                CurveInput::Ellipse(at, -1.0, 1.0),
+                CurveInput::Ellipse(at, 1.0, -1.0),
+            ] {
+                refused(b.edge(v, v, curve).unwrap_err());
+            }
+        }
+        let bounds = vec![ring(low, false), ring(high, false)];
+        let face = b.face(side, Orientation::Forward, bounds).expect("face");
+        b.solid(part, "tube", vec![face]).expect("solid");
+        common::text(&b.finish())
+    };
+    assert_eq!(write(true), write(false));
 }
 
 #[test]

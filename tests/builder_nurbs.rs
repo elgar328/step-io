@@ -490,6 +490,114 @@ fn degenerate_parabolas_and_hyperbolas_are_rejected() {
     }
 }
 
+/// Every radius and semi-axis `StepBuilder` takes, with the reason it is
+/// refused for: each case gives one to `value` and any other as 3.
+#[test]
+fn radii_not_positive_are_rejected() {
+    use step_io::AuthorError::{InvalidInput, NonFiniteReal};
+    use step_io::build::ProfileInput;
+
+    let up = [0.0, 0.0, 1.0];
+    let at = frame([0.0; 3], up, [1.0, 0.0, 0.0]);
+    let curves = |value: f64| {
+        let ellipse = "ellipse semi-axis not positive";
+        let hyperbola = "hyperbola semi-axes not positive";
+        [
+            (CurveInput::Circle(at, value), "circle radius not positive"),
+            (CurveInput::Ellipse(at, value, 3.0), ellipse),
+            (CurveInput::Ellipse(at, 3.0, value), ellipse),
+            (CurveInput::Hyperbola(at, value, 3.0), hyperbola),
+            (CurveInput::Hyperbola(at, 3.0, value), hyperbola),
+        ]
+    };
+    let surfaces = |value: f64| {
+        let torus = "torus radius not positive";
+        let mut all = vec![
+            (
+                SurfaceInput::Cylinder(at, value),
+                "cylinder radius not positive",
+            ),
+            (
+                SurfaceInput::Sphere(at, value),
+                "sphere radius not positive",
+            ),
+            (SurfaceInput::Torus(at, value, 3.0), torus),
+            (SurfaceInput::Torus(at, 3.0, value), torus),
+        ];
+        for (profile, reason) in [
+            (
+                ProfileInput::Circle(at, value),
+                "circle radius not positive",
+            ),
+            (
+                ProfileInput::Ellipse(at, value, 3.0),
+                "ellipse semi-axis not positive",
+            ),
+            (
+                ProfileInput::Ellipse(at, 3.0, value),
+                "ellipse semi-axis not positive",
+            ),
+        ] {
+            all.push((SurfaceInput::LinearExtrusion(profile.clone(), up), reason));
+            all.push((SurfaceInput::Revolution(profile, [0.0; 3], up), reason));
+        }
+        all
+    };
+
+    let mut b = StepBuilder::new();
+    let v0 = b.vertex([3.0, 0.0, 0.0]).expect("v0");
+    let v1 = b.vertex([0.0, 3.0, 0.0]).expect("v1");
+    let rim = b.edge(v0, v0, CurveInput::Circle(at, 3.0)).expect("rim");
+    let mut face = |surface: SurfaceInput| {
+        let bounds = vec![FaceBoundInput::outer(vec![(rim, Orientation::Forward)])];
+        b.face(surface, Orientation::Forward, bounds).map(|_| ())
+    };
+    for value in [0.0, -0.0, -1.0] {
+        for (surface, why) in surfaces(value) {
+            let err = face(surface.clone()).expect_err(why);
+            assert!(
+                matches!(err, InvalidInput { reason } if reason == why),
+                "{surface:?}: {err}"
+            );
+        }
+    }
+    // A cone's radius may be 0, at the apex.
+    let err = face(SurfaceInput::Cone(at, -1.0, 0.5)).expect_err("negative");
+    assert!(
+        matches!(
+            err,
+            InvalidInput {
+                reason: "cone radius negative"
+            }
+        ),
+        "{err}"
+    );
+    face(SurfaceInput::Cone(at, 0.0, 0.5)).expect("the apex in the frame's plane");
+    let not_finite = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    for value in not_finite {
+        let cone = (SurfaceInput::Cone(at, value, 0.5), "");
+        for (surface, _) in surfaces(value).into_iter().chain([cone]) {
+            let err = face(surface.clone()).expect_err("not finite");
+            assert!(matches!(err, NonFiniteReal { .. }), "{surface:?}: {err}");
+        }
+    }
+    for value in [0.0, -0.0, -1.0] {
+        for (curve, why) in curves(value) {
+            let err = b.edge(v0, v1, curve.clone()).expect_err(why);
+            assert!(
+                matches!(err, InvalidInput { reason } if reason == why),
+                "{curve:?}: {err}"
+            );
+        }
+    }
+    for value in not_finite {
+        for (curve, _) in curves(value) {
+            let err = b.edge(v0, v1, curve.clone()).expect_err("not finite");
+            assert!(matches!(err, NonFiniteReal { .. }), "{curve:?}: {err}");
+        }
+    }
+}
+
 fn close(a: [f64; 3], b: [f64; 3]) -> bool {
     a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-9)
 }

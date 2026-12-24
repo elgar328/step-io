@@ -251,14 +251,15 @@ pub struct Frame {
 #[derive(Debug, Clone)]
 pub enum SurfaceInput {
     Plane(Frame),
-    /// Cylinder around the frame's axis with the given radius.
+    /// Cylinder around the frame's axis with the given radius, above 0.
     Cylinder(Frame, f64),
-    /// Sphere centred at the frame's origin with the given radius.
+    /// Sphere centred at the frame's origin with the given radius, above 0.
     Sphere(Frame, f64),
-    /// Torus around the frame's axis: major radius, then minor radius.
+    /// Torus around the frame's axis: major radius, then minor radius, both
+    /// above 0.
     Torus(Frame, f64, f64),
-    /// Cone around the frame's axis: radius at the frame's origin, then the
-    /// half-angle in radians.
+    /// Cone around the frame's axis: radius at the frame's origin (0 where
+    /// the apex is there, never negative), then the half-angle in radians.
     Cone(Frame, f64, f64),
     /// Profile swept along an extrusion vector (direction × length).
     LinearExtrusion(ProfileInput, [f64; 3]),
@@ -286,19 +287,19 @@ pub enum CurveInput {
     /// the edge writes a line the end vertex does not lie on. Same unit
     /// `VECTOR` magnitude as [`CurveInput::Line`].
     LineAlong([f64; 3]),
-    /// Circle in the frame's XY plane with the given radius; with equal
-    /// end vertices this is a full circle, otherwise an arc.
+    /// Circle in the frame's XY plane with the given radius, above 0; with
+    /// equal end vertices this is a full circle, otherwise an arc.
     Circle(Frame, f64),
-    /// Ellipse in the frame's XY plane: first and second semi-axis; with
-    /// equal end vertices a full ellipse, otherwise an arc.
+    /// Ellipse in the frame's XY plane: first and second semi-axis, both
+    /// above 0; with equal end vertices a full ellipse, otherwise an arc.
     Ellipse(Frame, f64, f64),
     /// Parabola in the frame's XY plane with the given focal distance (apex at
     /// the origin, opening along X, or along −X for a negative distance): the
     /// span between the two vertices, which must differ.
     Parabola(Frame, f64),
     /// The branch along X of a hyperbola in the frame's XY plane: semi-axis
-    /// and semi-imaginary axis. The span between the two vertices, which must
-    /// differ.
+    /// and semi-imaginary axis, both above 0. The span between the two
+    /// vertices, which must differ.
     Hyperbola(Frame, f64, f64),
     /// Piecewise-linear curve through the given points (customarily the
     /// first/last coincide with the edge's vertices).
@@ -312,7 +313,10 @@ pub enum CurveInput {
 pub enum ProfileInput {
     /// Infinite straight line: a point and a direction.
     Line([f64; 3], [f64; 3]),
+    /// Circle in the frame's XY plane with the given radius, above 0.
     Circle(Frame, f64),
+    /// Ellipse in the frame's XY plane: first and second semi-axis, both
+    /// above 0.
     Ellipse(Frame, f64, f64),
     Nurbs(NurbsCurve),
 }
@@ -320,6 +324,10 @@ pub enum ProfileInput {
 /// One face bound for [`StepBuilder::face`]: the loop's edges, each with the
 /// [`Orientation`] in which the loop runs along it, whether this is the outer
 /// bound, and the [`Orientation`] in which the face uses the whole loop.
+///
+/// A face has at most one outer bound. Where no bound encloses the others, as
+/// with the two rims of a cylinder without a seam edge, none is: give each as
+/// [`inner`](Self::inner).
 #[derive(Debug, Clone)]
 pub struct FaceBoundInput {
     pub edges: Vec<(m::EdgeCurveId, Orientation)>,
@@ -338,7 +346,8 @@ impl FaceBoundInput {
         }
     }
 
-    /// An inner (hole) bound (loop used [`Forward`](Orientation::Forward)).
+    /// A bound not told to be the outer one: a hole, or any bound of a face
+    /// without an outer one (loop used [`Forward`](Orientation::Forward)).
     #[must_use]
     pub fn inner(edges: Vec<(m::EdgeCurveId, Orientation)>) -> Self {
         Self {
@@ -409,6 +418,16 @@ fn check_weights(n: usize, weights: &[f64]) -> Result<(), AuthorError> {
     }
     if weights.iter().any(|w| w.is_nan() || *w <= 0.0) {
         return bad("B-spline weight not positive");
+    }
+    Ok(())
+}
+
+/// Refuse a radius or semi-axis that is not positive. One that is not finite
+/// passes, for the constructor to refuse as
+/// [`NonFiniteReal`](AuthorError::NonFiniteReal).
+fn check_positive(value: f64, reason: &'static str) -> Result<(), AuthorError> {
+    if value.is_finite() && value <= 0.0 {
+        return Err(AuthorError::InvalidInput { reason });
     }
     Ok(())
 }
@@ -669,9 +688,9 @@ struct PendingPlacement {
 /// A method that fails returns an [`AuthorError`]:
 /// - [`NonFiniteReal`](AuthorError::NonFiniteReal) for a NaN or infinite
 ///   coordinate, length or other real, which Part 21 cannot write;
-/// - [`InvalidInput`](AuthorError::InvalidInput) for a NURBS curve or surface,
-///   or a mesh, that breaks the standard's rules (see [`edge`](Self::edge),
-///   [`face`](Self::face) and [`mesh`](Self::mesh));
+/// - [`InvalidInput`](AuthorError::InvalidInput) for a curve, a surface, a
+///   face's bounds or a mesh that breaks the standard's rules (see
+///   [`edge`](Self::edge), [`face`](Self::face) and [`mesh`](Self::mesh));
 /// - [`DanglingRef`](AuthorError::DanglingRef) for an id out of this
 ///   builder's range. An id from another builder that happens to be in range
 ///   is not caught, and stands for whatever this builder holds there;
@@ -1035,7 +1054,8 @@ impl StepBuilder {
             .collect()
     }
 
-    /// Geometry for a swept-surface profile (also backs the ellipse edge).
+    /// Geometry for a swept-surface profile (also backs line, circle and
+    /// ellipse edges).
     fn profile_geometry(&mut self, profile: &ProfileInput) -> Result<m::CurveRef, AuthorError> {
         match profile {
             ProfileInput::Line(point, dir) => {
@@ -1051,6 +1071,7 @@ impl StepBuilder {
                 Ok(m::CurveRef::Line(line))
             }
             ProfileInput::Circle(frame, radius) => {
+                check_positive(*radius, "circle radius not positive")?;
                 let position = self.placement(frame)?;
                 let circle = self.author.add_circle(
                     "",
@@ -1060,6 +1081,9 @@ impl StepBuilder {
                 Ok(m::CurveRef::Circle(circle))
             }
             ProfileInput::Ellipse(frame, semi_1, semi_2) => {
+                for semi in [semi_1, semi_2] {
+                    check_positive(*semi, "ellipse semi-axis not positive")?;
+                }
                 let position = self.placement(frame)?;
                 let ellipse = self.author.add_ellipse(
                     "",
@@ -1230,10 +1254,11 @@ impl StepBuilder {
     /// count other than control points + degree + 1, decreasing knots, a knot
     /// repeated more than the degree allows (degree + 1 at an end), or weights
     /// that are not one positive value per control point; for a
-    /// [`CurveInput::Parabola`] with a zero focal distance or a
-    /// [`CurveInput::Hyperbola`] with a semi-axis not positive; and for either
-    /// when the two vertices sit at the same parameter, so the edge has no
-    /// span. See also [the builder's errors](Self#errors).
+    /// [`CurveInput::Circle`], [`CurveInput::Ellipse`] or
+    /// [`CurveInput::Hyperbola`] with a radius or semi-axis not positive; for
+    /// a [`CurveInput::Parabola`] with a zero focal distance; and for a
+    /// parabola or hyperbola when the two vertices sit at the same parameter,
+    /// so the edge has no span. See also [the builder's errors](Self#errors).
     pub fn edge(
         &mut self,
         from: Vertex,
@@ -1261,13 +1286,7 @@ impl StepBuilder {
                 self.profile_geometry(&ProfileInput::Line(start, dir))?
             }
             CurveInput::Circle(frame, radius) => {
-                let position = self.placement(&frame)?;
-                let circle = self.author.add_circle(
-                    "",
-                    m::Axis2PlacementRef::Axis2Placement3d(position),
-                    radius,
-                )?;
-                m::CurveRef::Circle(circle)
+                self.profile_geometry(&ProfileInput::Circle(frame, radius))?
             }
             CurveInput::Ellipse(frame, semi_1, semi_2) => {
                 self.profile_geometry(&ProfileInput::Ellipse(frame, semi_1, semi_2))?
@@ -1290,10 +1309,8 @@ impl StepBuilder {
                 m::CurveRef::Parabola(parabola)
             }
             CurveInput::Hyperbola(frame, semi_axis, semi_imag_axis) => {
-                if !(semi_axis > 0.0 && semi_imag_axis > 0.0) {
-                    return Err(AuthorError::InvalidInput {
-                        reason: "hyperbola semi-axes not positive",
-                    });
+                for semi in [semi_axis, semi_imag_axis] {
+                    check_positive(semi, "hyperbola semi-axes not positive")?;
                 }
                 // Its parameter asinh(y / semi_imag_axis) grows with y.
                 same_sense = open_conic_ahead(&frame, start, end, 1.0)?;
@@ -1335,6 +1352,7 @@ impl StepBuilder {
                 m::Ap242AdvancedFaceGeometrySelectRef::Plane(plane)
             }
             SurfaceInput::Cylinder(frame, radius) => {
+                check_positive(radius, "cylinder radius not positive")?;
                 let position = self.placement(&frame)?;
                 let cyl = self.author.add_cylindrical_surface(
                     "",
@@ -1344,6 +1362,7 @@ impl StepBuilder {
                 m::Ap242AdvancedFaceGeometrySelectRef::CylindricalSurface(cyl)
             }
             SurfaceInput::Sphere(frame, radius) => {
+                check_positive(radius, "sphere radius not positive")?;
                 let position = self.placement(&frame)?;
                 let sphere = self.author.add_spherical_surface(
                     "",
@@ -1353,6 +1372,9 @@ impl StepBuilder {
                 m::Ap242AdvancedFaceGeometrySelectRef::SphericalSurface(sphere)
             }
             SurfaceInput::Torus(frame, major_radius, minor_radius) => {
+                for radius in [major_radius, minor_radius] {
+                    check_positive(radius, "torus radius not positive")?;
+                }
                 let position = self.placement(&frame)?;
                 let torus = self.author.add_toroidal_surface(
                     "",
@@ -1363,6 +1385,11 @@ impl StepBuilder {
                 m::Ap242AdvancedFaceGeometrySelectRef::ToroidalSurface(torus)
             }
             SurfaceInput::Cone(frame, radius, semi_angle) => {
+                if radius.is_finite() && radius < 0.0 {
+                    return Err(AuthorError::InvalidInput {
+                        reason: "cone radius negative",
+                    });
+                }
                 let position = self.placement(&frame)?;
                 let cone = self.author.add_conical_surface(
                     "",
@@ -1416,11 +1443,15 @@ impl StepBuilder {
     /// ([`Forward`](Orientation::Forward)) or against it.
     ///
     /// # Errors
-    /// [`AuthorError::InvalidInput`] for a NURBS surface or profile with a
-    /// B-spline degree below 1, no more control points than the degree, a knot
-    /// count other than control points + degree + 1, decreasing knots, a knot
-    /// repeated more than the degree allows (degree + 1 at an end), or weights
-    /// that are not one positive value per control point, or a surface whose control points are not a full grid.
+    /// [`AuthorError::InvalidInput`] for more than one outer bound (see
+    /// [`FaceBoundInput`]); for a cylinder, sphere or torus with a radius not
+    /// positive, a cone with a negative one, or a circle or ellipse profile
+    /// with a radius or semi-axis not positive; for a NURBS surface or profile
+    /// with a B-spline degree below 1, no more control points than the degree,
+    /// a knot count other than control points + degree + 1, decreasing knots, a
+    /// knot repeated more than the degree allows (degree + 1 at an end), or
+    /// weights that are not one positive value per control point; and for a
+    /// NURBS surface whose control points are not a full grid.
     /// See also [the builder's errors](Self#errors).
     pub fn face(
         &mut self,
@@ -1428,6 +1459,11 @@ impl StepBuilder {
         orientation: Orientation,
         bounds: Vec<FaceBoundInput>,
     ) -> Result<m::AdvancedFaceId, AuthorError> {
+        if bounds.iter().filter(|b| b.outer).count() > 1 {
+            return Err(AuthorError::InvalidInput {
+                reason: "face with more than one outer bound",
+            });
+        }
         let face_geometry = self.surface_geometry(surface)?;
         let mut face_bounds = Vec::with_capacity(bounds.len());
         for bound in bounds {
