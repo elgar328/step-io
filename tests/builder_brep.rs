@@ -493,8 +493,106 @@ fn a_face_may_have_no_outer_bound() {
     assert_eq!(outer, [false, false]);
 }
 
-/// Inputs refused as [`InvalidInput`](step_io::AuthorError::InvalidInput)
-/// leave nothing in the file: it is written as if they were never given.
+/// Each loop has one fault, but for the first, which has none.
+#[test]
+fn a_loop_that_does_not_close_is_rejected() {
+    use Orientation::{Forward, Reversed};
+    let mut b = StepBuilder::new();
+    let corners = [[0.0; 3], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]];
+    let v = corners.map(|p| b.vertex(p).expect("vertex"));
+    let beside = b.vertex(corners[1]).expect("a second vertex at a corner");
+    let [ab, bc, cd, ac, ad, bc_beside] = [
+        (v[0], v[1]),
+        (v[1], v[2]),
+        (v[2], v[3]),
+        (v[0], v[2]),
+        (v[0], v[3]),
+        (beside, v[2]),
+    ]
+    .map(|(from, to)| b.edge(from, to, CurveInput::Line).expect("edge"));
+    let mut face = |bounds| {
+        let plane = frame([0.0; 3], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]);
+        b.face(SurfaceInput::Plane(plane), Forward, bounds)
+    };
+
+    let closed = vec![(ab, Forward), (bc, Forward), (ac, Reversed)];
+    face(vec![FaceBoundInput::outer(closed.clone())]).expect("a closed loop");
+
+    let open = |what, edges| (what, vec![FaceBoundInput::outer(edges)]);
+    for (what, bounds) in [
+        open(
+            "an edge left out",
+            vec![(ab, Forward), (cd, Forward), (ad, Reversed)],
+        ),
+        open("no way back", vec![(ab, Forward), (bc, Forward)]),
+        open(
+            "one edge the other way",
+            vec![(ab, Forward), (bc, Reversed), (ac, Reversed)],
+        ),
+        open(
+            "two edges in the wrong order",
+            vec![(ab, Forward), (cd, Forward), (bc, Forward), (ad, Reversed)],
+        ),
+        open(
+            "two vertices at one place",
+            vec![(ab, Forward), (bc_beside, Forward), (ac, Reversed)],
+        ),
+        open("one open edge", vec![(ab, Forward)]),
+        (
+            "an open loop after a closed one",
+            vec![
+                FaceBoundInput::outer(closed),
+                FaceBoundInput::inner(vec![(cd, Forward)]),
+            ],
+        ),
+    ] {
+        let err = face(bounds).expect_err(what);
+        assert!(
+            matches!(
+                err,
+                step_io::AuthorError::InvalidInput {
+                    reason: "loop whose edges do not meet at shared vertices"
+                }
+            ),
+            "{what}: {err}"
+        );
+    }
+}
+
+/// The id of an edge no builder with fewer than eight edges holds.
+fn edge_out_of_range() -> EdgeCurveId {
+    let mut b = StepBuilder::new();
+    let v = b.vertex([0.0; 3]).expect("vertex");
+    let at = frame([0.0; 3], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]);
+    (0..8)
+        .map(|_| b.edge(v, v, CurveInput::Circle(at, 1.0)).expect("edge"))
+        .last()
+        .expect("eight edges")
+}
+
+#[test]
+fn an_edge_out_of_range_in_a_loop_is_dangling() {
+    let mut b = StepBuilder::new();
+    let ([low, high], side) = rims(&mut b);
+    let gone = edge_out_of_range();
+    for edges in [&[gone][..], &[low, gone], &[low, high, gone]] {
+        let edges = edges.iter().map(|&e| (e, Orientation::Forward)).collect();
+        let bounds = vec![FaceBoundInput::outer(edges)];
+        let err = b
+            .face(side.clone(), Orientation::Forward, bounds)
+            .expect_err("no such edge");
+        assert_eq!(
+            err,
+            step_io::AuthorError::DanglingRef {
+                entity: "EDGE_CURVE"
+            }
+        );
+    }
+}
+
+/// Inputs refused as [`InvalidInput`](step_io::AuthorError::InvalidInput), and
+/// a loop naming an edge that is not there, leave nothing in the file: it is
+/// written as if they were never given.
 #[test]
 fn refused_faces_and_edges_leave_nothing_behind() {
     let write = |refuse: bool| {
@@ -514,6 +612,15 @@ fn refused_faces_and_edges_leave_nothing_behind() {
             // One fault to a call, so none hides another.
             let two = vec![ring(low, true), ring(high, true)];
             refused(b.face(side.clone(), Orientation::Forward, two).unwrap_err());
+            let loop_of = |e| {
+                let edges = vec![(low, Orientation::Forward), (e, Orientation::Forward)];
+                vec![FaceBoundInput::outer(edges)]
+            };
+            let gap = loop_of(high);
+            refused(b.face(side.clone(), Orientation::Forward, gap).unwrap_err());
+            let gone = loop_of(edge_out_of_range());
+            let err = b.face(side.clone(), Orientation::Forward, gone);
+            assert!(matches!(err, Err(step_io::AuthorError::DanglingRef { .. })));
             let up = [0.0, 0.0, 1.0];
             for surface in [
                 SurfaceInput::Cylinder(at, -1.0),
@@ -562,6 +669,22 @@ fn empty_bounds_and_faces_are_rejected() {
         step_io::AuthorError::Cardinality {
             entity: "ADVANCED_FACE",
             attribute: "bounds",
+            ..
+        }
+    ));
+
+    let err = b
+        .face(
+            SurfaceInput::Plane(frame([0.0; 3], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0])),
+            Orientation::Forward,
+            vec![FaceBoundInput::outer(vec![])],
+        )
+        .expect_err("a loop without edges is schema-invalid");
+    assert!(matches!(
+        err,
+        step_io::AuthorError::Cardinality {
+            entity: "EDGE_LOOP",
+            attribute: "edge_list",
             ..
         }
     ));

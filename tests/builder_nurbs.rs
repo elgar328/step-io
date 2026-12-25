@@ -5,8 +5,9 @@
 
 mod common;
 
-use step_io::build::{CurveInput, FaceBoundInput, Frame, SurfaceInput};
-use step_io::scene::{CurveKind, SurfaceKind};
+use step_io::build::{CurveInput, FaceBoundInput, Frame, SurfaceInput, Vertex};
+use step_io::model::{AdvancedFaceId, EdgeCurveId};
+use step_io::scene::{CurveKind, Edge, Scene, SurfaceKind};
 use step_io::scene::{NurbsCurve, NurbsSurface};
 use step_io::{Orientation, StepBuilder, read};
 
@@ -377,6 +378,34 @@ fn nurbs_that_break_the_standard_are_rejected() {
     }
 }
 
+/// The face between a plane curve from `from` to `to` and its chord.
+fn over_chord(
+    b: &mut StepBuilder,
+    plane: Frame,
+    curve: EdgeCurveId,
+    from: Vertex,
+    to: Vertex,
+) -> AdvancedFaceId {
+    let chord = b.edge(to, from, CurveInput::Line).expect("chord");
+    b.face(
+        SurfaceInput::Plane(plane),
+        Orientation::Forward,
+        vec![FaceBoundInput::outer(vec![
+            (curve, Orientation::Forward),
+            (chord, Orientation::Forward),
+        ])],
+    )
+    .expect("face")
+}
+
+/// The edges of `scene` that are not straight lines.
+fn curved_edges<'m>(scene: &'m Scene<'m>) -> Vec<Edge<'m>> {
+    scene
+        .all_edges()
+        .filter(|e| !matches!(e.curve().kind(), CurveKind::Line(_)))
+        .collect()
+}
+
 #[test]
 fn parabola_and_hyperbola_edges_round_trip() {
     // F = 2 and semi-axes 3, 1.5, in the frame at (1,2,3).
@@ -391,7 +420,7 @@ fn parabola_and_hyperbola_edges_round_trip() {
         (parabola_at(2.0), parabola_at(-1.0)),
         (hyperbola_at(-0.5), hyperbola_at(1.5)),
     ];
-    let mut edges = Vec::new();
+    let mut faces = Vec::new();
     for (i, (from, to)) in ends.into_iter().enumerate() {
         let (v0, v1) = (b.vertex(from).expect("v0"), b.vertex(to).expect("v1"));
         let curve = if i < 2 {
@@ -399,32 +428,20 @@ fn parabola_and_hyperbola_edges_round_trip() {
         } else {
             CurveInput::Hyperbola(at, 3.0, 1.5)
         };
-        edges.push(b.edge(v0, v1, curve).expect("edge"));
+        let edge = b.edge(v0, v1, curve).expect("edge");
+        faces.push(over_chord(&mut b, at, edge, v0, v1));
     }
-    // Something to anchor the edges: a face over the plane they lie in.
-    let face = b
-        .face(
-            SurfaceInput::Plane(at),
-            Orientation::Forward,
-            vec![FaceBoundInput::outer(
-                edges.iter().map(|&e| (e, Orientation::Forward)).collect(),
-            )],
-        )
-        .expect("face");
-    b.solid(part, "conics", vec![face]).expect("solid");
+    b.solid(part, "conics", faces).expect("solid");
     let mut out = Vec::new();
     step_io::write(&b.finish(), &mut out).expect("write");
 
     let (model, report) = read(&out[..]).expect("read");
     assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
     let scene = model.scene();
-    let read_back: Vec<_> = scene.all_edges().collect();
+    let read_back = curved_edges(&scene);
     assert_eq!(read_back.len(), 3);
     // The second parabola edge runs against the parameter.
-    let senses: Vec<bool> = read_back
-        .iter()
-        .map(step_io::scene::Edge::same_sense)
-        .collect();
+    let senses: Vec<bool> = read_back.iter().map(Edge::same_sense).collect();
     assert_eq!(senses, [true, false, true]);
     for (edge, (from, to)) in read_back.iter().zip(ends) {
         let n = edge.to_nurbs().expect("converts");
@@ -450,20 +467,16 @@ fn a_parabola_with_a_negative_focal_distance_keeps_its_sense() {
     let edge = b
         .edge(v0, v1, CurveInput::Parabola(at, -2.0))
         .expect("edge");
-    let face = b
-        .face(
-            SurfaceInput::Plane(at),
-            Orientation::Forward,
-            vec![FaceBoundInput::outer(vec![(edge, Orientation::Forward)])],
-        )
-        .expect("face");
+    let face = over_chord(&mut b, at, edge, v0, v1);
     b.solid(part, "flipped", vec![face]).expect("solid");
     let mut out = Vec::new();
     step_io::write(&b.finish(), &mut out).expect("write");
 
     let (model, _report) = read(&out[..]).expect("read");
     let scene = model.scene();
-    let edge = scene.all_edges().next().expect("the edge");
+    let read_back = curved_edges(&scene);
+    assert_eq!(read_back.len(), 1);
+    let edge = &read_back[0];
     assert!(edge.same_sense());
     let n = edge.to_nurbs().expect("converts");
     assert!(close(n.control_points[0], flipped_at(-1.0)));

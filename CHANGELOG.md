@@ -88,6 +88,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`AuthorError::InvalidInput`). Each used to be written as given. A NaN or
   negative infinite semi-axis of a hyperbola is now a `NonFiniteReal`, as
   documented; it was an `InvalidInput`.
+- `StepBuilder::face` refuses a loop whose edges do not each start at the
+  vertex the one before ends at, the first after the last
+  (`AuthorError::InvalidInput`), as the standard has it. It must be the same
+  `Vertex`: two made at one place do not join the edges, so make one for each
+  corner and share it. Such a loop used to be written as given.
 - `StepBuilder::style` given a transparency writes the colour as a fill too,
   beside the rendering that carries both, for readers that take only one of
   them (MBx-IF Recommended Practices for Model Styling and Organization

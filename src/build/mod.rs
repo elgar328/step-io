@@ -325,6 +325,11 @@ pub enum ProfileInput {
 /// [`Orientation`] in which the loop runs along it, whether this is the outer
 /// bound, and the [`Orientation`] in which the face uses the whole loop.
 ///
+/// The loop runs head to tail: as it runs, each edge starts at the vertex the
+/// one before it ends at, and the first at the vertex the last ends at. That
+/// is the same [`Vertex`], not another at the same place, so make one for each
+/// corner and share it among the edges that meet there.
+///
 /// A face has at most one outer bound. Where no bound encloses the others, as
 /// with the two rims of a cylinder without a seam edge, none is: give each as
 /// [`inner`](Self::inner).
@@ -1259,7 +1264,8 @@ impl StepBuilder {
         }
     }
 
-    /// Add a topological vertex at `p`.
+    /// Add a topological vertex at `p`. Edges that meet there share it: a second
+    /// vertex at the same place does not join them (see [`FaceBoundInput`]).
     ///
     /// # Errors
     /// See [the builder's errors](Self#errors).
@@ -1469,20 +1475,55 @@ impl StepBuilder {
         })
     }
 
+    /// Refuse a loop unless each edge starts at the vertex the one before it
+    /// ends at, the first after the last: the same vertex, not one at the same
+    /// place.
+    fn check_loop_closes(
+        &self,
+        edges: &[(m::EdgeCurveId, Orientation)],
+    ) -> Result<(), AuthorError> {
+        let model = self.author.model();
+        let ends = edges
+            .iter()
+            .map(|&(edge, along)| {
+                let e = model.get(edge).ok_or(AuthorError::DanglingRef {
+                    entity: "EDGE_CURVE",
+                })?;
+                Ok(match along {
+                    Orientation::Forward => (&e.edge_start, &e.edge_end),
+                    Orientation::Reversed => (&e.edge_end, &e.edge_start),
+                })
+            })
+            .collect::<Result<Vec<_>, AuthorError>>()?;
+        let following = ends.iter().cycle().skip(1);
+        if ends
+            .iter()
+            .zip(following)
+            .any(|((_, end), (start, _))| end != start)
+        {
+            return Err(AuthorError::InvalidInput {
+                reason: "loop whose edges do not meet at shared vertices",
+            });
+        }
+        Ok(())
+    }
+
     /// Add a face over a surface (analytic or NURBS), bounded by the given loops;
     /// `orientation` says whether the face's normal is its surface's normal
     /// ([`Forward`](Orientation::Forward)) or against it.
     ///
     /// # Errors
-    /// [`AuthorError::InvalidInput`] for more than one outer bound (see
-    /// [`FaceBoundInput`]); for a cylinder, sphere or torus with a radius not
-    /// positive, a cone with a negative one, or a circle or ellipse profile
-    /// with a radius or semi-axis not positive; for a NURBS surface or profile
-    /// with a B-spline degree below 1, no more control points than the degree,
-    /// a knot count other than control points + degree + 1, decreasing knots, a
-    /// knot repeated more than the degree allows (degree + 1 at an end), or
-    /// weights that are not one positive value per control point; and for a
-    /// NURBS surface whose control points are not a full grid.
+    /// [`AuthorError::InvalidInput`] for more than one outer bound, or a loop
+    /// whose edges do not each start at the vertex the one before ends at, the
+    /// first after the last (see [`FaceBoundInput`]); for a cylinder, sphere or
+    /// torus with a radius not positive, a cone with a negative one, or a
+    /// circle or ellipse profile with a radius or semi-axis not positive; for a
+    /// NURBS surface or profile with a B-spline degree below 1, no more control
+    /// points than the degree, a knot count other than control points +
+    /// degree + 1, decreasing knots, a knot repeated more than the degree
+    /// allows (degree + 1 at an end), or weights that are not one positive
+    /// value per control point; and for a NURBS surface whose control points
+    /// are not a full grid.
     /// See also [the builder's errors](Self#errors).
     pub fn face(
         &mut self,
@@ -1494,6 +1535,9 @@ impl StepBuilder {
             return Err(AuthorError::InvalidInput {
                 reason: "face with more than one outer bound",
             });
+        }
+        for bound in &bounds {
+            self.check_loop_closes(&bound.edges)?;
         }
         let face_geometry = self.surface_geometry(surface)?;
         let mut face_bounds = Vec::with_capacity(bounds.len());
