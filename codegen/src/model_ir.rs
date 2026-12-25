@@ -158,6 +158,9 @@ pub struct ModelIr {
     /// `"Real"`, `"Int"`, `"Num"`, `"Text"` or `"Other"`), by alias. A SELECT
     /// the output edition lacks is absent.
     pub output_select_members: BTreeMap<String, Vec<(String, &'static str)>>,
+    /// The members of each SELECT of scalars a field reads, in the union of
+    /// editions, nested SELECTs flattened: UPPER names, sorted, by alias.
+    pub read_select_members: BTreeMap<String, Vec<String>>,
 }
 
 /// The number base of the defined type or base type `ty`, through defined
@@ -606,6 +609,7 @@ impl ModelIr {
             number_narrowings,
             select_number_bases: BTreeMap::new(),
             output_select_members: BTreeMap::new(),
+            read_select_members: BTreeMap::new(),
         }
     }
 }
@@ -693,6 +697,24 @@ impl ModelIr {
             map.insert(alias.to_owned(), out);
         }
         self.output_select_members = map;
+    }
+
+    /// Fill [`ModelIr::read_select_members`].
+    pub fn fill_read_select_members(&mut self, res: &Resolver) {
+        self.read_select_members = self
+            .scalar_selects(true)
+            .into_iter()
+            .map(|alias| {
+                let mut members: Vec<String> = res
+                    .leaf_members(alias)
+                    .unwrap_or_default()
+                    .iter()
+                    .map(|m| m.to_uppercase())
+                    .collect();
+                members.sort_unstable();
+                (alias.to_owned(), members)
+            })
+            .collect();
     }
 
     /// Fill [`ModelIr::select_number_bases`].

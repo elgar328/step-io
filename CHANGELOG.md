@@ -185,15 +185,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one. The two simple entities' used to be noted as `real converted to
   integer`; any is from 2^53 on, where the real may not be the integer
   written.
-- Among a surface style's direction counts, a value of a type outside the
-  SELECT is taken by its type, then must be an integer: a REAL type's
-  (`LENGTH_MEASURE(3.)`, `LENGTH_MEASURE(3)`) or a NUMBER's real
-  (`COUNT_MEASURE(3.)`) drops the entity as `unclassified`; each read as
-  the integer, a real truncated, unnoted. A NUMBER's integer
-  (`COUNT_MEASURE(3)`) is kept as before. A fractional value of an
-  INTEGER type outside its SELECT's members
-  (`MEASURE_WITH_UNIT(U_DIRECTION_COUNT(2.5),#2)`) drops it as a
-  `nonstandard value`; it read as a real.
+- A value of a SELECT given a type that is no member of it in any edition
+  (`MEASURE_WITH_UNIT(LABEL(1.),#2)`, `EXTERNAL_SOURCE(LABEL('x'))`, a
+  direction count's `COUNT_MEASURE(3)`), or a number given a string type
+  (`MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE(1.),#2)`), drops the entity as
+  `unclassified`; it used to be kept, unnoted. A fractional value of an
+  INTEGER type (`MEASURE_WITH_UNIT(U_DIRECTION_COUNT(2.5),#2)`) drops it as a
+  `nonstandard value` there too; it read as a real.
 
 ### Removed
 

@@ -54,9 +54,10 @@ pub enum DropKind {
     /// It references an entity that was dropped, or an id the file does not
     /// define.
     Cascade,
-    /// Its own values could not be read (a value of the wrong kind, an
-    /// unknown enumeration value, a boolean neither true nor false, too few
-    /// attributes) for a reason none of the other kinds names.
+    /// Its own values could not be read (a value of the wrong kind, one of a
+    /// SELECT given a type that is no member of it, an unknown enumeration
+    /// value, a boolean neither true nor false, too few attributes) for a
+    /// reason none of the other kinds names.
     Unclassified,
 }
 
@@ -724,13 +725,13 @@ fn resolve(
 /// listed in [`Report::kept_nonstandard`].
 ///
 /// What is checked is each entity's form: its attributes' count and kinds,
-/// the types its references name, its lists' sizes, the parts a complex
-/// entity combines, and which of their attributes are `*` because a part
-/// beside them derives them (nothing derives an attribute of a simple
-/// entity). A form any edition step-io reads allows (AP203, AP214 and AP242,
-/// whatever the file's `FILE_SCHEMA` names) is accepted, each rule judged on
-/// its own. The schema's `WHERE` rules, global `RULE`s, and `UNIQUE` and
-/// `INVERSE` constraints are not checked.
+/// the types its references and its SELECT values name, its lists' sizes, the
+/// parts a complex entity combines, and which of their attributes are `*`
+/// because a part beside them derives them (nothing derives an attribute of a
+/// simple entity). A form any edition step-io reads allows (AP203, AP214 and
+/// AP242, whatever the file's `FILE_SCHEMA` names) is accepted, each rule
+/// judged on its own. The schema's `WHERE` rules, global `RULE`s, and `UNIQUE`
+/// and `INVERSE` constraints are not checked.
 ///
 /// A complex entity whose parts have one leaf reads as the simple entity of
 /// that leaf, with a note, as Part 21 (12.2.5.1) writes it. An AP203

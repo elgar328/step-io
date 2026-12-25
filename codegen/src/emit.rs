@@ -384,8 +384,8 @@ impl MeasureScalar {
 /// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
 /// `Ap242Author` refuses another), and so is a bare value where every
 /// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
-/// or INTEGER type, of a type outside the schema's numbers, or a bare
-/// integer where the numeric members differ (REAL beside NUMBER).
+/// type, or a bare integer where the numeric members differ (REAL beside
+/// NUMBER).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MeasureValue { pub type_name: Option<Text>, pub value: MeasureScalar }
 
@@ -1087,18 +1087,23 @@ fn as_logical(a: &Attribute, ctx: &str) -> Result<Logical, String> {
 fn as_ref_id(a: &Attribute, ctx: &str) -> Result<u64, String> {
     match a { Attribute::EntityRef(n) => Ok(*n), other => Err(format!("{ctx}: expected ref, got {other:?}")) }
 }
-fn read_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<MeasureValue, String> {
+/// Refuse the type a SELECT's value is written with when it is none of the
+/// SELECT's `members` in any edition.
+fn check_member(type_name: &str, members: &[&str], ctx: &str) -> Result<(), String> {
+    if members.contains(&type_name) { Ok(()) } else { Err(format!("{ctx}: {type_name} is no member of its SELECT")) }
+}
+fn read_measure_value(a: &Attribute, members: &[&str], ctx: &str, tt: &mut TextIn<'_>) -> Result<MeasureValue, String> {
     // The token as normalize left it: a value of a REAL or INTEGER type, and
     // a bare value where every numeric member shares one, has been taken by
-    // it; a NUMBER, another bare value and a type outside the schema's
-    // numbers keep theirs.
+    // it; a NUMBER and another bare value keep theirs.
     fn measure_scalar(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
         match a { Attribute::Real(r) => Ok(MeasureScalar::Real(*r)), Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)), other => Err(format!("{ctx}: expected measure scalar, got {other:?}")) }
     }
     match a {
         Attribute::Typed { type_name, value } => {
+            check_member(type_name, members, ctx)?;
             let v = measure_scalar(value, ctx)?;
-            if matches!((number_base(type_name), &v), (Some(Nb::Real), MeasureScalar::Int(_)) | (Some(Nb::Int), MeasureScalar::Real(_))) {
+            if !matches!((number_base(type_name), &v), (Some(Nb::Real), MeasureScalar::Real(_)) | (Some(Nb::Int), MeasureScalar::Int(_)) | (Some(Nb::Num), _)) {
                 return Err(format!("{ctx}: {type_name} holds {v:?}"));
             }
             Ok(MeasureValue { type_name: Some(tt.intern(type_name)), value: v })
@@ -1107,7 +1112,7 @@ fn read_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<M
         other => Err(format!("{ctx}: expected measure_value, got {other:?}")),
     }
 }
-fn read_string_select(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<StringSelectValue, String> {
+fn read_string_select(a: &Attribute, members: &[&str], ctx: &str, tt: &mut TextIn<'_>) -> Result<StringSelectValue, String> {
     // A named string select member is a Typed literal `TYPE('s')`; a bare string
     // is unwrapped. (Mirrors read_measure_value for the string case.)
     fn str_of(a: &Attribute, ctx: &str) -> Result<String, String> {
@@ -1115,6 +1120,7 @@ fn read_string_select(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<S
     }
     match a {
         Attribute::Typed { type_name, value } => {
+            check_member(type_name, members, ctx)?;
             let value = str_of(value, ctx)?;
             Ok(StringSelectValue { type_name: Some(tt.intern(type_name)), value: tt.intern(&value) })
         }
@@ -1122,15 +1128,18 @@ fn read_string_select(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<S
         other => Err(format!("{ctx}: expected string_select, got {other:?}")),
     }
 }
-fn read_int_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Result<IntMeasureValue, String> {
+fn read_int_measure_value(a: &Attribute, members: &[&str], ctx: &str, tt: &mut TextIn<'_>) -> Result<IntMeasureValue, String> {
     // Integer-valued select-of-scalars (mirrors read_measure_value but keeps the
-    // value as i64). Normalize has taken a typed value by its type and a bare
-    // one as an INTEGER; a real left (under a REAL type) is not one.
+    // value as i64). Every member is an INTEGER, and normalize has taken a
+    // typed value by its type and a bare one as an INTEGER.
     fn int_of(a: &Attribute, ctx: &str) -> Result<i64, String> {
         match a { Attribute::Integer(i) => Ok(*i), other => Err(format!("{ctx}: expected measure int, got {other:?}")) }
     }
     match a {
-        Attribute::Typed { type_name, value } => Ok(IntMeasureValue { type_name: Some(tt.intern(type_name)), value: int_of(value, ctx)? }),
+        Attribute::Typed { type_name, value } => {
+            check_member(type_name, members, ctx)?;
+            Ok(IntMeasureValue { type_name: Some(tt.intern(type_name)), value: int_of(value, ctx)? })
+        }
         Attribute::Integer(_) | Attribute::Real(_) => Ok(IntMeasureValue { type_name: None, value: int_of(a, ctx)? }),
         other => Err(format!("{ctx}: expected int_measure_value, got {other:?}")),
     }
@@ -1138,6 +1147,15 @@ fn read_int_measure_value(a: &Attribute, ctx: &str, tt: &mut TextIn<'_>) -> Resu
 
 "#,
     );
+    for (alias, members) in &ir.read_select_members {
+        writeln!(
+            s,
+            "/// The members of `{alias}`, of every edition.\nconst SELECT_{}: &[&str] = &{members:?};",
+            alias.to_uppercase()
+        )
+        .unwrap();
+    }
+    s.push('\n');
 
     // ---- the number base of each numeric defined type ----
     s.push_str(
@@ -1533,9 +1551,18 @@ fn scalar_fallible(ir: &ModelIr, k: &Kind, a: &str, ctx: &str) -> String {
         Kind::Binary => format!("as_str({a}, {ctx:?})"),
         Kind::Bool => format!("as_bool({a}, {ctx:?})"),
         Kind::Logical => format!("as_logical({a}, {ctx:?})"),
-        Kind::MeasureSelect(_) => format!("read_measure_value({a}, {ctx:?}, tt)"),
-        Kind::StringSelect(_) => format!("read_string_select({a}, {ctx:?}, tt)"),
-        Kind::IntSelect(_) => format!("read_int_measure_value({a}, {ctx:?}, tt)"),
+        Kind::MeasureSelect(t) => format!(
+            "read_measure_value({a}, SELECT_{}, {ctx:?}, tt)",
+            t.to_uppercase()
+        ),
+        Kind::StringSelect(t) => format!(
+            "read_string_select({a}, SELECT_{}, {ctx:?}, tt)",
+            t.to_uppercase()
+        ),
+        Kind::IntSelect(t) => format!(
+            "read_int_measure_value({a}, SELECT_{}, {ctx:?}, tt)",
+            t.to_uppercase()
+        ),
         Kind::Enum(name) => {
             let ty = &ir.enums[name].rust;
             format!(
@@ -1625,10 +1652,7 @@ fn resolve_ref_one(re: &RefEnum, aref: &str, ctx: &str) -> String {
     for (sv, sk, wire) in &re.scalar_arms {
         let (rest, read) = match sk {
             Kind::Real => ("value", format!("as_real(value, {ctx:?})?")),
-            Kind::Str => (
-                "..",
-                format!("read_string_select({aref}, {ctx:?}, tt)?.value"),
-            ),
+            Kind::Str => ("value", format!("as_text(value, {ctx:?}, tt)?")),
             _ => unreachable!("unsupported scalar arm kind"),
         };
         arms.push(format!(

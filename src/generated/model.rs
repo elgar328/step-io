@@ -295,8 +295,8 @@ impl MeasureScalar {
 /// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
 /// `Ap242Author` refuses another), and so is a bare value where every
 /// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
-/// or INTEGER type, of a type outside the schema's numbers, or a bare
-/// integer where the numeric members differ (REAL beside NUMBER).
+/// type, or a bare integer where the numeric members differ (REAL beside
+/// NUMBER).
 #[derive(Debug, Clone, PartialEq)]
 pub struct MeasureValue {
     pub type_name: Option<Text>,

@@ -254,19 +254,78 @@ fn a_typed_value_is_taken_by_its_type() {
     );
 }
 
-/// A typed value whose type is no member of the SELECT is taken by its own
-/// type.
+/// The detail an entity is dropped with for `name`, no member of the SELECT
+/// `attribute` declares.
+fn no_member(attribute: &str, name: &str) -> (DropKind, String) {
+    (
+        DropKind::Unclassified,
+        format!("{attribute}: {name} is no member of its SELECT"),
+    )
+}
+
+/// A SELECT's value given a type that is no member of it in any edition
+/// drops its entity, whatever the value: a type the schema does not have, one
+/// it has elsewhere, in a simple entity, a complex part or a list. So does a
+/// number given a member that is a string.
 #[test]
-fn a_typed_value_outside_the_select_is_taken_by_its_own_type() {
-    let (m, r) = read_body(&format!(
-        "#1=MEASURE_WITH_UNIT(U_DIRECTION_COUNT(3.),#2);\n{UNIT}"
+fn a_typed_value_outside_the_select_drops_its_entity() {
+    let attribute = "MEASURE_WITH_UNIT.value_component";
+    for (value, name) in [
+        ("FOO_MEASURE(1.)", "FOO_MEASURE"),
+        ("FOO_MEASURE(1)", "FOO_MEASURE"),
+        ("LABEL(1.)", "LABEL"),
+        ("LABEL('x')", "LABEL"),
+        ("U_DIRECTION_COUNT(3)", "U_DIRECTION_COUNT"),
+        ("U_DIRECTION_COUNT(3.)", "U_DIRECTION_COUNT"),
+    ] {
+        for body in [
+            format!("#1=MEASURE_WITH_UNIT({value},#2);\n{UNIT}"),
+            format!(
+                "#1=(MEASURE_REPRESENTATION_ITEM()MEASURE_WITH_UNIT({value},#2)\
+                 QUALIFIED_REPRESENTATION_ITEM((#3))REPRESENTATION_ITEM(''));\n\
+                 #3=PRECISION_QUALIFIER(2);\n{UNIT}"
+            ),
+        ] {
+            let (_, r) = read_body(&body);
+            assert_eq!(dropped(&r, 1), Some(no_member(attribute, name)), "{body}");
+        }
+    }
+    let (_, r) = read_body(&format!(
+        "#1=MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE(1.),#2);\n{UNIT}"
     ));
-    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
-    assert_eq!(notes(&r, 1), [REAL_TO_INT]);
     assert_eq!(
-        value(&m, "MEASURE_WITH_UNIT.value_component"),
-        typed("U_DIRECTION_COUNT", Value::Integer(3))
+        dropped(&r, 1),
+        Some((
+            DropKind::Unclassified,
+            format!("{attribute}: DESCRIPTIVE_MEASURE holds Real(1.0)")
+        ))
     );
+
+    let (m, r) = read_body(
+        "#1=EXTERNAL_SOURCE(LABEL('x'));\n#2=EXTERNAL_SOURCE(FOO('x'));\n\
+         #3=EXTERNAL_SOURCE(MESSAGE('x'));\n",
+    );
+    let source = "EXTERNAL_SOURCE.source_id";
+    assert_eq!(dropped(&r, 1), Some(no_member(source, "LABEL")));
+    assert_eq!(dropped(&r, 2), Some(no_member(source, "FOO")));
+    assert_eq!(value(&m, source), typed("MESSAGE", Value::Text("x")));
+
+    // A member in one edition is one whatever `FILE_SCHEMA` names: AP203
+    // edition 1 has no acceleration.
+    let src = format!("{HEADER}#1=MEASURE_WITH_UNIT(ACCELERATION_MEASURE(1.),#2);\n{UNIT}{FOOTER}");
+    let old = src.replace(
+        "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF { 1 0 10303 442 4 1 4 }",
+        "CONFIG_CONTROL_DESIGN",
+    );
+    assert_ne!(src, old);
+    let (m, r) = read(old.as_bytes()).expect("source parses");
+    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(
+        value(&m, attribute),
+        typed("ACCELERATION_MEASURE", real(1.0))
+    );
+
+    // A number an INTEGER type cannot hold is found first.
     for (written, detail) in [
         ("2.5", "integer field has a fractional value"),
         ("1.E19", "integer field value out of range"),
@@ -280,17 +339,6 @@ fn a_typed_value_outside_the_select_is_taken_by_its_own_type() {
             "{written}"
         );
     }
-
-    // A REAL among direction counts is no count.
-    let style = |counts: &str| {
-        format!("#1=SURFACE_STYLE_PARAMETER_LINE(#2,({counts}));\n#2=CURVE_STYLE('',$,$,$);\n")
-    };
-    let (_, r) = read_body(&style("LENGTH_MEASURE(3.),V_DIRECTION_COUNT(4)"));
-    assert_eq!(notes(&r, 1), [] as [&str; 0]);
-    assert_eq!(dropped(&r, 1).map(|d| d.0), Some(DropKind::Unclassified));
-    let (_, r) = read_body(&style("LENGTH_MEASURE(3),V_DIRECTION_COUNT(4)"));
-    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
-    assert_eq!(dropped(&r, 1).map(|d| d.0), Some(DropKind::Unclassified));
 }
 
 /// Direction counts: an integral real is the integer, a fractional one
@@ -350,34 +398,17 @@ fn a_direction_count_is_an_integer() {
         ))
     );
 
-    // A type outside the SELECT, by its own type: an INTEGER held, a REAL
-    // or a NUMBER's real not (a REAL's integer converted first).
-    let (m, r) = read_body(&style("COUNT_MEASURE(3),V_DIRECTION_COUNT(4)"));
-    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
-    assert!(notes(&r, 1).is_empty(), "{:?}", notes(&r, 1));
-    assert_eq!(
-        value(&m, "SURFACE_STYLE_PARAMETER_LINE.direction_counts"),
-        list(vec![
-            typed("COUNT_MEASURE", Value::Integer(3)),
-            typed("V_DIRECTION_COUNT", Value::Integer(4)),
-        ])
-    );
-    for (count, note) in [
-        ("LENGTH_MEASURE(3)", vec![INT_TO_REAL]),
-        ("LENGTH_MEASURE(3.)", vec![]),
-        ("COUNT_MEASURE(3.)", vec![]),
+    // A type outside the SELECT, whatever it holds.
+    for (count, name, note) in [
+        ("COUNT_MEASURE(3)", "COUNT_MEASURE", vec![]),
+        ("COUNT_MEASURE(3.)", "COUNT_MEASURE", vec![]),
+        ("LENGTH_MEASURE(3)", "LENGTH_MEASURE", vec![INT_TO_REAL]),
+        ("LENGTH_MEASURE(3.)", "LENGTH_MEASURE", vec![]),
     ] {
         let (_, r) = read_body(&style(&format!("{count},V_DIRECTION_COUNT(4)")));
         assert_eq!(notes(&r, 1), note, "{count}");
-        assert_eq!(
-            dropped(&r, 1),
-            Some((
-                DropKind::Unclassified,
-                "SURFACE_STYLE_PARAMETER_LINE.direction_counts: expected measure int, got Real(3.0)"
-                    .into()
-            )),
-            "{count}"
-        );
+        let attribute = "SURFACE_STYLE_PARAMETER_LINE.direction_counts";
+        assert_eq!(dropped(&r, 1), Some(no_member(attribute, name)), "{count}");
     }
 }
 

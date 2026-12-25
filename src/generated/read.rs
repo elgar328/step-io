@@ -74,15 +74,24 @@ fn as_ref_id(a: &Attribute, ctx: &str) -> Result<u64, String> {
         other => Err(format!("{ctx}: expected ref, got {other:?}")),
     }
 }
+/// Refuse the type a SELECT's value is written with when it is none of the
+/// SELECT's `members` in any edition.
+fn check_member(type_name: &str, members: &[&str], ctx: &str) -> Result<(), String> {
+    if members.contains(&type_name) {
+        Ok(())
+    } else {
+        Err(format!("{ctx}: {type_name} is no member of its SELECT"))
+    }
+}
 fn read_measure_value(
     a: &Attribute,
+    members: &[&str],
     ctx: &str,
     tt: &mut TextIn<'_>,
 ) -> Result<MeasureValue, String> {
     // The token as normalize left it: a value of a REAL or INTEGER type, and
     // a bare value where every numeric member shares one, has been taken by
-    // it; a NUMBER, another bare value and a type outside the schema's
-    // numbers keep theirs.
+    // it; a NUMBER and another bare value keep theirs.
     fn measure_scalar(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
         match a {
             Attribute::Real(r) => Ok(MeasureScalar::Real(*r)),
@@ -92,10 +101,13 @@ fn read_measure_value(
     }
     match a {
         Attribute::Typed { type_name, value } => {
+            check_member(type_name, members, ctx)?;
             let v = measure_scalar(value, ctx)?;
-            if matches!(
+            if !matches!(
                 (number_base(type_name), &v),
-                (Some(Nb::Real), MeasureScalar::Int(_)) | (Some(Nb::Int), MeasureScalar::Real(_))
+                (Some(Nb::Real), MeasureScalar::Real(_))
+                    | (Some(Nb::Int), MeasureScalar::Int(_))
+                    | (Some(Nb::Num), _)
             ) {
                 return Err(format!("{ctx}: {type_name} holds {v:?}"));
             }
@@ -113,6 +125,7 @@ fn read_measure_value(
 }
 fn read_string_select(
     a: &Attribute,
+    members: &[&str],
     ctx: &str,
     tt: &mut TextIn<'_>,
 ) -> Result<StringSelectValue, String> {
@@ -126,6 +139,7 @@ fn read_string_select(
     }
     match a {
         Attribute::Typed { type_name, value } => {
+            check_member(type_name, members, ctx)?;
             let value = str_of(value, ctx)?;
             Ok(StringSelectValue {
                 type_name: Some(tt.intern(type_name)),
@@ -141,12 +155,13 @@ fn read_string_select(
 }
 fn read_int_measure_value(
     a: &Attribute,
+    members: &[&str],
     ctx: &str,
     tt: &mut TextIn<'_>,
 ) -> Result<IntMeasureValue, String> {
     // Integer-valued select-of-scalars (mirrors read_measure_value but keeps the
-    // value as i64). Normalize has taken a typed value by its type and a bare
-    // one as an INTEGER; a real left (under a REAL type) is not one.
+    // value as i64). Every member is an INTEGER, and normalize has taken a
+    // typed value by its type and a bare one as an INTEGER.
     fn int_of(a: &Attribute, ctx: &str) -> Result<i64, String> {
         match a {
             Attribute::Integer(i) => Ok(*i),
@@ -154,10 +169,13 @@ fn read_int_measure_value(
         }
     }
     match a {
-        Attribute::Typed { type_name, value } => Ok(IntMeasureValue {
-            type_name: Some(tt.intern(type_name)),
-            value: int_of(value, ctx)?,
-        }),
+        Attribute::Typed { type_name, value } => {
+            check_member(type_name, members, ctx)?;
+            Ok(IntMeasureValue {
+                type_name: Some(tt.intern(type_name)),
+                value: int_of(value, ctx)?,
+            })
+        }
         Attribute::Integer(_) | Attribute::Real(_) => Ok(IntMeasureValue {
             type_name: None,
             value: int_of(a, ctx)?,
@@ -165,6 +183,69 @@ fn read_int_measure_value(
         other => Err(format!("{ctx}: expected int_measure_value, got {other:?}")),
     }
 }
+
+/// The members of `box_characteristic_select`, of every edition.
+const SELECT_BOX_CHARACTERISTIC_SELECT: &[&str] = &[
+    "BOX_HEIGHT",
+    "BOX_ROTATE_ANGLE",
+    "BOX_SLANT_ANGLE",
+    "BOX_WIDTH",
+];
+/// The members of `direction_count_select`, of every edition.
+const SELECT_DIRECTION_COUNT_SELECT: &[&str] = &["U_DIRECTION_COUNT", "V_DIRECTION_COUNT"];
+/// The members of `measure_value`, of every edition.
+const SELECT_MEASURE_VALUE: &[&str] = &[
+    "ABSORBED_DOSE_MEASURE",
+    "ACCELERATION_MEASURE",
+    "AMOUNT_OF_SUBSTANCE_MEASURE",
+    "AREA_MEASURE",
+    "CAPACITANCE_MEASURE",
+    "CELSIUS_TEMPERATURE_MEASURE",
+    "CONDUCTANCE_MEASURE",
+    "CONTEXT_DEPENDENT_MEASURE",
+    "COUNT_MEASURE",
+    "DESCRIPTIVE_MEASURE",
+    "DOSE_EQUIVALENT_MEASURE",
+    "ELECTRIC_CHARGE_MEASURE",
+    "ELECTRIC_CURRENT_MEASURE",
+    "ELECTRIC_POTENTIAL_MEASURE",
+    "ENERGY_MEASURE",
+    "FORCE_MEASURE",
+    "FREQUENCY_MEASURE",
+    "ILLUMINANCE_MEASURE",
+    "INDUCTANCE_MEASURE",
+    "LENGTH_MEASURE",
+    "LUMINOUS_FLUX_MEASURE",
+    "LUMINOUS_INTENSITY_MEASURE",
+    "MAGNETIC_FLUX_DENSITY_MEASURE",
+    "MAGNETIC_FLUX_MEASURE",
+    "MASS_MEASURE",
+    "NON_NEGATIVE_LENGTH_MEASURE",
+    "NUMERIC_MEASURE",
+    "PARAMETER_VALUE",
+    "PLANE_ANGLE_MEASURE",
+    "POSITIVE_LENGTH_MEASURE",
+    "POSITIVE_PLANE_ANGLE_MEASURE",
+    "POSITIVE_RATIO_MEASURE",
+    "POWER_MEASURE",
+    "PRESSURE_MEASURE",
+    "RADIOACTIVITY_MEASURE",
+    "RATIO_MEASURE",
+    "RESISTANCE_MEASURE",
+    "SOLID_ANGLE_MEASURE",
+    "THERMODYNAMIC_TEMPERATURE_MEASURE",
+    "TIME_MEASURE",
+    "VELOCITY_MEASURE",
+    "VOLUME_MEASURE",
+];
+/// The members of `source_item`, of every edition.
+const SELECT_SOURCE_ITEM: &[&str] = &["IDENTIFIER", "MESSAGE"];
+/// The members of `tolerance_deviation_select`, of every edition.
+const SELECT_TOLERANCE_DEVIATION_SELECT: &[&str] =
+    &["CURVE_TOLERANCE_DEVIATION", "SURFACE_TOLERANCE_DEVIATION"];
+/// The members of `tolerance_parameter_select`, of every edition.
+const SELECT_TOLERANCE_PARAMETER_SELECT: &[&str] =
+    &["CURVE_TOLERANCE_PARAMETER", "SURFACE_TOLERANCE_PARAMETER"];
 
 /// What a defined type's values are, through defined types: REAL,
 /// INTEGER or NUMBER (either, its token kept). `NumInt` is no type's: an
@@ -23971,7 +24052,14 @@ fn build_approximation_tolerance_deviation_arena(
         )? {
             Attribute::List(l) => l
                 .iter()
-                .map(|e| read_measure_value(e, "APPROXIMATION_TOLERANCE_DEVIATION.tolerances", tt))
+                .map(|e| {
+                    read_measure_value(
+                        e,
+                        SELECT_TOLERANCE_DEVIATION_SELECT,
+                        "APPROXIMATION_TOLERANCE_DEVIATION.tolerances",
+                        tt,
+                    )
+                })
                 .collect::<Result<Vec<_>, String>>(),
             o => Err(format!(
                 "APPROXIMATION_TOLERANCE_DEVIATION.tolerances: expected list, got {o:?}"
@@ -24004,7 +24092,14 @@ fn build_approximation_tolerance_parameter_arena(
         )? {
             Attribute::List(l) => l
                 .iter()
-                .map(|e| read_measure_value(e, "APPROXIMATION_TOLERANCE_PARAMETER.tolerances", tt))
+                .map(|e| {
+                    read_measure_value(
+                        e,
+                        SELECT_TOLERANCE_PARAMETER_SELECT,
+                        "APPROXIMATION_TOLERANCE_PARAMETER.tolerances",
+                        tt,
+                    )
+                })
                 .collect::<Result<Vec<_>, String>>(),
             o => Err(format!(
                 "APPROXIMATION_TOLERANCE_PARAMETER.tolerances: expected list, got {o:?}"
@@ -27234,6 +27329,7 @@ fn build_external_source_arena(
     Ok(ExternalSource {
         source_id: (read_string_select(
             req(attributes, 0, "EXTERNAL_SOURCE.source_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNAL_SOURCE.source_id",
             tt,
         ))?,
@@ -27247,6 +27343,7 @@ fn build_externally_defined_character_glyph_arena(
     Ok(ExternallyDefinedCharacterGlyph {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_CHARACTER_GLYPH.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_CHARACTER_GLYPH.item_id",
             tt,
         ))?,
@@ -27261,6 +27358,7 @@ fn build_externally_defined_curve_font_arena(
     Ok(ExternallyDefinedCurveFont {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_CURVE_FONT.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_CURVE_FONT.item_id",
             tt,
         ))?,
@@ -27275,6 +27373,7 @@ fn build_externally_defined_hatch_style_arena(
     Ok(ExternallyDefinedHatchStyle {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_HATCH_STYLE.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_HATCH_STYLE.item_id",
             tt,
         ))?,
@@ -27294,6 +27393,7 @@ fn build_externally_defined_item_arena(
     Ok(ExternallyDefinedItem {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_ITEM.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_ITEM.item_id",
             tt,
         ))?,
@@ -27308,6 +27408,7 @@ fn build_externally_defined_style_arena(
     Ok(ExternallyDefinedStyle {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_STYLE.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_STYLE.item_id",
             tt,
         ))?,
@@ -27322,6 +27423,7 @@ fn build_externally_defined_symbol_arena(
     Ok(ExternallyDefinedSymbol {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_SYMBOL.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_SYMBOL.item_id",
             tt,
         ))?,
@@ -27336,6 +27438,7 @@ fn build_externally_defined_text_font_arena(
     Ok(ExternallyDefinedTextFont {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_TEXT_FONT.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_TEXT_FONT.item_id",
             tt,
         ))?,
@@ -27350,6 +27453,7 @@ fn build_externally_defined_tile_arena(
     Ok(ExternallyDefinedTile {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_TILE.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_TILE.item_id",
             tt,
         ))?,
@@ -27364,6 +27468,7 @@ fn build_externally_defined_tile_style_arena(
     Ok(ExternallyDefinedTileStyle {
         item_id: (read_string_select(
             req(attributes, 0, "EXTERNALLY_DEFINED_TILE_STYLE.item_id")?,
+            SELECT_SOURCE_ITEM,
             "EXTERNALLY_DEFINED_TILE_STYLE.item_id",
             tt,
         ))?,
@@ -28421,6 +28526,7 @@ fn build_length_measure_with_unit_arena(
     Ok(LengthMeasureWithUnit {
         value_component: (read_measure_value(
             req(attributes, 0, "LENGTH_MEASURE_WITH_UNIT.value_component")?,
+            SELECT_MEASURE_VALUE,
             "LENGTH_MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -28628,6 +28734,7 @@ fn build_mass_measure_with_unit_arena(
     Ok(MassMeasureWithUnit {
         value_component: (read_measure_value(
             req(attributes, 0, "MASS_MEASURE_WITH_UNIT.value_component")?,
+            SELECT_MEASURE_VALUE,
             "MASS_MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -28678,6 +28785,7 @@ fn build_measure_representation_item_arena(
         ))?,
         value_component: (read_measure_value(
             req(attributes, 1, "MEASURE_REPRESENTATION_ITEM.value_component")?,
+            SELECT_MEASURE_VALUE,
             "MEASURE_REPRESENTATION_ITEM.value_component",
             tt,
         ))?,
@@ -28692,6 +28800,7 @@ fn build_measure_with_unit_arena(
     Ok(MeasureWithUnit {
         value_component: (read_measure_value(
             req(attributes, 0, "MEASURE_WITH_UNIT.value_component")?,
+            SELECT_MEASURE_VALUE,
             "MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -29764,6 +29873,7 @@ fn build_plane_angle_measure_with_unit_arena(
                 0,
                 "PLANE_ANGLE_MEASURE_WITH_UNIT.value_component",
             )?,
+            SELECT_MEASURE_VALUE,
             "PLANE_ANGLE_MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -29863,6 +29973,7 @@ fn build_positive_length_measure_with_unit_arena(
                 0,
                 "POSITIVE_LENGTH_MEASURE_WITH_UNIT.value_component",
             )?,
+            SELECT_MEASURE_VALUE,
             "POSITIVE_LENGTH_MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -29881,6 +29992,7 @@ fn build_positive_plane_angle_measure_with_unit_arena(
                 0,
                 "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT.value_component",
             )?,
+            SELECT_MEASURE_VALUE,
             "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -30887,6 +30999,7 @@ fn build_ratio_measure_with_unit_arena(
     Ok(RatioMeasureWithUnit {
         value_component: (read_measure_value(
             req(attributes, 0, "RATIO_MEASURE_WITH_UNIT.value_component")?,
+            SELECT_MEASURE_VALUE,
             "RATIO_MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -31898,7 +32011,12 @@ fn build_surface_style_parameter_line_arena(
             Attribute::List(l) => l
                 .iter()
                 .map(|e| {
-                    read_int_measure_value(e, "SURFACE_STYLE_PARAMETER_LINE.direction_counts", tt)
+                    read_int_measure_value(
+                        e,
+                        SELECT_DIRECTION_COUNT_SELECT,
+                        "SURFACE_STYLE_PARAMETER_LINE.direction_counts",
+                        tt,
+                    )
                 })
                 .collect::<Result<Vec<_>, String>>(),
             o => Err(format!(
@@ -32425,7 +32543,12 @@ fn build_text_style_with_box_characteristics_arena(
             Attribute::List(l) => l
                 .iter()
                 .map(|e| {
-                    read_measure_value(e, "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics", tt)
+                    read_measure_value(
+                        e,
+                        SELECT_BOX_CHARACTERISTIC_SELECT,
+                        "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics",
+                        tt,
+                    )
                 })
                 .collect::<Result<Vec<_>, String>>(),
             o => Err(format!(
@@ -32671,6 +32794,7 @@ fn build_uncertainty_measure_with_unit_arena(
                 0,
                 "UNCERTAINTY_MEASURE_WITH_UNIT.value_component",
             )?,
+            SELECT_MEASURE_VALUE,
             "UNCERTAINTY_MEASURE_WITH_UNIT.value_component",
             tt,
         ))?,
@@ -32838,6 +32962,7 @@ fn build_value_representation_item_arena(
         ))?,
         value_component: (read_measure_value(
             req(attributes, 1, "VALUE_REPRESENTATION_ITEM.value_component")?,
+            SELECT_MEASURE_VALUE,
             "VALUE_REPRESENTATION_ITEM.value_component",
             tt,
         ))?,
@@ -45382,12 +45507,14 @@ fn resolve_curve_style_arena(
             _ => Some(
                 ((|| -> Result<SizeSelectRef, String> {
                     Ok(match a {
-                        Attribute::Typed { type_name, .. }
+                        Attribute::Typed { type_name, value }
                             if type_name == "DESCRIPTIVE_MEASURE" =>
                         {
-                            SizeSelectRef::DescriptiveMeasure(
-                                read_string_select(a, "CURVE_STYLE.curve_width", tt)?.value,
-                            )
+                            SizeSelectRef::DescriptiveMeasure(as_text(
+                                value,
+                                "CURVE_STYLE.curve_width",
+                                tt,
+                            )?)
                         }
                         Attribute::Typed { type_name, value }
                             if type_name == "POSITIVE_LENGTH_MEASURE" =>
@@ -51794,12 +51921,14 @@ fn resolve_point_style_arena(
             _ => Some(
                 ((|| -> Result<SizeSelectRef, String> {
                     Ok(match a {
-                        Attribute::Typed { type_name, .. }
+                        Attribute::Typed { type_name, value }
                             if type_name == "DESCRIPTIVE_MEASURE" =>
                         {
-                            SizeSelectRef::DescriptiveMeasure(
-                                read_string_select(a, "POINT_STYLE.marker_size", tt)?.value,
-                            )
+                            SizeSelectRef::DescriptiveMeasure(as_text(
+                                value,
+                                "POINT_STYLE.marker_size",
+                                tt,
+                            )?)
                         }
                         Attribute::Typed { type_name, value }
                             if type_name == "POSITIVE_LENGTH_MEASURE" =>
@@ -57233,8 +57362,8 @@ fn read_complex_parts_norefs(
         "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT" => PartialEntity::AppliedSecurityClassificationAssignment { items: Vec::new(), },
         "APPROVAL_ASSIGNMENT" => PartialEntity::ApprovalAssignment { assigned_approval: ApprovalRef::Approval(ApprovalId(u32::MAX)), },
         "APPROXIMATION_TOLERANCE" => PartialEntity::ApproximationTolerance { tolerance: ToleranceSelectRef::ApproximationToleranceDeviation(ApproximationToleranceDeviationId(u32::MAX)), },
-        "APPROXIMATION_TOLERANCE_DEVIATION" => PartialEntity::ApproximationToleranceDeviation { tessellation_type: (match req(&p.attributes, 0, "APPROXIMATION_TOLERANCE_DEVIATION.tessellation_type")? { Attribute::Enum(s) => ApproximationMethod::parse(s).ok_or_else(|| format!("APPROXIMATION_TOLERANCE_DEVIATION.tessellation_type: bad enum {s:?}")), o => Err(format!("APPROXIMATION_TOLERANCE_DEVIATION.tessellation_type: expected enum, got {o:?}")) })?, tolerances: (match req(&p.attributes, 1, "APPROXIMATION_TOLERANCE_DEVIATION.tolerances")? { Attribute::List(l) => l.iter().map(|e| read_measure_value(e, "APPROXIMATION_TOLERANCE_DEVIATION.tolerances", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("APPROXIMATION_TOLERANCE_DEVIATION.tolerances: expected list, got {o:?}")) })?, definition_space: (match req(&p.attributes, 2, "APPROXIMATION_TOLERANCE_DEVIATION.definition_space")? { Attribute::Enum(s) => ProductOrPresentationSpace::parse(s).ok_or_else(|| format!("APPROXIMATION_TOLERANCE_DEVIATION.definition_space: bad enum {s:?}")), o => Err(format!("APPROXIMATION_TOLERANCE_DEVIATION.definition_space: expected enum, got {o:?}")) })?, },
-        "APPROXIMATION_TOLERANCE_PARAMETER" => PartialEntity::ApproximationToleranceParameter { tolerances: (match req(&p.attributes, 0, "APPROXIMATION_TOLERANCE_PARAMETER.tolerances")? { Attribute::List(l) => l.iter().map(|e| read_measure_value(e, "APPROXIMATION_TOLERANCE_PARAMETER.tolerances", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("APPROXIMATION_TOLERANCE_PARAMETER.tolerances: expected list, got {o:?}")) })?, },
+        "APPROXIMATION_TOLERANCE_DEVIATION" => PartialEntity::ApproximationToleranceDeviation { tessellation_type: (match req(&p.attributes, 0, "APPROXIMATION_TOLERANCE_DEVIATION.tessellation_type")? { Attribute::Enum(s) => ApproximationMethod::parse(s).ok_or_else(|| format!("APPROXIMATION_TOLERANCE_DEVIATION.tessellation_type: bad enum {s:?}")), o => Err(format!("APPROXIMATION_TOLERANCE_DEVIATION.tessellation_type: expected enum, got {o:?}")) })?, tolerances: (match req(&p.attributes, 1, "APPROXIMATION_TOLERANCE_DEVIATION.tolerances")? { Attribute::List(l) => l.iter().map(|e| read_measure_value(e, SELECT_TOLERANCE_DEVIATION_SELECT, "APPROXIMATION_TOLERANCE_DEVIATION.tolerances", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("APPROXIMATION_TOLERANCE_DEVIATION.tolerances: expected list, got {o:?}")) })?, definition_space: (match req(&p.attributes, 2, "APPROXIMATION_TOLERANCE_DEVIATION.definition_space")? { Attribute::Enum(s) => ProductOrPresentationSpace::parse(s).ok_or_else(|| format!("APPROXIMATION_TOLERANCE_DEVIATION.definition_space: bad enum {s:?}")), o => Err(format!("APPROXIMATION_TOLERANCE_DEVIATION.definition_space: expected enum, got {o:?}")) })?, },
+        "APPROXIMATION_TOLERANCE_PARAMETER" => PartialEntity::ApproximationToleranceParameter { tolerances: (match req(&p.attributes, 0, "APPROXIMATION_TOLERANCE_PARAMETER.tolerances")? { Attribute::List(l) => l.iter().map(|e| read_measure_value(e, SELECT_TOLERANCE_PARAMETER_SELECT, "APPROXIMATION_TOLERANCE_PARAMETER.tolerances", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("APPROXIMATION_TOLERANCE_PARAMETER.tolerances: expected list, got {o:?}")) })?, },
         "AREA_IN_SET" => PartialEntity::AreaInSet { area: PresentationAreaRef::PresentationArea(PresentationAreaId(u32::MAX)), in_set: PresentationSetRef::PresentationSet(PresentationSetId(u32::MAX)), },
         "AREA_UNIT" => PartialEntity::AreaUnit,
         "ASCRIBABLE_STATE_RELATIONSHIP" => PartialEntity::AscribableStateRelationship { name: (as_text(req(&p.attributes, 0, "ASCRIBABLE_STATE_RELATIONSHIP.name")?, "ASCRIBABLE_STATE_RELATIONSHIP.name", tt))?, description: match req(&p.attributes, 1, "ASCRIBABLE_STATE_RELATIONSHIP.description")? { Attribute::Unset => None, other => Some((as_text(other, "ASCRIBABLE_STATE_RELATIONSHIP.description", tt))?) }, relating_ascribable_state: AscribableStateRef::AscribableState(AscribableStateId(u32::MAX)), related_ascribable_state: AscribableStateRef::AscribableState(AscribableStateId(u32::MAX)), },
@@ -57371,11 +57500,11 @@ fn read_complex_parts_norefs(
         "EXPRESSION" => PartialEntity::Expression,
         "EXTERNAL_IDENTIFICATION_ASSIGNMENT" => PartialEntity::ExternalIdentificationAssignment { source: ExternalSourceRef::ExternalSource(ExternalSourceId(u32::MAX)), },
         "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT" => PartialEntity::ExternalImagePlacementInCallout { image: DocumentRef::Document(DocumentId(u32::MAX)), role: (match req(&p.attributes, 1, "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT.role")? { Attribute::Enum(s) => AnnotationPlaceholderOccurrenceRole::parse(s).ok_or_else(|| format!("EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT.role: bad enum {s:?}")), o => Err(format!("EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT.role: expected enum, got {o:?}")) })?, },
-        "EXTERNAL_SOURCE" => PartialEntity::ExternalSource { source_id: (read_string_select(req(&p.attributes, 0, "EXTERNAL_SOURCE.source_id")?, "EXTERNAL_SOURCE.source_id", tt))?, },
+        "EXTERNAL_SOURCE" => PartialEntity::ExternalSource { source_id: (read_string_select(req(&p.attributes, 0, "EXTERNAL_SOURCE.source_id")?, SELECT_SOURCE_ITEM, "EXTERNAL_SOURCE.source_id", tt))?, },
         "EXTERNALLY_DEFINED_CHARACTER_GLYPH" => PartialEntity::ExternallyDefinedCharacterGlyph,
         "EXTERNALLY_DEFINED_CURVE_FONT" => PartialEntity::ExternallyDefinedCurveFont,
         "EXTERNALLY_DEFINED_HATCH_STYLE" => PartialEntity::ExternallyDefinedHatchStyle,
-        "EXTERNALLY_DEFINED_ITEM" => PartialEntity::ExternallyDefinedItem { item_id: (read_string_select(req(&p.attributes, 0, "EXTERNALLY_DEFINED_ITEM.item_id")?, "EXTERNALLY_DEFINED_ITEM.item_id", tt))?, source: ExternalSourceRef::ExternalSource(ExternalSourceId(u32::MAX)), },
+        "EXTERNALLY_DEFINED_ITEM" => PartialEntity::ExternallyDefinedItem { item_id: (read_string_select(req(&p.attributes, 0, "EXTERNALLY_DEFINED_ITEM.item_id")?, SELECT_SOURCE_ITEM, "EXTERNALLY_DEFINED_ITEM.item_id", tt))?, source: ExternalSourceRef::ExternalSource(ExternalSourceId(u32::MAX)), },
         "EXTERNALLY_DEFINED_STYLE" => PartialEntity::ExternallyDefinedStyle,
         "EXTERNALLY_DEFINED_SYMBOL" => PartialEntity::ExternallyDefinedSymbol,
         "EXTERNALLY_DEFINED_TEXT_FONT" => PartialEntity::ExternallyDefinedTextFont,
@@ -57442,7 +57571,7 @@ fn read_complex_parts_norefs(
         "MASS_MEASURE_WITH_UNIT" => PartialEntity::MassMeasureWithUnit,
         "MASS_UNIT" => PartialEntity::MassUnit,
         "MEASURE_REPRESENTATION_ITEM" => PartialEntity::MeasureRepresentationItem,
-        "MEASURE_WITH_UNIT" => PartialEntity::MeasureWithUnit { value_component: (read_measure_value(req(&p.attributes, 0, "MEASURE_WITH_UNIT.value_component")?, "MEASURE_WITH_UNIT.value_component", tt))?, unit_component: UnitRef::AreaUnit(AreaUnitId(u32::MAX)), },
+        "MEASURE_WITH_UNIT" => PartialEntity::MeasureWithUnit { value_component: (read_measure_value(req(&p.attributes, 0, "MEASURE_WITH_UNIT.value_component")?, SELECT_MEASURE_VALUE, "MEASURE_WITH_UNIT.value_component", tt))?, unit_component: UnitRef::AreaUnit(AreaUnitId(u32::MAX)), },
         "MECHANICAL_CONTEXT" => PartialEntity::MechanicalContext,
         "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP" => PartialEntity::MechanicalDesignAndDraughtingRelationship,
         "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION" => PartialEntity::MechanicalDesignGeometricPresentationRepresentation,
@@ -57575,7 +57704,7 @@ fn read_complex_parts_norefs(
         "SURFACE_STYLE_BOUNDARY" => PartialEntity::SurfaceStyleBoundary { style_of_boundary: CurveOrRenderRef::CurveStyle(CurveStyleId(u32::MAX)), },
         "SURFACE_STYLE_CONTROL_GRID" => PartialEntity::SurfaceStyleControlGrid { style_of_control_grid: CurveOrRenderRef::CurveStyle(CurveStyleId(u32::MAX)), },
         "SURFACE_STYLE_FILL_AREA" => PartialEntity::SurfaceStyleFillArea { fill_area: FillAreaStyleRef::FillAreaStyle(FillAreaStyleId(u32::MAX)), },
-        "SURFACE_STYLE_PARAMETER_LINE" => PartialEntity::SurfaceStyleParameterLine { style_of_parameter_lines: CurveOrRenderRef::CurveStyle(CurveStyleId(u32::MAX)), direction_counts: (match req(&p.attributes, 1, "SURFACE_STYLE_PARAMETER_LINE.direction_counts")? { Attribute::List(l) => l.iter().map(|e| read_int_measure_value(e, "SURFACE_STYLE_PARAMETER_LINE.direction_counts", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("SURFACE_STYLE_PARAMETER_LINE.direction_counts: expected list, got {o:?}")) })?, },
+        "SURFACE_STYLE_PARAMETER_LINE" => PartialEntity::SurfaceStyleParameterLine { style_of_parameter_lines: CurveOrRenderRef::CurveStyle(CurveStyleId(u32::MAX)), direction_counts: (match req(&p.attributes, 1, "SURFACE_STYLE_PARAMETER_LINE.direction_counts")? { Attribute::List(l) => l.iter().map(|e| read_int_measure_value(e, SELECT_DIRECTION_COUNT_SELECT, "SURFACE_STYLE_PARAMETER_LINE.direction_counts", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("SURFACE_STYLE_PARAMETER_LINE.direction_counts: expected list, got {o:?}")) })?, },
         "SURFACE_STYLE_REFLECTANCE_AMBIENT" => PartialEntity::SurfaceStyleReflectanceAmbient { ambient_reflectance: (as_real(req(&p.attributes, 0, "SURFACE_STYLE_REFLECTANCE_AMBIENT.ambient_reflectance")?, "SURFACE_STYLE_REFLECTANCE_AMBIENT.ambient_reflectance"))?, },
         "SURFACE_STYLE_RENDERING" => PartialEntity::SurfaceStyleRendering { rendering_method: (match req(&p.attributes, 0, "SURFACE_STYLE_RENDERING.rendering_method")? { Attribute::Enum(s) => ShadingSurfaceMethod::parse(s).ok_or_else(|| format!("SURFACE_STYLE_RENDERING.rendering_method: bad enum {s:?}")), o => Err(format!("SURFACE_STYLE_RENDERING.rendering_method: expected enum, got {o:?}")) })?, surface_colour: ColourRef::Colour(ColourId(u32::MAX)), },
         "SURFACE_STYLE_RENDERING_WITH_PROPERTIES" => PartialEntity::SurfaceStyleRenderingWithProperties { properties: Vec::new(), },
@@ -57600,7 +57729,7 @@ fn read_complex_parts_norefs(
         "TESSELLATED_SURFACE_SET" => PartialEntity::TessellatedSurfaceSet { coordinates: CoordinatesListRef::CoordinatesList(CoordinatesListId(u32::MAX)), pnmax: (as_int(req(&p.attributes, 1, "TESSELLATED_SURFACE_SET.pnmax")?, "TESSELLATED_SURFACE_SET.pnmax"))?, normals: (match req(&p.attributes, 2, "TESSELLATED_SURFACE_SET.normals")? { Attribute::List(l) => l.iter().map(|e| match e { Attribute::List(l) => Reals3::try_collect(l.iter().map(|e| as_real(e, "TESSELLATED_SURFACE_SET.normals")), "TESSELLATED_SURFACE_SET.normals"), o => Err(format!("TESSELLATED_SURFACE_SET.normals: expected list, got {o:?}")) }).collect::<Result<Vec<_>, String>>(), o => Err(format!("TESSELLATED_SURFACE_SET.normals: expected list, got {o:?}")) })?, },
         "TEXT_LITERAL" => PartialEntity::TextLiteral { literal: (as_text(req(&p.attributes, 0, "TEXT_LITERAL.literal")?, "TEXT_LITERAL.literal", tt))?, placement: Axis2PlacementRef::Axis2Placement2d(Axis2Placement2dId(u32::MAX)), alignment: (as_text(req(&p.attributes, 2, "TEXT_LITERAL.alignment")?, "TEXT_LITERAL.alignment", tt))?, path: (match req(&p.attributes, 3, "TEXT_LITERAL.path")? { Attribute::Enum(s) => TextPath::parse(s).ok_or_else(|| format!("TEXT_LITERAL.path: bad enum {s:?}")), o => Err(format!("TEXT_LITERAL.path: expected enum, got {o:?}")) })?, font: FontSelectRef::DraughtingPreDefinedTextFont(DraughtingPreDefinedTextFontId(u32::MAX)), },
         "TEXT_STYLE" => PartialEntity::TextStyle { name: (as_text(req(&p.attributes, 0, "TEXT_STYLE.name")?, "TEXT_STYLE.name", tt))?, character_appearance: CharacterStyleSelectRef::CharacterGlyphStyleOutline(CharacterGlyphStyleOutlineId(u32::MAX)), },
-        "TEXT_STYLE_WITH_BOX_CHARACTERISTICS" => PartialEntity::TextStyleWithBoxCharacteristics { characteristics: (match req(&p.attributes, 0, "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics")? { Attribute::List(l) => l.iter().map(|e| read_measure_value(e, "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics: expected list, got {o:?}")) })?, },
+        "TEXT_STYLE_WITH_BOX_CHARACTERISTICS" => PartialEntity::TextStyleWithBoxCharacteristics { characteristics: (match req(&p.attributes, 0, "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics")? { Attribute::List(l) => l.iter().map(|e| read_measure_value(e, SELECT_BOX_CHARACTERISTIC_SELECT, "TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics", tt)).collect::<Result<Vec<_>, String>>(), o => Err(format!("TEXT_STYLE_WITH_BOX_CHARACTERISTICS.characteristics: expected list, got {o:?}")) })?, },
         "TEXTURE_STYLE_SPECIFICATION" => PartialEntity::TextureStyleSpecification,
         "TEXTURE_STYLE_TESSELLATION_SPECIFICATION" => PartialEntity::TextureStyleTessellationSpecification,
         "TIME_UNIT" => PartialEntity::TimeUnit,
@@ -57616,7 +57745,7 @@ fn read_complex_parts_norefs(
         "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE" => PartialEntity::UnequallyDisposedGeometricTolerance { displacement: LengthMeasureWithUnitRef::LengthMeasureWithUnit(LengthMeasureWithUnitId(u32::MAX)), },
         "UNIFORM_CURVE" => PartialEntity::UniformCurve,
         "UNIFORM_SURFACE" => PartialEntity::UniformSurface,
-        "VALUE_REPRESENTATION_ITEM" => PartialEntity::ValueRepresentationItem { value_component: (read_measure_value(req(&p.attributes, 0, "VALUE_REPRESENTATION_ITEM.value_component")?, "VALUE_REPRESENTATION_ITEM.value_component", tt))?, },
+        "VALUE_REPRESENTATION_ITEM" => PartialEntity::ValueRepresentationItem { value_component: (read_measure_value(req(&p.attributes, 0, "VALUE_REPRESENTATION_ITEM.value_component")?, SELECT_MEASURE_VALUE, "VALUE_REPRESENTATION_ITEM.value_component", tt))?, },
         "VECTOR" => PartialEntity::Vector { orientation: DirectionRef::Direction(DirectionId(u32::MAX)), magnitude: (as_real(req(&p.attributes, 1, "VECTOR.magnitude")?, "VECTOR.magnitude"))?, },
         "VERTEX" => PartialEntity::Vertex,
         "VERTEX_LOOP" => PartialEntity::VertexLoop { loop_vertex: VertexRef::Vertex(VertexId(u32::MAX)), },
@@ -59039,13 +59168,14 @@ fn resolve_complex(
                         _ => Some(
                             ((|| -> Result<SizeSelectRef, String> {
                                 Ok(match a {
-                                    Attribute::Typed { type_name, .. }
+                                    Attribute::Typed { type_name, value }
                                         if type_name == "DESCRIPTIVE_MEASURE" =>
                                     {
-                                        SizeSelectRef::DescriptiveMeasure(
-                                            read_string_select(a, "CURVE_STYLE.curve_width", tt)?
-                                                .value,
-                                        )
+                                        SizeSelectRef::DescriptiveMeasure(as_text(
+                                            value,
+                                            "CURVE_STYLE.curve_width",
+                                            tt,
+                                        )?)
                                     }
                                     Attribute::Typed { type_name, value }
                                         if type_name == "POSITIVE_LENGTH_MEASURE" =>
@@ -60647,13 +60777,14 @@ fn resolve_complex(
                         _ => Some(
                             ((|| -> Result<SizeSelectRef, String> {
                                 Ok(match a {
-                                    Attribute::Typed { type_name, .. }
+                                    Attribute::Typed { type_name, value }
                                         if type_name == "DESCRIPTIVE_MEASURE" =>
                                     {
-                                        SizeSelectRef::DescriptiveMeasure(
-                                            read_string_select(a, "POINT_STYLE.marker_size", tt)?
-                                                .value,
-                                        )
+                                        SizeSelectRef::DescriptiveMeasure(as_text(
+                                            value,
+                                            "POINT_STYLE.marker_size",
+                                            tt,
+                                        )?)
                                     }
                                     Attribute::Typed { type_name, value }
                                         if type_name == "POSITIVE_LENGTH_MEASURE" =>
