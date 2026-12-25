@@ -2198,1778 +2198,1174 @@ pub fn complex_part_index(name: &str) -> Option<u16> {
         .map(|i| COMPLEX_PART_INDEX[i].1)
 }
 
-/// `(part, ABSTRACT in every edition, the supertypes every edition
-/// requires beside it, the supertypes any edition gives it)`, sorted by
+/// `(part, ABSTRACT in every edition, the supertypes it needs beside it)`,
+/// the supertypes one list for each way the editions differ, sorted by
 /// part name.
-static READ_PART_RULES: &[(&str, bool, &[&str], &[&str])] = &[
-    ("ACTION", false, &[], &[]),
-    ("ACTION_ASSIGNMENT", true, &[], &[]),
-    ("ACTION_METHOD", false, &[], &[]),
-    ("ACTION_METHOD_RELATIONSHIP", false, &[], &[]),
-    ("ACTION_RELATIONSHIP", false, &[], &[]),
-    ("ACTION_REQUEST_ASSIGNMENT", true, &[], &[]),
-    ("ACTION_RESOURCE", false, &[], &[]),
-    ("ACTION_RESOURCE_REQUIREMENT", false, &[], &[]),
-    ("ADDRESS", false, &[], &[]),
+static READ_PART_RULES: &[(&str, bool, &[&[&str]])] = &[
+    ("ACTION", false, &[&[]]),
+    ("ACTION_ASSIGNMENT", true, &[&[]]),
+    ("ACTION_METHOD", false, &[&[]]),
+    ("ACTION_METHOD_RELATIONSHIP", false, &[&[]]),
+    ("ACTION_RELATIONSHIP", false, &[&[]]),
+    ("ACTION_REQUEST_ASSIGNMENT", true, &[&[]]),
+    ("ACTION_RESOURCE", false, &[&[]]),
+    ("ACTION_RESOURCE_REQUIREMENT", false, &[&[]]),
+    ("ADDRESS", false, &[&[]]),
     (
         "ADVANCED_BREP_SHAPE_REPRESENTATION",
         false,
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
+        &[&["REPRESENTATION", "SHAPE_REPRESENTATION"]],
     ),
     (
         "ADVANCED_FACE",
         false,
-        &[
+        &[&[
             "FACE",
             "FACE_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "FACE",
-            "FACE_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "ALL_AROUND_SHAPE_ASPECT",
         false,
-        &[
+        &[&[
             "COMPOSITE_SHAPE_ASPECT",
             "CONTINUOUS_SHAPE_ASPECT",
             "SHAPE_ASPECT",
-        ],
-        &[
-            "COMPOSITE_SHAPE_ASPECT",
-            "CONTINUOUS_SHAPE_ASPECT",
-            "SHAPE_ASPECT",
-        ],
+        ]],
     ),
     (
         "ANGULARITY_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
     (
         "ANGULAR_LOCATION",
         false,
-        &["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"],
-        &["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"],
+        &[&["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"]],
     ),
-    (
-        "ANGULAR_SIZE",
-        false,
-        &["DIMENSIONAL_SIZE"],
-        &["DIMENSIONAL_SIZE"],
-    ),
+    ("ANGULAR_SIZE", false, &[&["DIMENSIONAL_SIZE"]]),
     (
         "ANNOTATION_CURVE_OCCURRENCE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "ANNOTATION_OCCURRENCE",
         false,
-        &["REPRESENTATION_ITEM", "STYLED_ITEM"],
-        &["REPRESENTATION_ITEM", "STYLED_ITEM"],
+        &[&["REPRESENTATION_ITEM", "STYLED_ITEM"]],
     ),
     (
         "ANNOTATION_OCCURRENCE_ASSOCIATIVITY",
         false,
-        &["ANNOTATION_OCCURRENCE_RELATIONSHIP"],
-        &["ANNOTATION_OCCURRENCE_RELATIONSHIP"],
+        &[&["ANNOTATION_OCCURRENCE_RELATIONSHIP"]],
     ),
-    ("ANNOTATION_OCCURRENCE_RELATIONSHIP", false, &[], &[]),
+    ("ANNOTATION_OCCURRENCE_RELATIONSHIP", false, &[&[]]),
     (
         "ANNOTATION_PLACEHOLDER_LEADER_LINE",
         true,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "ANNOTATION_PLACEHOLDER_OCCURRENCE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "ANNOTATION_PLACEHOLDER_OCCURRENCE_WITH_LEADER_LINE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "ANNOTATION_PLACEHOLDER_OCCURRENCE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "ANNOTATION_PLACEHOLDER_OCCURRENCE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "ANNOTATION_PLANE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "ANNOTATION_SYMBOL_OCCURRENCE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "ANNOTATION_TEXT",
         false,
-        &["MAPPED_ITEM", "REPRESENTATION_ITEM"],
-        &["MAPPED_ITEM", "REPRESENTATION_ITEM"],
+        &[&["MAPPED_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "ANNOTATION_TEXT_CHARACTER",
         false,
-        &["MAPPED_ITEM", "REPRESENTATION_ITEM"],
-        &["MAPPED_ITEM", "REPRESENTATION_ITEM"],
+        &[&["MAPPED_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "ANNOTATION_TEXT_OCCURRENCE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "ANNOTATION_TO_ANNOTATION_LEADER_LINE",
         false,
-        &[
+        &[&[
             "ANNOTATION_PLACEHOLDER_LEADER_LINE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "ANNOTATION_PLACEHOLDER_LEADER_LINE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "ANNOTATION_TO_MODEL_LEADER_LINE",
         false,
-        &[
+        &[&[
             "ANNOTATION_PLACEHOLDER_LEADER_LINE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "ANNOTATION_PLACEHOLDER_LEADER_LINE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "APLL_POINT",
         false,
-        &[
+        &[&[
             "CARTESIAN_POINT",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "POINT",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CARTESIAN_POINT",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "POINT",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "APLL_POINT_WITH_SURFACE",
         false,
-        &[
+        &[&[
             "CARTESIAN_POINT",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "POINT",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CARTESIAN_POINT",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "POINT",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    ("APPLICATION_CONTEXT_ELEMENT", false, &[], &[]),
+    ("APPLICATION_CONTEXT_ELEMENT", false, &[&[]]),
     (
         "APPLIED_APPROVAL_ASSIGNMENT",
         false,
-        &["APPROVAL_ASSIGNMENT"],
-        &["APPROVAL_ASSIGNMENT"],
+        &[&["APPROVAL_ASSIGNMENT"]],
     ),
     (
         "APPLIED_DATE_AND_TIME_ASSIGNMENT",
         false,
-        &["DATE_AND_TIME_ASSIGNMENT"],
-        &["DATE_AND_TIME_ASSIGNMENT"],
+        &[&["DATE_AND_TIME_ASSIGNMENT"]],
     ),
     (
         "APPLIED_DOCUMENT_REFERENCE",
         false,
-        &["DOCUMENT_REFERENCE"],
-        &["DOCUMENT_REFERENCE"],
+        &[&["DOCUMENT_REFERENCE"]],
     ),
     (
         "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
         false,
-        &[
+        &[&[
             "EXTERNAL_IDENTIFICATION_ASSIGNMENT",
             "IDENTIFICATION_ASSIGNMENT",
-        ],
-        &[
-            "EXTERNAL_IDENTIFICATION_ASSIGNMENT",
-            "IDENTIFICATION_ASSIGNMENT",
-        ],
+        ]],
     ),
-    (
-        "APPLIED_GROUP_ASSIGNMENT",
-        false,
-        &["GROUP_ASSIGNMENT"],
-        &["GROUP_ASSIGNMENT"],
-    ),
+    ("APPLIED_GROUP_ASSIGNMENT", false, &[&["GROUP_ASSIGNMENT"]]),
     (
         "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
         false,
-        &["PERSON_AND_ORGANIZATION_ASSIGNMENT"],
-        &["PERSON_AND_ORGANIZATION_ASSIGNMENT"],
+        &[&["PERSON_AND_ORGANIZATION_ASSIGNMENT"]],
     ),
-    (
-        "APPLIED_PRESENTED_ITEM",
-        false,
-        &["PRESENTED_ITEM"],
-        &["PRESENTED_ITEM"],
-    ),
+    ("APPLIED_PRESENTED_ITEM", false, &[&["PRESENTED_ITEM"]]),
     (
         "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
         false,
-        &["SECURITY_CLASSIFICATION_ASSIGNMENT"],
-        &["SECURITY_CLASSIFICATION_ASSIGNMENT"],
+        &[&["SECURITY_CLASSIFICATION_ASSIGNMENT"]],
     ),
-    ("APPROVAL_ASSIGNMENT", true, &[], &[]),
-    (
-        "APPROXIMATION_TOLERANCE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("APPROVAL_ASSIGNMENT", true, &[&[]]),
+    ("APPROXIMATION_TOLERANCE", false, &[&["FOUNDED_ITEM"]]),
     (
         "APPROXIMATION_TOLERANCE_DEVIATION",
         false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
+        &[&["FOUNDED_ITEM"]],
     ),
     (
         "APPROXIMATION_TOLERANCE_PARAMETER",
         false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
+        &[&["FOUNDED_ITEM"]],
     ),
-    ("AREA_IN_SET", false, &[], &[]),
-    ("AREA_UNIT", false, &[], &["DERIVED_UNIT", "NAMED_UNIT"]),
-    ("ASCRIBABLE_STATE_RELATIONSHIP", false, &[], &[]),
+    ("AREA_IN_SET", false, &[&[]]),
+    ("AREA_UNIT", false, &[&["NAMED_UNIT"], &["DERIVED_UNIT"]]),
+    ("ASCRIBABLE_STATE_RELATIONSHIP", false, &[&[]]),
     (
         "ASSEMBLY_COMPONENT_USAGE",
         false,
-        &[
+        &[&[
             "PRODUCT_DEFINITION_RELATIONSHIP",
             "PRODUCT_DEFINITION_USAGE",
-        ],
-        &[
-            "PRODUCT_DEFINITION_RELATIONSHIP",
-            "PRODUCT_DEFINITION_USAGE",
-        ],
+        ]],
     ),
     (
         "AUXILIARY_LEADER_LINE",
         false,
-        &[
+        &[&[
             "ANNOTATION_PLACEHOLDER_LEADER_LINE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "ANNOTATION_PLACEHOLDER_LEADER_LINE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "AXIS1_PLACEMENT",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "PLACEMENT",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "PLACEMENT",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "AXIS2_PLACEMENT_2D",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "PLACEMENT",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "PLACEMENT",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "AXIS2_PLACEMENT_3D",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "PLACEMENT",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "PLACEMENT",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "BASIC_ROUND_HOLE",
         false,
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION", "ROUND_HOLE"],
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION", "ROUND_HOLE"],
+        &[&["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION", "ROUND_HOLE"]],
     ),
     (
         "BEZIER_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "B_SPLINE_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "B_SPLINE_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "BEZIER_SURFACE",
         false,
-        &[
+        &[&[
             "BOUNDED_SURFACE",
             "B_SPLINE_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "BOUNDED_SURFACE",
-            "B_SPLINE_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "BOUNDED_CURVE",
         false,
-        &[
+        &[&[
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "BOUNDED_PCURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "PCURVE",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "PCURVE",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "BOUNDED_SURFACE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "BOUNDED_SURFACE_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE_CURVE",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE_CURVE",
-        ],
+        ]],
     ),
     (
         "BREP_WITH_VOIDS",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "MANIFOLD_SOLID_BREP",
             "REPRESENTATION_ITEM",
             "SOLID_MODEL",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "MANIFOLD_SOLID_BREP",
-            "REPRESENTATION_ITEM",
-            "SOLID_MODEL",
-        ],
+        ]],
     ),
     (
         "B_SPLINE_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "B_SPLINE_CURVE_WITH_KNOTS",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "B_SPLINE_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "B_SPLINE_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "B_SPLINE_SURFACE",
         false,
-        &[
+        &[&[
             "BOUNDED_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "BOUNDED_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "B_SPLINE_SURFACE_WITH_KNOTS",
         false,
-        &[
+        &[&[
             "BOUNDED_SURFACE",
             "B_SPLINE_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "BOUNDED_SURFACE",
-            "B_SPLINE_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
-    ("CALENDAR_DATE", false, &["DATE"], &["DATE"]),
+    ("CALENDAR_DATE", false, &[&["DATE"]]),
     (
         "CAMERA_IMAGE",
         false,
-        &["MAPPED_ITEM", "REPRESENTATION_ITEM"],
-        &["MAPPED_ITEM", "REPRESENTATION_ITEM"],
+        &[&["MAPPED_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "CAMERA_IMAGE_3D_WITH_SCALE",
         false,
-        &["CAMERA_IMAGE", "MAPPED_ITEM", "REPRESENTATION_ITEM"],
-        &["CAMERA_IMAGE", "MAPPED_ITEM", "REPRESENTATION_ITEM"],
+        &[&["CAMERA_IMAGE", "MAPPED_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "CAMERA_MODEL",
         true,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "CAMERA_MODEL_D3",
         false,
-        &[
+        &[&[
             "CAMERA_MODEL",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CAMERA_MODEL",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "CAMERA_MODEL_D3_MULTI_CLIPPING",
         false,
-        &[
+        &[&[
             "CAMERA_MODEL",
             "CAMERA_MODEL_D3",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CAMERA_MODEL",
-            "CAMERA_MODEL_D3",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "CAMERA_MODEL_D3_WITH_HLHSR",
         false,
-        &[
+        &[&[
             "CAMERA_MODEL",
             "CAMERA_MODEL_D3",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CAMERA_MODEL",
-            "CAMERA_MODEL_D3",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    (
-        "CAMERA_USAGE",
-        false,
-        &["REPRESENTATION_MAP"],
-        &["REPRESENTATION_MAP"],
-    ),
+    ("CAMERA_USAGE", false, &[&["REPRESENTATION_MAP"]]),
     (
         "CARTESIAN_POINT",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "POINT",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "POINT",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    (
-        "CC_DESIGN_APPROVAL",
-        false,
-        &["APPROVAL_ASSIGNMENT"],
-        &["APPROVAL_ASSIGNMENT"],
-    ),
+    ("CC_DESIGN_APPROVAL", false, &[&["APPROVAL_ASSIGNMENT"]]),
     (
         "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
         false,
-        &["DATE_AND_TIME_ASSIGNMENT"],
-        &["DATE_AND_TIME_ASSIGNMENT"],
+        &[&["DATE_AND_TIME_ASSIGNMENT"]],
     ),
     (
         "CC_DESIGN_PERSON_AND_ORGANIZATION_ASSIGNMENT",
         false,
-        &["PERSON_AND_ORGANIZATION_ASSIGNMENT"],
-        &["PERSON_AND_ORGANIZATION_ASSIGNMENT"],
+        &[&["PERSON_AND_ORGANIZATION_ASSIGNMENT"]],
     ),
     (
         "CC_DESIGN_SECURITY_CLASSIFICATION",
         false,
-        &["SECURITY_CLASSIFICATION_ASSIGNMENT"],
-        &["SECURITY_CLASSIFICATION_ASSIGNMENT"],
+        &[&["SECURITY_CLASSIFICATION_ASSIGNMENT"]],
     ),
     (
         "CENTRE_OF_SYMMETRY",
         false,
-        &["DERIVED_SHAPE_ASPECT", "SHAPE_ASPECT"],
-        &["DERIVED_SHAPE_ASPECT", "SHAPE_ASPECT"],
+        &[&["DERIVED_SHAPE_ASPECT", "SHAPE_ASPECT"]],
     ),
-    (
-        "CHANGE",
-        false,
-        &["ACTION_ASSIGNMENT"],
-        &["ACTION_ASSIGNMENT"],
-    ),
-    (
-        "CHANGE_REQUEST",
-        false,
-        &["ACTION_REQUEST_ASSIGNMENT"],
-        &["ACTION_REQUEST_ASSIGNMENT"],
-    ),
+    ("CHANGE", false, &[&["ACTION_ASSIGNMENT"]]),
+    ("CHANGE_REQUEST", false, &[&["ACTION_REQUEST_ASSIGNMENT"]]),
     (
         "CHARACTERIZED_ITEM_WITHIN_REPRESENTATION",
         false,
-        &["CHARACTERIZED_OBJECT"],
-        &["CHARACTERIZED_OBJECT"],
+        &[&["CHARACTERIZED_OBJECT"]],
     ),
-    ("CHARACTERIZED_OBJECT", false, &[], &[]),
+    ("CHARACTERIZED_OBJECT", false, &[&[]]),
     (
         "CHARACTERIZED_REPRESENTATION",
         false,
-        &["CHARACTERIZED_OBJECT", "REPRESENTATION"],
-        &["CHARACTERIZED_OBJECT", "REPRESENTATION"],
+        &[&["CHARACTERIZED_OBJECT", "REPRESENTATION"]],
     ),
-    (
-        "CHARACTER_GLYPH_STYLE_OUTLINE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "CHARACTER_GLYPH_STYLE_STROKE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("CHARACTER_GLYPH_STYLE_OUTLINE", false, &[&["FOUNDED_ITEM"]]),
+    ("CHARACTER_GLYPH_STYLE_STROKE", false, &[&["FOUNDED_ITEM"]]),
     (
         "CIRCLE",
         false,
-        &[
+        &[&[
             "CONIC",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CONIC",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "CIRCULAR_RUNOUT_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
     (
         "CLOSED_SHELL",
         false,
-        &[
+        &[&[
             "CONNECTED_FACE_SET",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "CONNECTED_FACE_SET",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "COAXIALITY_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
-    ("COLOUR", false, &[], &[]),
-    (
-        "COLOUR_RGB",
-        false,
-        &["COLOUR", "COLOUR_SPECIFICATION"],
-        &["COLOUR", "COLOUR_SPECIFICATION"],
-    ),
-    ("COLOUR_SPECIFICATION", false, &["COLOUR"], &["COLOUR"]),
+    ("COLOUR", false, &[&[]]),
+    ("COLOUR_RGB", false, &[&["COLOUR", "COLOUR_SPECIFICATION"]]),
+    ("COLOUR_SPECIFICATION", false, &[&["COLOUR"]]),
     (
         "COMMON_DATUM",
         false,
-        &["COMPOSITE_SHAPE_ASPECT", "DATUM", "SHAPE_ASPECT"],
-        &["COMPOSITE_SHAPE_ASPECT", "DATUM", "SHAPE_ASPECT"],
+        &[&["COMPOSITE_SHAPE_ASPECT", "DATUM", "SHAPE_ASPECT"]],
     ),
     (
         "COMPLEX_TRIANGULATED_FACE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_FACE",
             "TESSELLATED_ITEM",
             "TESSELLATED_STRUCTURED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_FACE",
-            "TESSELLATED_ITEM",
-            "TESSELLATED_STRUCTURED_ITEM",
-        ],
+        ]],
     ),
     (
         "COMPLEX_TRIANGULATED_SURFACE_SET",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
             "TESSELLATED_SURFACE_SET",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-            "TESSELLATED_SURFACE_SET",
-        ],
+        ]],
     ),
     (
         "COMPOSITE_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    (
-        "COMPOSITE_CURVE_SEGMENT",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("COMPOSITE_CURVE_SEGMENT", false, &[&["FOUNDED_ITEM"]]),
     (
         "COMPOSITE_GROUP_SHAPE_ASPECT",
         false,
-        &["COMPOSITE_SHAPE_ASPECT", "SHAPE_ASPECT"],
-        &["COMPOSITE_SHAPE_ASPECT", "SHAPE_ASPECT"],
+        &[&["COMPOSITE_SHAPE_ASPECT", "SHAPE_ASPECT"]],
     ),
     (
         "COMPOSITE_HOLE",
         false,
-        &[
+        &[&[
             "CHARACTERIZED_OBJECT",
             "COMPOUND_FEATURE",
             "FEATURE_DEFINITION",
-        ],
-        &[
-            "CHARACTERIZED_OBJECT",
-            "COMPOUND_FEATURE",
-            "FEATURE_DEFINITION",
-        ],
+        ]],
     ),
-    (
-        "COMPOSITE_SHAPE_ASPECT",
-        false,
-        &["SHAPE_ASPECT"],
-        &["SHAPE_ASPECT"],
-    ),
+    ("COMPOSITE_SHAPE_ASPECT", false, &[&["SHAPE_ASPECT"]]),
     (
         "COMPOSITE_TEXT",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "COMPOUND_FEATURE",
         false,
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION"],
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION"],
+        &[&["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION"]],
     ),
     (
         "COMPOUND_REPRESENTATION_ITEM",
         false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM"]],
     ),
     (
         "CONCENTRICITY_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
     (
         "CONFIGURATION_EFFECTIVITY",
         false,
-        &["EFFECTIVITY", "PRODUCT_DEFINITION_EFFECTIVITY"],
-        &["EFFECTIVITY", "PRODUCT_DEFINITION_EFFECTIVITY"],
+        &[&["EFFECTIVITY", "PRODUCT_DEFINITION_EFFECTIVITY"]],
     ),
-    ("CONFIGURATION_ITEM", false, &[], &[]),
+    ("CONFIGURATION_ITEM", false, &[&[]]),
     (
         "CONIC",
         false,
-        &[
+        &[&[
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "CONICAL_SURFACE",
         false,
-        &[
+        &[&[
             "ELEMENTARY_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "ELEMENTARY_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "CONNECTED_FACE_SET",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
     (
         "CONSTRUCTIVE_GEOMETRY_REPRESENTATION",
         false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
+        &[&["REPRESENTATION"]],
     ),
     (
         "CONSTRUCTIVE_GEOMETRY_REPRESENTATION_RELATIONSHIP",
         false,
-        &["REPRESENTATION_RELATIONSHIP"],
-        &["REPRESENTATION_RELATIONSHIP"],
+        &[&["REPRESENTATION_RELATIONSHIP"]],
     ),
     (
         "CONTEXT_DEPENDENT_OVER_RIDING_STYLED_ITEM",
         false,
-        &[
+        &[&[
             "OVER_RIDING_STYLED_ITEM",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "OVER_RIDING_STYLED_ITEM",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
-    (
-        "CONTEXT_DEPENDENT_UNIT",
-        false,
-        &["NAMED_UNIT"],
-        &["NAMED_UNIT"],
-    ),
+    ("CONTEXT_DEPENDENT_UNIT", false, &[&["NAMED_UNIT"]]),
     (
         "CONTINUOUS_SHAPE_ASPECT",
         false,
-        &["COMPOSITE_SHAPE_ASPECT", "SHAPE_ASPECT"],
-        &["COMPOSITE_SHAPE_ASPECT", "SHAPE_ASPECT"],
+        &[&["COMPOSITE_SHAPE_ASPECT", "SHAPE_ASPECT"]],
     ),
-    (
-        "CONVERSION_BASED_UNIT",
-        false,
-        &["NAMED_UNIT"],
-        &["NAMED_UNIT"],
-    ),
+    ("CONVERSION_BASED_UNIT", false, &[&["NAMED_UNIT"]]),
     (
         "COORDINATES_LIST",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
     (
         "COUNTERBORE_HOLE_DEFINITION",
         false,
-        &[
+        &[&[
             "CHARACTERIZED_OBJECT",
             "COMPOSITE_HOLE",
             "COMPOUND_FEATURE",
             "EXPLICIT_COMPOSITE_HOLE",
             "FEATURE_DEFINITION",
-        ],
-        &[
-            "CHARACTERIZED_OBJECT",
-            "COMPOSITE_HOLE",
-            "COMPOUND_FEATURE",
-            "EXPLICIT_COMPOSITE_HOLE",
-            "FEATURE_DEFINITION",
-        ],
+        ]],
     ),
     (
         "COUNTERDRILL_HOLE_DEFINITION",
         false,
-        &[
+        &[&[
             "CHARACTERIZED_OBJECT",
             "COMPOSITE_HOLE",
             "COMPOUND_FEATURE",
             "EXPLICIT_COMPOSITE_HOLE",
             "FEATURE_DEFINITION",
-        ],
-        &[
-            "CHARACTERIZED_OBJECT",
-            "COMPOSITE_HOLE",
-            "COMPOUND_FEATURE",
-            "EXPLICIT_COMPOSITE_HOLE",
-            "FEATURE_DEFINITION",
-        ],
+        ]],
     ),
     (
         "COUNTERSINK_HOLE_DEFINITION",
         false,
-        &[
+        &[&[
             "CHARACTERIZED_OBJECT",
             "COMPOSITE_HOLE",
             "COMPOUND_FEATURE",
             "EXPLICIT_COMPOSITE_HOLE",
             "FEATURE_DEFINITION",
-        ],
-        &[
-            "CHARACTERIZED_OBJECT",
-            "COMPOSITE_HOLE",
-            "COMPOUND_FEATURE",
-            "EXPLICIT_COMPOSITE_HOLE",
-            "FEATURE_DEFINITION",
-        ],
+        ]],
     ),
     (
         "CURVE",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    ("CURVE_STYLE", false, &["FOUNDED_ITEM"], &["FOUNDED_ITEM"]),
-    (
-        "CURVE_STYLE_FONT",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "CURVE_STYLE_FONT_AND_SCALING",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "CURVE_STYLE_FONT_PATTERN",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("CURVE_STYLE", false, &[&["FOUNDED_ITEM"]]),
+    ("CURVE_STYLE_FONT", false, &[&["FOUNDED_ITEM"]]),
+    ("CURVE_STYLE_FONT_AND_SCALING", false, &[&["FOUNDED_ITEM"]]),
+    ("CURVE_STYLE_FONT_PATTERN", false, &[&["FOUNDED_ITEM"]]),
     (
         "CYLINDRICAL_SURFACE",
         false,
-        &[
+        &[&[
             "ELEMENTARY_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "ELEMENTARY_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
-    (
-        "CYLINDRICITY_TOLERANCE",
-        false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
-    ),
-    ("DATE", false, &[], &[]),
-    ("DATE_AND_TIME", false, &[], &[]),
-    ("DATE_AND_TIME_ASSIGNMENT", true, &[], &[]),
-    ("DATUM", false, &["SHAPE_ASPECT"], &["SHAPE_ASPECT"]),
-    ("DATUM_FEATURE", false, &["SHAPE_ASPECT"], &["SHAPE_ASPECT"]),
-    ("DATUM_REFERENCE", false, &[], &[]),
+    ("CYLINDRICITY_TOLERANCE", false, &[&["GEOMETRIC_TOLERANCE"]]),
+    ("DATE", false, &[&[]]),
+    ("DATE_AND_TIME", false, &[&[]]),
+    ("DATE_AND_TIME_ASSIGNMENT", true, &[&[]]),
+    ("DATUM", false, &[&["SHAPE_ASPECT"]]),
+    ("DATUM_FEATURE", false, &[&["SHAPE_ASPECT"]]),
+    ("DATUM_REFERENCE", false, &[&[]]),
     (
         "DATUM_REFERENCE_COMPARTMENT",
         false,
-        &["GENERAL_DATUM_REFERENCE", "SHAPE_ASPECT"],
-        &["GENERAL_DATUM_REFERENCE", "SHAPE_ASPECT"],
+        &[&["GENERAL_DATUM_REFERENCE", "SHAPE_ASPECT"]],
     ),
     (
         "DATUM_REFERENCE_ELEMENT",
         false,
-        &["GENERAL_DATUM_REFERENCE", "SHAPE_ASPECT"],
-        &["GENERAL_DATUM_REFERENCE", "SHAPE_ASPECT"],
+        &[&["GENERAL_DATUM_REFERENCE", "SHAPE_ASPECT"]],
     ),
-    ("DATUM_SYSTEM", false, &["SHAPE_ASPECT"], &["SHAPE_ASPECT"]),
-    ("DATUM_TARGET", false, &["SHAPE_ASPECT"], &["SHAPE_ASPECT"]),
+    ("DATUM_SYSTEM", false, &[&["SHAPE_ASPECT"]]),
+    ("DATUM_TARGET", false, &[&["SHAPE_ASPECT"]]),
     (
         "DEFAULT_MODEL_GEOMETRIC_VIEW",
         false,
-        &[
+        &[&[
             "CHARACTERIZED_ITEM_WITHIN_REPRESENTATION",
             "CHARACTERIZED_OBJECT",
             "MODEL_GEOMETRIC_VIEW",
             "SHAPE_ASPECT",
-        ],
-        &[
-            "CHARACTERIZED_ITEM_WITHIN_REPRESENTATION",
-            "CHARACTERIZED_OBJECT",
-            "MODEL_GEOMETRIC_VIEW",
-            "SHAPE_ASPECT",
-        ],
+        ]],
     ),
     (
         "DEFINED_CHARACTER_GLYPH",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "DEFINED_SYMBOL",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    (
-        "DEFINITIONAL_REPRESENTATION",
-        false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
-    ),
+    ("DEFINITIONAL_REPRESENTATION", false, &[&["REPRESENTATION"]]),
     (
         "DEFINITIONAL_REPRESENTATION_RELATIONSHIP",
         false,
-        &["REPRESENTATION_RELATIONSHIP"],
-        &["REPRESENTATION_RELATIONSHIP"],
+        &[&["REPRESENTATION_RELATIONSHIP"]],
     ),
     (
         "DEFINITIONAL_REPRESENTATION_RELATIONSHIP_WITH_SAME_CONTEXT",
         false,
-        &[
+        &[&[
             "DEFINITIONAL_REPRESENTATION_RELATIONSHIP",
             "REPRESENTATION_RELATIONSHIP",
-        ],
-        &[
-            "DEFINITIONAL_REPRESENTATION_RELATIONSHIP",
-            "REPRESENTATION_RELATIONSHIP",
-        ],
+        ]],
     ),
     (
         "DEGENERATE_TOROIDAL_SURFACE",
         false,
-        &[
+        &[&[
             "ELEMENTARY_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
             "TOROIDAL_SURFACE",
-        ],
-        &[
-            "ELEMENTARY_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-            "TOROIDAL_SURFACE",
-        ],
+        ]],
     ),
-    (
-        "DERIVED_SHAPE_ASPECT",
-        false,
-        &["SHAPE_ASPECT"],
-        &["SHAPE_ASPECT"],
-    ),
-    ("DERIVED_UNIT", false, &[], &[]),
+    ("DERIVED_SHAPE_ASPECT", false, &[&["SHAPE_ASPECT"]]),
+    ("DERIVED_UNIT", false, &[&[]]),
     (
         "DESCRIPTIVE_REPRESENTATION_ITEM",
         false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM"]],
     ),
     (
         "DESIGN_CONTEXT",
         false,
-        &["APPLICATION_CONTEXT_ELEMENT", "PRODUCT_DEFINITION_CONTEXT"],
-        &["APPLICATION_CONTEXT_ELEMENT", "PRODUCT_DEFINITION_CONTEXT"],
+        &[&["APPLICATION_CONTEXT_ELEMENT", "PRODUCT_DEFINITION_CONTEXT"]],
     ),
-    ("DIMENSIONAL_CHARACTERISTIC_REPRESENTATION", false, &[], &[]),
+    ("DIMENSIONAL_CHARACTERISTIC_REPRESENTATION", false, &[&[]]),
     (
         "DIMENSIONAL_LOCATION",
         false,
-        &["SHAPE_ASPECT_RELATIONSHIP"],
-        &["SHAPE_ASPECT_RELATIONSHIP"],
+        &[&["SHAPE_ASPECT_RELATIONSHIP"]],
     ),
     (
         "DIMENSIONAL_LOCATION_WITH_PATH",
         false,
-        &["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"],
-        &["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"],
+        &[&["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"]],
     ),
-    ("DIMENSIONAL_SIZE", false, &[], &[]),
+    ("DIMENSIONAL_SIZE", false, &[&[]]),
     (
         "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
         false,
-        &["DATUM_FEATURE", "DIMENSIONAL_SIZE", "SHAPE_ASPECT"],
-        &["DATUM_FEATURE", "DIMENSIONAL_SIZE", "SHAPE_ASPECT"],
+        &[&["DATUM_FEATURE", "DIMENSIONAL_SIZE", "SHAPE_ASPECT"]],
     ),
     (
         "DIMENSIONAL_SIZE_WITH_PATH",
         false,
-        &["DIMENSIONAL_SIZE"],
-        &["DIMENSIONAL_SIZE"],
+        &[&["DIMENSIONAL_SIZE"]],
     ),
     (
         "DIRECTED_DIMENSIONAL_LOCATION",
         false,
-        &["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"],
-        &["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"],
+        &[&["DIMENSIONAL_LOCATION", "SHAPE_ASPECT_RELATIONSHIP"]],
     ),
     (
         "DIRECTION",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    ("DOCUMENT", false, &[], &[]),
+    ("DOCUMENT", false, &[&[]]),
     (
         "DOCUMENT_FILE",
         false,
-        &["CHARACTERIZED_OBJECT", "DOCUMENT"],
-        &["CHARACTERIZED_OBJECT", "DOCUMENT"],
+        &[&["CHARACTERIZED_OBJECT", "DOCUMENT"]],
     ),
-    ("DOCUMENT_PRODUCT_ASSOCIATION", false, &[], &[]),
+    ("DOCUMENT_PRODUCT_ASSOCIATION", false, &[&[]]),
     (
         "DOCUMENT_PRODUCT_EQUIVALENCE",
         false,
-        &["DOCUMENT_PRODUCT_ASSOCIATION"],
-        &["DOCUMENT_PRODUCT_ASSOCIATION"],
+        &[&["DOCUMENT_PRODUCT_ASSOCIATION"]],
     ),
-    ("DOCUMENT_REFERENCE", true, &[], &[]),
+    ("DOCUMENT_REFERENCE", true, &[&[]]),
     (
         "DRAUGHTING_ANNOTATION_OCCURRENCE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "DRAUGHTING_CALLOUT",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    ("DRAUGHTING_CALLOUT_RELATIONSHIP", false, &[], &[]),
-    (
-        "DRAUGHTING_MODEL",
-        false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
-    ),
+    ("DRAUGHTING_CALLOUT_RELATIONSHIP", false, &[&[]]),
+    ("DRAUGHTING_MODEL", false, &[&["REPRESENTATION"]]),
     (
         "DRAUGHTING_MODEL_ITEM_ASSOCIATION",
         false,
-        &["ITEM_IDENTIFIED_REPRESENTATION_USAGE"],
-        &["ITEM_IDENTIFIED_REPRESENTATION_USAGE"],
+        &[&["ITEM_IDENTIFIED_REPRESENTATION_USAGE"]],
     ),
     (
         "DRAUGHTING_MODEL_ITEM_ASSOCIATION_WITH_PLACEHOLDER",
         false,
-        &[
+        &[&[
             "DRAUGHTING_MODEL_ITEM_ASSOCIATION",
             "ITEM_IDENTIFIED_REPRESENTATION_USAGE",
-        ],
-        &[
-            "DRAUGHTING_MODEL_ITEM_ASSOCIATION",
-            "ITEM_IDENTIFIED_REPRESENTATION_USAGE",
-        ],
+        ]],
     ),
     (
         "DRAUGHTING_PRE_DEFINED_COLOUR",
         false,
-        &["COLOUR", "PRE_DEFINED_COLOUR", "PRE_DEFINED_ITEM"],
-        &["COLOUR", "PRE_DEFINED_COLOUR", "PRE_DEFINED_ITEM"],
+        &[&["COLOUR", "PRE_DEFINED_COLOUR", "PRE_DEFINED_ITEM"]],
     ),
     (
         "DRAUGHTING_PRE_DEFINED_CURVE_FONT",
         false,
-        &["PRE_DEFINED_CURVE_FONT", "PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_CURVE_FONT", "PRE_DEFINED_ITEM"],
+        &[&["PRE_DEFINED_CURVE_FONT", "PRE_DEFINED_ITEM"]],
     ),
     (
         "DRAUGHTING_PRE_DEFINED_TEXT_FONT",
         false,
-        &["PRE_DEFINED_ITEM", "PRE_DEFINED_TEXT_FONT"],
-        &["PRE_DEFINED_ITEM", "PRE_DEFINED_TEXT_FONT"],
+        &[&["PRE_DEFINED_ITEM", "PRE_DEFINED_TEXT_FONT"]],
     ),
     (
         "EDGE",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
     (
         "EDGE_CURVE",
         false,
-        &[
+        &[&[
             "EDGE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "EDGE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "EDGE_LOOP",
         false,
-        &[
+        &[&[
             "LOOP",
             "PATH",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "LOOP",
-            "PATH",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    ("EFFECTIVITY", false, &[], &[]),
+    ("EFFECTIVITY", false, &[&[]]),
     (
         "ELEMENTARY_SURFACE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "ELLIPSE",
         false,
-        &[
+        &[&[
             "CONIC",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CONIC",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "EXPLICIT_COMPOSITE_HOLE",
         false,
-        &[
+        &[&[
             "CHARACTERIZED_OBJECT",
             "COMPOSITE_HOLE",
             "COMPOUND_FEATURE",
             "FEATURE_DEFINITION",
-        ],
-        &[
-            "CHARACTERIZED_OBJECT",
-            "COMPOSITE_HOLE",
-            "COMPOUND_FEATURE",
-            "FEATURE_DEFINITION",
-        ],
+        ]],
     ),
     (
         "EXPLICIT_ROUND_HOLE",
         false,
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION", "ROUND_HOLE"],
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION", "ROUND_HOLE"],
+        &[&["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION", "ROUND_HOLE"]],
     ),
-    (
-        "EXPRESSION",
-        true,
-        &["GENERIC_EXPRESSION"],
-        &["GENERIC_EXPRESSION"],
-    ),
+    ("EXPRESSION", true, &[&["GENERIC_EXPRESSION"]]),
     (
         "EXTERNALLY_DEFINED_CHARACTER_GLYPH",
         false,
-        &["EXTERNALLY_DEFINED_ITEM"],
-        &["EXTERNALLY_DEFINED_ITEM"],
+        &[&["EXTERNALLY_DEFINED_ITEM"]],
     ),
     (
         "EXTERNALLY_DEFINED_CURVE_FONT",
         false,
-        &["EXTERNALLY_DEFINED_ITEM"],
-        &["EXTERNALLY_DEFINED_ITEM"],
+        &[&["EXTERNALLY_DEFINED_ITEM"]],
     ),
     (
         "EXTERNALLY_DEFINED_HATCH_STYLE",
         false,
-        &[
+        &[&[
             "EXTERNALLY_DEFINED_ITEM",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "EXTERNALLY_DEFINED_ITEM",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    ("EXTERNALLY_DEFINED_ITEM", false, &[], &[]),
+    ("EXTERNALLY_DEFINED_ITEM", false, &[&[]]),
     (
         "EXTERNALLY_DEFINED_STYLE",
         false,
-        &["EXTERNALLY_DEFINED_ITEM", "FOUNDED_ITEM"],
-        &["EXTERNALLY_DEFINED_ITEM", "FOUNDED_ITEM"],
+        &[&["EXTERNALLY_DEFINED_ITEM", "FOUNDED_ITEM"]],
     ),
     (
         "EXTERNALLY_DEFINED_SYMBOL",
         false,
-        &["EXTERNALLY_DEFINED_ITEM"],
-        &["EXTERNALLY_DEFINED_ITEM"],
+        &[&["EXTERNALLY_DEFINED_ITEM"]],
     ),
     (
         "EXTERNALLY_DEFINED_TEXT_FONT",
         false,
-        &["EXTERNALLY_DEFINED_ITEM"],
-        &["EXTERNALLY_DEFINED_ITEM"],
+        &[&["EXTERNALLY_DEFINED_ITEM"]],
     ),
     (
         "EXTERNALLY_DEFINED_TILE",
         false,
-        &["EXTERNALLY_DEFINED_ITEM"],
-        &["EXTERNALLY_DEFINED_ITEM"],
+        &[&["EXTERNALLY_DEFINED_ITEM"]],
     ),
     (
         "EXTERNALLY_DEFINED_TILE_STYLE",
         false,
-        &[
+        &[&[
             "EXTERNALLY_DEFINED_ITEM",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "EXTERNALLY_DEFINED_ITEM",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "EXTERNAL_IDENTIFICATION_ASSIGNMENT",
         true,
-        &["IDENTIFICATION_ASSIGNMENT"],
-        &["IDENTIFICATION_ASSIGNMENT"],
+        &[&["IDENTIFICATION_ASSIGNMENT"]],
     ),
     (
         "EXTERNAL_IMAGE_PLACEMENT_IN_CALLOUT",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
-    ("EXTERNAL_SOURCE", false, &[], &[]),
+    ("EXTERNAL_SOURCE", false, &[&[]]),
     (
         "FACE",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
     (
         "FACE_BOUND",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
     (
         "FACE_OUTER_BOUND",
         false,
-        &[
+        &[&[
             "FACE_BOUND",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "FACE_BOUND",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "FACE_SURFACE",
         false,
-        &[
+        &[&[
             "FACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "FACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    (
-        "FEATURE_DEFINITION",
-        false,
-        &["CHARACTERIZED_OBJECT"],
-        &["CHARACTERIZED_OBJECT"],
-    ),
+    ("FEATURE_DEFINITION", false, &[&["CHARACTERIZED_OBJECT"]]),
     (
         "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP",
         false,
-        &["SHAPE_ASPECT_RELATIONSHIP"],
-        &["SHAPE_ASPECT_RELATIONSHIP"],
+        &[&["SHAPE_ASPECT_RELATIONSHIP"]],
     ),
-    (
-        "FILL_AREA_STYLE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("FILL_AREA_STYLE", false, &[&["FOUNDED_ITEM"]]),
     (
         "FILL_AREA_STYLE_HATCHING",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "FILL_AREA_STYLE_TILES",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "FILL_AREA_STYLE_TILE_COLOURED_REGION",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    (
-        "FLATNESS_TOLERANCE",
-        false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
-    ),
-    ("FOUNDED_ITEM", false, &[], &[]),
-    ("FUNCTIONALLY_DEFINED_TRANSFORMATION", false, &[], &[]),
-    (
-        "GENERAL_DATUM_REFERENCE",
-        true,
-        &["SHAPE_ASPECT"],
-        &["SHAPE_ASPECT"],
-    ),
-    ("GENERAL_PROPERTY", false, &[], &[]),
-    ("GENERIC_EXPRESSION", true, &[], &[]),
+    ("FLATNESS_TOLERANCE", false, &[&["GEOMETRIC_TOLERANCE"]]),
+    ("FOUNDED_ITEM", false, &[&[]]),
+    ("FUNCTIONALLY_DEFINED_TRANSFORMATION", false, &[&[]]),
+    ("GENERAL_DATUM_REFERENCE", true, &[&["SHAPE_ASPECT"]]),
+    ("GENERAL_PROPERTY", false, &[&[]]),
+    ("GENERIC_EXPRESSION", true, &[&[]]),
     (
         "GENERIC_LITERAL",
         true,
-        &["GENERIC_EXPRESSION", "SIMPLE_GENERIC_EXPRESSION"],
-        &["GENERIC_EXPRESSION", "SIMPLE_GENERIC_EXPRESSION"],
+        &[&["GENERIC_EXPRESSION", "SIMPLE_GENERIC_EXPRESSION"]],
     ),
-    ("GENERIC_PRODUCT_DEFINITION_REFERENCE", true, &[], &[]),
+    ("GENERIC_PRODUCT_DEFINITION_REFERENCE", true, &[&[]]),
     (
         "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION",
         false,
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
+        &[&["REPRESENTATION", "SHAPE_REPRESENTATION"]],
     ),
     (
         "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
         false,
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
+        &[&["REPRESENTATION", "SHAPE_REPRESENTATION"]],
     ),
     (
         "GEOMETRIC_CURVE_SET",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "GEOMETRIC_SET",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "GEOMETRIC_SET",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "GEOMETRIC_ITEM_SPECIFIC_USAGE",
         false,
-        &["ITEM_IDENTIFIED_REPRESENTATION_USAGE"],
-        &["ITEM_IDENTIFIED_REPRESENTATION_USAGE"],
+        &[&["ITEM_IDENTIFIED_REPRESENTATION_USAGE"]],
     ),
     (
         "GEOMETRIC_REPRESENTATION_CONTEXT",
         false,
-        &["REPRESENTATION_CONTEXT"],
-        &["REPRESENTATION_CONTEXT"],
+        &[&["REPRESENTATION_CONTEXT"]],
     ),
     (
         "GEOMETRIC_REPRESENTATION_ITEM",
         false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM"]],
     ),
     (
         "GEOMETRIC_SET",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    ("GEOMETRIC_TOLERANCE", false, &[], &[]),
+    ("GEOMETRIC_TOLERANCE", false, &[&[]]),
     (
         "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
         false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
+        &[&["GEOMETRIC_TOLERANCE"]],
     ),
     (
         "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT",
-        ],
+        ]],
     ),
     (
         "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT",
         false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
+        &[&["GEOMETRIC_TOLERANCE"]],
     ),
     (
         "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE",
         false,
-        &["GEOMETRIC_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_MODIFIERS"],
-        &["GEOMETRIC_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_MODIFIERS"],
+        &[&["GEOMETRIC_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_MODIFIERS"]],
     ),
     (
         "GEOMETRIC_TOLERANCE_WITH_MODIFIERS",
         false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
+        &[&["GEOMETRIC_TOLERANCE"]],
     ),
     (
         "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
         false,
-        &["REPRESENTATION_CONTEXT"],
-        &["REPRESENTATION_CONTEXT"],
+        &[&["REPRESENTATION_CONTEXT"]],
     ),
     (
         "GLOBAL_UNIT_ASSIGNED_CONTEXT",
         false,
-        &["REPRESENTATION_CONTEXT"],
-        &["REPRESENTATION_CONTEXT"],
+        &[&["REPRESENTATION_CONTEXT"]],
     ),
-    ("GROUP", false, &[], &[]),
-    ("GROUP_ASSIGNMENT", true, &[], &[]),
+    ("GROUP", false, &[&[]]),
+    ("GROUP_ASSIGNMENT", true, &[&[]]),
     (
         "HYPERBOLA",
         false,
-        &[
+        &[&[
             "CONIC",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CONIC",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    ("IDENTIFICATION_ASSIGNMENT", true, &[], &[]),
+    ("IDENTIFICATION_ASSIGNMENT", true, &[&[]]),
     (
         "INTEGER_REPRESENTATION_ITEM",
         false,
-        &[
+        &[&[
             "EXPRESSION",
             "GENERIC_EXPRESSION",
             "GENERIC_LITERAL",
@@ -3979,39 +3375,22 @@ static READ_PART_RULES: &[(&str, bool, &[&str], &[&str])] = &[
             "REPRESENTATION_ITEM",
             "SIMPLE_GENERIC_EXPRESSION",
             "SIMPLE_NUMERIC_EXPRESSION",
-        ],
-        &[
-            "EXPRESSION",
-            "GENERIC_EXPRESSION",
-            "GENERIC_LITERAL",
-            "INT_LITERAL",
-            "LITERAL_NUMBER",
-            "NUMERIC_EXPRESSION",
-            "REPRESENTATION_ITEM",
-            "SIMPLE_GENERIC_EXPRESSION",
-            "SIMPLE_NUMERIC_EXPRESSION",
-        ],
+        ]],
     ),
     (
         "INTERSECTION_CURVE",
         false,
-        &[
+        &[&[
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE_CURVE",
-        ],
-        &[
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE_CURVE",
-        ],
+        ]],
     ),
     (
         "INT_LITERAL",
         false,
-        &[
+        &[&[
             "EXPRESSION",
             "GENERIC_EXPRESSION",
             "GENERIC_LITERAL",
@@ -4019,779 +3398,506 @@ static READ_PART_RULES: &[(&str, bool, &[&str], &[&str])] = &[
             "NUMERIC_EXPRESSION",
             "SIMPLE_GENERIC_EXPRESSION",
             "SIMPLE_NUMERIC_EXPRESSION",
-        ],
-        &[
-            "EXPRESSION",
-            "GENERIC_EXPRESSION",
-            "GENERIC_LITERAL",
-            "LITERAL_NUMBER",
-            "NUMERIC_EXPRESSION",
-            "SIMPLE_GENERIC_EXPRESSION",
-            "SIMPLE_NUMERIC_EXPRESSION",
-        ],
+        ]],
     ),
-    ("INVISIBILITY", false, &[], &[]),
-    ("ITEM_DEFINED_TRANSFORMATION", false, &[], &[]),
-    ("ITEM_IDENTIFIED_REPRESENTATION_USAGE", false, &[], &[]),
+    ("INVISIBILITY", false, &[&[]]),
+    ("ITEM_DEFINED_TRANSFORMATION", false, &[&[]]),
+    ("ITEM_IDENTIFIED_REPRESENTATION_USAGE", false, &[&[]]),
     (
         "LEADER_CURVE",
         false,
-        &[
+        &[&[
             "ANNOTATION_CURVE_OCCURRENCE",
             "ANNOTATION_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_CURVE_OCCURRENCE",
-            "ANNOTATION_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "LEADER_DIRECTED_CALLOUT",
         false,
-        &[
+        &[&[
             "DRAUGHTING_CALLOUT",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "DRAUGHTING_CALLOUT",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "LEADER_TERMINATOR",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "ANNOTATION_SYMBOL_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
             "TERMINATOR_SYMBOL",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "ANNOTATION_SYMBOL_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-            "TERMINATOR_SYMBOL",
-        ],
+        ]],
     ),
-    (
-        "LENGTH_MEASURE_WITH_UNIT",
-        false,
-        &["MEASURE_WITH_UNIT"],
-        &["MEASURE_WITH_UNIT"],
-    ),
-    ("LENGTH_UNIT", false, &["NAMED_UNIT"], &["NAMED_UNIT"]),
+    ("LENGTH_MEASURE_WITH_UNIT", false, &[&["MEASURE_WITH_UNIT"]]),
+    ("LENGTH_UNIT", false, &[&["NAMED_UNIT"]]),
     (
         "LINE",
         false,
-        &[
+        &[&[
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    (
-        "LINE_PROFILE_TOLERANCE",
-        false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
-    ),
+    ("LINE_PROFILE_TOLERANCE", false, &[&["GEOMETRIC_TOLERANCE"]]),
     (
         "LITERAL_NUMBER",
         true,
-        &[
+        &[&[
             "EXPRESSION",
             "GENERIC_EXPRESSION",
             "GENERIC_LITERAL",
             "NUMERIC_EXPRESSION",
             "SIMPLE_GENERIC_EXPRESSION",
             "SIMPLE_NUMERIC_EXPRESSION",
-        ],
-        &[
-            "EXPRESSION",
-            "GENERIC_EXPRESSION",
-            "GENERIC_LITERAL",
-            "NUMERIC_EXPRESSION",
-            "SIMPLE_GENERIC_EXPRESSION",
-            "SIMPLE_NUMERIC_EXPRESSION",
-        ],
+        ]],
     ),
     (
         "LOOP",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
     (
         "MAKE_FROM_USAGE_OPTION",
         false,
-        &[
+        &[&[
             "PRODUCT_DEFINITION_RELATIONSHIP",
             "PRODUCT_DEFINITION_USAGE",
-        ],
-        &[
-            "PRODUCT_DEFINITION_RELATIONSHIP",
-            "PRODUCT_DEFINITION_USAGE",
-        ],
+        ]],
     ),
     (
         "MANIFOLD_SOLID_BREP",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SOLID_MODEL",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SOLID_MODEL",
-        ],
+        ]],
     ),
     (
         "MANIFOLD_SURFACE_SHAPE_REPRESENTATION",
         false,
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
+        &[&["REPRESENTATION", "SHAPE_REPRESENTATION"]],
     ),
-    (
-        "MAPPED_ITEM",
-        false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
-    ),
-    (
-        "MASS_MEASURE_WITH_UNIT",
-        false,
-        &["MEASURE_WITH_UNIT"],
-        &["MEASURE_WITH_UNIT"],
-    ),
-    ("MASS_UNIT", false, &["NAMED_UNIT"], &["NAMED_UNIT"]),
+    ("MAPPED_ITEM", false, &[&["REPRESENTATION_ITEM"]]),
+    ("MASS_MEASURE_WITH_UNIT", false, &[&["MEASURE_WITH_UNIT"]]),
+    ("MASS_UNIT", false, &[&["NAMED_UNIT"]]),
     (
         "MEASURE_REPRESENTATION_ITEM",
         false,
-        &["MEASURE_WITH_UNIT", "REPRESENTATION_ITEM"],
-        &["MEASURE_WITH_UNIT", "REPRESENTATION_ITEM"],
+        &[&["MEASURE_WITH_UNIT", "REPRESENTATION_ITEM"]],
     ),
-    ("MEASURE_WITH_UNIT", false, &[], &[]),
+    ("MEASURE_WITH_UNIT", false, &[&[]]),
     (
         "MECHANICAL_CONTEXT",
         false,
-        &["APPLICATION_CONTEXT_ELEMENT", "PRODUCT_CONTEXT"],
-        &["APPLICATION_CONTEXT_ELEMENT", "PRODUCT_CONTEXT"],
+        &[&["APPLICATION_CONTEXT_ELEMENT", "PRODUCT_CONTEXT"]],
     ),
     (
         "MECHANICAL_DESIGN_AND_DRAUGHTING_RELATIONSHIP",
         false,
-        &[
+        &[&[
             "DEFINITIONAL_REPRESENTATION_RELATIONSHIP",
             "DEFINITIONAL_REPRESENTATION_RELATIONSHIP_WITH_SAME_CONTEXT",
             "REPRESENTATION_RELATIONSHIP",
-        ],
-        &[
-            "DEFINITIONAL_REPRESENTATION_RELATIONSHIP",
-            "DEFINITIONAL_REPRESENTATION_RELATIONSHIP_WITH_SAME_CONTEXT",
-            "REPRESENTATION_RELATIONSHIP",
-        ],
+        ]],
     ),
     (
         "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION",
         false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
+        &[&["REPRESENTATION"]],
     ),
     (
         "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING",
         false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
+        &[&["REPRESENTATION"]],
     ),
     (
         "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION",
         false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
+        &[&["REPRESENTATION"]],
     ),
     (
         "MODEL_GEOMETRIC_VIEW",
         false,
-        &[
+        &[&[
             "CHARACTERIZED_ITEM_WITHIN_REPRESENTATION",
             "CHARACTERIZED_OBJECT",
-        ],
-        &[
-            "CHARACTERIZED_ITEM_WITHIN_REPRESENTATION",
-            "CHARACTERIZED_OBJECT",
-        ],
+        ]],
     ),
     (
         "MODIFIED_GEOMETRIC_TOLERANCE",
         false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
+        &[&["GEOMETRIC_TOLERANCE"]],
     ),
-    ("NAMED_UNIT", false, &[], &[]),
+    ("NAMED_UNIT", false, &[&[]]),
     (
         "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
         false,
-        &[
+        &[&[
             "ASSEMBLY_COMPONENT_USAGE",
             "PRODUCT_DEFINITION_RELATIONSHIP",
             "PRODUCT_DEFINITION_USAGE",
-        ],
-        &[
-            "ASSEMBLY_COMPONENT_USAGE",
-            "PRODUCT_DEFINITION_RELATIONSHIP",
-            "PRODUCT_DEFINITION_USAGE",
-        ],
+        ]],
     ),
     (
         "NUMERIC_EXPRESSION",
         true,
-        &["EXPRESSION", "GENERIC_EXPRESSION"],
-        &["EXPRESSION", "GENERIC_EXPRESSION"],
+        &[&["EXPRESSION", "GENERIC_EXPRESSION"]],
     ),
     (
         "OFFSET_SURFACE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "ONE_DIRECTION_REPEAT_FACTOR",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "OPEN_SHELL",
         false,
-        &[
+        &[&[
             "CONNECTED_FACE_SET",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "CONNECTED_FACE_SET",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    ("ORGANIZATIONAL_ADDRESS", false, &["ADDRESS"], &["ADDRESS"]),
+    ("ORGANIZATIONAL_ADDRESS", false, &[&["ADDRESS"]]),
     (
         "ORIENTED_CLOSED_SHELL",
         false,
-        &[
+        &[&[
             "CLOSED_SHELL",
             "CONNECTED_FACE_SET",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "CLOSED_SHELL",
-            "CONNECTED_FACE_SET",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "ORIENTED_EDGE",
         false,
-        &[
+        &[&[
             "EDGE",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "EDGE",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "OVER_RIDING_STYLED_ITEM",
         false,
-        &["REPRESENTATION_ITEM", "STYLED_ITEM"],
-        &["REPRESENTATION_ITEM", "STYLED_ITEM"],
+        &[&["REPRESENTATION_ITEM", "STYLED_ITEM"]],
     ),
     (
         "PARABOLA",
         false,
-        &[
+        &[&[
             "CONIC",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CONIC",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "PARALLELISM_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
     (
         "PARAMETRIC_REPRESENTATION_CONTEXT",
         false,
-        &["REPRESENTATION_CONTEXT"],
-        &["REPRESENTATION_CONTEXT"],
+        &[&["REPRESENTATION_CONTEXT"]],
     ),
     (
         "PATH",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
     (
         "PCURVE",
         false,
-        &[
+        &[&[
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "PERPENDICULARITY_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
-    ("PERSONAL_ADDRESS", false, &["ADDRESS"], &["ADDRESS"]),
+    ("PERSONAL_ADDRESS", false, &[&["ADDRESS"]]),
     (
         "PERSON_AND_ORGANIZATION_ADDRESS",
         false,
-        &["ADDRESS", "ORGANIZATIONAL_ADDRESS", "PERSONAL_ADDRESS"],
-        &["ADDRESS", "ORGANIZATIONAL_ADDRESS", "PERSONAL_ADDRESS"],
+        &[&["ADDRESS", "ORGANIZATIONAL_ADDRESS", "PERSONAL_ADDRESS"]],
     ),
-    ("PERSON_AND_ORGANIZATION_ASSIGNMENT", true, &[], &[]),
+    ("PERSON_AND_ORGANIZATION_ASSIGNMENT", true, &[&[]]),
     (
         "PLACED_DATUM_TARGET_FEATURE",
         false,
-        &["DATUM_TARGET", "SHAPE_ASPECT"],
-        &["DATUM_TARGET", "SHAPE_ASPECT"],
+        &[&["DATUM_TARGET", "SHAPE_ASPECT"]],
     ),
     (
         "PLACEMENT",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "PLANAR_BOX",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "PLANAR_EXTENT",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "PLANAR_EXTENT",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "PLANAR_EXTENT",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "PLANE",
         false,
-        &[
+        &[&[
             "ELEMENTARY_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "ELEMENTARY_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "PLANE_ANGLE_MEASURE_WITH_UNIT",
         false,
-        &["MEASURE_WITH_UNIT"],
-        &["MEASURE_WITH_UNIT"],
+        &[&["MEASURE_WITH_UNIT"]],
     ),
-    ("PLANE_ANGLE_UNIT", false, &["NAMED_UNIT"], &["NAMED_UNIT"]),
+    ("PLANE_ANGLE_UNIT", false, &[&["NAMED_UNIT"]]),
     (
         "POINT",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    ("POINT_STYLE", false, &["FOUNDED_ITEM"], &["FOUNDED_ITEM"]),
+    ("POINT_STYLE", false, &[&["FOUNDED_ITEM"]]),
     (
         "POLYLINE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "POLY_LOOP",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "LOOP",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "LOOP",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
-    (
-        "POSITION_TOLERANCE",
-        false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
-    ),
+    ("POSITION_TOLERANCE", false, &[&["GEOMETRIC_TOLERANCE"]]),
     (
         "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
         false,
-        &["LENGTH_MEASURE_WITH_UNIT", "MEASURE_WITH_UNIT"],
-        &["LENGTH_MEASURE_WITH_UNIT", "MEASURE_WITH_UNIT"],
+        &[&["LENGTH_MEASURE_WITH_UNIT", "MEASURE_WITH_UNIT"]],
     ),
     (
         "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
         false,
-        &["MEASURE_WITH_UNIT", "PLANE_ANGLE_MEASURE_WITH_UNIT"],
-        &["MEASURE_WITH_UNIT", "PLANE_ANGLE_MEASURE_WITH_UNIT"],
+        &[&["MEASURE_WITH_UNIT", "PLANE_ANGLE_MEASURE_WITH_UNIT"]],
     ),
     (
         "PRESENTATION_AREA",
         false,
-        &["PRESENTATION_REPRESENTATION", "REPRESENTATION"],
-        &["PRESENTATION_REPRESENTATION", "REPRESENTATION"],
+        &[&["PRESENTATION_REPRESENTATION", "REPRESENTATION"]],
     ),
-    (
-        "PRESENTATION_REPRESENTATION",
-        false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
-    ),
-    ("PRESENTATION_SET", false, &[], &[]),
-    (
-        "PRESENTATION_STYLE_ASSIGNMENT",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("PRESENTATION_REPRESENTATION", false, &[&["REPRESENTATION"]]),
+    ("PRESENTATION_SET", false, &[&[]]),
+    ("PRESENTATION_STYLE_ASSIGNMENT", false, &[&["FOUNDED_ITEM"]]),
     (
         "PRESENTATION_STYLE_BY_CONTEXT",
         false,
-        &["FOUNDED_ITEM", "PRESENTATION_STYLE_ASSIGNMENT"],
-        &["FOUNDED_ITEM", "PRESENTATION_STYLE_ASSIGNMENT"],
+        &[&["FOUNDED_ITEM", "PRESENTATION_STYLE_ASSIGNMENT"]],
     ),
     (
         "PRESENTATION_VIEW",
         false,
-        &["PRESENTATION_REPRESENTATION", "REPRESENTATION"],
-        &["PRESENTATION_REPRESENTATION", "REPRESENTATION"],
+        &[&["PRESENTATION_REPRESENTATION", "REPRESENTATION"]],
     ),
-    ("PRESENTED_ITEM", true, &[], &[]),
+    ("PRESENTED_ITEM", true, &[&[]]),
     (
         "PRE_DEFINED_CHARACTER_GLYPH",
         false,
-        &["PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_ITEM"],
+        &[&["PRE_DEFINED_ITEM"]],
     ),
     (
         "PRE_DEFINED_COLOUR",
         false,
-        &["COLOUR", "PRE_DEFINED_ITEM"],
-        &["COLOUR", "PRE_DEFINED_ITEM"],
+        &[&["COLOUR", "PRE_DEFINED_ITEM"]],
     ),
-    (
-        "PRE_DEFINED_CURVE_FONT",
-        false,
-        &["PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_ITEM"],
-    ),
-    ("PRE_DEFINED_ITEM", false, &[], &[]),
-    (
-        "PRE_DEFINED_MARKER",
-        false,
-        &["PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_ITEM"],
-    ),
+    ("PRE_DEFINED_CURVE_FONT", false, &[&["PRE_DEFINED_ITEM"]]),
+    ("PRE_DEFINED_ITEM", false, &[&[]]),
+    ("PRE_DEFINED_MARKER", false, &[&["PRE_DEFINED_ITEM"]]),
     (
         "PRE_DEFINED_POINT_MARKER_SYMBOL",
         false,
-        &[
+        &[&[
             "PRE_DEFINED_ITEM",
             "PRE_DEFINED_MARKER",
             "PRE_DEFINED_SYMBOL",
-        ],
-        &[
-            "PRE_DEFINED_ITEM",
-            "PRE_DEFINED_MARKER",
-            "PRE_DEFINED_SYMBOL",
-        ],
+        ]],
     ),
     (
         "PRE_DEFINED_PRESENTATION_STYLE",
         false,
-        &["FOUNDED_ITEM", "PRE_DEFINED_ITEM"],
-        &["FOUNDED_ITEM", "PRE_DEFINED_ITEM"],
+        &[&["FOUNDED_ITEM", "PRE_DEFINED_ITEM"]],
     ),
     (
         "PRE_DEFINED_SURFACE_SIDE_STYLE",
         false,
-        &["PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_ITEM"],
+        &[&["PRE_DEFINED_ITEM"]],
     ),
-    (
-        "PRE_DEFINED_SYMBOL",
-        false,
-        &["PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_ITEM"],
-    ),
+    ("PRE_DEFINED_SYMBOL", false, &[&["PRE_DEFINED_ITEM"]]),
     (
         "PRE_DEFINED_TERMINATOR_SYMBOL",
         false,
-        &["PRE_DEFINED_ITEM", "PRE_DEFINED_SYMBOL"],
-        &["PRE_DEFINED_ITEM", "PRE_DEFINED_SYMBOL"],
+        &[&["PRE_DEFINED_ITEM", "PRE_DEFINED_SYMBOL"]],
     ),
-    (
-        "PRE_DEFINED_TEXT_FONT",
-        false,
-        &["PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_ITEM"],
-    ),
-    (
-        "PRE_DEFINED_TILE",
-        false,
-        &["PRE_DEFINED_ITEM"],
-        &["PRE_DEFINED_ITEM"],
-    ),
-    ("PRODUCT", false, &[], &[]),
-    ("PRODUCT_CATEGORY", false, &[], &[]),
-    ("PRODUCT_CONCEPT", false, &[], &[]),
-    ("PRODUCT_CONCEPT_FEATURE", false, &[], &[]),
-    (
-        "PRODUCT_CONCEPT_FEATURE_CATEGORY",
-        false,
-        &["GROUP"],
-        &["GROUP"],
-    ),
+    ("PRE_DEFINED_TEXT_FONT", false, &[&["PRE_DEFINED_ITEM"]]),
+    ("PRE_DEFINED_TILE", false, &[&["PRE_DEFINED_ITEM"]]),
+    ("PRODUCT", false, &[&[]]),
+    ("PRODUCT_CATEGORY", false, &[&[]]),
+    ("PRODUCT_CONCEPT", false, &[&[]]),
+    ("PRODUCT_CONCEPT_FEATURE", false, &[&[]]),
+    ("PRODUCT_CONCEPT_FEATURE_CATEGORY", false, &[&["GROUP"]]),
     (
         "PRODUCT_CONTEXT",
         false,
-        &["APPLICATION_CONTEXT_ELEMENT"],
-        &["APPLICATION_CONTEXT_ELEMENT"],
+        &[&["APPLICATION_CONTEXT_ELEMENT"]],
     ),
-    ("PRODUCT_DEFINITION", false, &[], &[]),
+    ("PRODUCT_DEFINITION", false, &[&[]]),
     (
         "PRODUCT_DEFINITION_CONTEXT",
         false,
-        &["APPLICATION_CONTEXT_ELEMENT"],
-        &["APPLICATION_CONTEXT_ELEMENT"],
+        &[&["APPLICATION_CONTEXT_ELEMENT"]],
     ),
-    (
-        "PRODUCT_DEFINITION_EFFECTIVITY",
-        false,
-        &["EFFECTIVITY"],
-        &["EFFECTIVITY"],
-    ),
-    ("PRODUCT_DEFINITION_FORMATION", false, &[], &[]),
+    ("PRODUCT_DEFINITION_EFFECTIVITY", false, &[&["EFFECTIVITY"]]),
+    ("PRODUCT_DEFINITION_FORMATION", false, &[&[]]),
     (
         "PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE",
         false,
-        &["PRODUCT_DEFINITION_FORMATION"],
-        &["PRODUCT_DEFINITION_FORMATION"],
+        &[&["PRODUCT_DEFINITION_FORMATION"]],
     ),
-    ("PRODUCT_DEFINITION_OCCURRENCE", false, &[], &[]),
-    ("PRODUCT_DEFINITION_RELATIONSHIP", false, &[], &[]),
+    ("PRODUCT_DEFINITION_OCCURRENCE", false, &[&[]]),
+    ("PRODUCT_DEFINITION_RELATIONSHIP", false, &[&[]]),
     (
         "PRODUCT_DEFINITION_RELATIONSHIP_RELATIONSHIP",
         false,
-        &[],
-        &[],
+        &[&[]],
     ),
     (
         "PRODUCT_DEFINITION_SHAPE",
         false,
-        &["PROPERTY_DEFINITION"],
-        &["PROPERTY_DEFINITION"],
+        &[&["PROPERTY_DEFINITION"]],
     ),
     (
         "PRODUCT_DEFINITION_USAGE",
         false,
-        &["PRODUCT_DEFINITION_RELATIONSHIP"],
-        &["PRODUCT_DEFINITION_RELATIONSHIP"],
+        &[&["PRODUCT_DEFINITION_RELATIONSHIP"]],
     ),
     (
         "PRODUCT_DEFINITION_WITH_ASSOCIATED_DOCUMENTS",
         false,
-        &["PRODUCT_DEFINITION"],
-        &["PRODUCT_DEFINITION"],
+        &[&["PRODUCT_DEFINITION"]],
     ),
     (
         "PRODUCT_RELATED_PRODUCT_CATEGORY",
         false,
-        &["PRODUCT_CATEGORY"],
-        &["PRODUCT_CATEGORY"],
+        &[&["PRODUCT_CATEGORY"]],
     ),
     (
         "PROJECTED_ZONE_DEFINITION",
         false,
-        &["TOLERANCE_ZONE_DEFINITION"],
-        &["TOLERANCE_ZONE_DEFINITION"],
+        &[&["TOLERANCE_ZONE_DEFINITION"]],
     ),
-    ("PROPERTY_DEFINITION", false, &[], &[]),
-    ("PROPERTY_DEFINITION_REPRESENTATION", false, &[], &[]),
+    ("PROPERTY_DEFINITION", false, &[&[]]),
+    ("PROPERTY_DEFINITION_REPRESENTATION", false, &[&[]]),
     (
         "QUALIFIED_REPRESENTATION_ITEM",
         false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM"]],
     ),
     (
         "QUASI_UNIFORM_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "B_SPLINE_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "B_SPLINE_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "QUASI_UNIFORM_SURFACE",
         false,
-        &[
+        &[&[
             "BOUNDED_SURFACE",
             "B_SPLINE_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "BOUNDED_SURFACE",
-            "B_SPLINE_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "RATIONAL_B_SPLINE_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "B_SPLINE_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "B_SPLINE_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "RATIONAL_B_SPLINE_SURFACE",
         false,
-        &[
+        &[&[
             "BOUNDED_SURFACE",
             "B_SPLINE_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "BOUNDED_SURFACE",
-            "B_SPLINE_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
-    (
-        "RATIO_MEASURE_WITH_UNIT",
-        false,
-        &["MEASURE_WITH_UNIT"],
-        &["MEASURE_WITH_UNIT"],
-    ),
-    ("RATIO_UNIT", false, &["NAMED_UNIT"], &["NAMED_UNIT"]),
+    ("RATIO_MEASURE_WITH_UNIT", false, &[&["MEASURE_WITH_UNIT"]]),
+    ("RATIO_UNIT", false, &[&["NAMED_UNIT"]]),
     (
         "REAL_LITERAL",
         false,
-        &[
+        &[&[
             "EXPRESSION",
             "GENERIC_EXPRESSION",
             "GENERIC_LITERAL",
@@ -4799,21 +3905,12 @@ static READ_PART_RULES: &[(&str, bool, &[&str], &[&str])] = &[
             "NUMERIC_EXPRESSION",
             "SIMPLE_GENERIC_EXPRESSION",
             "SIMPLE_NUMERIC_EXPRESSION",
-        ],
-        &[
-            "EXPRESSION",
-            "GENERIC_EXPRESSION",
-            "GENERIC_LITERAL",
-            "LITERAL_NUMBER",
-            "NUMERIC_EXPRESSION",
-            "SIMPLE_GENERIC_EXPRESSION",
-            "SIMPLE_NUMERIC_EXPRESSION",
-        ],
+        ]],
     ),
     (
         "REAL_REPRESENTATION_ITEM",
         false,
-        &[
+        &[&[
             "EXPRESSION",
             "GENERIC_EXPRESSION",
             "GENERIC_LITERAL",
@@ -4823,703 +3920,440 @@ static READ_PART_RULES: &[(&str, bool, &[&str], &[&str])] = &[
             "REPRESENTATION_ITEM",
             "SIMPLE_GENERIC_EXPRESSION",
             "SIMPLE_NUMERIC_EXPRESSION",
-        ],
-        &[
-            "EXPRESSION",
-            "GENERIC_EXPRESSION",
-            "GENERIC_LITERAL",
-            "LITERAL_NUMBER",
-            "NUMERIC_EXPRESSION",
-            "REAL_LITERAL",
-            "REPRESENTATION_ITEM",
-            "SIMPLE_GENERIC_EXPRESSION",
-            "SIMPLE_NUMERIC_EXPRESSION",
-        ],
+        ]],
     ),
     (
         "REPOSITIONED_TESSELLATED_ITEM",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
-    ("REPRESENTATION", false, &[], &[]),
-    ("REPRESENTATION_CONTEXT", false, &[], &[]),
-    ("REPRESENTATION_ITEM", false, &[], &[]),
-    ("REPRESENTATION_MAP", false, &[], &[]),
-    ("REPRESENTATION_REFERENCE", false, &[], &[]),
-    ("REPRESENTATION_RELATIONSHIP", false, &[], &[]),
+    ("REPRESENTATION", false, &[&[]]),
+    ("REPRESENTATION_CONTEXT", false, &[&[]]),
+    ("REPRESENTATION_ITEM", false, &[&[]]),
+    ("REPRESENTATION_MAP", false, &[&[]]),
+    ("REPRESENTATION_REFERENCE", false, &[&[]]),
+    ("REPRESENTATION_RELATIONSHIP", false, &[&[]]),
     (
         "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION",
         false,
-        &["REPRESENTATION_RELATIONSHIP"],
-        &["REPRESENTATION_RELATIONSHIP"],
+        &[&["REPRESENTATION_RELATIONSHIP"]],
     ),
-    (
-        "ROUNDNESS_TOLERANCE",
-        false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
-    ),
+    ("ROUNDNESS_TOLERANCE", false, &[&["GEOMETRIC_TOLERANCE"]]),
     (
         "ROUND_HOLE",
         false,
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION"],
-        &["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION"],
+        &[&["CHARACTERIZED_OBJECT", "FEATURE_DEFINITION"]],
     ),
     (
         "SEAM_CURVE",
         false,
-        &[
+        &[&[
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE_CURVE",
-        ],
-        &[
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE_CURVE",
-        ],
+        ]],
     ),
-    ("SECURITY_CLASSIFICATION_ASSIGNMENT", true, &[], &[]),
-    ("SHAPE_ASPECT", false, &[], &[]),
+    ("SECURITY_CLASSIFICATION_ASSIGNMENT", true, &[&[]]),
+    ("SHAPE_ASPECT", false, &[&[]]),
     (
         "SHAPE_ASPECT_ASSOCIATIVITY",
         false,
-        &["SHAPE_ASPECT_RELATIONSHIP"],
-        &["SHAPE_ASPECT_RELATIONSHIP"],
+        &[&["SHAPE_ASPECT_RELATIONSHIP"]],
     ),
     (
         "SHAPE_ASPECT_DERIVING_RELATIONSHIP",
         false,
-        &["SHAPE_ASPECT_RELATIONSHIP"],
-        &["SHAPE_ASPECT_RELATIONSHIP"],
+        &[&["SHAPE_ASPECT_RELATIONSHIP"]],
     ),
-    ("SHAPE_ASPECT_RELATIONSHIP", false, &[], &[]),
+    ("SHAPE_ASPECT_RELATIONSHIP", false, &[&[]]),
     (
         "SHAPE_DEFINITION_REPRESENTATION",
         false,
-        &["PROPERTY_DEFINITION_REPRESENTATION"],
-        &["PROPERTY_DEFINITION_REPRESENTATION"],
+        &[&["PROPERTY_DEFINITION_REPRESENTATION"]],
     ),
     (
         "SHAPE_DIMENSION_REPRESENTATION",
         false,
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
+        &[&["REPRESENTATION", "SHAPE_REPRESENTATION"]],
     ),
-    (
-        "SHAPE_REPRESENTATION",
-        false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
-    ),
+    ("SHAPE_REPRESENTATION", false, &[&["REPRESENTATION"]]),
     (
         "SHAPE_REPRESENTATION_RELATIONSHIP",
         false,
-        &["REPRESENTATION_RELATIONSHIP"],
-        &["REPRESENTATION_RELATIONSHIP"],
+        &[&["REPRESENTATION_RELATIONSHIP"]],
     ),
     (
         "SHAPE_REPRESENTATION_WITH_PARAMETERS",
         false,
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
+        &[&["REPRESENTATION", "SHAPE_REPRESENTATION"]],
     ),
     (
         "SHELL_BASED_SURFACE_MODEL",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "SIMPLE_GENERIC_EXPRESSION",
         true,
-        &["GENERIC_EXPRESSION"],
-        &["GENERIC_EXPRESSION"],
+        &[&["GENERIC_EXPRESSION"]],
     ),
     (
         "SIMPLE_NUMERIC_EXPRESSION",
         true,
-        &[
+        &[&[
             "EXPRESSION",
             "GENERIC_EXPRESSION",
             "NUMERIC_EXPRESSION",
             "SIMPLE_GENERIC_EXPRESSION",
-        ],
-        &[
-            "EXPRESSION",
-            "GENERIC_EXPRESSION",
-            "NUMERIC_EXPRESSION",
-            "SIMPLE_GENERIC_EXPRESSION",
-        ],
+        ]],
     ),
-    ("SI_UNIT", false, &["NAMED_UNIT"], &["NAMED_UNIT"]),
-    ("SOLID_ANGLE_UNIT", false, &["NAMED_UNIT"], &["NAMED_UNIT"]),
+    ("SI_UNIT", false, &[&["NAMED_UNIT"]]),
+    ("SOLID_ANGLE_UNIT", false, &[&["NAMED_UNIT"]]),
     (
         "SOLID_MODEL",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "SPHERICAL_SURFACE",
         false,
-        &[
+        &[&[
             "ELEMENTARY_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "ELEMENTARY_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
-    (
-        "START_REQUEST",
-        false,
-        &["ACTION_REQUEST_ASSIGNMENT"],
-        &["ACTION_REQUEST_ASSIGNMENT"],
-    ),
-    (
-        "START_WORK",
-        false,
-        &["ACTION_ASSIGNMENT"],
-        &["ACTION_ASSIGNMENT"],
-    ),
-    ("STATE_OBSERVED", false, &[], &[]),
-    ("STATE_TYPE", false, &[], &[]),
-    (
-        "STRAIGHTNESS_TOLERANCE",
-        false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
-    ),
-    (
-        "STYLED_ITEM",
-        false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
-    ),
+    ("START_REQUEST", false, &[&["ACTION_REQUEST_ASSIGNMENT"]]),
+    ("START_WORK", false, &[&["ACTION_ASSIGNMENT"]]),
+    ("STATE_OBSERVED", false, &[&[]]),
+    ("STATE_TYPE", false, &[&[]]),
+    ("STRAIGHTNESS_TOLERANCE", false, &[&["GEOMETRIC_TOLERANCE"]]),
+    ("STYLED_ITEM", false, &[&["REPRESENTATION_ITEM"]]),
     (
         "SURFACE",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "SURFACE_CURVE",
         false,
-        &[
+        &[&[
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "SURFACE_OF_LINEAR_EXTRUSION",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
             "SWEPT_SURFACE",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-            "SWEPT_SURFACE",
-        ],
+        ]],
     ),
     (
         "SURFACE_OF_REVOLUTION",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
             "SWEPT_SURFACE",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-            "SWEPT_SURFACE",
-        ],
+        ]],
     ),
     (
         "SURFACE_PROFILE_TOLERANCE",
         false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
+        &[&["GEOMETRIC_TOLERANCE"]],
     ),
-    (
-        "SURFACE_SIDE_STYLE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "SURFACE_STYLE_BOUNDARY",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "SURFACE_STYLE_CONTROL_GRID",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "SURFACE_STYLE_FILL_AREA",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "SURFACE_STYLE_PARAMETER_LINE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    ("SURFACE_STYLE_REFLECTANCE_AMBIENT", false, &[], &[]),
-    ("SURFACE_STYLE_RENDERING", false, &[], &[]),
+    ("SURFACE_SIDE_STYLE", false, &[&["FOUNDED_ITEM"]]),
+    ("SURFACE_STYLE_BOUNDARY", false, &[&["FOUNDED_ITEM"]]),
+    ("SURFACE_STYLE_CONTROL_GRID", false, &[&["FOUNDED_ITEM"]]),
+    ("SURFACE_STYLE_FILL_AREA", false, &[&["FOUNDED_ITEM"]]),
+    ("SURFACE_STYLE_PARAMETER_LINE", false, &[&["FOUNDED_ITEM"]]),
+    ("SURFACE_STYLE_REFLECTANCE_AMBIENT", false, &[&[]]),
+    ("SURFACE_STYLE_RENDERING", false, &[&[]]),
     (
         "SURFACE_STYLE_RENDERING_WITH_PROPERTIES",
         false,
-        &["SURFACE_STYLE_RENDERING"],
-        &["SURFACE_STYLE_RENDERING"],
+        &[&["SURFACE_STYLE_RENDERING"]],
     ),
     (
         "SURFACE_STYLE_SEGMENTATION_CURVE",
         false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
+        &[&["FOUNDED_ITEM"]],
     ),
-    (
-        "SURFACE_STYLE_SILHOUETTE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
-    (
-        "SURFACE_STYLE_USAGE",
-        false,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("SURFACE_STYLE_SILHOUETTE", false, &[&["FOUNDED_ITEM"]]),
+    ("SURFACE_STYLE_USAGE", false, &[&["FOUNDED_ITEM"]]),
     (
         "SWEPT_SURFACE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
-    (
-        "SYMBOL_REPRESENTATION",
-        false,
-        &["REPRESENTATION"],
-        &["REPRESENTATION"],
-    ),
-    ("SYMBOL_STYLE", false, &["FOUNDED_ITEM"], &["FOUNDED_ITEM"]),
+    ("SYMBOL_REPRESENTATION", false, &[&["REPRESENTATION"]]),
+    ("SYMBOL_STYLE", false, &[&["FOUNDED_ITEM"]]),
     (
         "SYMBOL_TARGET",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "SYMMETRY_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
     (
         "TERMINATOR_SYMBOL",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "ANNOTATION_SYMBOL_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "ANNOTATION_SYMBOL_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_ANNOTATION_OCCURRENCE",
         false,
-        &[
+        &[&[
             "ANNOTATION_OCCURRENCE",
             "REPRESENTATION_ITEM",
             "STYLED_ITEM",
-        ],
-        &[
-            "ANNOTATION_OCCURRENCE",
-            "REPRESENTATION_ITEM",
-            "STYLED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_CURVE_SET",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_FACE",
         true,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
             "TESSELLATED_STRUCTURED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-            "TESSELLATED_STRUCTURED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_GEOMETRIC_SET",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_ITEM",
         true,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "TESSELLATED_SHAPE_REPRESENTATION",
         false,
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
-        &["REPRESENTATION", "SHAPE_REPRESENTATION"],
+        &[&["REPRESENTATION", "SHAPE_REPRESENTATION"]],
     ),
     (
         "TESSELLATED_SHELL",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_SOLID",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_STRUCTURED_ITEM",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
     (
         "TESSELLATED_SURFACE_SET",
         true,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TESSELLATED_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TESSELLATED_ITEM",
-        ],
+        ]],
     ),
-    (
-        "TEXTURE_STYLE_SPECIFICATION",
-        true,
-        &["FOUNDED_ITEM"],
-        &["FOUNDED_ITEM"],
-    ),
+    ("TEXTURE_STYLE_SPECIFICATION", true, &[&["FOUNDED_ITEM"]]),
     (
         "TEXTURE_STYLE_TESSELLATION_SPECIFICATION",
         true,
-        &["FOUNDED_ITEM", "TEXTURE_STYLE_SPECIFICATION"],
-        &["FOUNDED_ITEM", "TEXTURE_STYLE_SPECIFICATION"],
+        &[&["FOUNDED_ITEM", "TEXTURE_STYLE_SPECIFICATION"]],
     ),
     (
         "TEXT_LITERAL",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
-    ("TEXT_STYLE", false, &["FOUNDED_ITEM"], &["FOUNDED_ITEM"]),
+    ("TEXT_STYLE", false, &[&["FOUNDED_ITEM"]]),
     (
         "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
         false,
-        &["FOUNDED_ITEM", "TEXT_STYLE"],
-        &["FOUNDED_ITEM", "TEXT_STYLE"],
+        &[&["FOUNDED_ITEM", "TEXT_STYLE"]],
     ),
-    ("TIME_UNIT", false, &["NAMED_UNIT"], &["NAMED_UNIT"]),
-    (
-        "TOLERANCE_ZONE",
-        false,
-        &["SHAPE_ASPECT"],
-        &["SHAPE_ASPECT"],
-    ),
-    ("TOLERANCE_ZONE_DEFINITION", false, &[], &[]),
+    ("TIME_UNIT", false, &[&["NAMED_UNIT"]]),
+    ("TOLERANCE_ZONE", false, &[&["SHAPE_ASPECT"]]),
+    ("TOLERANCE_ZONE_DEFINITION", false, &[&[]]),
     (
         "TOLERANCE_ZONE_WITH_DATUM",
         false,
-        &["SHAPE_ASPECT", "TOLERANCE_ZONE"],
-        &["SHAPE_ASPECT", "TOLERANCE_ZONE"],
+        &[&["SHAPE_ASPECT", "TOLERANCE_ZONE"]],
     ),
     (
         "TOPOLOGICAL_REPRESENTATION_ITEM",
         false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM"]],
     ),
     (
         "TOROIDAL_SURFACE",
         false,
-        &[
+        &[&[
             "ELEMENTARY_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "ELEMENTARY_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "TOTAL_RUNOUT_TOLERANCE",
         false,
-        &[
+        &[&[
             "GEOMETRIC_TOLERANCE",
             "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
-        &[
-            "GEOMETRIC_TOLERANCE",
-            "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
-        ],
+        ]],
     ),
     (
         "TRIMMED_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "TWO_DIRECTION_REPEAT_FACTOR",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "ONE_DIRECTION_REPEAT_FACTOR",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "ONE_DIRECTION_REPEAT_FACTOR",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "UNCERTAINTY_MEASURE_WITH_UNIT",
         false,
-        &["MEASURE_WITH_UNIT"],
-        &["MEASURE_WITH_UNIT"],
+        &[&["MEASURE_WITH_UNIT"]],
     ),
     (
         "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
         false,
-        &["GEOMETRIC_TOLERANCE"],
-        &["GEOMETRIC_TOLERANCE"],
+        &[&["GEOMETRIC_TOLERANCE"]],
     ),
     (
         "UNIFORM_CURVE",
         false,
-        &[
+        &[&[
             "BOUNDED_CURVE",
             "B_SPLINE_CURVE",
             "CURVE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
-        ],
-        &[
-            "BOUNDED_CURVE",
-            "B_SPLINE_CURVE",
-            "CURVE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "UNIFORM_SURFACE",
         false,
-        &[
+        &[&[
             "BOUNDED_SURFACE",
             "B_SPLINE_SURFACE",
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "SURFACE",
-        ],
-        &[
-            "BOUNDED_SURFACE",
-            "B_SPLINE_SURFACE",
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "SURFACE",
-        ],
+        ]],
     ),
     (
         "VALUE_REPRESENTATION_ITEM",
         false,
-        &["REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM"]],
     ),
     (
         "VECTOR",
         false,
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
-        &["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"],
+        &[&["GEOMETRIC_REPRESENTATION_ITEM", "REPRESENTATION_ITEM"]],
     ),
     (
         "VERTEX",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
     (
         "VERTEX_LOOP",
         false,
-        &[
+        &[&[
             "LOOP",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
-        &[
-            "LOOP",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-        ],
+        ]],
     ),
     (
         "VERTEX_POINT",
         false,
-        &[
+        &[&[
             "GEOMETRIC_REPRESENTATION_ITEM",
             "REPRESENTATION_ITEM",
             "TOPOLOGICAL_REPRESENTATION_ITEM",
             "VERTEX",
-        ],
-        &[
-            "GEOMETRIC_REPRESENTATION_ITEM",
-            "REPRESENTATION_ITEM",
-            "TOPOLOGICAL_REPRESENTATION_ITEM",
-            "VERTEX",
-        ],
+        ]],
     ),
     (
         "VERTEX_SHELL",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
-    ("VIEW_VOLUME", false, &["FOUNDED_ITEM"], &["FOUNDED_ITEM"]),
-    ("VOLUME_UNIT", false, &[], &["DERIVED_UNIT", "NAMED_UNIT"]),
+    ("VIEW_VOLUME", false, &[&["FOUNDED_ITEM"]]),
+    ("VOLUME_UNIT", false, &[&["NAMED_UNIT"], &["DERIVED_UNIT"]]),
     (
         "WIRE_SHELL",
         false,
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
-        &["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"],
+        &[&["REPRESENTATION_ITEM", "TOPOLOGICAL_REPRESENTATION_ITEM"]],
     ),
 ];
 
@@ -10695,30 +9529,35 @@ static READ_ONEOF_CONFLICTS: &[(&str, &str)] = &[
 ];
 
 /// Why the parts `names` (sorted, distinct or not) may not make one
-/// complex entity: a part repeated, a supertype part some part needs in
-/// every edition missing, parts of unrelated hierarchies, two branches of a
+/// complex entity: a part repeated, a part without all the supertype parts
+/// some edition gives it, parts of unrelated hierarchies, two branches of a
 /// ONEOF group, or an abstract part with none of its subtypes. `None` when
 /// they may, or when a part is not one the model reads.
 pub(crate) fn complex_violation(names: &[&str]) -> Option<&'static str> {
     if names.windows(2).any(|w| w[0] == w[1]) {
         return Some("complex entity repeats a part");
     }
-    let mut rules: Vec<&(&str, bool, &[&str], &[&str])> = Vec::with_capacity(names.len());
+    // Each part: ABSTRACT in every edition, and its supertypes, all present,
+    // as one edition gives them.
+    let mut rules: Vec<(bool, &[&str])> = Vec::with_capacity(names.len());
+    let mut lacking = false;
     for n in names {
         let ix = READ_PART_RULES.binary_search_by(|r| r.0.cmp(n)).ok()?;
-        rules.push(&READ_PART_RULES[ix]);
+        let (_, is_abstract, editions) = &READ_PART_RULES[ix];
+        let beside = |up: &&&[&str]| up.iter().all(|a| names.binary_search(a).is_ok());
+        match editions.iter().find(beside) {
+            Some(up) => rules.push((*is_abstract, *up)),
+            None => lacking = true,
+        }
     }
-    if rules
-        .iter()
-        .any(|r| r.2.iter().any(|a| names.binary_search(a).is_err()))
-    {
+    if lacking {
         return Some("complex entity lacks a supertype part");
     }
-    // Join each part with its supertypes present; more than one group left
-    // means unrelated hierarchies.
+    // Join each part with its supertypes; more than one group left means
+    // unrelated hierarchies.
     let mut group: Vec<usize> = (0..names.len()).collect();
-    for (i, r) in rules.iter().enumerate() {
-        for a in r.3 {
+    for (i, (_, up)) in rules.iter().enumerate() {
+        for a in *up {
             if let Ok(j) = names.binary_search(a) {
                 let (gi, gj) = (group[i], group[j]);
                 if gi != gj {
@@ -10745,7 +9584,7 @@ pub(crate) fn complex_violation(names: &[&str]) -> Option<&'static str> {
         }
     }
     for (n, r) in names.iter().zip(&rules) {
-        if r.1 && !rules.iter().any(|q| q.3.contains(n)) {
+        if r.0 && !rules.iter().any(|q| q.1.contains(n)) {
             return Some("complex entity has an abstract part without a subtype part");
         }
     }

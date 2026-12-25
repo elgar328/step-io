@@ -5652,7 +5652,8 @@ fn emit_single_leaf_forms(
 /// `READ_ONEOF_CONFLICTS` and `complex_violation`. Each rule holds against
 /// the union of editions on its own — a combination is refused only where
 /// every edition refuses it, which never refuses a combination some edition
-/// allows but lets through some no single edition allows.
+/// allows but lets through some no single edition allows. A part whose
+/// supertypes the editions differ on is held to those of one of them.
 fn emit_read_complex_rules(s: &mut String, ir: &ModelIr, schema: &Schema) {
     use std::collections::{BTreeMap, BTreeSet};
     let world: BTreeSet<String> = ir.parts.iter().map(|p| p.name.to_lowercase()).collect();
@@ -5673,8 +5674,9 @@ fn emit_read_complex_rules(s: &mut String, ir: &ModelIr, schema: &Schema) {
         }
         out
     };
-    // UPPER part -> (abstract everywhere, required ancestors, any ancestor).
-    let mut rules: BTreeMap<String, (bool, BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
+    // UPPER part -> (abstract everywhere, its ancestors, one set for each way
+    // the editions differ).
+    let mut rules: BTreeMap<String, (bool, Vec<BTreeSet<String>>)> = BTreeMap::new();
     for name in &world {
         let e = &schema.entity[name];
         assert!(
@@ -5686,8 +5688,7 @@ fn emit_read_complex_rules(s: &mut String, ir: &ModelIr, schema: &Schema) {
         } else {
             e.edition_parents.clone()
         };
-        let mut required: Option<BTreeSet<String>> = None;
-        let mut any: BTreeSet<String> = BTreeSet::new();
+        let mut required: Vec<BTreeSet<String>> = Vec::new();
         for alt in &alternatives {
             let mut set: BTreeSet<String> = BTreeSet::new();
             for p in alt {
@@ -5704,29 +5705,27 @@ fn emit_read_complex_rules(s: &mut String, ir: &ModelIr, schema: &Schema) {
                     "{name}: its supertype {a} has parents that differ by edition"
                 );
             }
-            any.extend(set.iter().cloned());
-            required = Some(match required {
-                None => set,
-                Some(r) => r.intersection(&set).cloned().collect(),
-            });
+            required.push(set.into_iter().map(|n| n.to_uppercase()).collect());
         }
-        let up = |set: BTreeSet<String>| set.into_iter().map(|n| n.to_uppercase()).collect();
-        rules.insert(
-            name.to_uppercase(),
-            (
-                e.abstract_everywhere,
-                up(required.unwrap_or_default()),
-                up(any),
-            ),
-        );
+        // `complex_violation` takes the first set all present: one within
+        // another would hide the larger.
+        for (i, a) in required.iter().enumerate() {
+            for b in &required[i + 1..] {
+                assert!(
+                    !a.is_subset(b) && !b.is_subset(a),
+                    "{name}: one edition's supertypes are among another's"
+                );
+            }
+        }
+        rules.insert(name.to_uppercase(), (e.abstract_everywhere, required));
     }
     s.push_str(
-        "/// `(part, ABSTRACT in every edition, the supertypes every edition\n\
-         /// requires beside it, the supertypes any edition gives it)`, sorted by\n\
+        "/// `(part, ABSTRACT in every edition, the supertypes it needs beside it)`,\n\
+         /// the supertypes one list for each way the editions differ, sorted by\n\
          /// part name.\n\
-         static READ_PART_RULES: &[(&str, bool, &[&str], &[&str])] = &[\n",
+         static READ_PART_RULES: &[(&str, bool, &[&[&str]])] = &[\n",
     );
-    for (name, (abs, required, any)) in &rules {
+    for (name, (abs, required)) in &rules {
         let list = |set: &BTreeSet<String>| {
             set.iter()
                 .map(|n| format!("{n:?}"))
@@ -5735,9 +5734,12 @@ fn emit_read_complex_rules(s: &mut String, ir: &ModelIr, schema: &Schema) {
         };
         writeln!(
             s,
-            "    ({name:?}, {abs}, &[{}], &[{}]),",
-            list(required),
-            list(any)
+            "    ({name:?}, {abs}, &[{}]),",
+            required
+                .iter()
+                .map(|r| format!("&[{}]", list(r)))
+                .collect::<Vec<_>>()
+                .join(", ")
         )
         .unwrap();
     }
@@ -5813,27 +5815,35 @@ fn emit_read_complex_rules(s: &mut String, ir: &ModelIr, schema: &Schema) {
     );
     s.push_str(
         r#"/// Why the parts `names` (sorted, distinct or not) may not make one
-/// complex entity: a part repeated, a supertype part some part needs in
-/// every edition missing, parts of unrelated hierarchies, two branches of a
+/// complex entity: a part repeated, a part without all the supertype parts
+/// some edition gives it, parts of unrelated hierarchies, two branches of a
 /// ONEOF group, or an abstract part with none of its subtypes. `None` when
 /// they may, or when a part is not one the model reads.
 pub(crate) fn complex_violation(names: &[&str]) -> Option<&'static str> {
     if names.windows(2).any(|w| w[0] == w[1]) {
         return Some("complex entity repeats a part");
     }
-    let mut rules: Vec<&(&str, bool, &[&str], &[&str])> = Vec::with_capacity(names.len());
+    // Each part: ABSTRACT in every edition, and its supertypes, all present,
+    // as one edition gives them.
+    let mut rules: Vec<(bool, &[&str])> = Vec::with_capacity(names.len());
+    let mut lacking = false;
     for n in names {
         let ix = READ_PART_RULES.binary_search_by(|r| r.0.cmp(n)).ok()?;
-        rules.push(&READ_PART_RULES[ix]);
+        let (_, is_abstract, editions) = &READ_PART_RULES[ix];
+        let beside = |up: &&&[&str]| up.iter().all(|a| names.binary_search(a).is_ok());
+        match editions.iter().find(beside) {
+            Some(up) => rules.push((*is_abstract, *up)),
+            None => lacking = true,
+        }
     }
-    if rules.iter().any(|r| r.2.iter().any(|a| names.binary_search(a).is_err())) {
+    if lacking {
         return Some("complex entity lacks a supertype part");
     }
-    // Join each part with its supertypes present; more than one group left
-    // means unrelated hierarchies.
+    // Join each part with its supertypes; more than one group left means
+    // unrelated hierarchies.
     let mut group: Vec<usize> = (0..names.len()).collect();
-    for (i, r) in rules.iter().enumerate() {
-        for a in r.3 {
+    for (i, (_, up)) in rules.iter().enumerate() {
+        for a in *up {
             if let Ok(j) = names.binary_search(a) {
                 let (gi, gj) = (group[i], group[j]);
                 if gi != gj {
@@ -5860,7 +5870,7 @@ pub(crate) fn complex_violation(names: &[&str]) -> Option<&'static str> {
         }
     }
     for (n, r) in names.iter().zip(&rules) {
-        if r.1 && !rules.iter().any(|q| q.3.contains(n)) {
+        if r.0 && !rules.iter().any(|q| q.1.contains(n)) {
             return Some("complex entity has an abstract part without a subtype part");
         }
     }

@@ -136,7 +136,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `nonstandard value`: a part repeated, a supertype part missing, parts of
   unrelated hierarchies, two branches of a ONEOF group, or an abstract part
   with none of its subtypes. Each rule is judged against every edition, so
-  a combination one edition allows is kept.
+  a combination one edition allows is kept. An area or volume unit (a
+  named unit in AP203 edition 1, a derived unit since) needs exactly one of
+  those two supertypes beside it: `(AREA_UNIT())` is dropped, as is a unit
+  with both.
 - `read()`'s documentation says what it checks: the form of each entity, not
   the schema's `WHERE` rules, global `RULE`s, or `UNIQUE` and `INVERSE`
   constraints.

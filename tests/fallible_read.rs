@@ -804,6 +804,49 @@ fn complex_entities_the_schema_does_not_combine_are_dropped() {
     assert_eq!(r.entities_kept, 1, "{:?}", r.dropped);
 }
 
+/// An area or volume unit is a named unit in AP203 edition 1 and a derived
+/// unit in the others: it needs the supertype one of them gives it, and may
+/// not have both, which no edition relates.
+#[test]
+fn an_area_or_volume_unit_has_the_supertype_of_one_edition() {
+    let r = read_body(
+        "#1=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.));\n\
+         #2=DERIVED_UNIT_ELEMENT(#1,2.);\n\
+         #3=DIMENSIONAL_EXPONENTS(2.,0.,0.,0.,0.,0.,0.);\n\
+         #11=(AREA_UNIT());\n\
+         #12=(VOLUME_UNIT());\n\
+         #13=(AREA_UNIT()DERIVED_UNIT((#2))NAMED_UNIT(*)SI_UNIT($,.METRE.));\n\
+         #14=(DERIVED_UNIT((#2))NAMED_UNIT(#3)VOLUME_UNIT());\n\
+         #15=MEASURE_WITH_UNIT(AREA_MEASURE(1.),#11);\n\
+         #21=AREA_UNIT((#2));\n\
+         #22=(AREA_UNIT()DERIVED_UNIT((#2)));\n\
+         #23=(AREA_UNIT()NAMED_UNIT(#3));\n\
+         #24=(AREA_UNIT()NAMED_UNIT(*)SI_UNIT($,.METRE.));\n\
+         #25=(CONVERSION_BASED_UNIT('L',#26)NAMED_UNIT(#3)VOLUME_UNIT());\n\
+         #26=MEASURE_WITH_UNIT(VOLUME_MEASURE(1.),#21);\n",
+    );
+    let lacks = "nonstandard value: complex entity lacks a supertype part";
+    let unrelated = "nonstandard value: complex entity joins unrelated parts";
+    let dropped: Vec<(u64, String)> = r
+        .dropped
+        .iter()
+        .map(|(id, d)| (*id, d.to_string()))
+        .collect();
+    assert_eq!(
+        dropped,
+        [
+            (11, lacks.to_owned()),
+            (12, lacks.to_owned()),
+            (13, unrelated.to_owned()),
+            (14, unrelated.to_owned()),
+            (
+                15,
+                "cascade: via-complex entity lacks a supertype part".to_owned()
+            ),
+        ]
+    );
+}
+
 /// A combination one edition allows is kept: an area unit that is a named
 /// unit (AP203 edition 1), and an item both mapped and styled (AP214).
 #[test]
