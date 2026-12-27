@@ -5037,6 +5037,12 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::AngularLocation(i) => {
                 self.angular_location_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::AngularSize(i) => {
+                self.angular_size_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::AngularityTolerance(i) => {
+                self.angularity_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::AnnotationCurveOccurrence(i) => {
                 self.annotation_curve_occurrence_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5093,6 +5099,9 @@ impl<'a> Writer<'a> {
                 .expect("dep id assigned"),
             ApprovalItemRef::AppliedPersonAndOrganizationAssignment(i) => self
                 .applied_person_and_organization_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            ApprovalItemRef::AppliedSecurityClassificationAssignment(i) => self
+                .applied_security_classification_assignment_ids[i.0 as usize]
                 .expect("dep id assigned"),
             ApprovalItemRef::AssemblyComponentUsage(i) => {
                 self.assembly_component_usage_ids[i.0 as usize].expect("dep id assigned")
@@ -5176,8 +5185,17 @@ impl<'a> Writer<'a> {
                 self.characterized_representation_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::Circle(i) => self.circle_ids[i.0 as usize].expect("dep id assigned"),
+            ApprovalItemRef::CircularRunoutTolerance(i) => {
+                self.circular_runout_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::ClosedShell(i) => {
                 self.closed_shell_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::CoaxialityTolerance(i) => {
+                self.coaxiality_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::CommonDatum(i) => {
+                self.common_datum_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::ComplexTriangulatedFace(i) => {
                 self.complex_triangulated_face_ids[i.0 as usize].expect("dep id assigned")
@@ -5193,6 +5211,9 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::CompoundRepresentationItem(i) => {
                 self.compound_representation_item_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::ConcentricityTolerance(i) => {
+                self.concentricity_tolerance_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::ConfigurationDesign(i) => {
                 self.configuration_design_ids[i.0 as usize].expect("dep id assigned")
@@ -5229,9 +5250,16 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::CylindricalSurface(i) => {
                 self.cylindrical_surface_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::CylindricityTolerance(i) => {
+                self.cylindricity_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::Date(i) => self.date_ids[i.0 as usize].expect("dep id assigned"),
             ApprovalItemRef::DateAndTimeAssignment(i) => {
                 self.date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::Datum(i) => self.datum_ids[i.0 as usize].expect("dep id assigned"),
+            ApprovalItemRef::DatumSystem(i) => {
+                self.datum_system_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::DefinedCharacterGlyph(i) => {
                 self.defined_character_glyph_ids[i.0 as usize].expect("dep id assigned")
@@ -5262,6 +5290,15 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::DimensionalLocationWithPath(i) => {
                 self.dimensional_location_with_path_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::DimensionalSize(i) => {
+                self.dimensional_size_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::DimensionalSizeWithDatumFeature(i) => {
+                self.dimensional_size_with_datum_feature_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::DimensionalSizeWithPath(i) => {
+                self.dimensional_size_with_path_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::DirectedDimensionalLocation(i) => {
                 self.directed_dimensional_location_ids[i.0 as usize].expect("dep id assigned")
@@ -5335,6 +5372,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::FillAreaStyleTiles(i) => {
                 self.fill_area_style_tiles_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::FlatnessTolerance(i) => {
+                self.flatness_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::GeneralProperty(i) => {
                 self.general_property_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5346,6 +5386,24 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::GeometricSet(i) => {
                 self.geometric_set_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::GeometricTolerance(i) => {
+                self.geometric_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::GeometricToleranceWithDatumReference(i) => self
+                .geometric_tolerance_with_datum_reference_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            ApprovalItemRef::GeometricToleranceWithDefinedAreaUnit(i) => self
+                .geometric_tolerance_with_defined_area_unit_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            ApprovalItemRef::GeometricToleranceWithDefinedUnit(i) => self
+                .geometric_tolerance_with_defined_unit_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            ApprovalItemRef::GeometricToleranceWithMaximumTolerance(i) => self
+                .geometric_tolerance_with_maximum_tolerance_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            ApprovalItemRef::GeometricToleranceWithModifiers(i) => {
+                self.geometric_tolerance_with_modifiers_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => self
                 .geometrically_bounded_surface_shape_representation_ids[i.0 as usize]
@@ -5373,6 +5431,9 @@ impl<'a> Writer<'a> {
                 self.leader_terminator_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::Line(i) => self.line_ids[i.0 as usize].expect("dep id assigned"),
+            ApprovalItemRef::LineProfileTolerance(i) => {
+                self.line_profile_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::Loop(i) => self.loop_ids[i.0 as usize].expect("dep id assigned"),
             ApprovalItemRef::MakeFromUsageOption(i) => {
                 self.make_from_usage_option_ids[i.0 as usize].expect("dep id assigned")
@@ -5401,6 +5462,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::MechanicalDesignShadedPresentationRepresentation(i) => self
                 .mechanical_design_shaded_presentation_representation_ids[i.0 as usize]
                 .expect("dep id assigned"),
+            ApprovalItemRef::ModifiedGeometricTolerance(i) => {
+                self.modified_geometric_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::NextAssemblyUsageOccurrence(i) => {
                 self.next_assembly_usage_occurrence_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5437,8 +5501,14 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::Parabola(i) => {
                 self.parabola_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::ParallelismTolerance(i) => {
+                self.parallelism_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::Path(i) => self.path_ids[i.0 as usize].expect("dep id assigned"),
             ApprovalItemRef::Pcurve(i) => self.pcurve_ids[i.0 as usize].expect("dep id assigned"),
+            ApprovalItemRef::PerpendicularityTolerance(i) => {
+                self.perpendicularity_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::PersonAndOrganization(i) => {
                 self.person_and_organization_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5461,6 +5531,9 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::Polyline(i) => {
                 self.polyline_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::PositionTolerance(i) => {
+                self.position_tolerance_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::PresentationArea(i) => {
                 self.presentation_area_ids[i.0 as usize].expect("dep id assigned")
@@ -5553,6 +5626,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::ResourceProperty(i) => {
                 self.resource_property_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::RoundnessTolerance(i) => {
+                self.roundness_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::SeamCurve(i) => {
                 self.seam_curve_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5592,6 +5668,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::SphericalSurface(i) => {
                 self.spherical_surface_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::StraightnessTolerance(i) => {
+                self.straightness_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::StyledItem(i) => {
                 self.styled_item_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5605,6 +5684,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::SurfaceOfRevolution(i) => {
                 self.surface_of_revolution_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::SurfaceProfileTolerance(i) => {
+                self.surface_profile_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::SweptSurface(i) => {
                 self.swept_surface_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5613,6 +5695,9 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::SymbolTarget(i) => {
                 self.symbol_target_ids[i.0 as usize].expect("dep id assigned")
+            }
+            ApprovalItemRef::SymmetryTolerance(i) => {
+                self.symmetry_tolerance_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::TerminatorSymbol(i) => {
                 self.terminator_symbol_ids[i.0 as usize].expect("dep id assigned")
@@ -5656,12 +5741,18 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::ToroidalSurface(i) => {
                 self.toroidal_surface_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::TotalRunoutTolerance(i) => {
+                self.total_runout_tolerance_ids[i.0 as usize].expect("dep id assigned")
+            }
             ApprovalItemRef::TrimmedCurve(i) => {
                 self.trimmed_curve_ids[i.0 as usize].expect("dep id assigned")
             }
             ApprovalItemRef::TwoDirectionRepeatFactor(i) => {
                 self.two_direction_repeat_factor_ids[i.0 as usize].expect("dep id assigned")
             }
+            ApprovalItemRef::UnequallyDisposedGeometricTolerance(i) => self
+                .unequally_disposed_geometric_tolerance_ids[i.0 as usize]
+                .expect("dep id assigned"),
             ApprovalItemRef::UniformCurve(i) => {
                 self.uniform_curve_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -5709,6 +5800,8 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::AdvancedFace(i) => out.push(EntityKey::AdvancedFace(*i)),
             ApprovalItemRef::AngularLocation(i) => out.push(EntityKey::AngularLocation(*i)),
+            ApprovalItemRef::AngularSize(i) => out.push(EntityKey::AngularSize(*i)),
+            ApprovalItemRef::AngularityTolerance(i) => out.push(EntityKey::AngularityTolerance(*i)),
             ApprovalItemRef::AnnotationCurveOccurrence(i) => {
                 out.push(EntityKey::AnnotationCurveOccurrence(*i))
             }
@@ -5760,6 +5853,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::AppliedPersonAndOrganizationAssignment(i) => {
                 out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
             }
+            ApprovalItemRef::AppliedSecurityClassificationAssignment(i) => {
+                out.push(EntityKey::AppliedSecurityClassificationAssignment(*i))
+            }
             ApprovalItemRef::AssemblyComponentUsage(i) => {
                 out.push(EntityKey::AssemblyComponentUsage(*i))
             }
@@ -5804,7 +5900,12 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::CharacterizedRepresentation(*i))
             }
             ApprovalItemRef::Circle(i) => out.push(EntityKey::Circle(*i)),
+            ApprovalItemRef::CircularRunoutTolerance(i) => {
+                out.push(EntityKey::CircularRunoutTolerance(*i))
+            }
             ApprovalItemRef::ClosedShell(i) => out.push(EntityKey::ClosedShell(*i)),
+            ApprovalItemRef::CoaxialityTolerance(i) => out.push(EntityKey::CoaxialityTolerance(*i)),
+            ApprovalItemRef::CommonDatum(i) => out.push(EntityKey::CommonDatum(*i)),
             ApprovalItemRef::ComplexTriangulatedFace(i) => {
                 out.push(EntityKey::ComplexTriangulatedFace(*i))
             }
@@ -5815,6 +5916,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::CompositeText(i) => out.push(EntityKey::CompositeText(*i)),
             ApprovalItemRef::CompoundRepresentationItem(i) => {
                 out.push(EntityKey::CompoundRepresentationItem(*i))
+            }
+            ApprovalItemRef::ConcentricityTolerance(i) => {
+                out.push(EntityKey::ConcentricityTolerance(*i))
             }
             ApprovalItemRef::ConfigurationDesign(i) => out.push(EntityKey::ConfigurationDesign(*i)),
             ApprovalItemRef::ConfigurationEffectivity(i) => {
@@ -5837,10 +5941,15 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::CoordinatesList(i) => out.push(EntityKey::CoordinatesList(*i)),
             ApprovalItemRef::Curve(i) => out.push(EntityKey::Curve(*i)),
             ApprovalItemRef::CylindricalSurface(i) => out.push(EntityKey::CylindricalSurface(*i)),
+            ApprovalItemRef::CylindricityTolerance(i) => {
+                out.push(EntityKey::CylindricityTolerance(*i))
+            }
             ApprovalItemRef::Date(i) => out.push(EntityKey::Date(*i)),
             ApprovalItemRef::DateAndTimeAssignment(i) => {
                 out.push(EntityKey::DateAndTimeAssignment(*i))
             }
+            ApprovalItemRef::Datum(i) => out.push(EntityKey::Datum(*i)),
+            ApprovalItemRef::DatumSystem(i) => out.push(EntityKey::DatumSystem(*i)),
             ApprovalItemRef::DefinedCharacterGlyph(i) => {
                 out.push(EntityKey::DefinedCharacterGlyph(*i))
             }
@@ -5864,6 +5973,13 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::DimensionalLocation(i) => out.push(EntityKey::DimensionalLocation(*i)),
             ApprovalItemRef::DimensionalLocationWithPath(i) => {
                 out.push(EntityKey::DimensionalLocationWithPath(*i))
+            }
+            ApprovalItemRef::DimensionalSize(i) => out.push(EntityKey::DimensionalSize(*i)),
+            ApprovalItemRef::DimensionalSizeWithDatumFeature(i) => {
+                out.push(EntityKey::DimensionalSizeWithDatumFeature(*i))
+            }
+            ApprovalItemRef::DimensionalSizeWithPath(i) => {
+                out.push(EntityKey::DimensionalSizeWithPath(*i))
             }
             ApprovalItemRef::DirectedDimensionalLocation(i) => {
                 out.push(EntityKey::DirectedDimensionalLocation(*i))
@@ -5911,12 +6027,29 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::FillAreaStyleTileSymbolWithStyle(*i))
             }
             ApprovalItemRef::FillAreaStyleTiles(i) => out.push(EntityKey::FillAreaStyleTiles(*i)),
+            ApprovalItemRef::FlatnessTolerance(i) => out.push(EntityKey::FlatnessTolerance(*i)),
             ApprovalItemRef::GeneralProperty(i) => out.push(EntityKey::GeneralProperty(*i)),
             ApprovalItemRef::GeometricCurveSet(i) => out.push(EntityKey::GeometricCurveSet(*i)),
             ApprovalItemRef::GeometricRepresentationItem(i) => {
                 out.push(EntityKey::GeometricRepresentationItem(*i))
             }
             ApprovalItemRef::GeometricSet(i) => out.push(EntityKey::GeometricSet(*i)),
+            ApprovalItemRef::GeometricTolerance(i) => out.push(EntityKey::GeometricTolerance(*i)),
+            ApprovalItemRef::GeometricToleranceWithDatumReference(i) => {
+                out.push(EntityKey::GeometricToleranceWithDatumReference(*i))
+            }
+            ApprovalItemRef::GeometricToleranceWithDefinedAreaUnit(i) => {
+                out.push(EntityKey::GeometricToleranceWithDefinedAreaUnit(*i))
+            }
+            ApprovalItemRef::GeometricToleranceWithDefinedUnit(i) => {
+                out.push(EntityKey::GeometricToleranceWithDefinedUnit(*i))
+            }
+            ApprovalItemRef::GeometricToleranceWithMaximumTolerance(i) => {
+                out.push(EntityKey::GeometricToleranceWithMaximumTolerance(*i))
+            }
+            ApprovalItemRef::GeometricToleranceWithModifiers(i) => {
+                out.push(EntityKey::GeometricToleranceWithModifiers(*i))
+            }
             ApprovalItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => out.push(
                 EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(*i),
             ),
@@ -5935,6 +6068,9 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::LeaderTerminator(i) => out.push(EntityKey::LeaderTerminator(*i)),
             ApprovalItemRef::Line(i) => out.push(EntityKey::Line(*i)),
+            ApprovalItemRef::LineProfileTolerance(i) => {
+                out.push(EntityKey::LineProfileTolerance(*i))
+            }
             ApprovalItemRef::Loop(i) => out.push(EntityKey::Loop(*i)),
             ApprovalItemRef::MakeFromUsageOption(i) => out.push(EntityKey::MakeFromUsageOption(*i)),
             ApprovalItemRef::ManifoldSolidBrep(i) => out.push(EntityKey::ManifoldSolidBrep(*i)),
@@ -5957,6 +6093,9 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::MechanicalDesignShadedPresentationRepresentation(i) => out.push(
                 EntityKey::MechanicalDesignShadedPresentationRepresentation(*i),
             ),
+            ApprovalItemRef::ModifiedGeometricTolerance(i) => {
+                out.push(EntityKey::ModifiedGeometricTolerance(*i))
+            }
             ApprovalItemRef::NextAssemblyUsageOccurrence(i) => {
                 out.push(EntityKey::NextAssemblyUsageOccurrence(*i))
             }
@@ -5981,8 +6120,14 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::OverRidingStyledItem(*i))
             }
             ApprovalItemRef::Parabola(i) => out.push(EntityKey::Parabola(*i)),
+            ApprovalItemRef::ParallelismTolerance(i) => {
+                out.push(EntityKey::ParallelismTolerance(*i))
+            }
             ApprovalItemRef::Path(i) => out.push(EntityKey::Path(*i)),
             ApprovalItemRef::Pcurve(i) => out.push(EntityKey::Pcurve(*i)),
+            ApprovalItemRef::PerpendicularityTolerance(i) => {
+                out.push(EntityKey::PerpendicularityTolerance(*i))
+            }
             ApprovalItemRef::PersonAndOrganization(i) => {
                 out.push(EntityKey::PersonAndOrganization(*i))
             }
@@ -5996,6 +6141,7 @@ impl<'a> Writer<'a> {
             ApprovalItemRef::Point(i) => out.push(EntityKey::Point(*i)),
             ApprovalItemRef::PolyLoop(i) => out.push(EntityKey::PolyLoop(*i)),
             ApprovalItemRef::Polyline(i) => out.push(EntityKey::Polyline(*i)),
+            ApprovalItemRef::PositionTolerance(i) => out.push(EntityKey::PositionTolerance(*i)),
             ApprovalItemRef::PresentationArea(i) => out.push(EntityKey::PresentationArea(*i)),
             ApprovalItemRef::PresentationRepresentation(i) => {
                 out.push(EntityKey::PresentationRepresentation(*i))
@@ -6067,6 +6213,7 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::RepresentationRelationshipWithTransformation(*i))
             }
             ApprovalItemRef::ResourceProperty(i) => out.push(EntityKey::ResourceProperty(*i)),
+            ApprovalItemRef::RoundnessTolerance(i) => out.push(EntityKey::RoundnessTolerance(*i)),
             ApprovalItemRef::SeamCurve(i) => out.push(EntityKey::SeamCurve(*i)),
             ApprovalItemRef::SecurityClassification(i) => {
                 out.push(EntityKey::SecurityClassification(*i))
@@ -6098,6 +6245,9 @@ impl<'a> Writer<'a> {
             }
             ApprovalItemRef::SolidModel(i) => out.push(EntityKey::SolidModel(*i)),
             ApprovalItemRef::SphericalSurface(i) => out.push(EntityKey::SphericalSurface(*i)),
+            ApprovalItemRef::StraightnessTolerance(i) => {
+                out.push(EntityKey::StraightnessTolerance(*i))
+            }
             ApprovalItemRef::StyledItem(i) => out.push(EntityKey::StyledItem(*i)),
             ApprovalItemRef::Surface(i) => out.push(EntityKey::Surface(*i)),
             ApprovalItemRef::SurfaceCurve(i) => out.push(EntityKey::SurfaceCurve(*i)),
@@ -6105,11 +6255,15 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::SurfaceOfLinearExtrusion(*i))
             }
             ApprovalItemRef::SurfaceOfRevolution(i) => out.push(EntityKey::SurfaceOfRevolution(*i)),
+            ApprovalItemRef::SurfaceProfileTolerance(i) => {
+                out.push(EntityKey::SurfaceProfileTolerance(*i))
+            }
             ApprovalItemRef::SweptSurface(i) => out.push(EntityKey::SweptSurface(*i)),
             ApprovalItemRef::SymbolRepresentation(i) => {
                 out.push(EntityKey::SymbolRepresentation(*i))
             }
             ApprovalItemRef::SymbolTarget(i) => out.push(EntityKey::SymbolTarget(*i)),
+            ApprovalItemRef::SymmetryTolerance(i) => out.push(EntityKey::SymmetryTolerance(*i)),
             ApprovalItemRef::TerminatorSymbol(i) => out.push(EntityKey::TerminatorSymbol(*i)),
             ApprovalItemRef::TessellatedAnnotationOccurrence(i) => {
                 out.push(EntityKey::TessellatedAnnotationOccurrence(*i))
@@ -6136,9 +6290,15 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::TopologicalRepresentationItem(*i))
             }
             ApprovalItemRef::ToroidalSurface(i) => out.push(EntityKey::ToroidalSurface(*i)),
+            ApprovalItemRef::TotalRunoutTolerance(i) => {
+                out.push(EntityKey::TotalRunoutTolerance(*i))
+            }
             ApprovalItemRef::TrimmedCurve(i) => out.push(EntityKey::TrimmedCurve(*i)),
             ApprovalItemRef::TwoDirectionRepeatFactor(i) => {
                 out.push(EntityKey::TwoDirectionRepeatFactor(*i))
+            }
+            ApprovalItemRef::UnequallyDisposedGeometricTolerance(i) => {
+                out.push(EntityKey::UnequallyDisposedGeometricTolerance(*i))
             }
             ApprovalItemRef::UniformCurve(i) => out.push(EntityKey::UniformCurve(*i)),
             ApprovalItemRef::UniformSurface(i) => out.push(EntityKey::UniformSurface(*i)),
@@ -8811,12 +8971,24 @@ impl<'a> Writer<'a> {
             DateAndTimeItemRef::ActionRelationship(i) => {
                 self.action_relationship_ids[i.0 as usize].expect("dep id assigned")
             }
+            DateAndTimeItemRef::ActionRequestSolution(i) => {
+                self.action_request_solution_ids[i.0 as usize].expect("dep id assigned")
+            }
             DateAndTimeItemRef::AdvancedBrepShapeRepresentation(i) => {
                 self.advanced_brep_shape_representation_ids[i.0 as usize].expect("dep id assigned")
             }
             DateAndTimeItemRef::AppliedDateAndTimeAssignment(i) => {
                 self.applied_date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned")
             }
+            DateAndTimeItemRef::AppliedDocumentReference(i) => {
+                self.applied_document_reference_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DateAndTimeItemRef::AppliedPersonAndOrganizationAssignment(i) => self
+                .applied_person_and_organization_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            DateAndTimeItemRef::AppliedSecurityClassificationAssignment(i) => self
+                .applied_security_classification_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
             DateAndTimeItemRef::Approval(i) => {
                 self.approval_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -8937,6 +9109,12 @@ impl<'a> Writer<'a> {
             DateAndTimeItemRef::ProductConcept(i) => {
                 self.product_concept_ids[i.0 as usize].expect("dep id assigned")
             }
+            DateAndTimeItemRef::ProductConceptFeature(i) => {
+                self.product_concept_feature_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DateAndTimeItemRef::ProductConceptFeatureCategory(i) => {
+                self.product_concept_feature_category_ids[i.0 as usize].expect("dep id assigned")
+            }
             DateAndTimeItemRef::ProductDefinition(i) => {
                 self.product_definition_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -8957,6 +9135,9 @@ impl<'a> Writer<'a> {
             }
             DateAndTimeItemRef::ProductDefinitionShape(i) => {
                 self.product_definition_shape_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DateAndTimeItemRef::ProductDefinitionSubstitute(i) => {
+                self.product_definition_substitute_ids[i.0 as usize].expect("dep id assigned")
             }
             DateAndTimeItemRef::ProductDefinitionUsage(i) => {
                 self.product_definition_usage_ids[i.0 as usize].expect("dep id assigned")
@@ -9024,11 +9205,23 @@ impl<'a> Writer<'a> {
             DateAndTimeItemRef::ActionRelationship(i) => {
                 out.push(EntityKey::ActionRelationship(*i))
             }
+            DateAndTimeItemRef::ActionRequestSolution(i) => {
+                out.push(EntityKey::ActionRequestSolution(*i))
+            }
             DateAndTimeItemRef::AdvancedBrepShapeRepresentation(i) => {
                 out.push(EntityKey::AdvancedBrepShapeRepresentation(*i))
             }
             DateAndTimeItemRef::AppliedDateAndTimeAssignment(i) => {
                 out.push(EntityKey::AppliedDateAndTimeAssignment(*i))
+            }
+            DateAndTimeItemRef::AppliedDocumentReference(i) => {
+                out.push(EntityKey::AppliedDocumentReference(*i))
+            }
+            DateAndTimeItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+                out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+            }
+            DateAndTimeItemRef::AppliedSecurityClassificationAssignment(i) => {
+                out.push(EntityKey::AppliedSecurityClassificationAssignment(*i))
             }
             DateAndTimeItemRef::Approval(i) => out.push(EntityKey::Approval(*i)),
             DateAndTimeItemRef::ApprovalPersonOrganization(i) => {
@@ -9116,6 +9309,12 @@ impl<'a> Writer<'a> {
             DateAndTimeItemRef::PresentationView(i) => out.push(EntityKey::PresentationView(*i)),
             DateAndTimeItemRef::Product(i) => out.push(EntityKey::Product(*i)),
             DateAndTimeItemRef::ProductConcept(i) => out.push(EntityKey::ProductConcept(*i)),
+            DateAndTimeItemRef::ProductConceptFeature(i) => {
+                out.push(EntityKey::ProductConceptFeature(*i))
+            }
+            DateAndTimeItemRef::ProductConceptFeatureCategory(i) => {
+                out.push(EntityKey::ProductConceptFeatureCategory(*i))
+            }
             DateAndTimeItemRef::ProductDefinition(i) => out.push(EntityKey::ProductDefinition(*i)),
             DateAndTimeItemRef::ProductDefinitionContext(i) => {
                 out.push(EntityKey::ProductDefinitionContext(*i))
@@ -9134,6 +9333,9 @@ impl<'a> Writer<'a> {
             }
             DateAndTimeItemRef::ProductDefinitionShape(i) => {
                 out.push(EntityKey::ProductDefinitionShape(*i))
+            }
+            DateAndTimeItemRef::ProductDefinitionSubstitute(i) => {
+                out.push(EntityKey::ProductDefinitionSubstitute(*i))
             }
             DateAndTimeItemRef::ProductDefinitionUsage(i) => {
                 out.push(EntityKey::ProductDefinitionUsage(*i))
@@ -10112,6 +10314,9 @@ impl<'a> Writer<'a> {
             DocumentReferenceItemRef::ApllPointWithSurface(i) => {
                 self.apll_point_with_surface_ids[i.0 as usize].expect("dep id assigned")
             }
+            DocumentReferenceItemRef::AppliedApprovalAssignment(i) => {
+                self.applied_approval_assignment_ids[i.0 as usize].expect("dep id assigned")
+            }
             DocumentReferenceItemRef::AppliedDateAndTimeAssignment(i) => {
                 self.applied_date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -10120,6 +10325,12 @@ impl<'a> Writer<'a> {
             }
             DocumentReferenceItemRef::AppliedExternalIdentificationAssignment(i) => self
                 .applied_external_identification_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            DocumentReferenceItemRef::AppliedPersonAndOrganizationAssignment(i) => self
+                .applied_person_and_organization_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            DocumentReferenceItemRef::AppliedSecurityClassificationAssignment(i) => self
+                .applied_security_classification_assignment_ids[i.0 as usize]
                 .expect("dep id assigned"),
             DocumentReferenceItemRef::Approval(i) => {
                 self.approval_ids[i.0 as usize].expect("dep id assigned")
@@ -10653,6 +10864,9 @@ impl<'a> Writer<'a> {
             DocumentReferenceItemRef::ProductConcept(i) => {
                 self.product_concept_ids[i.0 as usize].expect("dep id assigned")
             }
+            DocumentReferenceItemRef::ProductConceptFeature(i) => {
+                self.product_concept_feature_ids[i.0 as usize].expect("dep id assigned")
+            }
             DocumentReferenceItemRef::ProductConceptFeatureCategory(i) => {
                 self.product_concept_feature_category_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -10676,6 +10890,9 @@ impl<'a> Writer<'a> {
             }
             DocumentReferenceItemRef::ProductDefinitionShape(i) => {
                 self.product_definition_shape_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DocumentReferenceItemRef::ProductDefinitionSubstitute(i) => {
+                self.product_definition_substitute_ids[i.0 as usize].expect("dep id assigned")
             }
             DocumentReferenceItemRef::ProductDefinitionUsage(i) => {
                 self.product_definition_usage_ids[i.0 as usize].expect("dep id assigned")
@@ -10955,6 +11172,9 @@ impl<'a> Writer<'a> {
             DocumentReferenceItemRef::ApllPointWithSurface(i) => {
                 out.push(EntityKey::ApllPointWithSurface(*i))
             }
+            DocumentReferenceItemRef::AppliedApprovalAssignment(i) => {
+                out.push(EntityKey::AppliedApprovalAssignment(*i))
+            }
             DocumentReferenceItemRef::AppliedDateAndTimeAssignment(i) => {
                 out.push(EntityKey::AppliedDateAndTimeAssignment(*i))
             }
@@ -10963,6 +11183,12 @@ impl<'a> Writer<'a> {
             }
             DocumentReferenceItemRef::AppliedExternalIdentificationAssignment(i) => {
                 out.push(EntityKey::AppliedExternalIdentificationAssignment(*i))
+            }
+            DocumentReferenceItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+                out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+            }
+            DocumentReferenceItemRef::AppliedSecurityClassificationAssignment(i) => {
+                out.push(EntityKey::AppliedSecurityClassificationAssignment(*i))
             }
             DocumentReferenceItemRef::Approval(i) => out.push(EntityKey::Approval(*i)),
             DocumentReferenceItemRef::ApprovalPersonOrganization(i) => {
@@ -11362,6 +11588,9 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::ProductCategory(*i))
             }
             DocumentReferenceItemRef::ProductConcept(i) => out.push(EntityKey::ProductConcept(*i)),
+            DocumentReferenceItemRef::ProductConceptFeature(i) => {
+                out.push(EntityKey::ProductConceptFeature(*i))
+            }
             DocumentReferenceItemRef::ProductConceptFeatureCategory(i) => {
                 out.push(EntityKey::ProductConceptFeatureCategory(*i))
             }
@@ -11385,6 +11614,9 @@ impl<'a> Writer<'a> {
             }
             DocumentReferenceItemRef::ProductDefinitionShape(i) => {
                 out.push(EntityKey::ProductDefinitionShape(*i))
+            }
+            DocumentReferenceItemRef::ProductDefinitionSubstitute(i) => {
+                out.push(EntityKey::ProductDefinitionSubstitute(*i))
             }
             DocumentReferenceItemRef::ProductDefinitionUsage(i) => {
                 out.push(EntityKey::ProductDefinitionUsage(*i))
@@ -11734,6 +11966,27 @@ impl<'a> Writer<'a> {
             DraughtingModelItemDefinitionRef::AngularityTolerance(i) => {
                 self.angularity_tolerance_ids[i.0 as usize].expect("dep id assigned")
             }
+            DraughtingModelItemDefinitionRef::AppliedApprovalAssignment(i) => {
+                self.applied_approval_assignment_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DraughtingModelItemDefinitionRef::AppliedDateAndTimeAssignment(i) => {
+                self.applied_date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DraughtingModelItemDefinitionRef::AppliedDocumentReference(i) => {
+                self.applied_document_reference_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DraughtingModelItemDefinitionRef::AppliedExternalIdentificationAssignment(i) => self
+                .applied_external_identification_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            DraughtingModelItemDefinitionRef::AppliedGroupAssignment(i) => {
+                self.applied_group_assignment_ids[i.0 as usize].expect("dep id assigned")
+            }
+            DraughtingModelItemDefinitionRef::AppliedPersonAndOrganizationAssignment(i) => self
+                .applied_person_and_organization_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            DraughtingModelItemDefinitionRef::AppliedSecurityClassificationAssignment(i) => self
+                .applied_security_classification_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
             DraughtingModelItemDefinitionRef::AssemblyComponentUsage(i) => {
                 self.assembly_component_usage_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -11927,6 +12180,27 @@ impl<'a> Writer<'a> {
             }
             DraughtingModelItemDefinitionRef::AngularityTolerance(i) => {
                 out.push(EntityKey::AngularityTolerance(*i))
+            }
+            DraughtingModelItemDefinitionRef::AppliedApprovalAssignment(i) => {
+                out.push(EntityKey::AppliedApprovalAssignment(*i))
+            }
+            DraughtingModelItemDefinitionRef::AppliedDateAndTimeAssignment(i) => {
+                out.push(EntityKey::AppliedDateAndTimeAssignment(*i))
+            }
+            DraughtingModelItemDefinitionRef::AppliedDocumentReference(i) => {
+                out.push(EntityKey::AppliedDocumentReference(*i))
+            }
+            DraughtingModelItemDefinitionRef::AppliedExternalIdentificationAssignment(i) => {
+                out.push(EntityKey::AppliedExternalIdentificationAssignment(*i))
+            }
+            DraughtingModelItemDefinitionRef::AppliedGroupAssignment(i) => {
+                out.push(EntityKey::AppliedGroupAssignment(*i))
+            }
+            DraughtingModelItemDefinitionRef::AppliedPersonAndOrganizationAssignment(i) => {
+                out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+            }
+            DraughtingModelItemDefinitionRef::AppliedSecurityClassificationAssignment(i) => {
+                out.push(EntityKey::AppliedSecurityClassificationAssignment(*i))
             }
             DraughtingModelItemDefinitionRef::AssemblyComponentUsage(i) => {
                 out.push(EntityKey::AssemblyComponentUsage(*i))
@@ -12184,6 +12458,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::ApllPointWithSurface(i) => self.apll_point_with_surface_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::AppliedDateAndTimeAssignment(i) => self.applied_date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::AppliedExternalIdentificationAssignment(i) => self.applied_external_identification_assignment_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::AppliedPersonAndOrganizationAssignment(i) => self.applied_person_and_organization_assignment_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Approval(i) => self.approval_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ApprovalPersonOrganization(i) => self.approval_person_organization_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ApprovalStatus(i) => self.approval_status_ids[i.0 as usize].expect("dep id assigned"),
@@ -12204,6 +12479,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::BoundedSurface(i) => self.bounded_surface_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::BoundedSurfaceCurve(i) => self.bounded_surface_curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::BrepWithVoids(i) => self.brep_with_voids_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::CalendarDate(i) => self.calendar_date_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::CameraImage(i) => self.camera_image_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::CameraImage3dWithScale(i) => self.camera_image3d_with_scale_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::CameraModel(i) => self.camera_model_ids[i.0 as usize].expect("dep id assigned"),
@@ -12230,15 +12506,18 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::ContextDependentUnit(i) => self.context_dependent_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Contract(i) => self.contract_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ConversionBasedUnit(i) => self.conversion_based_unit_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::CoordinatedUniversalTimeOffset(i) => self.coordinated_universal_time_offset_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::CoordinatesList(i) => self.coordinates_list_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Curve(i) => self.curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::CylindricalSurface(i) => self.cylindrical_surface_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::DateAndTime(i) => self.date_and_time_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DateAndTimeAssignment(i) => self.date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DefinedCharacterGlyph(i) => self.defined_character_glyph_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DefinedSymbol(i) => self.defined_symbol_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DefinitionalRepresentation(i) => self.definitional_representation_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DegenerateToroidalSurface(i) => self.degenerate_toroidal_surface_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DerivedUnit(i) => self.derived_unit_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::DerivedUnitElement(i) => self.derived_unit_element_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DescriptiveRepresentationItem(i) => self.descriptive_representation_item_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::DesignContext(i) => self.design_context_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Direction(i) => self.direction_ids[i.0 as usize].expect("dep id assigned"),
@@ -12268,10 +12547,13 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::GeneralProperty(i) => self.general_property_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::GenericProductDefinitionReference(i) => self.generic_product_definition_reference_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::GeometricCurveSet(i) => self.geometric_curve_set_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::GeometricRepresentationContext(i) => self.geometric_representation_context_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::GeometricRepresentationItem(i) => self.geometric_representation_item_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::GeometricSet(i) => self.geometric_set_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => self.geometrically_bounded_surface_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::GeometricallyBoundedWireframeShapeRepresentation(i) => self.geometrically_bounded_wireframe_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::GlobalUncertaintyAssignedContext(i) => self.global_uncertainty_assigned_context_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::GlobalUnitAssignedContext(i) => self.global_unit_assigned_context_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Group(i) => self.group_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Hyperbola(i) => self.hyperbola_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::IntegerRepresentationItem(i) => self.integer_representation_item_ids[i.0 as usize].expect("dep id assigned"),
@@ -12279,14 +12561,18 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::LeaderCurve(i) => self.leader_curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::LeaderDirectedCallout(i) => self.leader_directed_callout_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::LeaderTerminator(i) => self.leader_terminator_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::LengthMeasureWithUnit(i) => self.length_measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::LengthUnit(i) => self.length_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Line(i) => self.line_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::LocalTime(i) => self.local_time_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Loop(i) => self.loop_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ManifoldSolidBrep(i) => self.manifold_solid_brep_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ManifoldSurfaceShapeRepresentation(i) => self.manifold_surface_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::MappedItem(i) => self.mapped_item_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::MassMeasureWithUnit(i) => self.mass_measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::MassUnit(i) => self.mass_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::MeasureRepresentationItem(i) => self.measure_representation_item_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::MeasureWithUnit(i) => self.measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::MechanicalDesignGeometricPresentationRepresentation(i) => self.mechanical_design_geometric_presentation_representation_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::MechanicalDesignPresentationRepresentationWithDraughting(i) => self.mechanical_design_presentation_representation_with_draughting_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::MechanicalDesignShadedPresentationRepresentation(i) => self.mechanical_design_shaded_presentation_representation_ids[i.0 as usize].expect("dep id assigned"),
@@ -12302,6 +12588,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::OrientedEdge(i) => self.oriented_edge_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::OverRidingStyledItem(i) => self.over_riding_styled_item_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Parabola(i) => self.parabola_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::ParametricRepresentationContext(i) => self.parametric_representation_context_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Path(i) => self.path_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Pcurve(i) => self.pcurve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Person(i) => self.person_ids[i.0 as usize].expect("dep id assigned"),
@@ -12312,10 +12599,13 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::PlanarBox(i) => self.planar_box_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::PlanarExtent(i) => self.planar_extent_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Plane(i) => self.plane_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::PlaneAngleMeasureWithUnit(i) => self.plane_angle_measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::PlaneAngleUnit(i) => self.plane_angle_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Point(i) => self.point_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::PolyLoop(i) => self.poly_loop_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Polyline(i) => self.polyline_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::PositiveLengthMeasureWithUnit(i) => self.positive_length_measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::PositivePlaneAngleMeasureWithUnit(i) => self.positive_plane_angle_measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::PrecisionQualifier(i) => self.precision_qualifier_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::PresentationArea(i) => self.presentation_area_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::PresentationRepresentation(i) => self.presentation_representation_ids[i.0 as usize].expect("dep id assigned"),
@@ -12323,6 +12613,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::Product(i) => self.product_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ProductConcept(i) => self.product_concept_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ProductConceptContext(i) => self.product_concept_context_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::ProductConceptFeature(i) => self.product_concept_feature_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ProductConceptFeatureCategory(i) => self.product_concept_feature_category_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ProductDefinition(i) => self.product_definition_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::ProductDefinitionContext(i) => self.product_definition_context_ids[i.0 as usize].expect("dep id assigned"),
@@ -12336,12 +12627,14 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::QualifiedRepresentationItem(i) => self.qualified_representation_item_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::QuasiUniformCurve(i) => self.quasi_uniform_curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::QuasiUniformSurface(i) => self.quasi_uniform_surface_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::RatioMeasureWithUnit(i) => self.ratio_measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::RatioUnit(i) => self.ratio_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::RationalBSplineCurve(i) => self.rational_b_spline_curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::RationalBSplineSurface(i) => self.rational_b_spline_surface_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::RealRepresentationItem(i) => self.real_representation_item_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::RepositionedTessellatedItem(i) => self.repositioned_tessellated_item_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::Representation(i) => self.representation_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::RepresentationContext(i) => self.representation_context_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::RepresentationItem(i) => self.representation_item_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::SeamCurve(i) => self.seam_curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::SecurityClassification(i) => self.security_classification_ids[i.0 as usize].expect("dep id assigned"),
@@ -12381,6 +12674,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::TrimmedCurve(i) => self.trimmed_curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::TwoDirectionRepeatFactor(i) => self.two_direction_repeat_factor_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::TypeQualifier(i) => self.type_qualifier_ids[i.0 as usize].expect("dep id assigned"),
+        ExternalIdentificationItemRef::UncertaintyMeasureWithUnit(i) => self.uncertainty_measure_with_unit_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::UncertaintyQualifier(i) => self.uncertainty_qualifier_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::UniformCurve(i) => self.uniform_curve_ids[i.0 as usize].expect("dep id assigned"),
         ExternalIdentificationItemRef::UniformSurface(i) => self.uniform_surface_ids[i.0 as usize].expect("dep id assigned"),
@@ -12425,6 +12719,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::ApllPointWithSurface(i) => out.push(EntityKey::ApllPointWithSurface(*i)),
         ExternalIdentificationItemRef::AppliedDateAndTimeAssignment(i) => out.push(EntityKey::AppliedDateAndTimeAssignment(*i)),
         ExternalIdentificationItemRef::AppliedExternalIdentificationAssignment(i) => out.push(EntityKey::AppliedExternalIdentificationAssignment(*i)),
+        ExternalIdentificationItemRef::AppliedPersonAndOrganizationAssignment(i) => out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i)),
         ExternalIdentificationItemRef::Approval(i) => out.push(EntityKey::Approval(*i)),
         ExternalIdentificationItemRef::ApprovalPersonOrganization(i) => out.push(EntityKey::ApprovalPersonOrganization(*i)),
         ExternalIdentificationItemRef::ApprovalStatus(i) => out.push(EntityKey::ApprovalStatus(*i)),
@@ -12445,6 +12740,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::BoundedSurface(i) => out.push(EntityKey::BoundedSurface(*i)),
         ExternalIdentificationItemRef::BoundedSurfaceCurve(i) => out.push(EntityKey::BoundedSurfaceCurve(*i)),
         ExternalIdentificationItemRef::BrepWithVoids(i) => out.push(EntityKey::BrepWithVoids(*i)),
+        ExternalIdentificationItemRef::CalendarDate(i) => out.push(EntityKey::CalendarDate(*i)),
         ExternalIdentificationItemRef::CameraImage(i) => out.push(EntityKey::CameraImage(*i)),
         ExternalIdentificationItemRef::CameraImage3dWithScale(i) => out.push(EntityKey::CameraImage3dWithScale(*i)),
         ExternalIdentificationItemRef::CameraModel(i) => out.push(EntityKey::CameraModel(*i)),
@@ -12471,15 +12767,18 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::ContextDependentUnit(i) => out.push(EntityKey::ContextDependentUnit(*i)),
         ExternalIdentificationItemRef::Contract(i) => out.push(EntityKey::Contract(*i)),
         ExternalIdentificationItemRef::ConversionBasedUnit(i) => out.push(EntityKey::ConversionBasedUnit(*i)),
+        ExternalIdentificationItemRef::CoordinatedUniversalTimeOffset(i) => out.push(EntityKey::CoordinatedUniversalTimeOffset(*i)),
         ExternalIdentificationItemRef::CoordinatesList(i) => out.push(EntityKey::CoordinatesList(*i)),
         ExternalIdentificationItemRef::Curve(i) => out.push(EntityKey::Curve(*i)),
         ExternalIdentificationItemRef::CylindricalSurface(i) => out.push(EntityKey::CylindricalSurface(*i)),
+        ExternalIdentificationItemRef::DateAndTime(i) => out.push(EntityKey::DateAndTime(*i)),
         ExternalIdentificationItemRef::DateAndTimeAssignment(i) => out.push(EntityKey::DateAndTimeAssignment(*i)),
         ExternalIdentificationItemRef::DefinedCharacterGlyph(i) => out.push(EntityKey::DefinedCharacterGlyph(*i)),
         ExternalIdentificationItemRef::DefinedSymbol(i) => out.push(EntityKey::DefinedSymbol(*i)),
         ExternalIdentificationItemRef::DefinitionalRepresentation(i) => out.push(EntityKey::DefinitionalRepresentation(*i)),
         ExternalIdentificationItemRef::DegenerateToroidalSurface(i) => out.push(EntityKey::DegenerateToroidalSurface(*i)),
         ExternalIdentificationItemRef::DerivedUnit(i) => out.push(EntityKey::DerivedUnit(*i)),
+        ExternalIdentificationItemRef::DerivedUnitElement(i) => out.push(EntityKey::DerivedUnitElement(*i)),
         ExternalIdentificationItemRef::DescriptiveRepresentationItem(i) => out.push(EntityKey::DescriptiveRepresentationItem(*i)),
         ExternalIdentificationItemRef::DesignContext(i) => out.push(EntityKey::DesignContext(*i)),
         ExternalIdentificationItemRef::Direction(i) => out.push(EntityKey::Direction(*i)),
@@ -12509,10 +12808,13 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::GeneralProperty(i) => out.push(EntityKey::GeneralProperty(*i)),
         ExternalIdentificationItemRef::GenericProductDefinitionReference(i) => out.push(EntityKey::GenericProductDefinitionReference(*i)),
         ExternalIdentificationItemRef::GeometricCurveSet(i) => out.push(EntityKey::GeometricCurveSet(*i)),
+        ExternalIdentificationItemRef::GeometricRepresentationContext(i) => out.push(EntityKey::GeometricRepresentationContext(*i)),
         ExternalIdentificationItemRef::GeometricRepresentationItem(i) => out.push(EntityKey::GeometricRepresentationItem(*i)),
         ExternalIdentificationItemRef::GeometricSet(i) => out.push(EntityKey::GeometricSet(*i)),
         ExternalIdentificationItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => out.push(EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(*i)),
         ExternalIdentificationItemRef::GeometricallyBoundedWireframeShapeRepresentation(i) => out.push(EntityKey::GeometricallyBoundedWireframeShapeRepresentation(*i)),
+        ExternalIdentificationItemRef::GlobalUncertaintyAssignedContext(i) => out.push(EntityKey::GlobalUncertaintyAssignedContext(*i)),
+        ExternalIdentificationItemRef::GlobalUnitAssignedContext(i) => out.push(EntityKey::GlobalUnitAssignedContext(*i)),
         ExternalIdentificationItemRef::Group(i) => out.push(EntityKey::Group(*i)),
         ExternalIdentificationItemRef::Hyperbola(i) => out.push(EntityKey::Hyperbola(*i)),
         ExternalIdentificationItemRef::IntegerRepresentationItem(i) => out.push(EntityKey::IntegerRepresentationItem(*i)),
@@ -12520,14 +12822,18 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::LeaderCurve(i) => out.push(EntityKey::LeaderCurve(*i)),
         ExternalIdentificationItemRef::LeaderDirectedCallout(i) => out.push(EntityKey::LeaderDirectedCallout(*i)),
         ExternalIdentificationItemRef::LeaderTerminator(i) => out.push(EntityKey::LeaderTerminator(*i)),
+        ExternalIdentificationItemRef::LengthMeasureWithUnit(i) => out.push(EntityKey::LengthMeasureWithUnit(*i)),
         ExternalIdentificationItemRef::LengthUnit(i) => out.push(EntityKey::LengthUnit(*i)),
         ExternalIdentificationItemRef::Line(i) => out.push(EntityKey::Line(*i)),
+        ExternalIdentificationItemRef::LocalTime(i) => out.push(EntityKey::LocalTime(*i)),
         ExternalIdentificationItemRef::Loop(i) => out.push(EntityKey::Loop(*i)),
         ExternalIdentificationItemRef::ManifoldSolidBrep(i) => out.push(EntityKey::ManifoldSolidBrep(*i)),
         ExternalIdentificationItemRef::ManifoldSurfaceShapeRepresentation(i) => out.push(EntityKey::ManifoldSurfaceShapeRepresentation(*i)),
         ExternalIdentificationItemRef::MappedItem(i) => out.push(EntityKey::MappedItem(*i)),
+        ExternalIdentificationItemRef::MassMeasureWithUnit(i) => out.push(EntityKey::MassMeasureWithUnit(*i)),
         ExternalIdentificationItemRef::MassUnit(i) => out.push(EntityKey::MassUnit(*i)),
         ExternalIdentificationItemRef::MeasureRepresentationItem(i) => out.push(EntityKey::MeasureRepresentationItem(*i)),
+        ExternalIdentificationItemRef::MeasureWithUnit(i) => out.push(EntityKey::MeasureWithUnit(*i)),
         ExternalIdentificationItemRef::MechanicalDesignGeometricPresentationRepresentation(i) => out.push(EntityKey::MechanicalDesignGeometricPresentationRepresentation(*i)),
         ExternalIdentificationItemRef::MechanicalDesignPresentationRepresentationWithDraughting(i) => out.push(EntityKey::MechanicalDesignPresentationRepresentationWithDraughting(*i)),
         ExternalIdentificationItemRef::MechanicalDesignShadedPresentationRepresentation(i) => out.push(EntityKey::MechanicalDesignShadedPresentationRepresentation(*i)),
@@ -12543,6 +12849,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::OrientedEdge(i) => out.push(EntityKey::OrientedEdge(*i)),
         ExternalIdentificationItemRef::OverRidingStyledItem(i) => out.push(EntityKey::OverRidingStyledItem(*i)),
         ExternalIdentificationItemRef::Parabola(i) => out.push(EntityKey::Parabola(*i)),
+        ExternalIdentificationItemRef::ParametricRepresentationContext(i) => out.push(EntityKey::ParametricRepresentationContext(*i)),
         ExternalIdentificationItemRef::Path(i) => out.push(EntityKey::Path(*i)),
         ExternalIdentificationItemRef::Pcurve(i) => out.push(EntityKey::Pcurve(*i)),
         ExternalIdentificationItemRef::Person(i) => out.push(EntityKey::Person(*i)),
@@ -12553,10 +12860,13 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::PlanarBox(i) => out.push(EntityKey::PlanarBox(*i)),
         ExternalIdentificationItemRef::PlanarExtent(i) => out.push(EntityKey::PlanarExtent(*i)),
         ExternalIdentificationItemRef::Plane(i) => out.push(EntityKey::Plane(*i)),
+        ExternalIdentificationItemRef::PlaneAngleMeasureWithUnit(i) => out.push(EntityKey::PlaneAngleMeasureWithUnit(*i)),
         ExternalIdentificationItemRef::PlaneAngleUnit(i) => out.push(EntityKey::PlaneAngleUnit(*i)),
         ExternalIdentificationItemRef::Point(i) => out.push(EntityKey::Point(*i)),
         ExternalIdentificationItemRef::PolyLoop(i) => out.push(EntityKey::PolyLoop(*i)),
         ExternalIdentificationItemRef::Polyline(i) => out.push(EntityKey::Polyline(*i)),
+        ExternalIdentificationItemRef::PositiveLengthMeasureWithUnit(i) => out.push(EntityKey::PositiveLengthMeasureWithUnit(*i)),
+        ExternalIdentificationItemRef::PositivePlaneAngleMeasureWithUnit(i) => out.push(EntityKey::PositivePlaneAngleMeasureWithUnit(*i)),
         ExternalIdentificationItemRef::PrecisionQualifier(i) => out.push(EntityKey::PrecisionQualifier(*i)),
         ExternalIdentificationItemRef::PresentationArea(i) => out.push(EntityKey::PresentationArea(*i)),
         ExternalIdentificationItemRef::PresentationRepresentation(i) => out.push(EntityKey::PresentationRepresentation(*i)),
@@ -12564,6 +12874,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::Product(i) => out.push(EntityKey::Product(*i)),
         ExternalIdentificationItemRef::ProductConcept(i) => out.push(EntityKey::ProductConcept(*i)),
         ExternalIdentificationItemRef::ProductConceptContext(i) => out.push(EntityKey::ProductConceptContext(*i)),
+        ExternalIdentificationItemRef::ProductConceptFeature(i) => out.push(EntityKey::ProductConceptFeature(*i)),
         ExternalIdentificationItemRef::ProductConceptFeatureCategory(i) => out.push(EntityKey::ProductConceptFeatureCategory(*i)),
         ExternalIdentificationItemRef::ProductDefinition(i) => out.push(EntityKey::ProductDefinition(*i)),
         ExternalIdentificationItemRef::ProductDefinitionContext(i) => out.push(EntityKey::ProductDefinitionContext(*i)),
@@ -12577,12 +12888,14 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::QualifiedRepresentationItem(i) => out.push(EntityKey::QualifiedRepresentationItem(*i)),
         ExternalIdentificationItemRef::QuasiUniformCurve(i) => out.push(EntityKey::QuasiUniformCurve(*i)),
         ExternalIdentificationItemRef::QuasiUniformSurface(i) => out.push(EntityKey::QuasiUniformSurface(*i)),
+        ExternalIdentificationItemRef::RatioMeasureWithUnit(i) => out.push(EntityKey::RatioMeasureWithUnit(*i)),
         ExternalIdentificationItemRef::RatioUnit(i) => out.push(EntityKey::RatioUnit(*i)),
         ExternalIdentificationItemRef::RationalBSplineCurve(i) => out.push(EntityKey::RationalBSplineCurve(*i)),
         ExternalIdentificationItemRef::RationalBSplineSurface(i) => out.push(EntityKey::RationalBSplineSurface(*i)),
         ExternalIdentificationItemRef::RealRepresentationItem(i) => out.push(EntityKey::RealRepresentationItem(*i)),
         ExternalIdentificationItemRef::RepositionedTessellatedItem(i) => out.push(EntityKey::RepositionedTessellatedItem(*i)),
         ExternalIdentificationItemRef::Representation(i) => out.push(EntityKey::Representation(*i)),
+        ExternalIdentificationItemRef::RepresentationContext(i) => out.push(EntityKey::RepresentationContext(*i)),
         ExternalIdentificationItemRef::RepresentationItem(i) => out.push(EntityKey::RepresentationItem(*i)),
         ExternalIdentificationItemRef::SeamCurve(i) => out.push(EntityKey::SeamCurve(*i)),
         ExternalIdentificationItemRef::SecurityClassification(i) => out.push(EntityKey::SecurityClassification(*i)),
@@ -12622,6 +12935,7 @@ impl<'a> Writer<'a> {
         ExternalIdentificationItemRef::TrimmedCurve(i) => out.push(EntityKey::TrimmedCurve(*i)),
         ExternalIdentificationItemRef::TwoDirectionRepeatFactor(i) => out.push(EntityKey::TwoDirectionRepeatFactor(*i)),
         ExternalIdentificationItemRef::TypeQualifier(i) => out.push(EntityKey::TypeQualifier(*i)),
+        ExternalIdentificationItemRef::UncertaintyMeasureWithUnit(i) => out.push(EntityKey::UncertaintyMeasureWithUnit(*i)),
         ExternalIdentificationItemRef::UncertaintyQualifier(i) => out.push(EntityKey::UncertaintyQualifier(*i)),
         ExternalIdentificationItemRef::UniformCurve(i) => out.push(EntityKey::UniformCurve(*i)),
         ExternalIdentificationItemRef::UniformSurface(i) => out.push(EntityKey::UniformSurface(*i)),
@@ -14404,6 +14718,9 @@ impl<'a> Writer<'a> {
             GroupableItemRef::ActionMethod(i) => {
                 self.action_method_ids[i.0 as usize].expect("dep id assigned")
             }
+            GroupableItemRef::ActionMethodRelationship(i) => {
+                self.action_method_relationship_ids[i.0 as usize].expect("dep id assigned")
+            }
             GroupableItemRef::Address(i) => {
                 self.address_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -14461,12 +14778,27 @@ impl<'a> Writer<'a> {
             GroupableItemRef::ApllPointWithSurface(i) => {
                 self.apll_point_with_surface_ids[i.0 as usize].expect("dep id assigned")
             }
+            GroupableItemRef::AppliedApprovalAssignment(i) => {
+                self.applied_approval_assignment_ids[i.0 as usize].expect("dep id assigned")
+            }
             GroupableItemRef::AppliedDateAndTimeAssignment(i) => {
                 self.applied_date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned")
             }
+            GroupableItemRef::AppliedDocumentReference(i) => {
+                self.applied_document_reference_ids[i.0 as usize].expect("dep id assigned")
+            }
+            GroupableItemRef::AppliedExternalIdentificationAssignment(i) => self
+                .applied_external_identification_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
             GroupableItemRef::AppliedGroupAssignment(i) => {
                 self.applied_group_assignment_ids[i.0 as usize].expect("dep id assigned")
             }
+            GroupableItemRef::AppliedPersonAndOrganizationAssignment(i) => self
+                .applied_person_and_organization_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
+            GroupableItemRef::AppliedSecurityClassificationAssignment(i) => self
+                .applied_security_classification_assignment_ids[i.0 as usize]
+                .expect("dep id assigned"),
             GroupableItemRef::Approval(i) => {
                 self.approval_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -14871,6 +15203,9 @@ impl<'a> Writer<'a> {
             GroupableItemRef::MassUnit(i) => {
                 self.mass_unit_ids[i.0 as usize].expect("dep id assigned")
             }
+            GroupableItemRef::MeasureQualification(i) => {
+                self.measure_qualification_ids[i.0 as usize].expect("dep id assigned")
+            }
             GroupableItemRef::MeasureRepresentationItem(i) => {
                 self.measure_representation_item_ids[i.0 as usize].expect("dep id assigned")
             }
@@ -15001,6 +15336,9 @@ impl<'a> Writer<'a> {
             }
             GroupableItemRef::ProductConceptContext(i) => {
                 self.product_concept_context_ids[i.0 as usize].expect("dep id assigned")
+            }
+            GroupableItemRef::ProductConceptFeature(i) => {
+                self.product_concept_feature_ids[i.0 as usize].expect("dep id assigned")
             }
             GroupableItemRef::ProductDefinition(i) => {
                 self.product_definition_ids[i.0 as usize].expect("dep id assigned")
@@ -15257,6 +15595,9 @@ impl<'a> Writer<'a> {
     fn deps_ref_groupable_item(r: &GroupableItemRef, out: &mut Vec<EntityKey>) {
         match r {
             GroupableItemRef::ActionMethod(i) => out.push(EntityKey::ActionMethod(*i)),
+            GroupableItemRef::ActionMethodRelationship(i) => {
+                out.push(EntityKey::ActionMethodRelationship(*i))
+            }
             GroupableItemRef::Address(i) => out.push(EntityKey::Address(*i)),
             GroupableItemRef::AdvancedBrepShapeRepresentation(i) => {
                 out.push(EntityKey::AdvancedBrepShapeRepresentation(*i))
@@ -15302,11 +15643,26 @@ impl<'a> Writer<'a> {
             GroupableItemRef::ApllPointWithSurface(i) => {
                 out.push(EntityKey::ApllPointWithSurface(*i))
             }
+            GroupableItemRef::AppliedApprovalAssignment(i) => {
+                out.push(EntityKey::AppliedApprovalAssignment(*i))
+            }
             GroupableItemRef::AppliedDateAndTimeAssignment(i) => {
                 out.push(EntityKey::AppliedDateAndTimeAssignment(*i))
             }
+            GroupableItemRef::AppliedDocumentReference(i) => {
+                out.push(EntityKey::AppliedDocumentReference(*i))
+            }
+            GroupableItemRef::AppliedExternalIdentificationAssignment(i) => {
+                out.push(EntityKey::AppliedExternalIdentificationAssignment(*i))
+            }
             GroupableItemRef::AppliedGroupAssignment(i) => {
                 out.push(EntityKey::AppliedGroupAssignment(*i))
+            }
+            GroupableItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+                out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+            }
+            GroupableItemRef::AppliedSecurityClassificationAssignment(i) => {
+                out.push(EntityKey::AppliedSecurityClassificationAssignment(*i))
             }
             GroupableItemRef::Approval(i) => out.push(EntityKey::Approval(*i)),
             GroupableItemRef::ApprovalPersonOrganization(i) => {
@@ -15578,6 +15934,9 @@ impl<'a> Writer<'a> {
                 out.push(EntityKey::MassMeasureWithUnit(*i))
             }
             GroupableItemRef::MassUnit(i) => out.push(EntityKey::MassUnit(*i)),
+            GroupableItemRef::MeasureQualification(i) => {
+                out.push(EntityKey::MeasureQualification(*i))
+            }
             GroupableItemRef::MeasureRepresentationItem(i) => {
                 out.push(EntityKey::MeasureRepresentationItem(*i))
             }
@@ -15668,6 +16027,9 @@ impl<'a> Writer<'a> {
             GroupableItemRef::ProductConcept(i) => out.push(EntityKey::ProductConcept(*i)),
             GroupableItemRef::ProductConceptContext(i) => {
                 out.push(EntityKey::ProductConceptContext(*i))
+            }
+            GroupableItemRef::ProductConceptFeature(i) => {
+                out.push(EntityKey::ProductConceptFeature(*i))
             }
             GroupableItemRef::ProductDefinition(i) => out.push(EntityKey::ProductDefinition(*i)),
             GroupableItemRef::ProductDefinitionContext(i) => {
@@ -16722,6 +17084,7 @@ impl<'a> Writer<'a> {
         ItemIdentifiedRepresentationUsageDefinitionRef::AppliedExternalIdentificationAssignment(i) => self.applied_external_identification_assignment_ids[i.0 as usize].expect("dep id assigned"),
         ItemIdentifiedRepresentationUsageDefinitionRef::AppliedGroupAssignment(i) => self.applied_group_assignment_ids[i.0 as usize].expect("dep id assigned"),
         ItemIdentifiedRepresentationUsageDefinitionRef::AppliedPersonAndOrganizationAssignment(i) => self.applied_person_and_organization_assignment_ids[i.0 as usize].expect("dep id assigned"),
+        ItemIdentifiedRepresentationUsageDefinitionRef::AppliedSecurityClassificationAssignment(i) => self.applied_security_classification_assignment_ids[i.0 as usize].expect("dep id assigned"),
         ItemIdentifiedRepresentationUsageDefinitionRef::AssemblyComponentUsage(i) => self.assembly_component_usage_ids[i.0 as usize].expect("dep id assigned"),
         ItemIdentifiedRepresentationUsageDefinitionRef::BasicRoundHole(i) => self.basic_round_hole_ids[i.0 as usize].expect("dep id assigned"),
         ItemIdentifiedRepresentationUsageDefinitionRef::CentreOfSymmetry(i) => self.centre_of_symmetry_ids[i.0 as usize].expect("dep id assigned"),
@@ -16815,6 +17178,7 @@ impl<'a> Writer<'a> {
         ItemIdentifiedRepresentationUsageDefinitionRef::AppliedExternalIdentificationAssignment(i) => out.push(EntityKey::AppliedExternalIdentificationAssignment(*i)),
         ItemIdentifiedRepresentationUsageDefinitionRef::AppliedGroupAssignment(i) => out.push(EntityKey::AppliedGroupAssignment(*i)),
         ItemIdentifiedRepresentationUsageDefinitionRef::AppliedPersonAndOrganizationAssignment(i) => out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i)),
+        ItemIdentifiedRepresentationUsageDefinitionRef::AppliedSecurityClassificationAssignment(i) => out.push(EntityKey::AppliedSecurityClassificationAssignment(*i)),
         ItemIdentifiedRepresentationUsageDefinitionRef::AssemblyComponentUsage(i) => out.push(EntityKey::AssemblyComponentUsage(*i)),
         ItemIdentifiedRepresentationUsageDefinitionRef::BasicRoundHole(i) => out.push(EntityKey::BasicRoundHole(*i)),
         ItemIdentifiedRepresentationUsageDefinitionRef::CentreOfSymmetry(i) => out.push(EntityKey::CentreOfSymmetry(*i)),
@@ -18554,9 +18918,13 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::ActionRelationship(i) => self.action_relationship_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ActionRequestSolution(i) => self.action_request_solution_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::AdvancedBrepShapeRepresentation(i) => self.advanced_brep_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::AngularLocation(i) => self.angular_location_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::AngularSize(i) => self.angular_size_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::AngularityTolerance(i) => self.angularity_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::AppliedDateAndTimeAssignment(i) => self.applied_date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::AppliedDocumentReference(i) => self.applied_document_reference_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::AppliedPersonAndOrganizationAssignment(i) => self.applied_person_and_organization_assignment_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::AppliedSecurityClassificationAssignment(i) => self.applied_security_classification_assignment_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::Approval(i) => self.approval_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ApprovalStatus(i) => self.approval_status_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::AscribableState(i) => self.ascribable_state_ids[i.0 as usize].expect("dep id assigned"),
@@ -18564,33 +18932,58 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::CcDesignDateAndTimeAssignment(i) => self.cc_design_date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::Certification(i) => self.certification_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::CharacterizedRepresentation(i) => self.characterized_representation_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::CircularRunoutTolerance(i) => self.circular_runout_tolerance_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::CoaxialityTolerance(i) => self.coaxiality_tolerance_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::CommonDatum(i) => self.common_datum_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::ConcentricityTolerance(i) => self.concentricity_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ConfigurationDesign(i) => self.configuration_design_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ConfigurationEffectivity(i) => self.configuration_effectivity_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ConfigurationItem(i) => self.configuration_item_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ConstructiveGeometryRepresentation(i) => self.constructive_geometry_representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::Contract(i) => self.contract_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::CylindricityTolerance(i) => self.cylindricity_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::DateAndTimeAssignment(i) => self.date_and_time_assignment_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::Datum(i) => self.datum_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::DatumSystem(i) => self.datum_system_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::DefinitionalRepresentation(i) => self.definitional_representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::DesignContext(i) => self.design_context_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::DimensionalLocation(i) => self.dimensional_location_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::DimensionalLocationWithPath(i) => self.dimensional_location_with_path_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::DimensionalSize(i) => self.dimensional_size_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::DimensionalSizeWithDatumFeature(i) => self.dimensional_size_with_datum_feature_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::DimensionalSizeWithPath(i) => self.dimensional_size_with_path_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::DirectedDimensionalLocation(i) => self.directed_dimensional_location_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::DocumentFile(i) => self.document_file_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::DocumentType(i) => self.document_type_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::DraughtingModel(i) => self.draughting_model_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::Effectivity(i) => self.effectivity_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::FlatnessTolerance(i) => self.flatness_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::GeneralProperty(i) => self.general_property_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::GeometricTolerance(i) => self.geometric_tolerance_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::GeometricToleranceWithDatumReference(i) => self.geometric_tolerance_with_datum_reference_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedAreaUnit(i) => self.geometric_tolerance_with_defined_area_unit_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedUnit(i) => self.geometric_tolerance_with_defined_unit_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::GeometricToleranceWithMaximumTolerance(i) => self.geometric_tolerance_with_maximum_tolerance_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::GeometricToleranceWithModifiers(i) => self.geometric_tolerance_with_modifiers_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => self.geometrically_bounded_surface_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::GeometricallyBoundedWireframeShapeRepresentation(i) => self.geometrically_bounded_wireframe_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::LineProfileTolerance(i) => self.line_profile_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::MakeFromUsageOption(i) => self.make_from_usage_option_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ManifoldSurfaceShapeRepresentation(i) => self.manifold_surface_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::MechanicalDesignGeometricPresentationRepresentation(i) => self.mechanical_design_geometric_presentation_representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::MechanicalDesignPresentationRepresentationWithDraughting(i) => self.mechanical_design_presentation_representation_with_draughting_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::MechanicalDesignShadedPresentationRepresentation(i) => self.mechanical_design_shaded_presentation_representation_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::ModifiedGeometricTolerance(i) => self.modified_geometric_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::NextAssemblyUsageOccurrence(i) => self.next_assembly_usage_occurrence_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::Organization(i) => self.organization_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::OrganizationRelationship(i) => self.organization_relationship_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::OrganizationalAddress(i) => self.organizational_address_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::OrganizationalProject(i) => self.organizational_project_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::ParallelismTolerance(i) => self.parallelism_tolerance_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::PerpendicularityTolerance(i) => self.perpendicularity_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::PersonAndOrganization(i) => self.person_and_organization_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::PersonAndOrganizationAddress(i) => self.person_and_organization_address_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::PositionTolerance(i) => self.position_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::PresentationArea(i) => self.presentation_area_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::PresentationRepresentation(i) => self.presentation_representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::PresentationView(i) => self.presentation_view_ids[i.0 as usize].expect("dep id assigned"),
@@ -18612,6 +19005,7 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::PropertyDefinitionRepresentation(i) => self.property_definition_representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::Representation(i) => self.representation_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ResourceProperty(i) => self.resource_property_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::RoundnessTolerance(i) => self.roundness_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::SecurityClassification(i) => self.security_classification_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::SecurityClassificationLevel(i) => self.security_classification_level_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::ShapeDefinitionRepresentation(i) => self.shape_definition_representation_ids[i.0 as usize].expect("dep id assigned"),
@@ -18620,8 +19014,13 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::ShapeRepresentationWithParameters(i) => self.shape_representation_with_parameters_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::StateObserved(i) => self.state_observed_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::StateType(i) => self.state_type_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::StraightnessTolerance(i) => self.straightness_tolerance_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::SurfaceProfileTolerance(i) => self.surface_profile_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::SymbolRepresentation(i) => self.symbol_representation_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::SymmetryTolerance(i) => self.symmetry_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::TessellatedShapeRepresentation(i) => self.tessellated_shape_representation_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::TotalRunoutTolerance(i) => self.total_runout_tolerance_ids[i.0 as usize].expect("dep id assigned"),
+        PersonAndOrganizationItemRef::UnequallyDisposedGeometricTolerance(i) => self.unequally_disposed_geometric_tolerance_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::VersionedActionRequest(i) => self.versioned_action_request_ids[i.0 as usize].expect("dep id assigned"),
         PersonAndOrganizationItemRef::Complex(i) => self.complex_ids[i.0 as usize].expect("dep id assigned"),
     }
@@ -18639,9 +19038,13 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::ActionRelationship(i) => out.push(EntityKey::ActionRelationship(*i)),
         PersonAndOrganizationItemRef::ActionRequestSolution(i) => out.push(EntityKey::ActionRequestSolution(*i)),
         PersonAndOrganizationItemRef::AdvancedBrepShapeRepresentation(i) => out.push(EntityKey::AdvancedBrepShapeRepresentation(*i)),
+        PersonAndOrganizationItemRef::AngularLocation(i) => out.push(EntityKey::AngularLocation(*i)),
+        PersonAndOrganizationItemRef::AngularSize(i) => out.push(EntityKey::AngularSize(*i)),
+        PersonAndOrganizationItemRef::AngularityTolerance(i) => out.push(EntityKey::AngularityTolerance(*i)),
         PersonAndOrganizationItemRef::AppliedDateAndTimeAssignment(i) => out.push(EntityKey::AppliedDateAndTimeAssignment(*i)),
         PersonAndOrganizationItemRef::AppliedDocumentReference(i) => out.push(EntityKey::AppliedDocumentReference(*i)),
         PersonAndOrganizationItemRef::AppliedPersonAndOrganizationAssignment(i) => out.push(EntityKey::AppliedPersonAndOrganizationAssignment(*i)),
+        PersonAndOrganizationItemRef::AppliedSecurityClassificationAssignment(i) => out.push(EntityKey::AppliedSecurityClassificationAssignment(*i)),
         PersonAndOrganizationItemRef::Approval(i) => out.push(EntityKey::Approval(*i)),
         PersonAndOrganizationItemRef::ApprovalStatus(i) => out.push(EntityKey::ApprovalStatus(*i)),
         PersonAndOrganizationItemRef::AscribableState(i) => out.push(EntityKey::AscribableState(*i)),
@@ -18649,33 +19052,58 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::CcDesignDateAndTimeAssignment(i) => out.push(EntityKey::CcDesignDateAndTimeAssignment(*i)),
         PersonAndOrganizationItemRef::Certification(i) => out.push(EntityKey::Certification(*i)),
         PersonAndOrganizationItemRef::CharacterizedRepresentation(i) => out.push(EntityKey::CharacterizedRepresentation(*i)),
+        PersonAndOrganizationItemRef::CircularRunoutTolerance(i) => out.push(EntityKey::CircularRunoutTolerance(*i)),
+        PersonAndOrganizationItemRef::CoaxialityTolerance(i) => out.push(EntityKey::CoaxialityTolerance(*i)),
+        PersonAndOrganizationItemRef::CommonDatum(i) => out.push(EntityKey::CommonDatum(*i)),
+        PersonAndOrganizationItemRef::ConcentricityTolerance(i) => out.push(EntityKey::ConcentricityTolerance(*i)),
         PersonAndOrganizationItemRef::ConfigurationDesign(i) => out.push(EntityKey::ConfigurationDesign(*i)),
         PersonAndOrganizationItemRef::ConfigurationEffectivity(i) => out.push(EntityKey::ConfigurationEffectivity(*i)),
         PersonAndOrganizationItemRef::ConfigurationItem(i) => out.push(EntityKey::ConfigurationItem(*i)),
         PersonAndOrganizationItemRef::ConstructiveGeometryRepresentation(i) => out.push(EntityKey::ConstructiveGeometryRepresentation(*i)),
         PersonAndOrganizationItemRef::Contract(i) => out.push(EntityKey::Contract(*i)),
+        PersonAndOrganizationItemRef::CylindricityTolerance(i) => out.push(EntityKey::CylindricityTolerance(*i)),
         PersonAndOrganizationItemRef::DateAndTimeAssignment(i) => out.push(EntityKey::DateAndTimeAssignment(*i)),
+        PersonAndOrganizationItemRef::Datum(i) => out.push(EntityKey::Datum(*i)),
+        PersonAndOrganizationItemRef::DatumSystem(i) => out.push(EntityKey::DatumSystem(*i)),
         PersonAndOrganizationItemRef::DefinitionalRepresentation(i) => out.push(EntityKey::DefinitionalRepresentation(*i)),
         PersonAndOrganizationItemRef::DesignContext(i) => out.push(EntityKey::DesignContext(*i)),
+        PersonAndOrganizationItemRef::DimensionalLocation(i) => out.push(EntityKey::DimensionalLocation(*i)),
+        PersonAndOrganizationItemRef::DimensionalLocationWithPath(i) => out.push(EntityKey::DimensionalLocationWithPath(*i)),
+        PersonAndOrganizationItemRef::DimensionalSize(i) => out.push(EntityKey::DimensionalSize(*i)),
+        PersonAndOrganizationItemRef::DimensionalSizeWithDatumFeature(i) => out.push(EntityKey::DimensionalSizeWithDatumFeature(*i)),
+        PersonAndOrganizationItemRef::DimensionalSizeWithPath(i) => out.push(EntityKey::DimensionalSizeWithPath(*i)),
+        PersonAndOrganizationItemRef::DirectedDimensionalLocation(i) => out.push(EntityKey::DirectedDimensionalLocation(*i)),
         PersonAndOrganizationItemRef::DocumentFile(i) => out.push(EntityKey::DocumentFile(*i)),
         PersonAndOrganizationItemRef::DocumentType(i) => out.push(EntityKey::DocumentType(*i)),
         PersonAndOrganizationItemRef::DraughtingModel(i) => out.push(EntityKey::DraughtingModel(*i)),
         PersonAndOrganizationItemRef::Effectivity(i) => out.push(EntityKey::Effectivity(*i)),
+        PersonAndOrganizationItemRef::FlatnessTolerance(i) => out.push(EntityKey::FlatnessTolerance(*i)),
         PersonAndOrganizationItemRef::GeneralProperty(i) => out.push(EntityKey::GeneralProperty(*i)),
+        PersonAndOrganizationItemRef::GeometricTolerance(i) => out.push(EntityKey::GeometricTolerance(*i)),
+        PersonAndOrganizationItemRef::GeometricToleranceWithDatumReference(i) => out.push(EntityKey::GeometricToleranceWithDatumReference(*i)),
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedAreaUnit(i) => out.push(EntityKey::GeometricToleranceWithDefinedAreaUnit(*i)),
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedUnit(i) => out.push(EntityKey::GeometricToleranceWithDefinedUnit(*i)),
+        PersonAndOrganizationItemRef::GeometricToleranceWithMaximumTolerance(i) => out.push(EntityKey::GeometricToleranceWithMaximumTolerance(*i)),
+        PersonAndOrganizationItemRef::GeometricToleranceWithModifiers(i) => out.push(EntityKey::GeometricToleranceWithModifiers(*i)),
         PersonAndOrganizationItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => out.push(EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(*i)),
         PersonAndOrganizationItemRef::GeometricallyBoundedWireframeShapeRepresentation(i) => out.push(EntityKey::GeometricallyBoundedWireframeShapeRepresentation(*i)),
+        PersonAndOrganizationItemRef::LineProfileTolerance(i) => out.push(EntityKey::LineProfileTolerance(*i)),
         PersonAndOrganizationItemRef::MakeFromUsageOption(i) => out.push(EntityKey::MakeFromUsageOption(*i)),
         PersonAndOrganizationItemRef::ManifoldSurfaceShapeRepresentation(i) => out.push(EntityKey::ManifoldSurfaceShapeRepresentation(*i)),
         PersonAndOrganizationItemRef::MechanicalDesignGeometricPresentationRepresentation(i) => out.push(EntityKey::MechanicalDesignGeometricPresentationRepresentation(*i)),
         PersonAndOrganizationItemRef::MechanicalDesignPresentationRepresentationWithDraughting(i) => out.push(EntityKey::MechanicalDesignPresentationRepresentationWithDraughting(*i)),
         PersonAndOrganizationItemRef::MechanicalDesignShadedPresentationRepresentation(i) => out.push(EntityKey::MechanicalDesignShadedPresentationRepresentation(*i)),
+        PersonAndOrganizationItemRef::ModifiedGeometricTolerance(i) => out.push(EntityKey::ModifiedGeometricTolerance(*i)),
         PersonAndOrganizationItemRef::NextAssemblyUsageOccurrence(i) => out.push(EntityKey::NextAssemblyUsageOccurrence(*i)),
         PersonAndOrganizationItemRef::Organization(i) => out.push(EntityKey::Organization(*i)),
         PersonAndOrganizationItemRef::OrganizationRelationship(i) => out.push(EntityKey::OrganizationRelationship(*i)),
         PersonAndOrganizationItemRef::OrganizationalAddress(i) => out.push(EntityKey::OrganizationalAddress(*i)),
         PersonAndOrganizationItemRef::OrganizationalProject(i) => out.push(EntityKey::OrganizationalProject(*i)),
+        PersonAndOrganizationItemRef::ParallelismTolerance(i) => out.push(EntityKey::ParallelismTolerance(*i)),
+        PersonAndOrganizationItemRef::PerpendicularityTolerance(i) => out.push(EntityKey::PerpendicularityTolerance(*i)),
         PersonAndOrganizationItemRef::PersonAndOrganization(i) => out.push(EntityKey::PersonAndOrganization(*i)),
         PersonAndOrganizationItemRef::PersonAndOrganizationAddress(i) => out.push(EntityKey::PersonAndOrganizationAddress(*i)),
+        PersonAndOrganizationItemRef::PositionTolerance(i) => out.push(EntityKey::PositionTolerance(*i)),
         PersonAndOrganizationItemRef::PresentationArea(i) => out.push(EntityKey::PresentationArea(*i)),
         PersonAndOrganizationItemRef::PresentationRepresentation(i) => out.push(EntityKey::PresentationRepresentation(*i)),
         PersonAndOrganizationItemRef::PresentationView(i) => out.push(EntityKey::PresentationView(*i)),
@@ -18697,6 +19125,7 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::PropertyDefinitionRepresentation(i) => out.push(EntityKey::PropertyDefinitionRepresentation(*i)),
         PersonAndOrganizationItemRef::Representation(i) => out.push(EntityKey::Representation(*i)),
         PersonAndOrganizationItemRef::ResourceProperty(i) => out.push(EntityKey::ResourceProperty(*i)),
+        PersonAndOrganizationItemRef::RoundnessTolerance(i) => out.push(EntityKey::RoundnessTolerance(*i)),
         PersonAndOrganizationItemRef::SecurityClassification(i) => out.push(EntityKey::SecurityClassification(*i)),
         PersonAndOrganizationItemRef::SecurityClassificationLevel(i) => out.push(EntityKey::SecurityClassificationLevel(*i)),
         PersonAndOrganizationItemRef::ShapeDefinitionRepresentation(i) => out.push(EntityKey::ShapeDefinitionRepresentation(*i)),
@@ -18705,8 +19134,13 @@ impl<'a> Writer<'a> {
         PersonAndOrganizationItemRef::ShapeRepresentationWithParameters(i) => out.push(EntityKey::ShapeRepresentationWithParameters(*i)),
         PersonAndOrganizationItemRef::StateObserved(i) => out.push(EntityKey::StateObserved(*i)),
         PersonAndOrganizationItemRef::StateType(i) => out.push(EntityKey::StateType(*i)),
+        PersonAndOrganizationItemRef::StraightnessTolerance(i) => out.push(EntityKey::StraightnessTolerance(*i)),
+        PersonAndOrganizationItemRef::SurfaceProfileTolerance(i) => out.push(EntityKey::SurfaceProfileTolerance(*i)),
         PersonAndOrganizationItemRef::SymbolRepresentation(i) => out.push(EntityKey::SymbolRepresentation(*i)),
+        PersonAndOrganizationItemRef::SymmetryTolerance(i) => out.push(EntityKey::SymmetryTolerance(*i)),
         PersonAndOrganizationItemRef::TessellatedShapeRepresentation(i) => out.push(EntityKey::TessellatedShapeRepresentation(*i)),
+        PersonAndOrganizationItemRef::TotalRunoutTolerance(i) => out.push(EntityKey::TotalRunoutTolerance(*i)),
+        PersonAndOrganizationItemRef::UnequallyDisposedGeometricTolerance(i) => out.push(EntityKey::UnequallyDisposedGeometricTolerance(*i)),
         PersonAndOrganizationItemRef::VersionedActionRequest(i) => out.push(EntityKey::VersionedActionRequest(*i)),
         PersonAndOrganizationItemRef::Complex(i) => out.push(EntityKey::ComplexEntity(*i)),
     }

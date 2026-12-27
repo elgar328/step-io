@@ -6,8 +6,6 @@
 //! target type name, so the generator can build a discriminated ref enum over
 //! the concrete leaf entities.
 
-use std::collections::BTreeMap;
-
 use crate::schema::{Schema, agg_bounds, agg_inner, strip_optional};
 
 /// How an attribute's resolved `ty` maps to a generated Rust field.
@@ -54,35 +52,21 @@ pub const MAX_DEPTH: u32 = 64;
 
 pub struct Resolver<'a> {
     pub schema: &'a Schema,
-    /// codegen support-boundary `narrow` map (`coverage.toml [narrow]`):
-    /// `SELECT alias -> kept members`. Empty map = no-op.
-    pub narrow: &'a BTreeMap<String, Vec<String>>,
 }
 
 impl<'a> Resolver<'a> {
-    /// Members of the SELECT aliased by `alias`, with the `narrow` filter
-    /// applied. This is the single choke-point every SELECT-member consumer
-    /// (closure expansion, arm emission, Kind classification) must go through so
-    /// the closure and the emitted arms stay lockstep. Returns `None` when
-    /// `alias` is not a `SELECT(...)` type.
+    /// Members of the SELECT aliased by `alias`, those step-io does not model
+    /// included. `None` when `alias` is not a `SELECT(...)` type.
     pub fn select_members(&self, alias: &str) -> Option<Vec<&'a str>> {
         let td = self.schema.types.get(alias)?;
-        let members = crate::schema::select_members(td.aliased.trim())?;
-        Some(match self.narrow.get(alias) {
-            Some(keep) => members
-                .into_iter()
-                .filter(|m| keep.iter().any(|k| k == m))
-                .collect(),
-            None => members,
-        })
+        crate::schema::select_members(td.aliased.trim())
     }
 
     /// Members of the SELECT aliased by `alias` with every nested SELECT
-    /// member replaced by its own members (recursively, `narrow` applied at
-    /// each level), first occurrence kept. Part 21 writes a SELECT value as its
-    /// innermost named type, so a nested SELECT's aggregate, enum and scalar
-    /// members are written the same as direct ones. `None` when `alias` is not
-    /// a `SELECT(...)` type.
+    /// member replaced by its own members (recursively), first occurrence
+    /// kept. Part 21 writes a SELECT value as its innermost named type, so a
+    /// nested SELECT's aggregate, enum and scalar members are written the same
+    /// as direct ones. `None` when `alias` is not a `SELECT(...)` type.
     pub fn leaf_members(&self, alias: &str) -> Option<Vec<&'a str>> {
         let mut out = Vec::new();
         self.push_leaf_members(alias, &mut out, 0)?;

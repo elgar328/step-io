@@ -1157,3 +1157,56 @@ fn a_characterized_representation_keeps_its_name() {
     );
     assert_eq!(dropped_kind(&r, 3), Some(&DropKind::Unclassified));
 }
+
+/// The items an assignment lists may be of any entity the schema admits
+/// there: every SELECT that gives such a list takes each kind the model has.
+#[test]
+fn assignments_keep_items_of_every_kind_the_schema_admits() {
+    let body = "\
+#1=APPLICATION_CONTEXT('');\n\
+#2=PRODUCT_CONTEXT('',#1,'');\n\
+#3=PRODUCT('p','p',$,(#2));\n\
+#4=PRODUCT_DEFINITION_FORMATION('',$,#3);\n\
+#5=PRODUCT_DEFINITION_CONTEXT('',#1,'');\n\
+#6=PRODUCT_DEFINITION('',$,#4,#5);\n\
+#7=PRODUCT_DEFINITION_SHAPE('',$,#6);\n\
+#8=DATUM('',$,#7,.F.,'A');\n\
+#10=APPROVAL_STATUS('');\n\
+#11=APPROVAL(#10,'');\n\
+#12=APPLIED_APPROVAL_ASSIGNMENT(#11,(#8));\n\
+#13=PERSON('1','n',$,$,$,$);\n\
+#14=ORGANIZATION($,'o',$);\n\
+#15=PERSON_AND_ORGANIZATION(#13,#14);\n\
+#16=PERSON_AND_ORGANIZATION_ROLE('');\n\
+#17=APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT(#15,#16,(#8));\n\
+#18=DOCUMENT_TYPE('');\n\
+#19=DOCUMENT('d','d',$,#18);\n\
+#9=PRODUCT_CONCEPT_FEATURE('','',$);\n\
+#20=APPLIED_DOCUMENT_REFERENCE(#19,'',(#9));\n\
+#21=GROUP('g',$);\n\
+#22=APPLIED_GROUP_ASSIGNMENT(#21,(#9));\n\
+#23=CALENDAR_DATE(2026,1,1);\n\
+#24=COORDINATED_UNIVERSAL_TIME_OFFSET(0,$,.EXACT.);\n\
+#25=LOCAL_TIME(0,$,$,#24);\n\
+#26=DATE_AND_TIME(#23,#25);\n\
+#27=DATE_TIME_ROLE('');\n\
+#28=APPLIED_DATE_AND_TIME_ASSIGNMENT(#26,#27,(#9));\n\
+#29=IDENTIFICATION_ROLE('',$);\n\
+#30=EXTERNAL_SOURCE(IDENTIFIER('s'));\n\
+#31=APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT('x',#29,#30,(#23));\n\
+#32=SECURITY_CLASSIFICATION_LEVEL('');\n\
+#33=SECURITY_CLASSIFICATION('','',#32);\n\
+#34=APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT(#33,(#3));\n\
+#35=REPRESENTATION_CONTEXT('','');\n\
+#36=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#37=REPRESENTATION('',(#36),#35);\n\
+#38=ITEM_IDENTIFIED_REPRESENTATION_USAGE('',$,#34,#37,#36);\n\
+#39=DRAUGHTING_MODEL('',(#36),#35);\n\
+#40=PRESENTATION_STYLE_ASSIGNMENT((NULL_STYLE(.NULL.)));\n\
+#41=ANNOTATION_OCCURRENCE('',(#40),#36);\n\
+#42=DRAUGHTING_MODEL_ITEM_ASSOCIATION('',$,#34,#39,#41);\n";
+    let report = read_body(body);
+    assert_eq!(report.dropped, []);
+    assert_eq!(report.kept_nonstandard, []);
+    assert!(report.normalized.is_empty(), "{:?}", report.normalized);
+}

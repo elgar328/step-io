@@ -171,10 +171,7 @@ impl Allowed {
     }
 }
 
-/// The output edition's view: entity hierarchy and SELECT table, unfiltered
-/// by the coverage `narrow` settings (which name members of the unioned
-/// SELECTs and would cut members the output edition reaches through nested
-/// SELECTs).
+/// The output edition's view: entity hierarchy and SELECT table.
 struct Target<'a> {
     schema: &'a Schema,
     children: BTreeMap<&'a str, Vec<&'a str>>,

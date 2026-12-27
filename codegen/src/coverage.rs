@@ -4,9 +4,9 @@
 //!
 //! - `cover`:   closure seed lists (per domain key); flattened into one seed set.
 //! - `exclude`: entities kept out of the closure entirely.
-//! - `narrow`:  per-SELECT member allow-lists (restrict closure + arm emission).
+//! - `no_pull`: SELECTs whose members the closure does not follow.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
@@ -20,8 +20,8 @@ pub struct Coverage {
     /// a generator capability not yet built, or for closure SCOPE.
     #[serde(default)]
     pub exclude: Vec<String>,
-    /// Per-SELECT member allow-lists (`[narrow]`): `alias -> kept members`.
-    /// Restricts which members of a mega-SELECT enter the closure / get arms.
+    /// SELECTs whose members are not pulled into the closure. They still take
+    /// every member that is in it.
     #[serde(default)]
-    pub narrow: BTreeMap<String, Vec<String>>,
+    pub no_pull: BTreeSet<String>,
 }

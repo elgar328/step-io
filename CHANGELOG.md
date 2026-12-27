@@ -185,6 +185,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one. The two simple entities' used to be noted as `real converted to
   integer`; any is from 2^53 on, where the real may not be the integer
   written.
+- The items of an assignment, and the `definition` of an
+  `ITEM_IDENTIFIED_REPRESENTATION_USAGE` or a
+  `DRAUGHTING_MODEL_ITEM_ASSOCIATION`, take every entity the model has that
+  the schema allows there, in `read()` and in `Ap242Author`: an approval or a
+  person and organization of a datum, a dimensional size or a geometric
+  tolerance, a group or a date of a product concept feature. An entity with
+  such a reference used to be dropped as a `nonstandard reference`.
+  `ApprovalItemRef`, `DateAndTimeItemRef`, `DocumentReferenceItemRef`,
+  `DraughtingModelItemDefinitionRef`, `ExternalIdentificationItemRef`,
+  `GroupableItemRef`, `ItemIdentifiedRepresentationUsageDefinitionRef` and
+  `PersonAndOrganizationItemRef`, with their `…RefView`, gain variants: a
+  `match` naming each needs them.
 - A value of a SELECT given a type that is no member of it in any edition
   (`MEASURE_WITH_UNIT(LABEL(1.),#2)`, `EXTERNAL_SOURCE(LABEL('x'))`, a
   direction count's `COUNT_MEASURE(3)`), or a number given a string type

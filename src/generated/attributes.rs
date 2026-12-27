@@ -357,6 +357,10 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         }
         ApprovalItemRef::AdvancedFace(i) => Value::Entity(EntityKey::AdvancedFace(*i)),
         ApprovalItemRef::AngularLocation(i) => Value::Entity(EntityKey::AngularLocation(*i)),
+        ApprovalItemRef::AngularSize(i) => Value::Entity(EntityKey::AngularSize(*i)),
+        ApprovalItemRef::AngularityTolerance(i) => {
+            Value::Entity(EntityKey::AngularityTolerance(*i))
+        }
         ApprovalItemRef::AnnotationCurveOccurrence(i) => {
             Value::Entity(EntityKey::AnnotationCurveOccurrence(*i))
         }
@@ -408,6 +412,9 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         ApprovalItemRef::AppliedPersonAndOrganizationAssignment(i) => {
             Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
         }
+        ApprovalItemRef::AppliedSecurityClassificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedSecurityClassificationAssignment(*i))
+        }
         ApprovalItemRef::AssemblyComponentUsage(i) => {
             Value::Entity(EntityKey::AssemblyComponentUsage(*i))
         }
@@ -456,7 +463,14 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
             Value::Entity(EntityKey::CharacterizedRepresentation(*i))
         }
         ApprovalItemRef::Circle(i) => Value::Entity(EntityKey::Circle(*i)),
+        ApprovalItemRef::CircularRunoutTolerance(i) => {
+            Value::Entity(EntityKey::CircularRunoutTolerance(*i))
+        }
         ApprovalItemRef::ClosedShell(i) => Value::Entity(EntityKey::ClosedShell(*i)),
+        ApprovalItemRef::CoaxialityTolerance(i) => {
+            Value::Entity(EntityKey::CoaxialityTolerance(*i))
+        }
+        ApprovalItemRef::CommonDatum(i) => Value::Entity(EntityKey::CommonDatum(*i)),
         ApprovalItemRef::ComplexTriangulatedFace(i) => {
             Value::Entity(EntityKey::ComplexTriangulatedFace(*i))
         }
@@ -467,6 +481,9 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         ApprovalItemRef::CompositeText(i) => Value::Entity(EntityKey::CompositeText(*i)),
         ApprovalItemRef::CompoundRepresentationItem(i) => {
             Value::Entity(EntityKey::CompoundRepresentationItem(*i))
+        }
+        ApprovalItemRef::ConcentricityTolerance(i) => {
+            Value::Entity(EntityKey::ConcentricityTolerance(*i))
         }
         ApprovalItemRef::ConfigurationDesign(i) => {
             Value::Entity(EntityKey::ConfigurationDesign(*i))
@@ -491,10 +508,15 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         ApprovalItemRef::CoordinatesList(i) => Value::Entity(EntityKey::CoordinatesList(*i)),
         ApprovalItemRef::Curve(i) => Value::Entity(EntityKey::Curve(*i)),
         ApprovalItemRef::CylindricalSurface(i) => Value::Entity(EntityKey::CylindricalSurface(*i)),
+        ApprovalItemRef::CylindricityTolerance(i) => {
+            Value::Entity(EntityKey::CylindricityTolerance(*i))
+        }
         ApprovalItemRef::Date(i) => Value::Entity(EntityKey::Date(*i)),
         ApprovalItemRef::DateAndTimeAssignment(i) => {
             Value::Entity(EntityKey::DateAndTimeAssignment(*i))
         }
+        ApprovalItemRef::Datum(i) => Value::Entity(EntityKey::Datum(*i)),
+        ApprovalItemRef::DatumSystem(i) => Value::Entity(EntityKey::DatumSystem(*i)),
         ApprovalItemRef::DefinedCharacterGlyph(i) => {
             Value::Entity(EntityKey::DefinedCharacterGlyph(*i))
         }
@@ -520,6 +542,13 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         }
         ApprovalItemRef::DimensionalLocationWithPath(i) => {
             Value::Entity(EntityKey::DimensionalLocationWithPath(*i))
+        }
+        ApprovalItemRef::DimensionalSize(i) => Value::Entity(EntityKey::DimensionalSize(*i)),
+        ApprovalItemRef::DimensionalSizeWithDatumFeature(i) => {
+            Value::Entity(EntityKey::DimensionalSizeWithDatumFeature(*i))
+        }
+        ApprovalItemRef::DimensionalSizeWithPath(i) => {
+            Value::Entity(EntityKey::DimensionalSizeWithPath(*i))
         }
         ApprovalItemRef::DirectedDimensionalLocation(i) => {
             Value::Entity(EntityKey::DirectedDimensionalLocation(*i))
@@ -567,12 +596,29 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
             Value::Entity(EntityKey::FillAreaStyleTileSymbolWithStyle(*i))
         }
         ApprovalItemRef::FillAreaStyleTiles(i) => Value::Entity(EntityKey::FillAreaStyleTiles(*i)),
+        ApprovalItemRef::FlatnessTolerance(i) => Value::Entity(EntityKey::FlatnessTolerance(*i)),
         ApprovalItemRef::GeneralProperty(i) => Value::Entity(EntityKey::GeneralProperty(*i)),
         ApprovalItemRef::GeometricCurveSet(i) => Value::Entity(EntityKey::GeometricCurveSet(*i)),
         ApprovalItemRef::GeometricRepresentationItem(i) => {
             Value::Entity(EntityKey::GeometricRepresentationItem(*i))
         }
         ApprovalItemRef::GeometricSet(i) => Value::Entity(EntityKey::GeometricSet(*i)),
+        ApprovalItemRef::GeometricTolerance(i) => Value::Entity(EntityKey::GeometricTolerance(*i)),
+        ApprovalItemRef::GeometricToleranceWithDatumReference(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithDatumReference(*i))
+        }
+        ApprovalItemRef::GeometricToleranceWithDefinedAreaUnit(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithDefinedAreaUnit(*i))
+        }
+        ApprovalItemRef::GeometricToleranceWithDefinedUnit(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithDefinedUnit(*i))
+        }
+        ApprovalItemRef::GeometricToleranceWithMaximumTolerance(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithMaximumTolerance(*i))
+        }
+        ApprovalItemRef::GeometricToleranceWithModifiers(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithModifiers(*i))
+        }
         ApprovalItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => Value::Entity(
             EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(*i),
         ),
@@ -591,6 +637,9 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         }
         ApprovalItemRef::LeaderTerminator(i) => Value::Entity(EntityKey::LeaderTerminator(*i)),
         ApprovalItemRef::Line(i) => Value::Entity(EntityKey::Line(*i)),
+        ApprovalItemRef::LineProfileTolerance(i) => {
+            Value::Entity(EntityKey::LineProfileTolerance(*i))
+        }
         ApprovalItemRef::Loop(i) => Value::Entity(EntityKey::Loop(*i)),
         ApprovalItemRef::MakeFromUsageOption(i) => {
             Value::Entity(EntityKey::MakeFromUsageOption(*i))
@@ -615,6 +664,9 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         ApprovalItemRef::MechanicalDesignShadedPresentationRepresentation(i) => Value::Entity(
             EntityKey::MechanicalDesignShadedPresentationRepresentation(*i),
         ),
+        ApprovalItemRef::ModifiedGeometricTolerance(i) => {
+            Value::Entity(EntityKey::ModifiedGeometricTolerance(*i))
+        }
         ApprovalItemRef::NextAssemblyUsageOccurrence(i) => {
             Value::Entity(EntityKey::NextAssemblyUsageOccurrence(*i))
         }
@@ -641,8 +693,14 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
             Value::Entity(EntityKey::OverRidingStyledItem(*i))
         }
         ApprovalItemRef::Parabola(i) => Value::Entity(EntityKey::Parabola(*i)),
+        ApprovalItemRef::ParallelismTolerance(i) => {
+            Value::Entity(EntityKey::ParallelismTolerance(*i))
+        }
         ApprovalItemRef::Path(i) => Value::Entity(EntityKey::Path(*i)),
         ApprovalItemRef::Pcurve(i) => Value::Entity(EntityKey::Pcurve(*i)),
+        ApprovalItemRef::PerpendicularityTolerance(i) => {
+            Value::Entity(EntityKey::PerpendicularityTolerance(*i))
+        }
         ApprovalItemRef::PersonAndOrganization(i) => {
             Value::Entity(EntityKey::PersonAndOrganization(*i))
         }
@@ -656,6 +714,7 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         ApprovalItemRef::Point(i) => Value::Entity(EntityKey::Point(*i)),
         ApprovalItemRef::PolyLoop(i) => Value::Entity(EntityKey::PolyLoop(*i)),
         ApprovalItemRef::Polyline(i) => Value::Entity(EntityKey::Polyline(*i)),
+        ApprovalItemRef::PositionTolerance(i) => Value::Entity(EntityKey::PositionTolerance(*i)),
         ApprovalItemRef::PresentationArea(i) => Value::Entity(EntityKey::PresentationArea(*i)),
         ApprovalItemRef::PresentationRepresentation(i) => {
             Value::Entity(EntityKey::PresentationRepresentation(*i))
@@ -729,6 +788,7 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
             Value::Entity(EntityKey::RepresentationRelationshipWithTransformation(*i))
         }
         ApprovalItemRef::ResourceProperty(i) => Value::Entity(EntityKey::ResourceProperty(*i)),
+        ApprovalItemRef::RoundnessTolerance(i) => Value::Entity(EntityKey::RoundnessTolerance(*i)),
         ApprovalItemRef::SeamCurve(i) => Value::Entity(EntityKey::SeamCurve(*i)),
         ApprovalItemRef::SecurityClassification(i) => {
             Value::Entity(EntityKey::SecurityClassification(*i))
@@ -762,6 +822,9 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         }
         ApprovalItemRef::SolidModel(i) => Value::Entity(EntityKey::SolidModel(*i)),
         ApprovalItemRef::SphericalSurface(i) => Value::Entity(EntityKey::SphericalSurface(*i)),
+        ApprovalItemRef::StraightnessTolerance(i) => {
+            Value::Entity(EntityKey::StraightnessTolerance(*i))
+        }
         ApprovalItemRef::StyledItem(i) => Value::Entity(EntityKey::StyledItem(*i)),
         ApprovalItemRef::Surface(i) => Value::Entity(EntityKey::Surface(*i)),
         ApprovalItemRef::SurfaceCurve(i) => Value::Entity(EntityKey::SurfaceCurve(*i)),
@@ -771,11 +834,15 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
         ApprovalItemRef::SurfaceOfRevolution(i) => {
             Value::Entity(EntityKey::SurfaceOfRevolution(*i))
         }
+        ApprovalItemRef::SurfaceProfileTolerance(i) => {
+            Value::Entity(EntityKey::SurfaceProfileTolerance(*i))
+        }
         ApprovalItemRef::SweptSurface(i) => Value::Entity(EntityKey::SweptSurface(*i)),
         ApprovalItemRef::SymbolRepresentation(i) => {
             Value::Entity(EntityKey::SymbolRepresentation(*i))
         }
         ApprovalItemRef::SymbolTarget(i) => Value::Entity(EntityKey::SymbolTarget(*i)),
+        ApprovalItemRef::SymmetryTolerance(i) => Value::Entity(EntityKey::SymmetryTolerance(*i)),
         ApprovalItemRef::TerminatorSymbol(i) => Value::Entity(EntityKey::TerminatorSymbol(*i)),
         ApprovalItemRef::TessellatedAnnotationOccurrence(i) => {
             Value::Entity(EntityKey::TessellatedAnnotationOccurrence(*i))
@@ -804,9 +871,15 @@ fn value_approval_item<'m>(m: &'m StepModel, r: &ApprovalItemRef) -> Value<'m> {
             Value::Entity(EntityKey::TopologicalRepresentationItem(*i))
         }
         ApprovalItemRef::ToroidalSurface(i) => Value::Entity(EntityKey::ToroidalSurface(*i)),
+        ApprovalItemRef::TotalRunoutTolerance(i) => {
+            Value::Entity(EntityKey::TotalRunoutTolerance(*i))
+        }
         ApprovalItemRef::TrimmedCurve(i) => Value::Entity(EntityKey::TrimmedCurve(*i)),
         ApprovalItemRef::TwoDirectionRepeatFactor(i) => {
             Value::Entity(EntityKey::TwoDirectionRepeatFactor(*i))
+        }
+        ApprovalItemRef::UnequallyDisposedGeometricTolerance(i) => {
+            Value::Entity(EntityKey::UnequallyDisposedGeometricTolerance(*i))
         }
         ApprovalItemRef::UniformCurve(i) => Value::Entity(EntityKey::UniformCurve(*i)),
         ApprovalItemRef::UniformSurface(i) => Value::Entity(EntityKey::UniformSurface(*i)),
@@ -2003,11 +2076,23 @@ fn value_date_and_time_item<'m>(m: &'m StepModel, r: &DateAndTimeItemRef) -> Val
         DateAndTimeItemRef::ActionRelationship(i) => {
             Value::Entity(EntityKey::ActionRelationship(*i))
         }
+        DateAndTimeItemRef::ActionRequestSolution(i) => {
+            Value::Entity(EntityKey::ActionRequestSolution(*i))
+        }
         DateAndTimeItemRef::AdvancedBrepShapeRepresentation(i) => {
             Value::Entity(EntityKey::AdvancedBrepShapeRepresentation(*i))
         }
         DateAndTimeItemRef::AppliedDateAndTimeAssignment(i) => {
             Value::Entity(EntityKey::AppliedDateAndTimeAssignment(*i))
+        }
+        DateAndTimeItemRef::AppliedDocumentReference(i) => {
+            Value::Entity(EntityKey::AppliedDocumentReference(*i))
+        }
+        DateAndTimeItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+        }
+        DateAndTimeItemRef::AppliedSecurityClassificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedSecurityClassificationAssignment(*i))
         }
         DateAndTimeItemRef::Approval(i) => Value::Entity(EntityKey::Approval(*i)),
         DateAndTimeItemRef::ApprovalPersonOrganization(i) => {
@@ -2095,6 +2180,12 @@ fn value_date_and_time_item<'m>(m: &'m StepModel, r: &DateAndTimeItemRef) -> Val
         DateAndTimeItemRef::PresentationView(i) => Value::Entity(EntityKey::PresentationView(*i)),
         DateAndTimeItemRef::Product(i) => Value::Entity(EntityKey::Product(*i)),
         DateAndTimeItemRef::ProductConcept(i) => Value::Entity(EntityKey::ProductConcept(*i)),
+        DateAndTimeItemRef::ProductConceptFeature(i) => {
+            Value::Entity(EntityKey::ProductConceptFeature(*i))
+        }
+        DateAndTimeItemRef::ProductConceptFeatureCategory(i) => {
+            Value::Entity(EntityKey::ProductConceptFeatureCategory(*i))
+        }
         DateAndTimeItemRef::ProductDefinition(i) => Value::Entity(EntityKey::ProductDefinition(*i)),
         DateAndTimeItemRef::ProductDefinitionContext(i) => {
             Value::Entity(EntityKey::ProductDefinitionContext(*i))
@@ -2113,6 +2204,9 @@ fn value_date_and_time_item<'m>(m: &'m StepModel, r: &DateAndTimeItemRef) -> Val
         }
         DateAndTimeItemRef::ProductDefinitionShape(i) => {
             Value::Entity(EntityKey::ProductDefinitionShape(*i))
+        }
+        DateAndTimeItemRef::ProductDefinitionSubstitute(i) => {
+            Value::Entity(EntityKey::ProductDefinitionSubstitute(*i))
         }
         DateAndTimeItemRef::ProductDefinitionUsage(i) => {
             Value::Entity(EntityKey::ProductDefinitionUsage(*i))
@@ -2711,6 +2805,9 @@ fn value_document_reference_item<'m>(m: &'m StepModel, r: &DocumentReferenceItem
         DocumentReferenceItemRef::ApllPointWithSurface(i) => {
             Value::Entity(EntityKey::ApllPointWithSurface(*i))
         }
+        DocumentReferenceItemRef::AppliedApprovalAssignment(i) => {
+            Value::Entity(EntityKey::AppliedApprovalAssignment(*i))
+        }
         DocumentReferenceItemRef::AppliedDateAndTimeAssignment(i) => {
             Value::Entity(EntityKey::AppliedDateAndTimeAssignment(*i))
         }
@@ -2719,6 +2816,12 @@ fn value_document_reference_item<'m>(m: &'m StepModel, r: &DocumentReferenceItem
         }
         DocumentReferenceItemRef::AppliedExternalIdentificationAssignment(i) => {
             Value::Entity(EntityKey::AppliedExternalIdentificationAssignment(*i))
+        }
+        DocumentReferenceItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+        }
+        DocumentReferenceItemRef::AppliedSecurityClassificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedSecurityClassificationAssignment(*i))
         }
         DocumentReferenceItemRef::Approval(i) => Value::Entity(EntityKey::Approval(*i)),
         DocumentReferenceItemRef::ApprovalPersonOrganization(i) => {
@@ -3122,6 +3225,9 @@ fn value_document_reference_item<'m>(m: &'m StepModel, r: &DocumentReferenceItem
             Value::Entity(EntityKey::ProductCategory(*i))
         }
         DocumentReferenceItemRef::ProductConcept(i) => Value::Entity(EntityKey::ProductConcept(*i)),
+        DocumentReferenceItemRef::ProductConceptFeature(i) => {
+            Value::Entity(EntityKey::ProductConceptFeature(*i))
+        }
         DocumentReferenceItemRef::ProductConceptFeatureCategory(i) => {
             Value::Entity(EntityKey::ProductConceptFeatureCategory(*i))
         }
@@ -3145,6 +3251,9 @@ fn value_document_reference_item<'m>(m: &'m StepModel, r: &DocumentReferenceItem
         }
         DocumentReferenceItemRef::ProductDefinitionShape(i) => {
             Value::Entity(EntityKey::ProductDefinitionShape(*i))
+        }
+        DocumentReferenceItemRef::ProductDefinitionSubstitute(i) => {
+            Value::Entity(EntityKey::ProductDefinitionSubstitute(*i))
         }
         DocumentReferenceItemRef::ProductDefinitionUsage(i) => {
             Value::Entity(EntityKey::ProductDefinitionUsage(*i))
@@ -3442,6 +3551,27 @@ fn value_draughting_model_item_definition<'m>(
         DraughtingModelItemDefinitionRef::AngularityTolerance(i) => {
             Value::Entity(EntityKey::AngularityTolerance(*i))
         }
+        DraughtingModelItemDefinitionRef::AppliedApprovalAssignment(i) => {
+            Value::Entity(EntityKey::AppliedApprovalAssignment(*i))
+        }
+        DraughtingModelItemDefinitionRef::AppliedDateAndTimeAssignment(i) => {
+            Value::Entity(EntityKey::AppliedDateAndTimeAssignment(*i))
+        }
+        DraughtingModelItemDefinitionRef::AppliedDocumentReference(i) => {
+            Value::Entity(EntityKey::AppliedDocumentReference(*i))
+        }
+        DraughtingModelItemDefinitionRef::AppliedExternalIdentificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedExternalIdentificationAssignment(*i))
+        }
+        DraughtingModelItemDefinitionRef::AppliedGroupAssignment(i) => {
+            Value::Entity(EntityKey::AppliedGroupAssignment(*i))
+        }
+        DraughtingModelItemDefinitionRef::AppliedPersonAndOrganizationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+        }
+        DraughtingModelItemDefinitionRef::AppliedSecurityClassificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedSecurityClassificationAssignment(*i))
+        }
         DraughtingModelItemDefinitionRef::AssemblyComponentUsage(i) => {
             Value::Entity(EntityKey::AssemblyComponentUsage(*i))
         }
@@ -3710,6 +3840,9 @@ fn value_external_identification_item<'m>(
         ExternalIdentificationItemRef::AppliedExternalIdentificationAssignment(i) => {
             Value::Entity(EntityKey::AppliedExternalIdentificationAssignment(*i))
         }
+        ExternalIdentificationItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+        }
         ExternalIdentificationItemRef::Approval(i) => Value::Entity(EntityKey::Approval(*i)),
         ExternalIdentificationItemRef::ApprovalPersonOrganization(i) => {
             Value::Entity(EntityKey::ApprovalPersonOrganization(*i))
@@ -3763,6 +3896,9 @@ fn value_external_identification_item<'m>(
         }
         ExternalIdentificationItemRef::BrepWithVoids(i) => {
             Value::Entity(EntityKey::BrepWithVoids(*i))
+        }
+        ExternalIdentificationItemRef::CalendarDate(i) => {
+            Value::Entity(EntityKey::CalendarDate(*i))
         }
         ExternalIdentificationItemRef::CameraImage(i) => Value::Entity(EntityKey::CameraImage(*i)),
         ExternalIdentificationItemRef::CameraImage3dWithScale(i) => {
@@ -3830,6 +3966,9 @@ fn value_external_identification_item<'m>(
         ExternalIdentificationItemRef::ConversionBasedUnit(i) => {
             Value::Entity(EntityKey::ConversionBasedUnit(*i))
         }
+        ExternalIdentificationItemRef::CoordinatedUniversalTimeOffset(i) => {
+            Value::Entity(EntityKey::CoordinatedUniversalTimeOffset(*i))
+        }
         ExternalIdentificationItemRef::CoordinatesList(i) => {
             Value::Entity(EntityKey::CoordinatesList(*i))
         }
@@ -3837,6 +3976,7 @@ fn value_external_identification_item<'m>(
         ExternalIdentificationItemRef::CylindricalSurface(i) => {
             Value::Entity(EntityKey::CylindricalSurface(*i))
         }
+        ExternalIdentificationItemRef::DateAndTime(i) => Value::Entity(EntityKey::DateAndTime(*i)),
         ExternalIdentificationItemRef::DateAndTimeAssignment(i) => {
             Value::Entity(EntityKey::DateAndTimeAssignment(*i))
         }
@@ -3853,6 +3993,9 @@ fn value_external_identification_item<'m>(
             Value::Entity(EntityKey::DegenerateToroidalSurface(*i))
         }
         ExternalIdentificationItemRef::DerivedUnit(i) => Value::Entity(EntityKey::DerivedUnit(*i)),
+        ExternalIdentificationItemRef::DerivedUnitElement(i) => {
+            Value::Entity(EntityKey::DerivedUnitElement(*i))
+        }
         ExternalIdentificationItemRef::DescriptiveRepresentationItem(i) => {
             Value::Entity(EntityKey::DescriptiveRepresentationItem(*i))
         }
@@ -3922,6 +4065,9 @@ fn value_external_identification_item<'m>(
         ExternalIdentificationItemRef::GeometricCurveSet(i) => {
             Value::Entity(EntityKey::GeometricCurveSet(*i))
         }
+        ExternalIdentificationItemRef::GeometricRepresentationContext(i) => {
+            Value::Entity(EntityKey::GeometricRepresentationContext(*i))
+        }
         ExternalIdentificationItemRef::GeometricRepresentationItem(i) => {
             Value::Entity(EntityKey::GeometricRepresentationItem(*i))
         }
@@ -3938,6 +4084,12 @@ fn value_external_identification_item<'m>(
                 *i,
             ))
         }
+        ExternalIdentificationItemRef::GlobalUncertaintyAssignedContext(i) => {
+            Value::Entity(EntityKey::GlobalUncertaintyAssignedContext(*i))
+        }
+        ExternalIdentificationItemRef::GlobalUnitAssignedContext(i) => {
+            Value::Entity(EntityKey::GlobalUnitAssignedContext(*i))
+        }
         ExternalIdentificationItemRef::Group(i) => Value::Entity(EntityKey::Group(*i)),
         ExternalIdentificationItemRef::Hyperbola(i) => Value::Entity(EntityKey::Hyperbola(*i)),
         ExternalIdentificationItemRef::IntegerRepresentationItem(i) => {
@@ -3953,8 +4105,12 @@ fn value_external_identification_item<'m>(
         ExternalIdentificationItemRef::LeaderTerminator(i) => {
             Value::Entity(EntityKey::LeaderTerminator(*i))
         }
+        ExternalIdentificationItemRef::LengthMeasureWithUnit(i) => {
+            Value::Entity(EntityKey::LengthMeasureWithUnit(*i))
+        }
         ExternalIdentificationItemRef::LengthUnit(i) => Value::Entity(EntityKey::LengthUnit(*i)),
         ExternalIdentificationItemRef::Line(i) => Value::Entity(EntityKey::Line(*i)),
+        ExternalIdentificationItemRef::LocalTime(i) => Value::Entity(EntityKey::LocalTime(*i)),
         ExternalIdentificationItemRef::Loop(i) => Value::Entity(EntityKey::Loop(*i)),
         ExternalIdentificationItemRef::ManifoldSolidBrep(i) => {
             Value::Entity(EntityKey::ManifoldSolidBrep(*i))
@@ -3963,9 +4119,15 @@ fn value_external_identification_item<'m>(
             Value::Entity(EntityKey::ManifoldSurfaceShapeRepresentation(*i))
         }
         ExternalIdentificationItemRef::MappedItem(i) => Value::Entity(EntityKey::MappedItem(*i)),
+        ExternalIdentificationItemRef::MassMeasureWithUnit(i) => {
+            Value::Entity(EntityKey::MassMeasureWithUnit(*i))
+        }
         ExternalIdentificationItemRef::MassUnit(i) => Value::Entity(EntityKey::MassUnit(*i)),
         ExternalIdentificationItemRef::MeasureRepresentationItem(i) => {
             Value::Entity(EntityKey::MeasureRepresentationItem(*i))
+        }
+        ExternalIdentificationItemRef::MeasureWithUnit(i) => {
+            Value::Entity(EntityKey::MeasureWithUnit(*i))
         }
         ExternalIdentificationItemRef::MechanicalDesignGeometricPresentationRepresentation(i) => {
             Value::Entity(EntityKey::MechanicalDesignGeometricPresentationRepresentation(*i))
@@ -4008,6 +4170,9 @@ fn value_external_identification_item<'m>(
             Value::Entity(EntityKey::OverRidingStyledItem(*i))
         }
         ExternalIdentificationItemRef::Parabola(i) => Value::Entity(EntityKey::Parabola(*i)),
+        ExternalIdentificationItemRef::ParametricRepresentationContext(i) => {
+            Value::Entity(EntityKey::ParametricRepresentationContext(*i))
+        }
         ExternalIdentificationItemRef::Path(i) => Value::Entity(EntityKey::Path(*i)),
         ExternalIdentificationItemRef::Pcurve(i) => Value::Entity(EntityKey::Pcurve(*i)),
         ExternalIdentificationItemRef::Person(i) => Value::Entity(EntityKey::Person(*i)),
@@ -4026,12 +4191,21 @@ fn value_external_identification_item<'m>(
             Value::Entity(EntityKey::PlanarExtent(*i))
         }
         ExternalIdentificationItemRef::Plane(i) => Value::Entity(EntityKey::Plane(*i)),
+        ExternalIdentificationItemRef::PlaneAngleMeasureWithUnit(i) => {
+            Value::Entity(EntityKey::PlaneAngleMeasureWithUnit(*i))
+        }
         ExternalIdentificationItemRef::PlaneAngleUnit(i) => {
             Value::Entity(EntityKey::PlaneAngleUnit(*i))
         }
         ExternalIdentificationItemRef::Point(i) => Value::Entity(EntityKey::Point(*i)),
         ExternalIdentificationItemRef::PolyLoop(i) => Value::Entity(EntityKey::PolyLoop(*i)),
         ExternalIdentificationItemRef::Polyline(i) => Value::Entity(EntityKey::Polyline(*i)),
+        ExternalIdentificationItemRef::PositiveLengthMeasureWithUnit(i) => {
+            Value::Entity(EntityKey::PositiveLengthMeasureWithUnit(*i))
+        }
+        ExternalIdentificationItemRef::PositivePlaneAngleMeasureWithUnit(i) => {
+            Value::Entity(EntityKey::PositivePlaneAngleMeasureWithUnit(*i))
+        }
         ExternalIdentificationItemRef::PrecisionQualifier(i) => {
             Value::Entity(EntityKey::PrecisionQualifier(*i))
         }
@@ -4050,6 +4224,9 @@ fn value_external_identification_item<'m>(
         }
         ExternalIdentificationItemRef::ProductConceptContext(i) => {
             Value::Entity(EntityKey::ProductConceptContext(*i))
+        }
+        ExternalIdentificationItemRef::ProductConceptFeature(i) => {
+            Value::Entity(EntityKey::ProductConceptFeature(*i))
         }
         ExternalIdentificationItemRef::ProductConceptFeatureCategory(i) => {
             Value::Entity(EntityKey::ProductConceptFeatureCategory(*i))
@@ -4090,6 +4267,9 @@ fn value_external_identification_item<'m>(
         ExternalIdentificationItemRef::QuasiUniformSurface(i) => {
             Value::Entity(EntityKey::QuasiUniformSurface(*i))
         }
+        ExternalIdentificationItemRef::RatioMeasureWithUnit(i) => {
+            Value::Entity(EntityKey::RatioMeasureWithUnit(*i))
+        }
         ExternalIdentificationItemRef::RatioUnit(i) => Value::Entity(EntityKey::RatioUnit(*i)),
         ExternalIdentificationItemRef::RationalBSplineCurve(i) => {
             Value::Entity(EntityKey::RationalBSplineCurve(*i))
@@ -4105,6 +4285,9 @@ fn value_external_identification_item<'m>(
         }
         ExternalIdentificationItemRef::Representation(i) => {
             Value::Entity(EntityKey::Representation(*i))
+        }
+        ExternalIdentificationItemRef::RepresentationContext(i) => {
+            Value::Entity(EntityKey::RepresentationContext(*i))
         }
         ExternalIdentificationItemRef::RepresentationItem(i) => {
             Value::Entity(EntityKey::RepresentationItem(*i))
@@ -4206,6 +4389,9 @@ fn value_external_identification_item<'m>(
         }
         ExternalIdentificationItemRef::TypeQualifier(i) => {
             Value::Entity(EntityKey::TypeQualifier(*i))
+        }
+        ExternalIdentificationItemRef::UncertaintyMeasureWithUnit(i) => {
+            Value::Entity(EntityKey::UncertaintyMeasureWithUnit(*i))
         }
         ExternalIdentificationItemRef::UncertaintyQualifier(i) => {
             Value::Entity(EntityKey::UncertaintyQualifier(*i))
@@ -4993,6 +5179,9 @@ fn value_group<'m>(m: &'m StepModel, r: &GroupRef) -> Value<'m> {
 fn value_groupable_item<'m>(m: &'m StepModel, r: &GroupableItemRef) -> Value<'m> {
     match r {
         GroupableItemRef::ActionMethod(i) => Value::Entity(EntityKey::ActionMethod(*i)),
+        GroupableItemRef::ActionMethodRelationship(i) => {
+            Value::Entity(EntityKey::ActionMethodRelationship(*i))
+        }
         GroupableItemRef::Address(i) => Value::Entity(EntityKey::Address(*i)),
         GroupableItemRef::AdvancedBrepShapeRepresentation(i) => {
             Value::Entity(EntityKey::AdvancedBrepShapeRepresentation(*i))
@@ -5038,11 +5227,26 @@ fn value_groupable_item<'m>(m: &'m StepModel, r: &GroupableItemRef) -> Value<'m>
         GroupableItemRef::ApllPointWithSurface(i) => {
             Value::Entity(EntityKey::ApllPointWithSurface(*i))
         }
+        GroupableItemRef::AppliedApprovalAssignment(i) => {
+            Value::Entity(EntityKey::AppliedApprovalAssignment(*i))
+        }
         GroupableItemRef::AppliedDateAndTimeAssignment(i) => {
             Value::Entity(EntityKey::AppliedDateAndTimeAssignment(*i))
         }
+        GroupableItemRef::AppliedDocumentReference(i) => {
+            Value::Entity(EntityKey::AppliedDocumentReference(*i))
+        }
+        GroupableItemRef::AppliedExternalIdentificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedExternalIdentificationAssignment(*i))
+        }
         GroupableItemRef::AppliedGroupAssignment(i) => {
             Value::Entity(EntityKey::AppliedGroupAssignment(*i))
+        }
+        GroupableItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+        }
+        GroupableItemRef::AppliedSecurityClassificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedSecurityClassificationAssignment(*i))
         }
         GroupableItemRef::Approval(i) => Value::Entity(EntityKey::Approval(*i)),
         GroupableItemRef::ApprovalPersonOrganization(i) => {
@@ -5314,6 +5518,9 @@ fn value_groupable_item<'m>(m: &'m StepModel, r: &GroupableItemRef) -> Value<'m>
             Value::Entity(EntityKey::MassMeasureWithUnit(*i))
         }
         GroupableItemRef::MassUnit(i) => Value::Entity(EntityKey::MassUnit(*i)),
+        GroupableItemRef::MeasureQualification(i) => {
+            Value::Entity(EntityKey::MeasureQualification(*i))
+        }
         GroupableItemRef::MeasureRepresentationItem(i) => {
             Value::Entity(EntityKey::MeasureRepresentationItem(*i))
         }
@@ -5404,6 +5611,9 @@ fn value_groupable_item<'m>(m: &'m StepModel, r: &GroupableItemRef) -> Value<'m>
         GroupableItemRef::ProductConcept(i) => Value::Entity(EntityKey::ProductConcept(*i)),
         GroupableItemRef::ProductConceptContext(i) => {
             Value::Entity(EntityKey::ProductConceptContext(*i))
+        }
+        GroupableItemRef::ProductConceptFeature(i) => {
+            Value::Entity(EntityKey::ProductConceptFeature(*i))
         }
         GroupableItemRef::ProductDefinition(i) => Value::Entity(EntityKey::ProductDefinition(*i)),
         GroupableItemRef::ProductDefinitionContext(i) => {
@@ -6000,6 +6210,9 @@ fn value_item_identified_representation_usage_definition<'m>(
         ItemIdentifiedRepresentationUsageDefinitionRef::AppliedPersonAndOrganizationAssignment(
             i,
         ) => Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i)),
+        ItemIdentifiedRepresentationUsageDefinitionRef::AppliedSecurityClassificationAssignment(
+            i,
+        ) => Value::Entity(EntityKey::AppliedSecurityClassificationAssignment(*i)),
         ItemIdentifiedRepresentationUsageDefinitionRef::AssemblyComponentUsage(i) => {
             Value::Entity(EntityKey::AssemblyComponentUsage(*i))
         }
@@ -6953,6 +7166,13 @@ fn value_person_and_organization_item<'m>(
         PersonAndOrganizationItemRef::AdvancedBrepShapeRepresentation(i) => {
             Value::Entity(EntityKey::AdvancedBrepShapeRepresentation(*i))
         }
+        PersonAndOrganizationItemRef::AngularLocation(i) => {
+            Value::Entity(EntityKey::AngularLocation(*i))
+        }
+        PersonAndOrganizationItemRef::AngularSize(i) => Value::Entity(EntityKey::AngularSize(*i)),
+        PersonAndOrganizationItemRef::AngularityTolerance(i) => {
+            Value::Entity(EntityKey::AngularityTolerance(*i))
+        }
         PersonAndOrganizationItemRef::AppliedDateAndTimeAssignment(i) => {
             Value::Entity(EntityKey::AppliedDateAndTimeAssignment(*i))
         }
@@ -6961,6 +7181,9 @@ fn value_person_and_organization_item<'m>(
         }
         PersonAndOrganizationItemRef::AppliedPersonAndOrganizationAssignment(i) => {
             Value::Entity(EntityKey::AppliedPersonAndOrganizationAssignment(*i))
+        }
+        PersonAndOrganizationItemRef::AppliedSecurityClassificationAssignment(i) => {
+            Value::Entity(EntityKey::AppliedSecurityClassificationAssignment(*i))
         }
         PersonAndOrganizationItemRef::Approval(i) => Value::Entity(EntityKey::Approval(*i)),
         PersonAndOrganizationItemRef::ApprovalStatus(i) => {
@@ -6981,6 +7204,16 @@ fn value_person_and_organization_item<'m>(
         PersonAndOrganizationItemRef::CharacterizedRepresentation(i) => {
             Value::Entity(EntityKey::CharacterizedRepresentation(*i))
         }
+        PersonAndOrganizationItemRef::CircularRunoutTolerance(i) => {
+            Value::Entity(EntityKey::CircularRunoutTolerance(*i))
+        }
+        PersonAndOrganizationItemRef::CoaxialityTolerance(i) => {
+            Value::Entity(EntityKey::CoaxialityTolerance(*i))
+        }
+        PersonAndOrganizationItemRef::CommonDatum(i) => Value::Entity(EntityKey::CommonDatum(*i)),
+        PersonAndOrganizationItemRef::ConcentricityTolerance(i) => {
+            Value::Entity(EntityKey::ConcentricityTolerance(*i))
+        }
         PersonAndOrganizationItemRef::ConfigurationDesign(i) => {
             Value::Entity(EntityKey::ConfigurationDesign(*i))
         }
@@ -6994,14 +7227,37 @@ fn value_person_and_organization_item<'m>(
             Value::Entity(EntityKey::ConstructiveGeometryRepresentation(*i))
         }
         PersonAndOrganizationItemRef::Contract(i) => Value::Entity(EntityKey::Contract(*i)),
+        PersonAndOrganizationItemRef::CylindricityTolerance(i) => {
+            Value::Entity(EntityKey::CylindricityTolerance(*i))
+        }
         PersonAndOrganizationItemRef::DateAndTimeAssignment(i) => {
             Value::Entity(EntityKey::DateAndTimeAssignment(*i))
         }
+        PersonAndOrganizationItemRef::Datum(i) => Value::Entity(EntityKey::Datum(*i)),
+        PersonAndOrganizationItemRef::DatumSystem(i) => Value::Entity(EntityKey::DatumSystem(*i)),
         PersonAndOrganizationItemRef::DefinitionalRepresentation(i) => {
             Value::Entity(EntityKey::DefinitionalRepresentation(*i))
         }
         PersonAndOrganizationItemRef::DesignContext(i) => {
             Value::Entity(EntityKey::DesignContext(*i))
+        }
+        PersonAndOrganizationItemRef::DimensionalLocation(i) => {
+            Value::Entity(EntityKey::DimensionalLocation(*i))
+        }
+        PersonAndOrganizationItemRef::DimensionalLocationWithPath(i) => {
+            Value::Entity(EntityKey::DimensionalLocationWithPath(*i))
+        }
+        PersonAndOrganizationItemRef::DimensionalSize(i) => {
+            Value::Entity(EntityKey::DimensionalSize(*i))
+        }
+        PersonAndOrganizationItemRef::DimensionalSizeWithDatumFeature(i) => {
+            Value::Entity(EntityKey::DimensionalSizeWithDatumFeature(*i))
+        }
+        PersonAndOrganizationItemRef::DimensionalSizeWithPath(i) => {
+            Value::Entity(EntityKey::DimensionalSizeWithPath(*i))
+        }
+        PersonAndOrganizationItemRef::DirectedDimensionalLocation(i) => {
+            Value::Entity(EntityKey::DirectedDimensionalLocation(*i))
         }
         PersonAndOrganizationItemRef::DocumentFile(i) => Value::Entity(EntityKey::DocumentFile(*i)),
         PersonAndOrganizationItemRef::DocumentType(i) => Value::Entity(EntityKey::DocumentType(*i)),
@@ -7009,8 +7265,29 @@ fn value_person_and_organization_item<'m>(
             Value::Entity(EntityKey::DraughtingModel(*i))
         }
         PersonAndOrganizationItemRef::Effectivity(i) => Value::Entity(EntityKey::Effectivity(*i)),
+        PersonAndOrganizationItemRef::FlatnessTolerance(i) => {
+            Value::Entity(EntityKey::FlatnessTolerance(*i))
+        }
         PersonAndOrganizationItemRef::GeneralProperty(i) => {
             Value::Entity(EntityKey::GeneralProperty(*i))
+        }
+        PersonAndOrganizationItemRef::GeometricTolerance(i) => {
+            Value::Entity(EntityKey::GeometricTolerance(*i))
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithDatumReference(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithDatumReference(*i))
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedAreaUnit(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithDefinedAreaUnit(*i))
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedUnit(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithDefinedUnit(*i))
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithMaximumTolerance(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithMaximumTolerance(*i))
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithModifiers(i) => {
+            Value::Entity(EntityKey::GeometricToleranceWithModifiers(*i))
         }
         PersonAndOrganizationItemRef::GeometricallyBoundedSurfaceShapeRepresentation(i) => {
             Value::Entity(EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(
@@ -7021,6 +7298,9 @@ fn value_person_and_organization_item<'m>(
             Value::Entity(EntityKey::GeometricallyBoundedWireframeShapeRepresentation(
                 *i,
             ))
+        }
+        PersonAndOrganizationItemRef::LineProfileTolerance(i) => {
+            Value::Entity(EntityKey::LineProfileTolerance(*i))
         }
         PersonAndOrganizationItemRef::MakeFromUsageOption(i) => {
             Value::Entity(EntityKey::MakeFromUsageOption(*i))
@@ -7039,6 +7319,9 @@ fn value_person_and_organization_item<'m>(
                 *i,
             ))
         }
+        PersonAndOrganizationItemRef::ModifiedGeometricTolerance(i) => {
+            Value::Entity(EntityKey::ModifiedGeometricTolerance(*i))
+        }
         PersonAndOrganizationItemRef::NextAssemblyUsageOccurrence(i) => {
             Value::Entity(EntityKey::NextAssemblyUsageOccurrence(*i))
         }
@@ -7052,11 +7335,20 @@ fn value_person_and_organization_item<'m>(
         PersonAndOrganizationItemRef::OrganizationalProject(i) => {
             Value::Entity(EntityKey::OrganizationalProject(*i))
         }
+        PersonAndOrganizationItemRef::ParallelismTolerance(i) => {
+            Value::Entity(EntityKey::ParallelismTolerance(*i))
+        }
+        PersonAndOrganizationItemRef::PerpendicularityTolerance(i) => {
+            Value::Entity(EntityKey::PerpendicularityTolerance(*i))
+        }
         PersonAndOrganizationItemRef::PersonAndOrganization(i) => {
             Value::Entity(EntityKey::PersonAndOrganization(*i))
         }
         PersonAndOrganizationItemRef::PersonAndOrganizationAddress(i) => {
             Value::Entity(EntityKey::PersonAndOrganizationAddress(*i))
+        }
+        PersonAndOrganizationItemRef::PositionTolerance(i) => {
+            Value::Entity(EntityKey::PositionTolerance(*i))
         }
         PersonAndOrganizationItemRef::PresentationArea(i) => {
             Value::Entity(EntityKey::PresentationArea(*i))
@@ -7119,6 +7411,9 @@ fn value_person_and_organization_item<'m>(
         PersonAndOrganizationItemRef::ResourceProperty(i) => {
             Value::Entity(EntityKey::ResourceProperty(*i))
         }
+        PersonAndOrganizationItemRef::RoundnessTolerance(i) => {
+            Value::Entity(EntityKey::RoundnessTolerance(*i))
+        }
         PersonAndOrganizationItemRef::SecurityClassification(i) => {
             Value::Entity(EntityKey::SecurityClassification(*i))
         }
@@ -7141,11 +7436,26 @@ fn value_person_and_organization_item<'m>(
             Value::Entity(EntityKey::StateObserved(*i))
         }
         PersonAndOrganizationItemRef::StateType(i) => Value::Entity(EntityKey::StateType(*i)),
+        PersonAndOrganizationItemRef::StraightnessTolerance(i) => {
+            Value::Entity(EntityKey::StraightnessTolerance(*i))
+        }
+        PersonAndOrganizationItemRef::SurfaceProfileTolerance(i) => {
+            Value::Entity(EntityKey::SurfaceProfileTolerance(*i))
+        }
         PersonAndOrganizationItemRef::SymbolRepresentation(i) => {
             Value::Entity(EntityKey::SymbolRepresentation(*i))
         }
+        PersonAndOrganizationItemRef::SymmetryTolerance(i) => {
+            Value::Entity(EntityKey::SymmetryTolerance(*i))
+        }
         PersonAndOrganizationItemRef::TessellatedShapeRepresentation(i) => {
             Value::Entity(EntityKey::TessellatedShapeRepresentation(*i))
+        }
+        PersonAndOrganizationItemRef::TotalRunoutTolerance(i) => {
+            Value::Entity(EntityKey::TotalRunoutTolerance(*i))
+        }
+        PersonAndOrganizationItemRef::UnequallyDisposedGeometricTolerance(i) => {
+            Value::Entity(EntityKey::UnequallyDisposedGeometricTolerance(*i))
         }
         PersonAndOrganizationItemRef::VersionedActionRequest(i) => {
             Value::Entity(EntityKey::VersionedActionRequest(*i))

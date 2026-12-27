@@ -399,11 +399,7 @@ fn agg_parts(ty: &str) -> Option<(&str, u32, Option<u32>)> {
     ))
 }
 
-/// Members of an inline `SELECT(a, b, …)` aliased type, or `None`. Raw lexical
-/// parse — does NOT apply the `coverage.toml [narrow]` filter. Prefer
-/// [`crate::classify::Resolver::select_members`] in the generator so closure
-/// expansion and arm emission stay narrow-consistent; call this directly only
-/// where narrowing must not apply.
+/// Members of an inline `SELECT(a, b, …)` aliased type, or `None`.
 pub fn select_members(aliased: &str) -> Option<Vec<&str>> {
     aliased
         .strip_prefix("SELECT(")

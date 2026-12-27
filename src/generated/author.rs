@@ -26841,8 +26841,8 @@ RepresentationItemRef::Complex(i) => { if !model.complex_entity_arena.items.get(
                 {
                     let x = definition;
                     match x {
-ItemIdentifiedRepresentationUsageDefinitionRef::AllAroundShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularSize(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedApprovalAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedDateAndTimeAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedDocumentReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedExternalIdentificationAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedGroupAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedPersonAndOrganizationAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AssemblyComponentUsage(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CentreOfSymmetry(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CircularRunoutTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CoaxialityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CommonDatum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeGroupShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ConcentricityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ContinuousShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CylindricityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::Datum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceCompartment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceElement(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumSystem(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumTarget(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DefaultModelGeometricView(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DerivedShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocationWithPath(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSize(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSizeWithDatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSizeWithPath(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DirectedDimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::FeatureForDatumTargetRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::FlatnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeneralDatumReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDatumReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDefinedAreaUnit(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDefinedUnit(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithMaximumTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithModifiers(_) | ItemIdentifiedRepresentationUsageDefinitionRef::LineProfileTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::MakeFromUsageOption(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ModifiedGeometricTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::NextAssemblyUsageOccurrence(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ParallelismTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PerpendicularityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PlacedDatumTargetFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PositionTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionShape(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionUsage(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PropertyDefinition(_) | ItemIdentifiedRepresentationUsageDefinitionRef::RoundnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectAssociativity(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectDerivingRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::StraightnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::SurfaceProfileTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::SymmetryTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZone(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZoneWithDatum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::TotalRunoutTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::UnequallyDisposedGeometricTolerance(_) => {}
-ItemIdentifiedRepresentationUsageDefinitionRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ALL_AROUND_SHAPE_ASPECT", "ANGULARITY_TOLERANCE", "ANGULAR_LOCATION", "ANGULAR_SIZE", "APPLIED_APPROVAL_ASSIGNMENT", "APPLIED_DATE_AND_TIME_ASSIGNMENT", "APPLIED_DOCUMENT_REFERENCE", "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT", "APPLIED_GROUP_ASSIGNMENT", "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT", "ASSEMBLY_COMPONENT_USAGE", "CENTRE_OF_SYMMETRY", "CIRCULAR_RUNOUT_TOLERANCE", "COAXIALITY_TOLERANCE", "COMMON_DATUM", "COMPOSITE_GROUP_SHAPE_ASPECT", "COMPOSITE_SHAPE_ASPECT", "CONCENTRICITY_TOLERANCE", "CONTINUOUS_SHAPE_ASPECT", "CYLINDRICITY_TOLERANCE", "DATUM", "DATUM_FEATURE", "DATUM_REFERENCE_COMPARTMENT", "DATUM_REFERENCE_ELEMENT", "DATUM_SYSTEM", "DATUM_TARGET", "DEFAULT_MODEL_GEOMETRIC_VIEW", "DERIVED_SHAPE_ASPECT", "DIMENSIONAL_LOCATION", "DIMENSIONAL_LOCATION_WITH_PATH", "DIMENSIONAL_SIZE", "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE", "DIMENSIONAL_SIZE_WITH_PATH", "DIRECTED_DIMENSIONAL_LOCATION", "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP", "FLATNESS_TOLERANCE", "GENERAL_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT", "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT", "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_MODIFIERS", "LINE_PROFILE_TOLERANCE", "MAKE_FROM_USAGE_OPTION", "MODIFIED_GEOMETRIC_TOLERANCE", "NEXT_ASSEMBLY_USAGE_OCCURRENCE", "PARALLELISM_TOLERANCE", "PERPENDICULARITY_TOLERANCE", "PLACED_DATUM_TARGET_FEATURE", "POSITION_TOLERANCE", "PRODUCT_DEFINITION_RELATIONSHIP", "PRODUCT_DEFINITION_SHAPE", "PRODUCT_DEFINITION_USAGE", "PROPERTY_DEFINITION", "ROUNDNESS_TOLERANCE", "SHAPE_ASPECT", "SHAPE_ASPECT_ASSOCIATIVITY", "SHAPE_ASPECT_DERIVING_RELATIONSHIP", "SHAPE_ASPECT_RELATIONSHIP", "STRAIGHTNESS_TOLERANCE", "SURFACE_PROFILE_TOLERANCE", "SYMMETRY_TOLERANCE", "TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM", "TOTAL_RUNOUT_TOLERANCE", "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "definition" }) } }
+ItemIdentifiedRepresentationUsageDefinitionRef::AllAroundShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularSize(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AngularityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedApprovalAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedDateAndTimeAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedDocumentReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedExternalIdentificationAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedGroupAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedPersonAndOrganizationAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AppliedSecurityClassificationAssignment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::AssemblyComponentUsage(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CentreOfSymmetry(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CircularRunoutTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CoaxialityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CommonDatum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeGroupShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CompositeShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ConcentricityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ContinuousShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::CylindricityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::Datum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceCompartment(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumReferenceElement(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumSystem(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DatumTarget(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DefaultModelGeometricView(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DerivedShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalLocationWithPath(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSize(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSizeWithDatumFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DimensionalSizeWithPath(_) | ItemIdentifiedRepresentationUsageDefinitionRef::DirectedDimensionalLocation(_) | ItemIdentifiedRepresentationUsageDefinitionRef::FeatureForDatumTargetRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::FlatnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeneralDatumReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDatumReference(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDefinedAreaUnit(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithDefinedUnit(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithMaximumTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::GeometricToleranceWithModifiers(_) | ItemIdentifiedRepresentationUsageDefinitionRef::LineProfileTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::MakeFromUsageOption(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ModifiedGeometricTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::NextAssemblyUsageOccurrence(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ParallelismTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PerpendicularityTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PlacedDatumTargetFeature(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PositionTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionShape(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ProductDefinitionUsage(_) | ItemIdentifiedRepresentationUsageDefinitionRef::PropertyDefinition(_) | ItemIdentifiedRepresentationUsageDefinitionRef::RoundnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspect(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectAssociativity(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectDerivingRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ShapeAspectRelationship(_) | ItemIdentifiedRepresentationUsageDefinitionRef::StraightnessTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::SurfaceProfileTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::SymmetryTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZone(_) | ItemIdentifiedRepresentationUsageDefinitionRef::ToleranceZoneWithDatum(_) | ItemIdentifiedRepresentationUsageDefinitionRef::TotalRunoutTolerance(_) | ItemIdentifiedRepresentationUsageDefinitionRef::UnequallyDisposedGeometricTolerance(_) => {}
+ItemIdentifiedRepresentationUsageDefinitionRef::Complex(i) => { if !model.complex_entity_arena.items.get(i.0 as usize).is_some_and(|c| c.parts.iter().any(|p| ["ALL_AROUND_SHAPE_ASPECT", "ANGULARITY_TOLERANCE", "ANGULAR_LOCATION", "ANGULAR_SIZE", "APPLIED_APPROVAL_ASSIGNMENT", "APPLIED_DATE_AND_TIME_ASSIGNMENT", "APPLIED_DOCUMENT_REFERENCE", "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT", "APPLIED_GROUP_ASSIGNMENT", "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT", "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT", "ASSEMBLY_COMPONENT_USAGE", "CENTRE_OF_SYMMETRY", "CIRCULAR_RUNOUT_TOLERANCE", "COAXIALITY_TOLERANCE", "COMMON_DATUM", "COMPOSITE_GROUP_SHAPE_ASPECT", "COMPOSITE_SHAPE_ASPECT", "CONCENTRICITY_TOLERANCE", "CONTINUOUS_SHAPE_ASPECT", "CYLINDRICITY_TOLERANCE", "DATUM", "DATUM_FEATURE", "DATUM_REFERENCE_COMPARTMENT", "DATUM_REFERENCE_ELEMENT", "DATUM_SYSTEM", "DATUM_TARGET", "DEFAULT_MODEL_GEOMETRIC_VIEW", "DERIVED_SHAPE_ASPECT", "DIMENSIONAL_LOCATION", "DIMENSIONAL_LOCATION_WITH_PATH", "DIMENSIONAL_SIZE", "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE", "DIMENSIONAL_SIZE_WITH_PATH", "DIRECTED_DIMENSIONAL_LOCATION", "FEATURE_FOR_DATUM_TARGET_RELATIONSHIP", "FLATNESS_TOLERANCE", "GENERAL_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE", "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT", "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT", "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE", "GEOMETRIC_TOLERANCE_WITH_MODIFIERS", "LINE_PROFILE_TOLERANCE", "MAKE_FROM_USAGE_OPTION", "MODIFIED_GEOMETRIC_TOLERANCE", "NEXT_ASSEMBLY_USAGE_OCCURRENCE", "PARALLELISM_TOLERANCE", "PERPENDICULARITY_TOLERANCE", "PLACED_DATUM_TARGET_FEATURE", "POSITION_TOLERANCE", "PRODUCT_DEFINITION_RELATIONSHIP", "PRODUCT_DEFINITION_SHAPE", "PRODUCT_DEFINITION_USAGE", "PROPERTY_DEFINITION", "ROUNDNESS_TOLERANCE", "SHAPE_ASPECT", "SHAPE_ASPECT_ASSOCIATIVITY", "SHAPE_ASPECT_DERIVING_RELATIONSHIP", "SHAPE_ASPECT_RELATIONSHIP", "STRAIGHTNESS_TOLERANCE", "SURFACE_PROFILE_TOLERANCE", "SYMMETRY_TOLERANCE", "TOLERANCE_ZONE", "TOLERANCE_ZONE_WITH_DATUM", "TOTAL_RUNOUT_TOLERANCE", "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE"].contains(&p.keyword()))) { return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "definition" }) } }
 _ => return Err(AuthorError::NarrowedReference { entity: "DRAUGHTING_MODEL_ITEM_ASSOCIATION", attribute: "definition" }),
 }
                 }
@@ -30566,6 +30566,20 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::AngularSize(i) => {
+            if i.0 as usize >= model.angular_size_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ANGULAR_SIZE",
+                });
+            }
+        }
+        ApprovalItemRef::AngularityTolerance(i) => {
+            if i.0 as usize >= model.angularity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ANGULARITY_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::AnnotationCurveOccurrence(i) => {
             if i.0 as usize >= model.annotation_curve_occurrence_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -30711,6 +30725,18 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
             {
                 return Err(AuthorError::DanglingRef {
                     entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                });
+            }
+        }
+        ApprovalItemRef::AppliedSecurityClassificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_security_classification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                 });
             }
         }
@@ -30908,10 +30934,31 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 return Err(AuthorError::DanglingRef { entity: "CIRCLE" });
             }
         }
+        ApprovalItemRef::CircularRunoutTolerance(i) => {
+            if i.0 as usize >= model.circular_runout_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "CIRCULAR_RUNOUT_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::ClosedShell(i) => {
             if i.0 as usize >= model.closed_shell_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "CLOSED_SHELL",
+                });
+            }
+        }
+        ApprovalItemRef::CoaxialityTolerance(i) => {
+            if i.0 as usize >= model.coaxiality_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "COAXIALITY_TOLERANCE",
+                });
+            }
+        }
+        ApprovalItemRef::CommonDatum(i) => {
+            if i.0 as usize >= model.common_datum_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "COMMON_DATUM",
                 });
             }
         }
@@ -30947,6 +30994,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
             if i.0 as usize >= model.compound_representation_item_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "COMPOUND_REPRESENTATION_ITEM",
+                });
+            }
+        }
+        ApprovalItemRef::ConcentricityTolerance(i) => {
+            if i.0 as usize >= model.concentricity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "CONCENTRICITY_TOLERANCE",
                 });
             }
         }
@@ -31045,6 +31099,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::CylindricityTolerance(i) => {
+            if i.0 as usize >= model.cylindricity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "CYLINDRICITY_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::Date(i) => {
             if i.0 as usize >= model.date_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "DATE" });
@@ -31054,6 +31115,18 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
             if i.0 as usize >= model.date_and_time_assignment_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "DATE_AND_TIME_ASSIGNMENT",
+                });
+            }
+        }
+        ApprovalItemRef::Datum(i) => {
+            if i.0 as usize >= model.datum_arena.items.len() {
+                return Err(AuthorError::DanglingRef { entity: "DATUM" });
+            }
+        }
+        ApprovalItemRef::DatumSystem(i) => {
+            if i.0 as usize >= model.datum_system_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DATUM_SYSTEM",
                 });
             }
         }
@@ -31134,6 +31207,27 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
             if i.0 as usize >= model.dimensional_location_with_path_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "DIMENSIONAL_LOCATION_WITH_PATH",
+                });
+            }
+        }
+        ApprovalItemRef::DimensionalSize(i) => {
+            if i.0 as usize >= model.dimensional_size_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_SIZE",
+                });
+            }
+        }
+        ApprovalItemRef::DimensionalSizeWithDatumFeature(i) => {
+            if i.0 as usize >= model.dimensional_size_with_datum_feature_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+                });
+            }
+        }
+        ApprovalItemRef::DimensionalSizeWithPath(i) => {
+            if i.0 as usize >= model.dimensional_size_with_path_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_SIZE_WITH_PATH",
                 });
             }
         }
@@ -31326,6 +31420,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::FlatnessTolerance(i) => {
+            if i.0 as usize >= model.flatness_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "FLATNESS_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::GeneralProperty(i) => {
             if i.0 as usize >= model.general_property_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -31351,6 +31452,68 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
             if i.0 as usize >= model.geometric_set_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "GEOMETRIC_SET",
+                });
+            }
+        }
+        ApprovalItemRef::GeometricTolerance(i) => {
+            if i.0 as usize >= model.geometric_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE",
+                });
+            }
+        }
+        ApprovalItemRef::GeometricToleranceWithDatumReference(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_datum_reference_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
+                });
+            }
+        }
+        ApprovalItemRef::GeometricToleranceWithDefinedAreaUnit(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_defined_area_unit_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT",
+                });
+            }
+        }
+        ApprovalItemRef::GeometricToleranceWithDefinedUnit(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_defined_unit_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT",
+                });
+            }
+        }
+        ApprovalItemRef::GeometricToleranceWithMaximumTolerance(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_maximum_tolerance_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE",
+                });
+            }
+        }
+        ApprovalItemRef::GeometricToleranceWithModifiers(i) => {
+            if i.0 as usize >= model.geometric_tolerance_with_modifiers_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_MODIFIERS",
                 });
             }
         }
@@ -31428,6 +31591,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
         ApprovalItemRef::Line(i) => {
             if i.0 as usize >= model.line_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "LINE" });
+            }
+        }
+        ApprovalItemRef::LineProfileTolerance(i) => {
+            if i.0 as usize >= model.line_profile_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "LINE_PROFILE_TOLERANCE",
+                });
             }
         }
         ApprovalItemRef::Loop(i) => {
@@ -31523,6 +31693,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::ModifiedGeometricTolerance(i) => {
+            if i.0 as usize >= model.modified_geometric_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "MODIFIED_GEOMETRIC_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::NextAssemblyUsageOccurrence(i) => {
             if i.0 as usize >= model.next_assembly_usage_occurrence_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -31605,6 +31782,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 return Err(AuthorError::DanglingRef { entity: "PARABOLA" });
             }
         }
+        ApprovalItemRef::ParallelismTolerance(i) => {
+            if i.0 as usize >= model.parallelism_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PARALLELISM_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::Path(i) => {
             if i.0 as usize >= model.path_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "PATH" });
@@ -31613,6 +31797,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
         ApprovalItemRef::Pcurve(i) => {
             if i.0 as usize >= model.pcurve_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "PCURVE" });
+            }
+        }
+        ApprovalItemRef::PerpendicularityTolerance(i) => {
+            if i.0 as usize >= model.perpendicularity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PERPENDICULARITY_TOLERANCE",
+                });
             }
         }
         ApprovalItemRef::PersonAndOrganization(i) => {
@@ -31670,6 +31861,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
         ApprovalItemRef::Polyline(i) => {
             if i.0 as usize >= model.polyline_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "POLYLINE" });
+            }
+        }
+        ApprovalItemRef::PositionTolerance(i) => {
+            if i.0 as usize >= model.position_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "POSITION_TOLERANCE",
+                });
             }
         }
         ApprovalItemRef::PresentationArea(i) => {
@@ -31902,6 +32100,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::RoundnessTolerance(i) => {
+            if i.0 as usize >= model.roundness_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ROUNDNESS_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::SeamCurve(i) => {
             if i.0 as usize >= model.seam_curve_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -31993,6 +32198,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::StraightnessTolerance(i) => {
+            if i.0 as usize >= model.straightness_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "STRAIGHTNESS_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::StyledItem(i) => {
             if i.0 as usize >= model.styled_item_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -32026,6 +32238,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::SurfaceProfileTolerance(i) => {
+            if i.0 as usize >= model.surface_profile_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "SURFACE_PROFILE_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::SweptSurface(i) => {
             if i.0 as usize >= model.swept_surface_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -32044,6 +32263,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
             if i.0 as usize >= model.symbol_target_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "SYMBOL_TARGET",
+                });
+            }
+        }
+        ApprovalItemRef::SymmetryTolerance(i) => {
+            if i.0 as usize >= model.symmetry_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "SYMMETRY_TOLERANCE",
                 });
             }
         }
@@ -32145,6 +32371,13 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                 });
             }
         }
+        ApprovalItemRef::TotalRunoutTolerance(i) => {
+            if i.0 as usize >= model.total_runout_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "TOTAL_RUNOUT_TOLERANCE",
+                });
+            }
+        }
         ApprovalItemRef::TrimmedCurve(i) => {
             if i.0 as usize >= model.trimmed_curve_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -32156,6 +32389,18 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
             if i.0 as usize >= model.two_direction_repeat_factor_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "TWO_DIRECTION_REPEAT_FACTOR",
+                });
+            }
+        }
+        ApprovalItemRef::UnequallyDisposedGeometricTolerance(i) => {
+            if i.0 as usize
+                >= model
+                    .unequally_disposed_geometric_tolerance_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 });
             }
         }
@@ -32237,6 +32482,8 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "ADVANCED_BREP_SHAPE_REPRESENTATION",
                     "ADVANCED_FACE",
                     "ANGULAR_LOCATION",
+                    "ANGULAR_SIZE",
+                    "ANGULARITY_TOLERANCE",
                     "ANNOTATION_CURVE_OCCURRENCE",
                     "ANNOTATION_OCCURRENCE",
                     "ANNOTATION_PLACEHOLDER_LEADER_LINE",
@@ -32256,6 +32503,7 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "APPLIED_DOCUMENT_REFERENCE",
                     "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
                     "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                     "ASSEMBLY_COMPONENT_USAGE",
                     "AUXILIARY_LEADER_LINE",
                     "AXIS1_PLACEMENT",
@@ -32283,12 +32531,16 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
                     "CHARACTERIZED_REPRESENTATION",
                     "CIRCLE",
+                    "CIRCULAR_RUNOUT_TOLERANCE",
                     "CLOSED_SHELL",
+                    "COAXIALITY_TOLERANCE",
+                    "COMMON_DATUM",
                     "COMPLEX_TRIANGULATED_FACE",
                     "COMPLEX_TRIANGULATED_SURFACE_SET",
                     "COMPOSITE_CURVE",
                     "COMPOSITE_TEXT",
                     "COMPOUND_REPRESENTATION_ITEM",
+                    "CONCENTRICITY_TOLERANCE",
                     "CONFIGURATION_EFFECTIVITY",
                     "CONFIGURATION_ITEM",
                     "CONIC",
@@ -32300,8 +32552,11 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "COORDINATES_LIST",
                     "CURVE",
                     "CYLINDRICAL_SURFACE",
+                    "CYLINDRICITY_TOLERANCE",
                     "DATE",
                     "DATE_AND_TIME_ASSIGNMENT",
+                    "DATUM",
+                    "DATUM_SYSTEM",
                     "DEFINED_CHARACTER_GLYPH",
                     "DEFINED_SYMBOL",
                     "DEFINITIONAL_REPRESENTATION",
@@ -32312,6 +32567,9 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "DESIGN_CONTEXT",
                     "DIMENSIONAL_LOCATION",
                     "DIMENSIONAL_LOCATION_WITH_PATH",
+                    "DIMENSIONAL_SIZE",
+                    "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+                    "DIMENSIONAL_SIZE_WITH_PATH",
                     "DIRECTED_DIMENSIONAL_LOCATION",
                     "DIRECTION",
                     "DOCUMENT",
@@ -32338,10 +32596,17 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "FILL_AREA_STYLE_TILE_CURVE_WITH_STYLE",
                     "FILL_AREA_STYLE_TILE_SYMBOL_WITH_STYLE",
                     "FILL_AREA_STYLE_TILES",
+                    "FLATNESS_TOLERANCE",
                     "GENERAL_PROPERTY",
                     "GEOMETRIC_CURVE_SET",
                     "GEOMETRIC_REPRESENTATION_ITEM",
                     "GEOMETRIC_SET",
+                    "GEOMETRIC_TOLERANCE",
+                    "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
+                    "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT",
+                    "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT",
+                    "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE",
+                    "GEOMETRIC_TOLERANCE_WITH_MODIFIERS",
                     "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION",
                     "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
                     "GROUP",
@@ -32352,6 +32617,7 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "LEADER_DIRECTED_CALLOUT",
                     "LEADER_TERMINATOR",
                     "LINE",
+                    "LINE_PROFILE_TOLERANCE",
                     "LOOP",
                     "MAKE_FROM_USAGE_OPTION",
                     "MANIFOLD_SOLID_BREP",
@@ -32362,6 +32628,7 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION",
                     "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING",
                     "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION",
+                    "MODIFIED_GEOMETRIC_TOLERANCE",
                     "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
                     "OFFSET_SURFACE",
                     "ONE_DIRECTION_REPEAT_FACTOR",
@@ -32371,8 +32638,10 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "ORIENTED_EDGE",
                     "OVER_RIDING_STYLED_ITEM",
                     "PARABOLA",
+                    "PARALLELISM_TOLERANCE",
                     "PATH",
                     "PCURVE",
+                    "PERPENDICULARITY_TOLERANCE",
                     "PERSON_AND_ORGANIZATION_ADDRESS",
                     "PLACEMENT",
                     "PLANAR_BOX",
@@ -32381,6 +32650,7 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "POINT",
                     "POLY_LOOP",
                     "POLYLINE",
+                    "POSITION_TOLERANCE",
                     "PRESENTATION_AREA",
                     "PRESENTATION_REPRESENTATION",
                     "PRESENTATION_VIEW",
@@ -32410,6 +32680,7 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "REPRESENTATION_ITEM",
                     "REPRESENTATION_RELATIONSHIP",
                     "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION",
+                    "ROUNDNESS_TOLERANCE",
                     "SEAM_CURVE",
                     "SHAPE_ASPECT_ASSOCIATIVITY",
                     "SHAPE_ASPECT_DERIVING_RELATIONSHIP",
@@ -32422,14 +32693,17 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "SHELL_BASED_SURFACE_MODEL",
                     "SOLID_MODEL",
                     "SPHERICAL_SURFACE",
+                    "STRAIGHTNESS_TOLERANCE",
                     "STYLED_ITEM",
                     "SURFACE",
                     "SURFACE_CURVE",
                     "SURFACE_OF_LINEAR_EXTRUSION",
                     "SURFACE_OF_REVOLUTION",
+                    "SURFACE_PROFILE_TOLERANCE",
                     "SWEPT_SURFACE",
                     "SYMBOL_REPRESENTATION",
                     "SYMBOL_TARGET",
+                    "SYMMETRY_TOLERANCE",
                     "TERMINATOR_SYMBOL",
                     "TESSELLATED_ANNOTATION_OCCURRENCE",
                     "TESSELLATED_CURVE_SET",
@@ -32444,8 +32718,10 @@ fn check_approval_item_ref(model: &StepModel, r: &ApprovalItemRef) -> Result<(),
                     "TEXT_LITERAL",
                     "TOPOLOGICAL_REPRESENTATION_ITEM",
                     "TOROIDAL_SURFACE",
+                    "TOTAL_RUNOUT_TOLERANCE",
                     "TRIMMED_CURVE",
                     "TWO_DIRECTION_REPEAT_FACTOR",
+                    "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                     "UNIFORM_CURVE",
                     "UNIFORM_SURFACE",
                     "VALUE_REPRESENTATION_ITEM",
@@ -36544,6 +36820,13 @@ fn check_date_and_time_item_ref(
                 });
             }
         }
+        DateAndTimeItemRef::ActionRequestSolution(i) => {
+            if i.0 as usize >= model.action_request_solution_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ACTION_REQUEST_SOLUTION",
+                });
+            }
+        }
         DateAndTimeItemRef::AdvancedBrepShapeRepresentation(i) => {
             if i.0 as usize >= model.advanced_brep_shape_representation_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -36555,6 +36838,37 @@ fn check_date_and_time_item_ref(
             if i.0 as usize >= model.applied_date_and_time_assignment_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                });
+            }
+        }
+        DateAndTimeItemRef::AppliedDocumentReference(i) => {
+            if i.0 as usize >= model.applied_document_reference_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_DOCUMENT_REFERENCE",
+                });
+            }
+        }
+        DateAndTimeItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_person_and_organization_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                });
+            }
+        }
+        DateAndTimeItemRef::AppliedSecurityClassificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_security_classification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                 });
             }
         }
@@ -36858,6 +37172,20 @@ fn check_date_and_time_item_ref(
                 });
             }
         }
+        DateAndTimeItemRef::ProductConceptFeature(i) => {
+            if i.0 as usize >= model.product_concept_feature_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PRODUCT_CONCEPT_FEATURE",
+                });
+            }
+        }
+        DateAndTimeItemRef::ProductConceptFeatureCategory(i) => {
+            if i.0 as usize >= model.product_concept_feature_category_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PRODUCT_CONCEPT_FEATURE_CATEGORY",
+                });
+            }
+        }
         DateAndTimeItemRef::ProductDefinition(i) => {
             if i.0 as usize >= model.product_definition_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -36909,6 +37237,13 @@ fn check_date_and_time_item_ref(
             if i.0 as usize >= model.product_definition_shape_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "PRODUCT_DEFINITION_SHAPE",
+                });
+            }
+        }
+        DateAndTimeItemRef::ProductDefinitionSubstitute(i) => {
+            if i.0 as usize >= model.product_definition_substitute_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PRODUCT_DEFINITION_SUBSTITUTE",
                 });
             }
         }
@@ -37047,6 +37382,9 @@ fn check_date_and_time_item_ref(
                     "ACTION_RELATIONSHIP",
                     "ADVANCED_BREP_SHAPE_REPRESENTATION",
                     "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                    "APPLIED_DOCUMENT_REFERENCE",
+                    "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                     "ASSEMBLY_COMPONENT_USAGE",
                     "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
                     "CHARACTERIZED_REPRESENTATION",
@@ -37076,6 +37414,8 @@ fn check_date_and_time_item_ref(
                     "PRESENTATION_VIEW",
                     "PRODUCT",
                     "PRODUCT_CONCEPT",
+                    "PRODUCT_CONCEPT_FEATURE",
+                    "PRODUCT_CONCEPT_FEATURE_CATEGORY",
                     "PRODUCT_DEFINITION",
                     "PRODUCT_DEFINITION_CONTEXT",
                     "PRODUCT_DEFINITION_EFFECTIVITY",
@@ -38686,6 +39026,13 @@ fn check_document_reference_item_ref(
                 });
             }
         }
+        DocumentReferenceItemRef::AppliedApprovalAssignment(i) => {
+            if i.0 as usize >= model.applied_approval_assignment_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_APPROVAL_ASSIGNMENT",
+                });
+            }
+        }
         DocumentReferenceItemRef::AppliedDateAndTimeAssignment(i) => {
             if i.0 as usize >= model.applied_date_and_time_assignment_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -38709,6 +39056,30 @@ fn check_document_reference_item_ref(
             {
                 return Err(AuthorError::DanglingRef {
                     entity: "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                });
+            }
+        }
+        DocumentReferenceItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_person_and_organization_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                });
+            }
+        }
+        DocumentReferenceItemRef::AppliedSecurityClassificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_security_classification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                 });
             }
         }
@@ -39979,6 +40350,13 @@ fn check_document_reference_item_ref(
                 });
             }
         }
+        DocumentReferenceItemRef::ProductConceptFeature(i) => {
+            if i.0 as usize >= model.product_concept_feature_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PRODUCT_CONCEPT_FEATURE",
+                });
+            }
+        }
         DocumentReferenceItemRef::ProductConceptFeatureCategory(i) => {
             if i.0 as usize >= model.product_concept_feature_category_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -40037,6 +40415,13 @@ fn check_document_reference_item_ref(
             if i.0 as usize >= model.product_definition_shape_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "PRODUCT_DEFINITION_SHAPE",
+                });
+            }
+        }
+        DocumentReferenceItemRef::ProductDefinitionSubstitute(i) => {
+            if i.0 as usize >= model.product_definition_substitute_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PRODUCT_DEFINITION_SUBSTITUTE",
                 });
             }
         }
@@ -40562,9 +40947,12 @@ fn check_document_reference_item_ref(
                     "ANNOTATION_TO_MODEL_LEADER_LINE",
                     "APLL_POINT",
                     "APLL_POINT_WITH_SURFACE",
+                    "APPLIED_APPROVAL_ASSIGNMENT",
                     "APPLIED_DATE_AND_TIME_ASSIGNMENT",
                     "APPLIED_DOCUMENT_REFERENCE",
                     "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                    "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                     "ASSEMBLY_COMPONENT_USAGE",
                     "AUXILIARY_LEADER_LINE",
                     "AXIS1_PLACEMENT",
@@ -40730,6 +41118,7 @@ fn check_document_reference_item_ref(
                     "PRODUCT",
                     "PRODUCT_CATEGORY",
                     "PRODUCT_CONCEPT",
+                    "PRODUCT_CONCEPT_FEATURE",
                     "PRODUCT_CONCEPT_FEATURE_CATEGORY",
                     "PRODUCT_DEFINITION",
                     "PRODUCT_DEFINITION_CONTEXT",
@@ -41182,6 +41571,70 @@ fn check_draughting_model_item_definition_ref(
                 });
             }
         }
+        DraughtingModelItemDefinitionRef::AppliedApprovalAssignment(i) => {
+            if i.0 as usize >= model.applied_approval_assignment_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_APPROVAL_ASSIGNMENT",
+                });
+            }
+        }
+        DraughtingModelItemDefinitionRef::AppliedDateAndTimeAssignment(i) => {
+            if i.0 as usize >= model.applied_date_and_time_assignment_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                });
+            }
+        }
+        DraughtingModelItemDefinitionRef::AppliedDocumentReference(i) => {
+            if i.0 as usize >= model.applied_document_reference_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_DOCUMENT_REFERENCE",
+                });
+            }
+        }
+        DraughtingModelItemDefinitionRef::AppliedExternalIdentificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_external_identification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                });
+            }
+        }
+        DraughtingModelItemDefinitionRef::AppliedGroupAssignment(i) => {
+            if i.0 as usize >= model.applied_group_assignment_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_GROUP_ASSIGNMENT",
+                });
+            }
+        }
+        DraughtingModelItemDefinitionRef::AppliedPersonAndOrganizationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_person_and_organization_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                });
+            }
+        }
+        DraughtingModelItemDefinitionRef::AppliedSecurityClassificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_security_classification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
+                });
+            }
+        }
         DraughtingModelItemDefinitionRef::AssemblyComponentUsage(i) => {
             if i.0 as usize >= model.assembly_component_usage_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -41619,6 +42072,13 @@ fn check_draughting_model_item_definition_ref(
                     "ANGULAR_LOCATION",
                     "ANGULAR_SIZE",
                     "ANGULARITY_TOLERANCE",
+                    "APPLIED_APPROVAL_ASSIGNMENT",
+                    "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                    "APPLIED_DOCUMENT_REFERENCE",
+                    "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                    "APPLIED_GROUP_ASSIGNMENT",
+                    "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                     "ASSEMBLY_COMPONENT_USAGE",
                     "CENTRE_OF_SYMMETRY",
                     "CIRCULAR_RUNOUT_TOLERANCE",
@@ -41928,6 +42388,18 @@ fn check_external_identification_item_ref(
                 });
             }
         }
+        ExternalIdentificationItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_person_and_organization_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::Approval(i) => {
             if i.0 as usize >= model.approval_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "APPROVAL" });
@@ -42063,6 +42535,13 @@ fn check_external_identification_item_ref(
             if i.0 as usize >= model.brep_with_voids_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "BREP_WITH_VOIDS",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::CalendarDate(i) => {
+            if i.0 as usize >= model.calendar_date_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "CALENDAR_DATE",
                 });
             }
         }
@@ -42247,6 +42726,13 @@ fn check_external_identification_item_ref(
                 });
             }
         }
+        ExternalIdentificationItemRef::CoordinatedUniversalTimeOffset(i) => {
+            if i.0 as usize >= model.coordinated_universal_time_offset_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "COORDINATED_UNIVERSAL_TIME_OFFSET",
+                });
+            }
+        }
         ExternalIdentificationItemRef::CoordinatesList(i) => {
             if i.0 as usize >= model.coordinates_list_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -42263,6 +42749,13 @@ fn check_external_identification_item_ref(
             if i.0 as usize >= model.cylindrical_surface_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "CYLINDRICAL_SURFACE",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::DateAndTime(i) => {
+            if i.0 as usize >= model.date_and_time_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DATE_AND_TIME",
                 });
             }
         }
@@ -42305,6 +42798,13 @@ fn check_external_identification_item_ref(
             if i.0 as usize >= model.derived_unit_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "DERIVED_UNIT",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::DerivedUnitElement(i) => {
+            if i.0 as usize >= model.derived_unit_element_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DERIVED_UNIT_ELEMENT",
                 });
             }
         }
@@ -42515,6 +43015,13 @@ fn check_external_identification_item_ref(
                 });
             }
         }
+        ExternalIdentificationItemRef::GeometricRepresentationContext(i) => {
+            if i.0 as usize >= model.geometric_representation_context_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_REPRESENTATION_CONTEXT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::GeometricRepresentationItem(i) => {
             if i.0 as usize >= model.geometric_representation_item_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -42550,6 +43057,20 @@ fn check_external_identification_item_ref(
             {
                 return Err(AuthorError::DanglingRef {
                     entity: "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::GlobalUncertaintyAssignedContext(i) => {
+            if i.0 as usize >= model.global_uncertainty_assigned_context_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::GlobalUnitAssignedContext(i) => {
+            if i.0 as usize >= model.global_unit_assigned_context_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GLOBAL_UNIT_ASSIGNED_CONTEXT",
                 });
             }
         }
@@ -42600,6 +43121,13 @@ fn check_external_identification_item_ref(
                 });
             }
         }
+        ExternalIdentificationItemRef::LengthMeasureWithUnit(i) => {
+            if i.0 as usize >= model.length_measure_with_unit_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "LENGTH_MEASURE_WITH_UNIT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::LengthUnit(i) => {
             if i.0 as usize >= model.length_unit_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -42610,6 +43138,13 @@ fn check_external_identification_item_ref(
         ExternalIdentificationItemRef::Line(i) => {
             if i.0 as usize >= model.line_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "LINE" });
+            }
+        }
+        ExternalIdentificationItemRef::LocalTime(i) => {
+            if i.0 as usize >= model.local_time_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "LOCAL_TIME",
+                });
             }
         }
         ExternalIdentificationItemRef::Loop(i) => {
@@ -42643,6 +43178,13 @@ fn check_external_identification_item_ref(
                 });
             }
         }
+        ExternalIdentificationItemRef::MassMeasureWithUnit(i) => {
+            if i.0 as usize >= model.mass_measure_with_unit_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "MASS_MEASURE_WITH_UNIT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::MassUnit(i) => {
             if i.0 as usize >= model.mass_unit_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -42654,6 +43196,13 @@ fn check_external_identification_item_ref(
             if i.0 as usize >= model.measure_representation_item_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "MEASURE_REPRESENTATION_ITEM",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::MeasureWithUnit(i) => {
+            if i.0 as usize >= model.measure_with_unit_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "MEASURE_WITH_UNIT",
                 });
             }
         }
@@ -42777,6 +43326,13 @@ fn check_external_identification_item_ref(
                 return Err(AuthorError::DanglingRef { entity: "PARABOLA" });
             }
         }
+        ExternalIdentificationItemRef::ParametricRepresentationContext(i) => {
+            if i.0 as usize >= model.parametric_representation_context_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PARAMETRIC_REPRESENTATION_CONTEXT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::Path(i) => {
             if i.0 as usize >= model.path_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "PATH" });
@@ -42839,6 +43395,13 @@ fn check_external_identification_item_ref(
                 return Err(AuthorError::DanglingRef { entity: "PLANE" });
             }
         }
+        ExternalIdentificationItemRef::PlaneAngleMeasureWithUnit(i) => {
+            if i.0 as usize >= model.plane_angle_measure_with_unit_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PLANE_ANGLE_MEASURE_WITH_UNIT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::PlaneAngleUnit(i) => {
             if i.0 as usize >= model.plane_angle_unit_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -42861,6 +43424,25 @@ fn check_external_identification_item_ref(
         ExternalIdentificationItemRef::Polyline(i) => {
             if i.0 as usize >= model.polyline_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "POLYLINE" });
+            }
+        }
+        ExternalIdentificationItemRef::PositiveLengthMeasureWithUnit(i) => {
+            if i.0 as usize >= model.positive_length_measure_with_unit_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::PositivePlaneAngleMeasureWithUnit(i) => {
+            if i.0 as usize
+                >= model
+                    .positive_plane_angle_measure_with_unit_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
+                });
             }
         }
         ExternalIdentificationItemRef::PrecisionQualifier(i) => {
@@ -42907,6 +43489,13 @@ fn check_external_identification_item_ref(
             if i.0 as usize >= model.product_concept_context_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "PRODUCT_CONCEPT_CONTEXT",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::ProductConceptFeature(i) => {
+            if i.0 as usize >= model.product_concept_feature_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PRODUCT_CONCEPT_FEATURE",
                 });
             }
         }
@@ -43011,6 +43600,13 @@ fn check_external_identification_item_ref(
                 });
             }
         }
+        ExternalIdentificationItemRef::RatioMeasureWithUnit(i) => {
+            if i.0 as usize >= model.ratio_measure_with_unit_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "RATIO_MEASURE_WITH_UNIT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::RatioUnit(i) => {
             if i.0 as usize >= model.ratio_unit_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -43050,6 +43646,13 @@ fn check_external_identification_item_ref(
             if i.0 as usize >= model.representation_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "REPRESENTATION",
+                });
+            }
+        }
+        ExternalIdentificationItemRef::RepresentationContext(i) => {
+            if i.0 as usize >= model.representation_context_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "REPRESENTATION_CONTEXT",
                 });
             }
         }
@@ -43322,6 +43925,13 @@ fn check_external_identification_item_ref(
                 });
             }
         }
+        ExternalIdentificationItemRef::UncertaintyMeasureWithUnit(i) => {
+            if i.0 as usize >= model.uncertainty_measure_with_unit_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "UNCERTAINTY_MEASURE_WITH_UNIT",
+                });
+            }
+        }
         ExternalIdentificationItemRef::UncertaintyQualifier(i) => {
             if i.0 as usize >= model.uncertainty_qualifier_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -43430,6 +44040,7 @@ fn check_external_identification_item_ref(
                     "APLL_POINT_WITH_SURFACE",
                     "APPLIED_DATE_AND_TIME_ASSIGNMENT",
                     "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                    "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
                     "AREA_UNIT",
                     "ASSEMBLY_COMPONENT_USAGE",
                     "AUXILIARY_LEADER_LINE",
@@ -43447,6 +44058,7 @@ fn check_external_identification_item_ref(
                     "BOUNDED_SURFACE",
                     "BOUNDED_SURFACE_CURVE",
                     "BREP_WITH_VOIDS",
+                    "CALENDAR_DATE",
                     "CAMERA_IMAGE",
                     "CAMERA_IMAGE_3D_WITH_SCALE",
                     "CAMERA_MODEL",
@@ -43474,6 +44086,7 @@ fn check_external_identification_item_ref(
                     "COORDINATES_LIST",
                     "CURVE",
                     "CYLINDRICAL_SURFACE",
+                    "DATE_AND_TIME",
                     "DATE_AND_TIME_ASSIGNMENT",
                     "DEFINED_CHARACTER_GLYPH",
                     "DEFINED_SYMBOL",
@@ -43509,10 +44122,13 @@ fn check_external_identification_item_ref(
                     "GENERAL_PROPERTY",
                     "GENERIC_PRODUCT_DEFINITION_REFERENCE",
                     "GEOMETRIC_CURVE_SET",
+                    "GEOMETRIC_REPRESENTATION_CONTEXT",
                     "GEOMETRIC_REPRESENTATION_ITEM",
                     "GEOMETRIC_SET",
                     "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION",
                     "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
+                    "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT",
+                    "GLOBAL_UNIT_ASSIGNED_CONTEXT",
                     "GROUP",
                     "HYPERBOLA",
                     "INTEGER_REPRESENTATION_ITEM",
@@ -43520,14 +44136,17 @@ fn check_external_identification_item_ref(
                     "LEADER_CURVE",
                     "LEADER_DIRECTED_CALLOUT",
                     "LEADER_TERMINATOR",
+                    "LENGTH_MEASURE_WITH_UNIT",
                     "LENGTH_UNIT",
                     "LINE",
                     "LOOP",
                     "MANIFOLD_SOLID_BREP",
                     "MANIFOLD_SURFACE_SHAPE_REPRESENTATION",
                     "MAPPED_ITEM",
+                    "MASS_MEASURE_WITH_UNIT",
                     "MASS_UNIT",
                     "MEASURE_REPRESENTATION_ITEM",
+                    "MEASURE_WITH_UNIT",
                     "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION",
                     "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING",
                     "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION",
@@ -43541,6 +44160,7 @@ fn check_external_identification_item_ref(
                     "ORIENTED_EDGE",
                     "OVER_RIDING_STYLED_ITEM",
                     "PARABOLA",
+                    "PARAMETRIC_REPRESENTATION_CONTEXT",
                     "PATH",
                     "PCURVE",
                     "PERSON_AND_ORGANIZATION_ADDRESS",
@@ -43549,15 +44169,19 @@ fn check_external_identification_item_ref(
                     "PLANAR_BOX",
                     "PLANAR_EXTENT",
                     "PLANE",
+                    "PLANE_ANGLE_MEASURE_WITH_UNIT",
                     "PLANE_ANGLE_UNIT",
                     "POINT",
                     "POLY_LOOP",
                     "POLYLINE",
+                    "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
+                    "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
                     "PRESENTATION_AREA",
                     "PRESENTATION_REPRESENTATION",
                     "PRESENTATION_VIEW",
                     "PRODUCT",
                     "PRODUCT_CONCEPT",
+                    "PRODUCT_CONCEPT_FEATURE",
                     "PRODUCT_CONCEPT_FEATURE_CATEGORY",
                     "PRODUCT_DEFINITION",
                     "PRODUCT_DEFINITION_CONTEXT",
@@ -43571,12 +44195,14 @@ fn check_external_identification_item_ref(
                     "QUALIFIED_REPRESENTATION_ITEM",
                     "QUASI_UNIFORM_CURVE",
                     "QUASI_UNIFORM_SURFACE",
+                    "RATIO_MEASURE_WITH_UNIT",
                     "RATIO_UNIT",
                     "RATIONAL_B_SPLINE_CURVE",
                     "RATIONAL_B_SPLINE_SURFACE",
                     "REAL_REPRESENTATION_ITEM",
                     "REPOSITIONED_TESSELLATED_ITEM",
                     "REPRESENTATION",
+                    "REPRESENTATION_CONTEXT",
                     "REPRESENTATION_ITEM",
                     "SEAM_CURVE",
                     "SHAPE_DIMENSION_REPRESENTATION",
@@ -43614,6 +44240,7 @@ fn check_external_identification_item_ref(
                     "TOROIDAL_SURFACE",
                     "TRIMMED_CURVE",
                     "TWO_DIRECTION_REPEAT_FACTOR",
+                    "UNCERTAINTY_MEASURE_WITH_UNIT",
                     "UNIFORM_CURVE",
                     "UNIFORM_SURFACE",
                     "VALUE_REPRESENTATION_ITEM",
@@ -46393,6 +47020,13 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
                 });
             }
         }
+        GroupableItemRef::ActionMethodRelationship(i) => {
+            if i.0 as usize >= model.action_method_relationship_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ACTION_METHOD_RELATIONSHIP",
+                });
+            }
+        }
         GroupableItemRef::Address(i) => {
             if i.0 as usize >= model.address_arena.items.len() {
                 return Err(AuthorError::DanglingRef { entity: "ADDRESS" });
@@ -46529,6 +47163,13 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
                 });
             }
         }
+        GroupableItemRef::AppliedApprovalAssignment(i) => {
+            if i.0 as usize >= model.applied_approval_assignment_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_APPROVAL_ASSIGNMENT",
+                });
+            }
+        }
         GroupableItemRef::AppliedDateAndTimeAssignment(i) => {
             if i.0 as usize >= model.applied_date_and_time_assignment_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -46536,10 +47177,53 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
                 });
             }
         }
+        GroupableItemRef::AppliedDocumentReference(i) => {
+            if i.0 as usize >= model.applied_document_reference_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_DOCUMENT_REFERENCE",
+                });
+            }
+        }
+        GroupableItemRef::AppliedExternalIdentificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_external_identification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
+                });
+            }
+        }
         GroupableItemRef::AppliedGroupAssignment(i) => {
             if i.0 as usize >= model.applied_group_assignment_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "APPLIED_GROUP_ASSIGNMENT",
+                });
+            }
+        }
+        GroupableItemRef::AppliedPersonAndOrganizationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_person_and_organization_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                });
+            }
+        }
+        GroupableItemRef::AppliedSecurityClassificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_security_classification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                 });
             }
         }
@@ -47556,6 +48240,13 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
                 });
             }
         }
+        GroupableItemRef::MeasureQualification(i) => {
+            if i.0 as usize >= model.measure_qualification_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "MEASURE_QUALIFICATION",
+                });
+            }
+        }
         GroupableItemRef::MeasureRepresentationItem(i) => {
             if i.0 as usize >= model.measure_representation_item_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -47891,6 +48582,13 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
             if i.0 as usize >= model.product_concept_context_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "PRODUCT_CONCEPT_CONTEXT",
+                });
+            }
+        }
+        GroupableItemRef::ProductConceptFeature(i) => {
+            if i.0 as usize >= model.product_concept_feature_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PRODUCT_CONCEPT_FEATURE",
                 });
             }
         }
@@ -48496,6 +49194,7 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
             if !c.parts.iter().any(|p| {
                 [
                     "ACTION_METHOD",
+                    "ACTION_METHOD_RELATIONSHIP",
                     "ADDRESS",
                     "ADVANCED_BREP_SHAPE_REPRESENTATION",
                     "ADVANCED_FACE",
@@ -48515,8 +49214,13 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
                     "ANNOTATION_TO_MODEL_LEADER_LINE",
                     "APLL_POINT",
                     "APLL_POINT_WITH_SURFACE",
+                    "APPLIED_APPROVAL_ASSIGNMENT",
                     "APPLIED_DATE_AND_TIME_ASSIGNMENT",
+                    "APPLIED_DOCUMENT_REFERENCE",
+                    "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
                     "APPLIED_GROUP_ASSIGNMENT",
+                    "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                     "AREA_UNIT",
                     "ASCRIBABLE_STATE_RELATIONSHIP",
                     "ASSEMBLY_COMPONENT_USAGE",
@@ -48684,6 +49388,7 @@ fn check_groupable_item_ref(model: &StepModel, r: &GroupableItemRef) -> Result<(
                     "PRESENTATION_VIEW",
                     "PRODUCT",
                     "PRODUCT_CONCEPT",
+                    "PRODUCT_CONCEPT_FEATURE",
                     "PRODUCT_DEFINITION",
                     "PRODUCT_DEFINITION_CONTEXT",
                     "PRODUCT_DEFINITION_EFFECTIVITY",
@@ -50227,6 +50932,20 @@ fn check_item_identified_representation_usage_definition_ref(
                 });
             }
         }
+        ItemIdentifiedRepresentationUsageDefinitionRef::AppliedSecurityClassificationAssignment(
+            i,
+        ) => {
+            if i.0 as usize
+                >= model
+                    .applied_security_classification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
+                });
+            }
+        }
         ItemIdentifiedRepresentationUsageDefinitionRef::AssemblyComponentUsage(i) => {
             if i.0 as usize >= model.assembly_component_usage_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -50800,6 +51519,7 @@ fn check_item_identified_representation_usage_definition_ref(
                     "APPLIED_EXTERNAL_IDENTIFICATION_ASSIGNMENT",
                     "APPLIED_GROUP_ASSIGNMENT",
                     "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                     "ASSEMBLY_COMPONENT_USAGE",
                     "BASIC_ROUND_HOLE",
                     "CENTRE_OF_SYMMETRY",
@@ -53262,6 +53982,27 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::AngularLocation(i) => {
+            if i.0 as usize >= model.angular_location_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ANGULAR_LOCATION",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::AngularSize(i) => {
+            if i.0 as usize >= model.angular_size_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ANGULAR_SIZE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::AngularityTolerance(i) => {
+            if i.0 as usize >= model.angularity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ANGULARITY_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::AppliedDateAndTimeAssignment(i) => {
             if i.0 as usize >= model.applied_date_and_time_assignment_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -53285,6 +54026,18 @@ fn check_person_and_organization_item_ref(
             {
                 return Err(AuthorError::DanglingRef {
                     entity: "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::AppliedSecurityClassificationAssignment(i) => {
+            if i.0 as usize
+                >= model
+                    .applied_security_classification_assignment_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                 });
             }
         }
@@ -53335,6 +54088,34 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::CircularRunoutTolerance(i) => {
+            if i.0 as usize >= model.circular_runout_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "CIRCULAR_RUNOUT_TOLERANCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::CoaxialityTolerance(i) => {
+            if i.0 as usize >= model.coaxiality_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "COAXIALITY_TOLERANCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::CommonDatum(i) => {
+            if i.0 as usize >= model.common_datum_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "COMMON_DATUM",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::ConcentricityTolerance(i) => {
+            if i.0 as usize >= model.concentricity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "CONCENTRICITY_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::ConfigurationDesign(i) => {
             if i.0 as usize >= model.configuration_design_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -53368,10 +54149,29 @@ fn check_person_and_organization_item_ref(
                 return Err(AuthorError::DanglingRef { entity: "CONTRACT" });
             }
         }
+        PersonAndOrganizationItemRef::CylindricityTolerance(i) => {
+            if i.0 as usize >= model.cylindricity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "CYLINDRICITY_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::DateAndTimeAssignment(i) => {
             if i.0 as usize >= model.date_and_time_assignment_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "DATE_AND_TIME_ASSIGNMENT",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::Datum(i) => {
+            if i.0 as usize >= model.datum_arena.items.len() {
+                return Err(AuthorError::DanglingRef { entity: "DATUM" });
+            }
+        }
+        PersonAndOrganizationItemRef::DatumSystem(i) => {
+            if i.0 as usize >= model.datum_system_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DATUM_SYSTEM",
                 });
             }
         }
@@ -53386,6 +54186,48 @@ fn check_person_and_organization_item_ref(
             if i.0 as usize >= model.design_context_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "DESIGN_CONTEXT",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::DimensionalLocation(i) => {
+            if i.0 as usize >= model.dimensional_location_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_LOCATION",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::DimensionalLocationWithPath(i) => {
+            if i.0 as usize >= model.dimensional_location_with_path_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_LOCATION_WITH_PATH",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::DimensionalSize(i) => {
+            if i.0 as usize >= model.dimensional_size_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_SIZE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::DimensionalSizeWithDatumFeature(i) => {
+            if i.0 as usize >= model.dimensional_size_with_datum_feature_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::DimensionalSizeWithPath(i) => {
+            if i.0 as usize >= model.dimensional_size_with_path_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIMENSIONAL_SIZE_WITH_PATH",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::DirectedDimensionalLocation(i) => {
+            if i.0 as usize >= model.directed_dimensional_location_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "DIRECTED_DIMENSIONAL_LOCATION",
                 });
             }
         }
@@ -53417,10 +54259,79 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::FlatnessTolerance(i) => {
+            if i.0 as usize >= model.flatness_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "FLATNESS_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::GeneralProperty(i) => {
             if i.0 as usize >= model.general_property_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "GENERAL_PROPERTY",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::GeometricTolerance(i) => {
+            if i.0 as usize >= model.geometric_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithDatumReference(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_datum_reference_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedAreaUnit(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_defined_area_unit_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithDefinedUnit(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_defined_unit_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithMaximumTolerance(i) => {
+            if i.0 as usize
+                >= model
+                    .geometric_tolerance_with_maximum_tolerance_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::GeometricToleranceWithModifiers(i) => {
+            if i.0 as usize >= model.geometric_tolerance_with_modifiers_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "GEOMETRIC_TOLERANCE_WITH_MODIFIERS",
                 });
             }
         }
@@ -53445,6 +54356,13 @@ fn check_person_and_organization_item_ref(
             {
                 return Err(AuthorError::DanglingRef {
                     entity: "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::LineProfileTolerance(i) => {
+            if i.0 as usize >= model.line_profile_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "LINE_PROFILE_TOLERANCE",
                 });
             }
         }
@@ -53505,6 +54423,13 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::ModifiedGeometricTolerance(i) => {
+            if i.0 as usize >= model.modified_geometric_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "MODIFIED_GEOMETRIC_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::NextAssemblyUsageOccurrence(i) => {
             if i.0 as usize >= model.next_assembly_usage_occurrence_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -53540,6 +54465,20 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::ParallelismTolerance(i) => {
+            if i.0 as usize >= model.parallelism_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PARALLELISM_TOLERANCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::PerpendicularityTolerance(i) => {
+            if i.0 as usize >= model.perpendicularity_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "PERPENDICULARITY_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::PersonAndOrganization(i) => {
             if i.0 as usize >= model.person_and_organization_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -53551,6 +54490,13 @@ fn check_person_and_organization_item_ref(
             if i.0 as usize >= model.person_and_organization_address_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "PERSON_AND_ORGANIZATION_ADDRESS",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::PositionTolerance(i) => {
+            if i.0 as usize >= model.position_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "POSITION_TOLERANCE",
                 });
             }
         }
@@ -53709,6 +54655,13 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::RoundnessTolerance(i) => {
+            if i.0 as usize >= model.roundness_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "ROUNDNESS_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::SecurityClassification(i) => {
             if i.0 as usize >= model.security_classification_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -53765,6 +54718,20 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::StraightnessTolerance(i) => {
+            if i.0 as usize >= model.straightness_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "STRAIGHTNESS_TOLERANCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::SurfaceProfileTolerance(i) => {
+            if i.0 as usize >= model.surface_profile_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "SURFACE_PROFILE_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::SymbolRepresentation(i) => {
             if i.0 as usize >= model.symbol_representation_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
@@ -53772,10 +54739,36 @@ fn check_person_and_organization_item_ref(
                 });
             }
         }
+        PersonAndOrganizationItemRef::SymmetryTolerance(i) => {
+            if i.0 as usize >= model.symmetry_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "SYMMETRY_TOLERANCE",
+                });
+            }
+        }
         PersonAndOrganizationItemRef::TessellatedShapeRepresentation(i) => {
             if i.0 as usize >= model.tessellated_shape_representation_arena.items.len() {
                 return Err(AuthorError::DanglingRef {
                     entity: "TESSELLATED_SHAPE_REPRESENTATION",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::TotalRunoutTolerance(i) => {
+            if i.0 as usize >= model.total_runout_tolerance_arena.items.len() {
+                return Err(AuthorError::DanglingRef {
+                    entity: "TOTAL_RUNOUT_TOLERANCE",
+                });
+            }
+        }
+        PersonAndOrganizationItemRef::UnequallyDisposedGeometricTolerance(i) => {
+            if i.0 as usize
+                >= model
+                    .unequally_disposed_geometric_tolerance_arena
+                    .items
+                    .len()
+            {
+                return Err(AuthorError::DanglingRef {
+                    entity: "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 });
             }
         }
@@ -53796,32 +54789,61 @@ fn check_person_and_organization_item_ref(
                     "ACTION_METHOD",
                     "ACTION_RELATIONSHIP",
                     "ADVANCED_BREP_SHAPE_REPRESENTATION",
+                    "ANGULAR_LOCATION",
+                    "ANGULAR_SIZE",
+                    "ANGULARITY_TOLERANCE",
                     "APPLIED_DATE_AND_TIME_ASSIGNMENT",
                     "APPLIED_DOCUMENT_REFERENCE",
                     "APPLIED_PERSON_AND_ORGANIZATION_ASSIGNMENT",
+                    "APPLIED_SECURITY_CLASSIFICATION_ASSIGNMENT",
                     "ASSEMBLY_COMPONENT_USAGE",
                     "CC_DESIGN_DATE_AND_TIME_ASSIGNMENT",
                     "CHARACTERIZED_REPRESENTATION",
+                    "CIRCULAR_RUNOUT_TOLERANCE",
+                    "COAXIALITY_TOLERANCE",
+                    "COMMON_DATUM",
+                    "CONCENTRICITY_TOLERANCE",
                     "CONFIGURATION_EFFECTIVITY",
                     "CONFIGURATION_ITEM",
                     "CONSTRUCTIVE_GEOMETRY_REPRESENTATION",
+                    "CYLINDRICITY_TOLERANCE",
                     "DATE_AND_TIME_ASSIGNMENT",
+                    "DATUM",
+                    "DATUM_SYSTEM",
                     "DEFINITIONAL_REPRESENTATION",
                     "DESIGN_CONTEXT",
+                    "DIMENSIONAL_LOCATION",
+                    "DIMENSIONAL_LOCATION_WITH_PATH",
+                    "DIMENSIONAL_SIZE",
+                    "DIMENSIONAL_SIZE_WITH_DATUM_FEATURE",
+                    "DIMENSIONAL_SIZE_WITH_PATH",
+                    "DIRECTED_DIMENSIONAL_LOCATION",
                     "DOCUMENT_FILE",
                     "DRAUGHTING_MODEL",
                     "EFFECTIVITY",
+                    "FLATNESS_TOLERANCE",
                     "GENERAL_PROPERTY",
+                    "GEOMETRIC_TOLERANCE",
+                    "GEOMETRIC_TOLERANCE_WITH_DATUM_REFERENCE",
+                    "GEOMETRIC_TOLERANCE_WITH_DEFINED_AREA_UNIT",
+                    "GEOMETRIC_TOLERANCE_WITH_DEFINED_UNIT",
+                    "GEOMETRIC_TOLERANCE_WITH_MAXIMUM_TOLERANCE",
+                    "GEOMETRIC_TOLERANCE_WITH_MODIFIERS",
                     "GEOMETRICALLY_BOUNDED_SURFACE_SHAPE_REPRESENTATION",
                     "GEOMETRICALLY_BOUNDED_WIREFRAME_SHAPE_REPRESENTATION",
+                    "LINE_PROFILE_TOLERANCE",
                     "MAKE_FROM_USAGE_OPTION",
                     "MANIFOLD_SURFACE_SHAPE_REPRESENTATION",
                     "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION",
                     "MECHANICAL_DESIGN_PRESENTATION_REPRESENTATION_WITH_DRAUGHTING",
                     "MECHANICAL_DESIGN_SHADED_PRESENTATION_REPRESENTATION",
+                    "MODIFIED_GEOMETRIC_TOLERANCE",
                     "NEXT_ASSEMBLY_USAGE_OCCURRENCE",
                     "ORGANIZATIONAL_ADDRESS",
+                    "PARALLELISM_TOLERANCE",
+                    "PERPENDICULARITY_TOLERANCE",
                     "PERSON_AND_ORGANIZATION_ADDRESS",
+                    "POSITION_TOLERANCE",
                     "PRESENTATION_AREA",
                     "PRESENTATION_REPRESENTATION",
                     "PRESENTATION_VIEW",
@@ -53841,14 +54863,20 @@ fn check_person_and_organization_item_ref(
                     "PROPERTY_DEFINITION",
                     "PROPERTY_DEFINITION_REPRESENTATION",
                     "REPRESENTATION",
+                    "ROUNDNESS_TOLERANCE",
                     "SHAPE_DEFINITION_REPRESENTATION",
                     "SHAPE_DIMENSION_REPRESENTATION",
                     "SHAPE_REPRESENTATION",
                     "SHAPE_REPRESENTATION_WITH_PARAMETERS",
                     "STATE_OBSERVED",
                     "STATE_TYPE",
+                    "STRAIGHTNESS_TOLERANCE",
+                    "SURFACE_PROFILE_TOLERANCE",
                     "SYMBOL_REPRESENTATION",
+                    "SYMMETRY_TOLERANCE",
                     "TESSELLATED_SHAPE_REPRESENTATION",
+                    "TOTAL_RUNOUT_TOLERANCE",
+                    "UNEQUALLY_DISPOSED_GEOMETRIC_TOLERANCE",
                 ]
                 .contains(&p.keyword())
             }) {

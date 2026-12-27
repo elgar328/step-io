@@ -6063,6 +6063,8 @@ pub enum ApprovalItemRef {
     AdvancedBrepShapeRepresentation(AdvancedBrepShapeRepresentationId),
     AdvancedFace(AdvancedFaceId),
     AngularLocation(AngularLocationId),
+    AngularSize(AngularSizeId),
+    AngularityTolerance(AngularityToleranceId),
     AnnotationCurveOccurrence(AnnotationCurveOccurrenceId),
     AnnotationOccurrence(AnnotationOccurrenceId),
     AnnotationPlaceholderLeaderLine(AnnotationPlaceholderLeaderLineId),
@@ -6082,6 +6084,7 @@ pub enum ApprovalItemRef {
     AppliedDocumentReference(AppliedDocumentReferenceId),
     AppliedExternalIdentificationAssignment(AppliedExternalIdentificationAssignmentId),
     AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
+    AppliedSecurityClassificationAssignment(AppliedSecurityClassificationAssignmentId),
     AssemblyComponentUsage(AssemblyComponentUsageId),
     AuxiliaryLeaderLine(AuxiliaryLeaderLineId),
     Axis1Placement(Axis1PlacementId),
@@ -6110,12 +6113,16 @@ pub enum ApprovalItemRef {
     Certification(CertificationId),
     CharacterizedRepresentation(CharacterizedRepresentationId),
     Circle(CircleId),
+    CircularRunoutTolerance(CircularRunoutToleranceId),
     ClosedShell(ClosedShellId),
+    CoaxialityTolerance(CoaxialityToleranceId),
+    CommonDatum(CommonDatumId),
     ComplexTriangulatedFace(ComplexTriangulatedFaceId),
     ComplexTriangulatedSurfaceSet(ComplexTriangulatedSurfaceSetId),
     CompositeCurve(CompositeCurveId),
     CompositeText(CompositeTextId),
     CompoundRepresentationItem(CompoundRepresentationItemId),
+    ConcentricityTolerance(ConcentricityToleranceId),
     ConfigurationDesign(ConfigurationDesignId),
     ConfigurationEffectivity(ConfigurationEffectivityId),
     ConfigurationItem(ConfigurationItemId),
@@ -6131,8 +6138,11 @@ pub enum ApprovalItemRef {
     CoordinatesList(CoordinatesListId),
     Curve(CurveId),
     CylindricalSurface(CylindricalSurfaceId),
+    CylindricityTolerance(CylindricityToleranceId),
     Date(DateId),
     DateAndTimeAssignment(DateAndTimeAssignmentId),
+    Datum(DatumId),
+    DatumSystem(DatumSystemId),
     DefinedCharacterGlyph(DefinedCharacterGlyphId),
     DefinedSymbol(DefinedSymbolId),
     DefinitionalRepresentation(DefinitionalRepresentationId),
@@ -6145,6 +6155,9 @@ pub enum ApprovalItemRef {
     DesignContext(DesignContextId),
     DimensionalLocation(DimensionalLocationId),
     DimensionalLocationWithPath(DimensionalLocationWithPathId),
+    DimensionalSize(DimensionalSizeId),
+    DimensionalSizeWithDatumFeature(DimensionalSizeWithDatumFeatureId),
+    DimensionalSizeWithPath(DimensionalSizeWithPathId),
     DirectedDimensionalLocation(DirectedDimensionalLocationId),
     Direction(DirectionId),
     Document(DocumentId),
@@ -6171,10 +6184,17 @@ pub enum ApprovalItemRef {
     FillAreaStyleTileCurveWithStyle(FillAreaStyleTileCurveWithStyleId),
     FillAreaStyleTileSymbolWithStyle(FillAreaStyleTileSymbolWithStyleId),
     FillAreaStyleTiles(FillAreaStyleTilesId),
+    FlatnessTolerance(FlatnessToleranceId),
     GeneralProperty(GeneralPropertyId),
     GeometricCurveSet(GeometricCurveSetId),
     GeometricRepresentationItem(GeometricRepresentationItemId),
     GeometricSet(GeometricSetId),
+    GeometricTolerance(GeometricToleranceId),
+    GeometricToleranceWithDatumReference(GeometricToleranceWithDatumReferenceId),
+    GeometricToleranceWithDefinedAreaUnit(GeometricToleranceWithDefinedAreaUnitId),
+    GeometricToleranceWithDefinedUnit(GeometricToleranceWithDefinedUnitId),
+    GeometricToleranceWithMaximumTolerance(GeometricToleranceWithMaximumToleranceId),
+    GeometricToleranceWithModifiers(GeometricToleranceWithModifiersId),
     GeometricallyBoundedSurfaceShapeRepresentation(
         GeometricallyBoundedSurfaceShapeRepresentationId,
     ),
@@ -6189,6 +6209,7 @@ pub enum ApprovalItemRef {
     LeaderDirectedCallout(LeaderDirectedCalloutId),
     LeaderTerminator(LeaderTerminatorId),
     Line(LineId),
+    LineProfileTolerance(LineProfileToleranceId),
     Loop(LoopId),
     MakeFromUsageOption(MakeFromUsageOptionId),
     ManifoldSolidBrep(ManifoldSolidBrepId),
@@ -6205,6 +6226,7 @@ pub enum ApprovalItemRef {
     MechanicalDesignShadedPresentationRepresentation(
         MechanicalDesignShadedPresentationRepresentationId,
     ),
+    ModifiedGeometricTolerance(ModifiedGeometricToleranceId),
     NextAssemblyUsageOccurrence(NextAssemblyUsageOccurrenceId),
     OffsetSurface(OffsetSurfaceId),
     OneDirectionRepeatFactor(OneDirectionRepeatFactorId),
@@ -6217,8 +6239,10 @@ pub enum ApprovalItemRef {
     OrientedEdge(OrientedEdgeId),
     OverRidingStyledItem(OverRidingStyledItemId),
     Parabola(ParabolaId),
+    ParallelismTolerance(ParallelismToleranceId),
     Path(PathId),
     Pcurve(PcurveId),
+    PerpendicularityTolerance(PerpendicularityToleranceId),
     PersonAndOrganization(PersonAndOrganizationId),
     PersonAndOrganizationAddress(PersonAndOrganizationAddressId),
     Placement(PlacementId),
@@ -6228,6 +6252,7 @@ pub enum ApprovalItemRef {
     Point(PointId),
     PolyLoop(PolyLoopId),
     Polyline(PolylineId),
+    PositionTolerance(PositionToleranceId),
     PresentationArea(PresentationAreaId),
     PresentationRepresentation(PresentationRepresentationId),
     PresentationView(PresentationViewId),
@@ -6259,6 +6284,7 @@ pub enum ApprovalItemRef {
     RepresentationRelationship(RepresentationRelationshipId),
     RepresentationRelationshipWithTransformation(RepresentationRelationshipWithTransformationId),
     ResourceProperty(ResourcePropertyId),
+    RoundnessTolerance(RoundnessToleranceId),
     SeamCurve(SeamCurveId),
     SecurityClassification(SecurityClassificationId),
     ShapeAspectAssociativity(ShapeAspectAssociativityId),
@@ -6272,14 +6298,17 @@ pub enum ApprovalItemRef {
     ShellBasedSurfaceModel(ShellBasedSurfaceModelId),
     SolidModel(SolidModelId),
     SphericalSurface(SphericalSurfaceId),
+    StraightnessTolerance(StraightnessToleranceId),
     StyledItem(StyledItemId),
     Surface(SurfaceId),
     SurfaceCurve(SurfaceCurveId),
     SurfaceOfLinearExtrusion(SurfaceOfLinearExtrusionId),
     SurfaceOfRevolution(SurfaceOfRevolutionId),
+    SurfaceProfileTolerance(SurfaceProfileToleranceId),
     SweptSurface(SweptSurfaceId),
     SymbolRepresentation(SymbolRepresentationId),
     SymbolTarget(SymbolTargetId),
+    SymmetryTolerance(SymmetryToleranceId),
     TerminatorSymbol(TerminatorSymbolId),
     TessellatedAnnotationOccurrence(TessellatedAnnotationOccurrenceId),
     TessellatedCurveSet(TessellatedCurveSetId),
@@ -6294,8 +6323,10 @@ pub enum ApprovalItemRef {
     TextLiteral(TextLiteralId),
     TopologicalRepresentationItem(TopologicalRepresentationItemId),
     ToroidalSurface(ToroidalSurfaceId),
+    TotalRunoutTolerance(TotalRunoutToleranceId),
     TrimmedCurve(TrimmedCurveId),
     TwoDirectionRepeatFactor(TwoDirectionRepeatFactorId),
+    UnequallyDisposedGeometricTolerance(UnequallyDisposedGeometricToleranceId),
     UniformCurve(UniformCurveId),
     UniformSurface(UniformSurfaceId),
     ValueRepresentationItem(ValueRepresentationItemId),
@@ -6322,6 +6353,8 @@ impl ApprovalItemRef {
             }
             EntityKey::AdvancedFace(i) => Ok(Self::AdvancedFace(i)),
             EntityKey::AngularLocation(i) => Ok(Self::AngularLocation(i)),
+            EntityKey::AngularSize(i) => Ok(Self::AngularSize(i)),
+            EntityKey::AngularityTolerance(i) => Ok(Self::AngularityTolerance(i)),
             EntityKey::AnnotationCurveOccurrence(i) => Ok(Self::AnnotationCurveOccurrence(i)),
             EntityKey::AnnotationOccurrence(i) => Ok(Self::AnnotationOccurrence(i)),
             EntityKey::AnnotationPlaceholderLeaderLine(i) => {
@@ -6353,6 +6386,9 @@ impl ApprovalItemRef {
             EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
                 Ok(Self::AppliedPersonAndOrganizationAssignment(i))
             }
+            EntityKey::AppliedSecurityClassificationAssignment(i) => {
+                Ok(Self::AppliedSecurityClassificationAssignment(i))
+            }
             EntityKey::AssemblyComponentUsage(i) => Ok(Self::AssemblyComponentUsage(i)),
             EntityKey::AuxiliaryLeaderLine(i) => Ok(Self::AuxiliaryLeaderLine(i)),
             EntityKey::Axis1Placement(i) => Ok(Self::Axis1Placement(i)),
@@ -6383,7 +6419,10 @@ impl ApprovalItemRef {
             EntityKey::Certification(i) => Ok(Self::Certification(i)),
             EntityKey::CharacterizedRepresentation(i) => Ok(Self::CharacterizedRepresentation(i)),
             EntityKey::Circle(i) => Ok(Self::Circle(i)),
+            EntityKey::CircularRunoutTolerance(i) => Ok(Self::CircularRunoutTolerance(i)),
             EntityKey::ClosedShell(i) => Ok(Self::ClosedShell(i)),
+            EntityKey::CoaxialityTolerance(i) => Ok(Self::CoaxialityTolerance(i)),
+            EntityKey::CommonDatum(i) => Ok(Self::CommonDatum(i)),
             EntityKey::ComplexTriangulatedFace(i) => Ok(Self::ComplexTriangulatedFace(i)),
             EntityKey::ComplexTriangulatedSurfaceSet(i) => {
                 Ok(Self::ComplexTriangulatedSurfaceSet(i))
@@ -6391,6 +6430,7 @@ impl ApprovalItemRef {
             EntityKey::CompositeCurve(i) => Ok(Self::CompositeCurve(i)),
             EntityKey::CompositeText(i) => Ok(Self::CompositeText(i)),
             EntityKey::CompoundRepresentationItem(i) => Ok(Self::CompoundRepresentationItem(i)),
+            EntityKey::ConcentricityTolerance(i) => Ok(Self::ConcentricityTolerance(i)),
             EntityKey::ConfigurationDesign(i) => Ok(Self::ConfigurationDesign(i)),
             EntityKey::ConfigurationEffectivity(i) => Ok(Self::ConfigurationEffectivity(i)),
             EntityKey::ConfigurationItem(i) => Ok(Self::ConfigurationItem(i)),
@@ -6410,8 +6450,11 @@ impl ApprovalItemRef {
             EntityKey::CoordinatesList(i) => Ok(Self::CoordinatesList(i)),
             EntityKey::Curve(i) => Ok(Self::Curve(i)),
             EntityKey::CylindricalSurface(i) => Ok(Self::CylindricalSurface(i)),
+            EntityKey::CylindricityTolerance(i) => Ok(Self::CylindricityTolerance(i)),
             EntityKey::Date(i) => Ok(Self::Date(i)),
             EntityKey::DateAndTimeAssignment(i) => Ok(Self::DateAndTimeAssignment(i)),
+            EntityKey::Datum(i) => Ok(Self::Datum(i)),
+            EntityKey::DatumSystem(i) => Ok(Self::DatumSystem(i)),
             EntityKey::DefinedCharacterGlyph(i) => Ok(Self::DefinedCharacterGlyph(i)),
             EntityKey::DefinedSymbol(i) => Ok(Self::DefinedSymbol(i)),
             EntityKey::DefinitionalRepresentation(i) => Ok(Self::DefinitionalRepresentation(i)),
@@ -6428,6 +6471,11 @@ impl ApprovalItemRef {
             EntityKey::DesignContext(i) => Ok(Self::DesignContext(i)),
             EntityKey::DimensionalLocation(i) => Ok(Self::DimensionalLocation(i)),
             EntityKey::DimensionalLocationWithPath(i) => Ok(Self::DimensionalLocationWithPath(i)),
+            EntityKey::DimensionalSize(i) => Ok(Self::DimensionalSize(i)),
+            EntityKey::DimensionalSizeWithDatumFeature(i) => {
+                Ok(Self::DimensionalSizeWithDatumFeature(i))
+            }
+            EntityKey::DimensionalSizeWithPath(i) => Ok(Self::DimensionalSizeWithPath(i)),
             EntityKey::DirectedDimensionalLocation(i) => Ok(Self::DirectedDimensionalLocation(i)),
             EntityKey::Direction(i) => Ok(Self::Direction(i)),
             EntityKey::Document(i) => Ok(Self::Document(i)),
@@ -6466,10 +6514,27 @@ impl ApprovalItemRef {
                 Ok(Self::FillAreaStyleTileSymbolWithStyle(i))
             }
             EntityKey::FillAreaStyleTiles(i) => Ok(Self::FillAreaStyleTiles(i)),
+            EntityKey::FlatnessTolerance(i) => Ok(Self::FlatnessTolerance(i)),
             EntityKey::GeneralProperty(i) => Ok(Self::GeneralProperty(i)),
             EntityKey::GeometricCurveSet(i) => Ok(Self::GeometricCurveSet(i)),
             EntityKey::GeometricRepresentationItem(i) => Ok(Self::GeometricRepresentationItem(i)),
             EntityKey::GeometricSet(i) => Ok(Self::GeometricSet(i)),
+            EntityKey::GeometricTolerance(i) => Ok(Self::GeometricTolerance(i)),
+            EntityKey::GeometricToleranceWithDatumReference(i) => {
+                Ok(Self::GeometricToleranceWithDatumReference(i))
+            }
+            EntityKey::GeometricToleranceWithDefinedAreaUnit(i) => {
+                Ok(Self::GeometricToleranceWithDefinedAreaUnit(i))
+            }
+            EntityKey::GeometricToleranceWithDefinedUnit(i) => {
+                Ok(Self::GeometricToleranceWithDefinedUnit(i))
+            }
+            EntityKey::GeometricToleranceWithMaximumTolerance(i) => {
+                Ok(Self::GeometricToleranceWithMaximumTolerance(i))
+            }
+            EntityKey::GeometricToleranceWithModifiers(i) => {
+                Ok(Self::GeometricToleranceWithModifiers(i))
+            }
             EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(i) => {
                 Ok(Self::GeometricallyBoundedSurfaceShapeRepresentation(i))
             }
@@ -6484,6 +6549,7 @@ impl ApprovalItemRef {
             EntityKey::LeaderDirectedCallout(i) => Ok(Self::LeaderDirectedCallout(i)),
             EntityKey::LeaderTerminator(i) => Ok(Self::LeaderTerminator(i)),
             EntityKey::Line(i) => Ok(Self::Line(i)),
+            EntityKey::LineProfileTolerance(i) => Ok(Self::LineProfileTolerance(i)),
             EntityKey::Loop(i) => Ok(Self::Loop(i)),
             EntityKey::MakeFromUsageOption(i) => Ok(Self::MakeFromUsageOption(i)),
             EntityKey::ManifoldSolidBrep(i) => Ok(Self::ManifoldSolidBrep(i)),
@@ -6504,6 +6570,7 @@ impl ApprovalItemRef {
             EntityKey::MechanicalDesignShadedPresentationRepresentation(i) => {
                 Ok(Self::MechanicalDesignShadedPresentationRepresentation(i))
             }
+            EntityKey::ModifiedGeometricTolerance(i) => Ok(Self::ModifiedGeometricTolerance(i)),
             EntityKey::NextAssemblyUsageOccurrence(i) => Ok(Self::NextAssemblyUsageOccurrence(i)),
             EntityKey::OffsetSurface(i) => Ok(Self::OffsetSurface(i)),
             EntityKey::OneDirectionRepeatFactor(i) => Ok(Self::OneDirectionRepeatFactor(i)),
@@ -6516,8 +6583,10 @@ impl ApprovalItemRef {
             EntityKey::OrientedEdge(i) => Ok(Self::OrientedEdge(i)),
             EntityKey::OverRidingStyledItem(i) => Ok(Self::OverRidingStyledItem(i)),
             EntityKey::Parabola(i) => Ok(Self::Parabola(i)),
+            EntityKey::ParallelismTolerance(i) => Ok(Self::ParallelismTolerance(i)),
             EntityKey::Path(i) => Ok(Self::Path(i)),
             EntityKey::Pcurve(i) => Ok(Self::Pcurve(i)),
+            EntityKey::PerpendicularityTolerance(i) => Ok(Self::PerpendicularityTolerance(i)),
             EntityKey::PersonAndOrganization(i) => Ok(Self::PersonAndOrganization(i)),
             EntityKey::PersonAndOrganizationAddress(i) => Ok(Self::PersonAndOrganizationAddress(i)),
             EntityKey::Placement(i) => Ok(Self::Placement(i)),
@@ -6527,6 +6596,7 @@ impl ApprovalItemRef {
             EntityKey::Point(i) => Ok(Self::Point(i)),
             EntityKey::PolyLoop(i) => Ok(Self::PolyLoop(i)),
             EntityKey::Polyline(i) => Ok(Self::Polyline(i)),
+            EntityKey::PositionTolerance(i) => Ok(Self::PositionTolerance(i)),
             EntityKey::PresentationArea(i) => Ok(Self::PresentationArea(i)),
             EntityKey::PresentationRepresentation(i) => Ok(Self::PresentationRepresentation(i)),
             EntityKey::PresentationView(i) => Ok(Self::PresentationView(i)),
@@ -6570,6 +6640,7 @@ impl ApprovalItemRef {
                 Ok(Self::RepresentationRelationshipWithTransformation(i))
             }
             EntityKey::ResourceProperty(i) => Ok(Self::ResourceProperty(i)),
+            EntityKey::RoundnessTolerance(i) => Ok(Self::RoundnessTolerance(i)),
             EntityKey::SeamCurve(i) => Ok(Self::SeamCurve(i)),
             EntityKey::SecurityClassification(i) => Ok(Self::SecurityClassification(i)),
             EntityKey::ShapeAspectAssociativity(i) => Ok(Self::ShapeAspectAssociativity(i)),
@@ -6591,14 +6662,17 @@ impl ApprovalItemRef {
             EntityKey::ShellBasedSurfaceModel(i) => Ok(Self::ShellBasedSurfaceModel(i)),
             EntityKey::SolidModel(i) => Ok(Self::SolidModel(i)),
             EntityKey::SphericalSurface(i) => Ok(Self::SphericalSurface(i)),
+            EntityKey::StraightnessTolerance(i) => Ok(Self::StraightnessTolerance(i)),
             EntityKey::StyledItem(i) => Ok(Self::StyledItem(i)),
             EntityKey::Surface(i) => Ok(Self::Surface(i)),
             EntityKey::SurfaceCurve(i) => Ok(Self::SurfaceCurve(i)),
             EntityKey::SurfaceOfLinearExtrusion(i) => Ok(Self::SurfaceOfLinearExtrusion(i)),
             EntityKey::SurfaceOfRevolution(i) => Ok(Self::SurfaceOfRevolution(i)),
+            EntityKey::SurfaceProfileTolerance(i) => Ok(Self::SurfaceProfileTolerance(i)),
             EntityKey::SweptSurface(i) => Ok(Self::SweptSurface(i)),
             EntityKey::SymbolRepresentation(i) => Ok(Self::SymbolRepresentation(i)),
             EntityKey::SymbolTarget(i) => Ok(Self::SymbolTarget(i)),
+            EntityKey::SymmetryTolerance(i) => Ok(Self::SymmetryTolerance(i)),
             EntityKey::TerminatorSymbol(i) => Ok(Self::TerminatorSymbol(i)),
             EntityKey::TessellatedAnnotationOccurrence(i) => {
                 Ok(Self::TessellatedAnnotationOccurrence(i))
@@ -6619,8 +6693,12 @@ impl ApprovalItemRef {
                 Ok(Self::TopologicalRepresentationItem(i))
             }
             EntityKey::ToroidalSurface(i) => Ok(Self::ToroidalSurface(i)),
+            EntityKey::TotalRunoutTolerance(i) => Ok(Self::TotalRunoutTolerance(i)),
             EntityKey::TrimmedCurve(i) => Ok(Self::TrimmedCurve(i)),
             EntityKey::TwoDirectionRepeatFactor(i) => Ok(Self::TwoDirectionRepeatFactor(i)),
+            EntityKey::UnequallyDisposedGeometricTolerance(i) => {
+                Ok(Self::UnequallyDisposedGeometricTolerance(i))
+            }
             EntityKey::UniformCurve(i) => Ok(Self::UniformCurve(i)),
             EntityKey::UniformSurface(i) => Ok(Self::UniformSurface(i)),
             EntityKey::ValueRepresentationItem(i) => Ok(Self::ValueRepresentationItem(i)),
@@ -8145,8 +8223,12 @@ pub enum DateAndTimeItemRef {
     ActionMethod(ActionMethodId),
     ActionProperty(ActionPropertyId),
     ActionRelationship(ActionRelationshipId),
+    ActionRequestSolution(ActionRequestSolutionId),
     AdvancedBrepShapeRepresentation(AdvancedBrepShapeRepresentationId),
     AppliedDateAndTimeAssignment(AppliedDateAndTimeAssignmentId),
+    AppliedDocumentReference(AppliedDocumentReferenceId),
+    AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
+    AppliedSecurityClassificationAssignment(AppliedSecurityClassificationAssignmentId),
     Approval(ApprovalId),
     ApprovalPersonOrganization(ApprovalPersonOrganizationId),
     ApprovalStatus(ApprovalStatusId),
@@ -8197,6 +8279,8 @@ pub enum DateAndTimeItemRef {
     PresentationView(PresentationViewId),
     Product(ProductId),
     ProductConcept(ProductConceptId),
+    ProductConceptFeature(ProductConceptFeatureId),
+    ProductConceptFeatureCategory(ProductConceptFeatureCategoryId),
     ProductDefinition(ProductDefinitionId),
     ProductDefinitionContext(ProductDefinitionContextId),
     ProductDefinitionEffectivity(ProductDefinitionEffectivityId),
@@ -8204,6 +8288,7 @@ pub enum DateAndTimeItemRef {
     ProductDefinitionFormationWithSpecifiedSource(ProductDefinitionFormationWithSpecifiedSourceId),
     ProductDefinitionRelationship(ProductDefinitionRelationshipId),
     ProductDefinitionShape(ProductDefinitionShapeId),
+    ProductDefinitionSubstitute(ProductDefinitionSubstituteId),
     ProductDefinitionUsage(ProductDefinitionUsageId),
     ProductDefinitionWithAssociatedDocuments(ProductDefinitionWithAssociatedDocumentsId),
     PropertyDefinition(PropertyDefinitionId),
@@ -8231,10 +8316,18 @@ impl DateAndTimeItemRef {
             EntityKey::ActionMethod(i) => Ok(Self::ActionMethod(i)),
             EntityKey::ActionProperty(i) => Ok(Self::ActionProperty(i)),
             EntityKey::ActionRelationship(i) => Ok(Self::ActionRelationship(i)),
+            EntityKey::ActionRequestSolution(i) => Ok(Self::ActionRequestSolution(i)),
             EntityKey::AdvancedBrepShapeRepresentation(i) => {
                 Ok(Self::AdvancedBrepShapeRepresentation(i))
             }
             EntityKey::AppliedDateAndTimeAssignment(i) => Ok(Self::AppliedDateAndTimeAssignment(i)),
+            EntityKey::AppliedDocumentReference(i) => Ok(Self::AppliedDocumentReference(i)),
+            EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
+                Ok(Self::AppliedPersonAndOrganizationAssignment(i))
+            }
+            EntityKey::AppliedSecurityClassificationAssignment(i) => {
+                Ok(Self::AppliedSecurityClassificationAssignment(i))
+            }
             EntityKey::Approval(i) => Ok(Self::Approval(i)),
             EntityKey::ApprovalPersonOrganization(i) => Ok(Self::ApprovalPersonOrganization(i)),
             EntityKey::ApprovalStatus(i) => Ok(Self::ApprovalStatus(i)),
@@ -8291,6 +8384,10 @@ impl DateAndTimeItemRef {
             EntityKey::PresentationView(i) => Ok(Self::PresentationView(i)),
             EntityKey::Product(i) => Ok(Self::Product(i)),
             EntityKey::ProductConcept(i) => Ok(Self::ProductConcept(i)),
+            EntityKey::ProductConceptFeature(i) => Ok(Self::ProductConceptFeature(i)),
+            EntityKey::ProductConceptFeatureCategory(i) => {
+                Ok(Self::ProductConceptFeatureCategory(i))
+            }
             EntityKey::ProductDefinition(i) => Ok(Self::ProductDefinition(i)),
             EntityKey::ProductDefinitionContext(i) => Ok(Self::ProductDefinitionContext(i)),
             EntityKey::ProductDefinitionEffectivity(i) => Ok(Self::ProductDefinitionEffectivity(i)),
@@ -8302,6 +8399,7 @@ impl DateAndTimeItemRef {
                 Ok(Self::ProductDefinitionRelationship(i))
             }
             EntityKey::ProductDefinitionShape(i) => Ok(Self::ProductDefinitionShape(i)),
+            EntityKey::ProductDefinitionSubstitute(i) => Ok(Self::ProductDefinitionSubstitute(i)),
             EntityKey::ProductDefinitionUsage(i) => Ok(Self::ProductDefinitionUsage(i)),
             EntityKey::ProductDefinitionWithAssociatedDocuments(i) => {
                 Ok(Self::ProductDefinitionWithAssociatedDocuments(i))
@@ -9028,9 +9126,12 @@ pub enum DocumentReferenceItemRef {
     AnnotationToModelLeaderLine(AnnotationToModelLeaderLineId),
     ApllPoint(ApllPointId),
     ApllPointWithSurface(ApllPointWithSurfaceId),
+    AppliedApprovalAssignment(AppliedApprovalAssignmentId),
     AppliedDateAndTimeAssignment(AppliedDateAndTimeAssignmentId),
     AppliedDocumentReference(AppliedDocumentReferenceId),
     AppliedExternalIdentificationAssignment(AppliedExternalIdentificationAssignmentId),
+    AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
+    AppliedSecurityClassificationAssignment(AppliedSecurityClassificationAssignmentId),
     Approval(ApprovalId),
     ApprovalPersonOrganization(ApprovalPersonOrganizationId),
     AssemblyComponentUsage(AssemblyComponentUsageId),
@@ -9221,6 +9322,7 @@ pub enum DocumentReferenceItemRef {
     Product(ProductId),
     ProductCategory(ProductCategoryId),
     ProductConcept(ProductConceptId),
+    ProductConceptFeature(ProductConceptFeatureId),
     ProductConceptFeatureCategory(ProductConceptFeatureCategoryId),
     ProductDefinition(ProductDefinitionId),
     ProductDefinitionContext(ProductDefinitionContextId),
@@ -9229,6 +9331,7 @@ pub enum DocumentReferenceItemRef {
     ProductDefinitionFormationWithSpecifiedSource(ProductDefinitionFormationWithSpecifiedSourceId),
     ProductDefinitionRelationship(ProductDefinitionRelationshipId),
     ProductDefinitionShape(ProductDefinitionShapeId),
+    ProductDefinitionSubstitute(ProductDefinitionSubstituteId),
     ProductDefinitionUsage(ProductDefinitionUsageId),
     ProductDefinitionWithAssociatedDocuments(ProductDefinitionWithAssociatedDocumentsId),
     ProductRelatedProductCategory(ProductRelatedProductCategoryId),
@@ -9338,10 +9441,17 @@ impl DocumentReferenceItemRef {
             EntityKey::AnnotationToModelLeaderLine(i) => Ok(Self::AnnotationToModelLeaderLine(i)),
             EntityKey::ApllPoint(i) => Ok(Self::ApllPoint(i)),
             EntityKey::ApllPointWithSurface(i) => Ok(Self::ApllPointWithSurface(i)),
+            EntityKey::AppliedApprovalAssignment(i) => Ok(Self::AppliedApprovalAssignment(i)),
             EntityKey::AppliedDateAndTimeAssignment(i) => Ok(Self::AppliedDateAndTimeAssignment(i)),
             EntityKey::AppliedDocumentReference(i) => Ok(Self::AppliedDocumentReference(i)),
             EntityKey::AppliedExternalIdentificationAssignment(i) => {
                 Ok(Self::AppliedExternalIdentificationAssignment(i))
+            }
+            EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
+                Ok(Self::AppliedPersonAndOrganizationAssignment(i))
+            }
+            EntityKey::AppliedSecurityClassificationAssignment(i) => {
+                Ok(Self::AppliedSecurityClassificationAssignment(i))
             }
             EntityKey::Approval(i) => Ok(Self::Approval(i)),
             EntityKey::ApprovalPersonOrganization(i) => Ok(Self::ApprovalPersonOrganization(i)),
@@ -9569,6 +9679,7 @@ impl DocumentReferenceItemRef {
             EntityKey::Product(i) => Ok(Self::Product(i)),
             EntityKey::ProductCategory(i) => Ok(Self::ProductCategory(i)),
             EntityKey::ProductConcept(i) => Ok(Self::ProductConcept(i)),
+            EntityKey::ProductConceptFeature(i) => Ok(Self::ProductConceptFeature(i)),
             EntityKey::ProductConceptFeatureCategory(i) => {
                 Ok(Self::ProductConceptFeatureCategory(i))
             }
@@ -9583,6 +9694,7 @@ impl DocumentReferenceItemRef {
                 Ok(Self::ProductDefinitionRelationship(i))
             }
             EntityKey::ProductDefinitionShape(i) => Ok(Self::ProductDefinitionShape(i)),
+            EntityKey::ProductDefinitionSubstitute(i) => Ok(Self::ProductDefinitionSubstitute(i)),
             EntityKey::ProductDefinitionUsage(i) => Ok(Self::ProductDefinitionUsage(i)),
             EntityKey::ProductDefinitionWithAssociatedDocuments(i) => {
                 Ok(Self::ProductDefinitionWithAssociatedDocuments(i))
@@ -9824,6 +9936,13 @@ pub enum DraughtingModelItemDefinitionRef {
     AngularLocation(AngularLocationId),
     AngularSize(AngularSizeId),
     AngularityTolerance(AngularityToleranceId),
+    AppliedApprovalAssignment(AppliedApprovalAssignmentId),
+    AppliedDateAndTimeAssignment(AppliedDateAndTimeAssignmentId),
+    AppliedDocumentReference(AppliedDocumentReferenceId),
+    AppliedExternalIdentificationAssignment(AppliedExternalIdentificationAssignmentId),
+    AppliedGroupAssignment(AppliedGroupAssignmentId),
+    AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
+    AppliedSecurityClassificationAssignment(AppliedSecurityClassificationAssignmentId),
     AssemblyComponentUsage(AssemblyComponentUsageId),
     CentreOfSymmetry(CentreOfSymmetryId),
     CircularRunoutTolerance(CircularRunoutToleranceId),
@@ -9890,6 +10009,19 @@ impl DraughtingModelItemDefinitionRef {
             EntityKey::AngularLocation(i) => Ok(Self::AngularLocation(i)),
             EntityKey::AngularSize(i) => Ok(Self::AngularSize(i)),
             EntityKey::AngularityTolerance(i) => Ok(Self::AngularityTolerance(i)),
+            EntityKey::AppliedApprovalAssignment(i) => Ok(Self::AppliedApprovalAssignment(i)),
+            EntityKey::AppliedDateAndTimeAssignment(i) => Ok(Self::AppliedDateAndTimeAssignment(i)),
+            EntityKey::AppliedDocumentReference(i) => Ok(Self::AppliedDocumentReference(i)),
+            EntityKey::AppliedExternalIdentificationAssignment(i) => {
+                Ok(Self::AppliedExternalIdentificationAssignment(i))
+            }
+            EntityKey::AppliedGroupAssignment(i) => Ok(Self::AppliedGroupAssignment(i)),
+            EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
+                Ok(Self::AppliedPersonAndOrganizationAssignment(i))
+            }
+            EntityKey::AppliedSecurityClassificationAssignment(i) => {
+                Ok(Self::AppliedSecurityClassificationAssignment(i))
+            }
             EntityKey::AssemblyComponentUsage(i) => Ok(Self::AssemblyComponentUsage(i)),
             EntityKey::CentreOfSymmetry(i) => Ok(Self::CentreOfSymmetry(i)),
             EntityKey::CircularRunoutTolerance(i) => Ok(Self::CircularRunoutTolerance(i)),
@@ -10055,6 +10187,7 @@ pub enum ExternalIdentificationItemRef {
     ApllPointWithSurface(ApllPointWithSurfaceId),
     AppliedDateAndTimeAssignment(AppliedDateAndTimeAssignmentId),
     AppliedExternalIdentificationAssignment(AppliedExternalIdentificationAssignmentId),
+    AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
     Approval(ApprovalId),
     ApprovalPersonOrganization(ApprovalPersonOrganizationId),
     ApprovalStatus(ApprovalStatusId),
@@ -10075,6 +10208,7 @@ pub enum ExternalIdentificationItemRef {
     BoundedSurface(BoundedSurfaceId),
     BoundedSurfaceCurve(BoundedSurfaceCurveId),
     BrepWithVoids(BrepWithVoidsId),
+    CalendarDate(CalendarDateId),
     CameraImage(CameraImageId),
     CameraImage3dWithScale(CameraImage3dWithScaleId),
     CameraModel(CameraModelId),
@@ -10101,15 +10235,18 @@ pub enum ExternalIdentificationItemRef {
     ContextDependentUnit(ContextDependentUnitId),
     Contract(ContractId),
     ConversionBasedUnit(ConversionBasedUnitId),
+    CoordinatedUniversalTimeOffset(CoordinatedUniversalTimeOffsetId),
     CoordinatesList(CoordinatesListId),
     Curve(CurveId),
     CylindricalSurface(CylindricalSurfaceId),
+    DateAndTime(DateAndTimeId),
     DateAndTimeAssignment(DateAndTimeAssignmentId),
     DefinedCharacterGlyph(DefinedCharacterGlyphId),
     DefinedSymbol(DefinedSymbolId),
     DefinitionalRepresentation(DefinitionalRepresentationId),
     DegenerateToroidalSurface(DegenerateToroidalSurfaceId),
     DerivedUnit(DerivedUnitId),
+    DerivedUnitElement(DerivedUnitElementId),
     DescriptiveRepresentationItem(DescriptiveRepresentationItemId),
     DesignContext(DesignContextId),
     Direction(DirectionId),
@@ -10139,6 +10276,7 @@ pub enum ExternalIdentificationItemRef {
     GeneralProperty(GeneralPropertyId),
     GenericProductDefinitionReference(GenericProductDefinitionReferenceId),
     GeometricCurveSet(GeometricCurveSetId),
+    GeometricRepresentationContext(GeometricRepresentationContextId),
     GeometricRepresentationItem(GeometricRepresentationItemId),
     GeometricSet(GeometricSetId),
     GeometricallyBoundedSurfaceShapeRepresentation(
@@ -10147,6 +10285,8 @@ pub enum ExternalIdentificationItemRef {
     GeometricallyBoundedWireframeShapeRepresentation(
         GeometricallyBoundedWireframeShapeRepresentationId,
     ),
+    GlobalUncertaintyAssignedContext(GlobalUncertaintyAssignedContextId),
+    GlobalUnitAssignedContext(GlobalUnitAssignedContextId),
     Group(GroupId),
     Hyperbola(HyperbolaId),
     IntegerRepresentationItem(IntegerRepresentationItemId),
@@ -10154,14 +10294,18 @@ pub enum ExternalIdentificationItemRef {
     LeaderCurve(LeaderCurveId),
     LeaderDirectedCallout(LeaderDirectedCalloutId),
     LeaderTerminator(LeaderTerminatorId),
+    LengthMeasureWithUnit(LengthMeasureWithUnitId),
     LengthUnit(LengthUnitId),
     Line(LineId),
+    LocalTime(LocalTimeId),
     Loop(LoopId),
     ManifoldSolidBrep(ManifoldSolidBrepId),
     ManifoldSurfaceShapeRepresentation(ManifoldSurfaceShapeRepresentationId),
     MappedItem(MappedItemId),
+    MassMeasureWithUnit(MassMeasureWithUnitId),
     MassUnit(MassUnitId),
     MeasureRepresentationItem(MeasureRepresentationItemId),
+    MeasureWithUnit(MeasureWithUnitId),
     MechanicalDesignGeometricPresentationRepresentation(
         MechanicalDesignGeometricPresentationRepresentationId,
     ),
@@ -10183,6 +10327,7 @@ pub enum ExternalIdentificationItemRef {
     OrientedEdge(OrientedEdgeId),
     OverRidingStyledItem(OverRidingStyledItemId),
     Parabola(ParabolaId),
+    ParametricRepresentationContext(ParametricRepresentationContextId),
     Path(PathId),
     Pcurve(PcurveId),
     Person(PersonId),
@@ -10193,10 +10338,13 @@ pub enum ExternalIdentificationItemRef {
     PlanarBox(PlanarBoxId),
     PlanarExtent(PlanarExtentId),
     Plane(PlaneId),
+    PlaneAngleMeasureWithUnit(PlaneAngleMeasureWithUnitId),
     PlaneAngleUnit(PlaneAngleUnitId),
     Point(PointId),
     PolyLoop(PolyLoopId),
     Polyline(PolylineId),
+    PositiveLengthMeasureWithUnit(PositiveLengthMeasureWithUnitId),
+    PositivePlaneAngleMeasureWithUnit(PositivePlaneAngleMeasureWithUnitId),
     PrecisionQualifier(PrecisionQualifierId),
     PresentationArea(PresentationAreaId),
     PresentationRepresentation(PresentationRepresentationId),
@@ -10204,6 +10352,7 @@ pub enum ExternalIdentificationItemRef {
     Product(ProductId),
     ProductConcept(ProductConceptId),
     ProductConceptContext(ProductConceptContextId),
+    ProductConceptFeature(ProductConceptFeatureId),
     ProductConceptFeatureCategory(ProductConceptFeatureCategoryId),
     ProductDefinition(ProductDefinitionId),
     ProductDefinitionContext(ProductDefinitionContextId),
@@ -10217,12 +10366,14 @@ pub enum ExternalIdentificationItemRef {
     QualifiedRepresentationItem(QualifiedRepresentationItemId),
     QuasiUniformCurve(QuasiUniformCurveId),
     QuasiUniformSurface(QuasiUniformSurfaceId),
+    RatioMeasureWithUnit(RatioMeasureWithUnitId),
     RatioUnit(RatioUnitId),
     RationalBSplineCurve(RationalBSplineCurveId),
     RationalBSplineSurface(RationalBSplineSurfaceId),
     RealRepresentationItem(RealRepresentationItemId),
     RepositionedTessellatedItem(RepositionedTessellatedItemId),
     Representation(RepresentationId),
+    RepresentationContext(RepresentationContextId),
     RepresentationItem(RepresentationItemId),
     SeamCurve(SeamCurveId),
     SecurityClassification(SecurityClassificationId),
@@ -10262,6 +10413,7 @@ pub enum ExternalIdentificationItemRef {
     TrimmedCurve(TrimmedCurveId),
     TwoDirectionRepeatFactor(TwoDirectionRepeatFactorId),
     TypeQualifier(TypeQualifierId),
+    UncertaintyMeasureWithUnit(UncertaintyMeasureWithUnitId),
     UncertaintyQualifier(UncertaintyQualifierId),
     UniformCurve(UniformCurveId),
     UniformSurface(UniformSurfaceId),
@@ -10314,6 +10466,9 @@ impl ExternalIdentificationItemRef {
             EntityKey::AppliedExternalIdentificationAssignment(i) => {
                 Ok(Self::AppliedExternalIdentificationAssignment(i))
             }
+            EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
+                Ok(Self::AppliedPersonAndOrganizationAssignment(i))
+            }
             EntityKey::Approval(i) => Ok(Self::Approval(i)),
             EntityKey::ApprovalPersonOrganization(i) => Ok(Self::ApprovalPersonOrganization(i)),
             EntityKey::ApprovalStatus(i) => Ok(Self::ApprovalStatus(i)),
@@ -10334,6 +10489,7 @@ impl ExternalIdentificationItemRef {
             EntityKey::BoundedSurface(i) => Ok(Self::BoundedSurface(i)),
             EntityKey::BoundedSurfaceCurve(i) => Ok(Self::BoundedSurfaceCurve(i)),
             EntityKey::BrepWithVoids(i) => Ok(Self::BrepWithVoids(i)),
+            EntityKey::CalendarDate(i) => Ok(Self::CalendarDate(i)),
             EntityKey::CameraImage(i) => Ok(Self::CameraImage(i)),
             EntityKey::CameraImage3dWithScale(i) => Ok(Self::CameraImage3dWithScale(i)),
             EntityKey::CameraModel(i) => Ok(Self::CameraModel(i)),
@@ -10368,15 +10524,20 @@ impl ExternalIdentificationItemRef {
             EntityKey::ContextDependentUnit(i) => Ok(Self::ContextDependentUnit(i)),
             EntityKey::Contract(i) => Ok(Self::Contract(i)),
             EntityKey::ConversionBasedUnit(i) => Ok(Self::ConversionBasedUnit(i)),
+            EntityKey::CoordinatedUniversalTimeOffset(i) => {
+                Ok(Self::CoordinatedUniversalTimeOffset(i))
+            }
             EntityKey::CoordinatesList(i) => Ok(Self::CoordinatesList(i)),
             EntityKey::Curve(i) => Ok(Self::Curve(i)),
             EntityKey::CylindricalSurface(i) => Ok(Self::CylindricalSurface(i)),
+            EntityKey::DateAndTime(i) => Ok(Self::DateAndTime(i)),
             EntityKey::DateAndTimeAssignment(i) => Ok(Self::DateAndTimeAssignment(i)),
             EntityKey::DefinedCharacterGlyph(i) => Ok(Self::DefinedCharacterGlyph(i)),
             EntityKey::DefinedSymbol(i) => Ok(Self::DefinedSymbol(i)),
             EntityKey::DefinitionalRepresentation(i) => Ok(Self::DefinitionalRepresentation(i)),
             EntityKey::DegenerateToroidalSurface(i) => Ok(Self::DegenerateToroidalSurface(i)),
             EntityKey::DerivedUnit(i) => Ok(Self::DerivedUnit(i)),
+            EntityKey::DerivedUnitElement(i) => Ok(Self::DerivedUnitElement(i)),
             EntityKey::DescriptiveRepresentationItem(i) => {
                 Ok(Self::DescriptiveRepresentationItem(i))
             }
@@ -10420,6 +10581,9 @@ impl ExternalIdentificationItemRef {
                 Ok(Self::GenericProductDefinitionReference(i))
             }
             EntityKey::GeometricCurveSet(i) => Ok(Self::GeometricCurveSet(i)),
+            EntityKey::GeometricRepresentationContext(i) => {
+                Ok(Self::GeometricRepresentationContext(i))
+            }
             EntityKey::GeometricRepresentationItem(i) => Ok(Self::GeometricRepresentationItem(i)),
             EntityKey::GeometricSet(i) => Ok(Self::GeometricSet(i)),
             EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(i) => {
@@ -10428,6 +10592,10 @@ impl ExternalIdentificationItemRef {
             EntityKey::GeometricallyBoundedWireframeShapeRepresentation(i) => {
                 Ok(Self::GeometricallyBoundedWireframeShapeRepresentation(i))
             }
+            EntityKey::GlobalUncertaintyAssignedContext(i) => {
+                Ok(Self::GlobalUncertaintyAssignedContext(i))
+            }
+            EntityKey::GlobalUnitAssignedContext(i) => Ok(Self::GlobalUnitAssignedContext(i)),
             EntityKey::Group(i) => Ok(Self::Group(i)),
             EntityKey::Hyperbola(i) => Ok(Self::Hyperbola(i)),
             EntityKey::IntegerRepresentationItem(i) => Ok(Self::IntegerRepresentationItem(i)),
@@ -10435,16 +10603,20 @@ impl ExternalIdentificationItemRef {
             EntityKey::LeaderCurve(i) => Ok(Self::LeaderCurve(i)),
             EntityKey::LeaderDirectedCallout(i) => Ok(Self::LeaderDirectedCallout(i)),
             EntityKey::LeaderTerminator(i) => Ok(Self::LeaderTerminator(i)),
+            EntityKey::LengthMeasureWithUnit(i) => Ok(Self::LengthMeasureWithUnit(i)),
             EntityKey::LengthUnit(i) => Ok(Self::LengthUnit(i)),
             EntityKey::Line(i) => Ok(Self::Line(i)),
+            EntityKey::LocalTime(i) => Ok(Self::LocalTime(i)),
             EntityKey::Loop(i) => Ok(Self::Loop(i)),
             EntityKey::ManifoldSolidBrep(i) => Ok(Self::ManifoldSolidBrep(i)),
             EntityKey::ManifoldSurfaceShapeRepresentation(i) => {
                 Ok(Self::ManifoldSurfaceShapeRepresentation(i))
             }
             EntityKey::MappedItem(i) => Ok(Self::MappedItem(i)),
+            EntityKey::MassMeasureWithUnit(i) => Ok(Self::MassMeasureWithUnit(i)),
             EntityKey::MassUnit(i) => Ok(Self::MassUnit(i)),
             EntityKey::MeasureRepresentationItem(i) => Ok(Self::MeasureRepresentationItem(i)),
+            EntityKey::MeasureWithUnit(i) => Ok(Self::MeasureWithUnit(i)),
             EntityKey::MechanicalDesignGeometricPresentationRepresentation(i) => {
                 Ok(Self::MechanicalDesignGeometricPresentationRepresentation(i))
             }
@@ -10466,6 +10638,9 @@ impl ExternalIdentificationItemRef {
             EntityKey::OrientedEdge(i) => Ok(Self::OrientedEdge(i)),
             EntityKey::OverRidingStyledItem(i) => Ok(Self::OverRidingStyledItem(i)),
             EntityKey::Parabola(i) => Ok(Self::Parabola(i)),
+            EntityKey::ParametricRepresentationContext(i) => {
+                Ok(Self::ParametricRepresentationContext(i))
+            }
             EntityKey::Path(i) => Ok(Self::Path(i)),
             EntityKey::Pcurve(i) => Ok(Self::Pcurve(i)),
             EntityKey::Person(i) => Ok(Self::Person(i)),
@@ -10476,10 +10651,17 @@ impl ExternalIdentificationItemRef {
             EntityKey::PlanarBox(i) => Ok(Self::PlanarBox(i)),
             EntityKey::PlanarExtent(i) => Ok(Self::PlanarExtent(i)),
             EntityKey::Plane(i) => Ok(Self::Plane(i)),
+            EntityKey::PlaneAngleMeasureWithUnit(i) => Ok(Self::PlaneAngleMeasureWithUnit(i)),
             EntityKey::PlaneAngleUnit(i) => Ok(Self::PlaneAngleUnit(i)),
             EntityKey::Point(i) => Ok(Self::Point(i)),
             EntityKey::PolyLoop(i) => Ok(Self::PolyLoop(i)),
             EntityKey::Polyline(i) => Ok(Self::Polyline(i)),
+            EntityKey::PositiveLengthMeasureWithUnit(i) => {
+                Ok(Self::PositiveLengthMeasureWithUnit(i))
+            }
+            EntityKey::PositivePlaneAngleMeasureWithUnit(i) => {
+                Ok(Self::PositivePlaneAngleMeasureWithUnit(i))
+            }
             EntityKey::PrecisionQualifier(i) => Ok(Self::PrecisionQualifier(i)),
             EntityKey::PresentationArea(i) => Ok(Self::PresentationArea(i)),
             EntityKey::PresentationRepresentation(i) => Ok(Self::PresentationRepresentation(i)),
@@ -10487,6 +10669,7 @@ impl ExternalIdentificationItemRef {
             EntityKey::Product(i) => Ok(Self::Product(i)),
             EntityKey::ProductConcept(i) => Ok(Self::ProductConcept(i)),
             EntityKey::ProductConceptContext(i) => Ok(Self::ProductConceptContext(i)),
+            EntityKey::ProductConceptFeature(i) => Ok(Self::ProductConceptFeature(i)),
             EntityKey::ProductConceptFeatureCategory(i) => {
                 Ok(Self::ProductConceptFeatureCategory(i))
             }
@@ -10506,12 +10689,14 @@ impl ExternalIdentificationItemRef {
             EntityKey::QualifiedRepresentationItem(i) => Ok(Self::QualifiedRepresentationItem(i)),
             EntityKey::QuasiUniformCurve(i) => Ok(Self::QuasiUniformCurve(i)),
             EntityKey::QuasiUniformSurface(i) => Ok(Self::QuasiUniformSurface(i)),
+            EntityKey::RatioMeasureWithUnit(i) => Ok(Self::RatioMeasureWithUnit(i)),
             EntityKey::RatioUnit(i) => Ok(Self::RatioUnit(i)),
             EntityKey::RationalBSplineCurve(i) => Ok(Self::RationalBSplineCurve(i)),
             EntityKey::RationalBSplineSurface(i) => Ok(Self::RationalBSplineSurface(i)),
             EntityKey::RealRepresentationItem(i) => Ok(Self::RealRepresentationItem(i)),
             EntityKey::RepositionedTessellatedItem(i) => Ok(Self::RepositionedTessellatedItem(i)),
             EntityKey::Representation(i) => Ok(Self::Representation(i)),
+            EntityKey::RepresentationContext(i) => Ok(Self::RepresentationContext(i)),
             EntityKey::RepresentationItem(i) => Ok(Self::RepresentationItem(i)),
             EntityKey::SeamCurve(i) => Ok(Self::SeamCurve(i)),
             EntityKey::SecurityClassification(i) => Ok(Self::SecurityClassification(i)),
@@ -10559,6 +10744,7 @@ impl ExternalIdentificationItemRef {
             EntityKey::TrimmedCurve(i) => Ok(Self::TrimmedCurve(i)),
             EntityKey::TwoDirectionRepeatFactor(i) => Ok(Self::TwoDirectionRepeatFactor(i)),
             EntityKey::TypeQualifier(i) => Ok(Self::TypeQualifier(i)),
+            EntityKey::UncertaintyMeasureWithUnit(i) => Ok(Self::UncertaintyMeasureWithUnit(i)),
             EntityKey::UncertaintyQualifier(i) => Ok(Self::UncertaintyQualifier(i)),
             EntityKey::UniformCurve(i) => Ok(Self::UniformCurve(i)),
             EntityKey::UniformSurface(i) => Ok(Self::UniformSurface(i)),
@@ -11501,6 +11687,7 @@ impl GroupRef {
 #[derive(Debug, Clone, PartialEq)]
 pub enum GroupableItemRef {
     ActionMethod(ActionMethodId),
+    ActionMethodRelationship(ActionMethodRelationshipId),
     Address(AddressId),
     AdvancedBrepShapeRepresentation(AdvancedBrepShapeRepresentationId),
     AdvancedFace(AdvancedFaceId),
@@ -11520,8 +11707,13 @@ pub enum GroupableItemRef {
     AnnotationToModelLeaderLine(AnnotationToModelLeaderLineId),
     ApllPoint(ApllPointId),
     ApllPointWithSurface(ApllPointWithSurfaceId),
+    AppliedApprovalAssignment(AppliedApprovalAssignmentId),
     AppliedDateAndTimeAssignment(AppliedDateAndTimeAssignmentId),
+    AppliedDocumentReference(AppliedDocumentReferenceId),
+    AppliedExternalIdentificationAssignment(AppliedExternalIdentificationAssignmentId),
     AppliedGroupAssignment(AppliedGroupAssignmentId),
+    AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
+    AppliedSecurityClassificationAssignment(AppliedSecurityClassificationAssignmentId),
     Approval(ApprovalId),
     ApprovalPersonOrganization(ApprovalPersonOrganizationId),
     ApprovalStatus(ApprovalStatusId),
@@ -11670,6 +11862,7 @@ pub enum GroupableItemRef {
     MappedItem(MappedItemId),
     MassMeasureWithUnit(MassMeasureWithUnitId),
     MassUnit(MassUnitId),
+    MeasureQualification(MeasureQualificationId),
     MeasureRepresentationItem(MeasureRepresentationItemId),
     MeasureWithUnit(MeasureWithUnitId),
     MechanicalDesignAndDraughtingRelationship(MechanicalDesignAndDraughtingRelationshipId),
@@ -11723,6 +11916,7 @@ pub enum GroupableItemRef {
     Product(ProductId),
     ProductConcept(ProductConceptId),
     ProductConceptContext(ProductConceptContextId),
+    ProductConceptFeature(ProductConceptFeatureId),
     ProductDefinition(ProductDefinitionId),
     ProductDefinitionContext(ProductDefinitionContextId),
     ProductDefinitionEffectivity(ProductDefinitionEffectivityId),
@@ -11813,6 +12007,7 @@ impl GroupableItemRef {
     pub(crate) fn from_any(a: EntityKey) -> Result<Self, String> {
         match a {
             EntityKey::ActionMethod(i) => Ok(Self::ActionMethod(i)),
+            EntityKey::ActionMethodRelationship(i) => Ok(Self::ActionMethodRelationship(i)),
             EntityKey::Address(i) => Ok(Self::Address(i)),
             EntityKey::AdvancedBrepShapeRepresentation(i) => {
                 Ok(Self::AdvancedBrepShapeRepresentation(i))
@@ -11842,8 +12037,19 @@ impl GroupableItemRef {
             EntityKey::AnnotationToModelLeaderLine(i) => Ok(Self::AnnotationToModelLeaderLine(i)),
             EntityKey::ApllPoint(i) => Ok(Self::ApllPoint(i)),
             EntityKey::ApllPointWithSurface(i) => Ok(Self::ApllPointWithSurface(i)),
+            EntityKey::AppliedApprovalAssignment(i) => Ok(Self::AppliedApprovalAssignment(i)),
             EntityKey::AppliedDateAndTimeAssignment(i) => Ok(Self::AppliedDateAndTimeAssignment(i)),
+            EntityKey::AppliedDocumentReference(i) => Ok(Self::AppliedDocumentReference(i)),
+            EntityKey::AppliedExternalIdentificationAssignment(i) => {
+                Ok(Self::AppliedExternalIdentificationAssignment(i))
+            }
             EntityKey::AppliedGroupAssignment(i) => Ok(Self::AppliedGroupAssignment(i)),
+            EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
+                Ok(Self::AppliedPersonAndOrganizationAssignment(i))
+            }
+            EntityKey::AppliedSecurityClassificationAssignment(i) => {
+                Ok(Self::AppliedSecurityClassificationAssignment(i))
+            }
             EntityKey::Approval(i) => Ok(Self::Approval(i)),
             EntityKey::ApprovalPersonOrganization(i) => Ok(Self::ApprovalPersonOrganization(i)),
             EntityKey::ApprovalStatus(i) => Ok(Self::ApprovalStatus(i)),
@@ -12028,6 +12234,7 @@ impl GroupableItemRef {
             EntityKey::MappedItem(i) => Ok(Self::MappedItem(i)),
             EntityKey::MassMeasureWithUnit(i) => Ok(Self::MassMeasureWithUnit(i)),
             EntityKey::MassUnit(i) => Ok(Self::MassUnit(i)),
+            EntityKey::MeasureQualification(i) => Ok(Self::MeasureQualification(i)),
             EntityKey::MeasureRepresentationItem(i) => Ok(Self::MeasureRepresentationItem(i)),
             EntityKey::MeasureWithUnit(i) => Ok(Self::MeasureWithUnit(i)),
             EntityKey::MechanicalDesignAndDraughtingRelationship(i) => {
@@ -12091,6 +12298,7 @@ impl GroupableItemRef {
             EntityKey::Product(i) => Ok(Self::Product(i)),
             EntityKey::ProductConcept(i) => Ok(Self::ProductConcept(i)),
             EntityKey::ProductConceptContext(i) => Ok(Self::ProductConceptContext(i)),
+            EntityKey::ProductConceptFeature(i) => Ok(Self::ProductConceptFeature(i)),
             EntityKey::ProductDefinition(i) => Ok(Self::ProductDefinition(i)),
             EntityKey::ProductDefinitionContext(i) => Ok(Self::ProductDefinitionContext(i)),
             EntityKey::ProductDefinitionEffectivity(i) => Ok(Self::ProductDefinitionEffectivity(i)),
@@ -12678,6 +12886,7 @@ pub enum ItemIdentifiedRepresentationUsageDefinitionRef {
     AppliedExternalIdentificationAssignment(AppliedExternalIdentificationAssignmentId),
     AppliedGroupAssignment(AppliedGroupAssignmentId),
     AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
+    AppliedSecurityClassificationAssignment(AppliedSecurityClassificationAssignmentId),
     AssemblyComponentUsage(AssemblyComponentUsageId),
     BasicRoundHole(BasicRoundHoleId),
     CentreOfSymmetry(CentreOfSymmetryId),
@@ -12770,6 +12979,9 @@ impl ItemIdentifiedRepresentationUsageDefinitionRef {
             EntityKey::AppliedGroupAssignment(i) => Ok(Self::AppliedGroupAssignment(i)),
             EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
                 Ok(Self::AppliedPersonAndOrganizationAssignment(i))
+            }
+            EntityKey::AppliedSecurityClassificationAssignment(i) => {
+                Ok(Self::AppliedSecurityClassificationAssignment(i))
             }
             EntityKey::AssemblyComponentUsage(i) => Ok(Self::AssemblyComponentUsage(i)),
             EntityKey::BasicRoundHole(i) => Ok(Self::BasicRoundHole(i)),
@@ -14052,9 +14264,13 @@ pub enum PersonAndOrganizationItemRef {
     ActionRelationship(ActionRelationshipId),
     ActionRequestSolution(ActionRequestSolutionId),
     AdvancedBrepShapeRepresentation(AdvancedBrepShapeRepresentationId),
+    AngularLocation(AngularLocationId),
+    AngularSize(AngularSizeId),
+    AngularityTolerance(AngularityToleranceId),
     AppliedDateAndTimeAssignment(AppliedDateAndTimeAssignmentId),
     AppliedDocumentReference(AppliedDocumentReferenceId),
     AppliedPersonAndOrganizationAssignment(AppliedPersonAndOrganizationAssignmentId),
+    AppliedSecurityClassificationAssignment(AppliedSecurityClassificationAssignmentId),
     Approval(ApprovalId),
     ApprovalStatus(ApprovalStatusId),
     AscribableState(AscribableStateId),
@@ -14062,25 +14278,46 @@ pub enum PersonAndOrganizationItemRef {
     CcDesignDateAndTimeAssignment(CcDesignDateAndTimeAssignmentId),
     Certification(CertificationId),
     CharacterizedRepresentation(CharacterizedRepresentationId),
+    CircularRunoutTolerance(CircularRunoutToleranceId),
+    CoaxialityTolerance(CoaxialityToleranceId),
+    CommonDatum(CommonDatumId),
+    ConcentricityTolerance(ConcentricityToleranceId),
     ConfigurationDesign(ConfigurationDesignId),
     ConfigurationEffectivity(ConfigurationEffectivityId),
     ConfigurationItem(ConfigurationItemId),
     ConstructiveGeometryRepresentation(ConstructiveGeometryRepresentationId),
     Contract(ContractId),
+    CylindricityTolerance(CylindricityToleranceId),
     DateAndTimeAssignment(DateAndTimeAssignmentId),
+    Datum(DatumId),
+    DatumSystem(DatumSystemId),
     DefinitionalRepresentation(DefinitionalRepresentationId),
     DesignContext(DesignContextId),
+    DimensionalLocation(DimensionalLocationId),
+    DimensionalLocationWithPath(DimensionalLocationWithPathId),
+    DimensionalSize(DimensionalSizeId),
+    DimensionalSizeWithDatumFeature(DimensionalSizeWithDatumFeatureId),
+    DimensionalSizeWithPath(DimensionalSizeWithPathId),
+    DirectedDimensionalLocation(DirectedDimensionalLocationId),
     DocumentFile(DocumentFileId),
     DocumentType(DocumentTypeId),
     DraughtingModel(DraughtingModelId),
     Effectivity(EffectivityId),
+    FlatnessTolerance(FlatnessToleranceId),
     GeneralProperty(GeneralPropertyId),
+    GeometricTolerance(GeometricToleranceId),
+    GeometricToleranceWithDatumReference(GeometricToleranceWithDatumReferenceId),
+    GeometricToleranceWithDefinedAreaUnit(GeometricToleranceWithDefinedAreaUnitId),
+    GeometricToleranceWithDefinedUnit(GeometricToleranceWithDefinedUnitId),
+    GeometricToleranceWithMaximumTolerance(GeometricToleranceWithMaximumToleranceId),
+    GeometricToleranceWithModifiers(GeometricToleranceWithModifiersId),
     GeometricallyBoundedSurfaceShapeRepresentation(
         GeometricallyBoundedSurfaceShapeRepresentationId,
     ),
     GeometricallyBoundedWireframeShapeRepresentation(
         GeometricallyBoundedWireframeShapeRepresentationId,
     ),
+    LineProfileTolerance(LineProfileToleranceId),
     MakeFromUsageOption(MakeFromUsageOptionId),
     ManifoldSurfaceShapeRepresentation(ManifoldSurfaceShapeRepresentationId),
     MechanicalDesignGeometricPresentationRepresentation(
@@ -14092,13 +14329,17 @@ pub enum PersonAndOrganizationItemRef {
     MechanicalDesignShadedPresentationRepresentation(
         MechanicalDesignShadedPresentationRepresentationId,
     ),
+    ModifiedGeometricTolerance(ModifiedGeometricToleranceId),
     NextAssemblyUsageOccurrence(NextAssemblyUsageOccurrenceId),
     Organization(OrganizationId),
     OrganizationRelationship(OrganizationRelationshipId),
     OrganizationalAddress(OrganizationalAddressId),
     OrganizationalProject(OrganizationalProjectId),
+    ParallelismTolerance(ParallelismToleranceId),
+    PerpendicularityTolerance(PerpendicularityToleranceId),
     PersonAndOrganization(PersonAndOrganizationId),
     PersonAndOrganizationAddress(PersonAndOrganizationAddressId),
+    PositionTolerance(PositionToleranceId),
     PresentationArea(PresentationAreaId),
     PresentationRepresentation(PresentationRepresentationId),
     PresentationView(PresentationViewId),
@@ -14120,6 +14361,7 @@ pub enum PersonAndOrganizationItemRef {
     PropertyDefinitionRepresentation(PropertyDefinitionRepresentationId),
     Representation(RepresentationId),
     ResourceProperty(ResourcePropertyId),
+    RoundnessTolerance(RoundnessToleranceId),
     SecurityClassification(SecurityClassificationId),
     SecurityClassificationLevel(SecurityClassificationLevelId),
     ShapeDefinitionRepresentation(ShapeDefinitionRepresentationId),
@@ -14128,8 +14370,13 @@ pub enum PersonAndOrganizationItemRef {
     ShapeRepresentationWithParameters(ShapeRepresentationWithParametersId),
     StateObserved(StateObservedId),
     StateType(StateTypeId),
+    StraightnessTolerance(StraightnessToleranceId),
+    SurfaceProfileTolerance(SurfaceProfileToleranceId),
     SymbolRepresentation(SymbolRepresentationId),
+    SymmetryTolerance(SymmetryToleranceId),
     TessellatedShapeRepresentation(TessellatedShapeRepresentationId),
+    TotalRunoutTolerance(TotalRunoutToleranceId),
+    UnequallyDisposedGeometricTolerance(UnequallyDisposedGeometricToleranceId),
     VersionedActionRequest(VersionedActionRequestId),
     Complex(ComplexEntityId),
 }
@@ -14145,10 +14392,16 @@ impl PersonAndOrganizationItemRef {
             EntityKey::AdvancedBrepShapeRepresentation(i) => {
                 Ok(Self::AdvancedBrepShapeRepresentation(i))
             }
+            EntityKey::AngularLocation(i) => Ok(Self::AngularLocation(i)),
+            EntityKey::AngularSize(i) => Ok(Self::AngularSize(i)),
+            EntityKey::AngularityTolerance(i) => Ok(Self::AngularityTolerance(i)),
             EntityKey::AppliedDateAndTimeAssignment(i) => Ok(Self::AppliedDateAndTimeAssignment(i)),
             EntityKey::AppliedDocumentReference(i) => Ok(Self::AppliedDocumentReference(i)),
             EntityKey::AppliedPersonAndOrganizationAssignment(i) => {
                 Ok(Self::AppliedPersonAndOrganizationAssignment(i))
+            }
+            EntityKey::AppliedSecurityClassificationAssignment(i) => {
+                Ok(Self::AppliedSecurityClassificationAssignment(i))
             }
             EntityKey::Approval(i) => Ok(Self::Approval(i)),
             EntityKey::ApprovalStatus(i) => Ok(Self::ApprovalStatus(i)),
@@ -14159,6 +14412,10 @@ impl PersonAndOrganizationItemRef {
             }
             EntityKey::Certification(i) => Ok(Self::Certification(i)),
             EntityKey::CharacterizedRepresentation(i) => Ok(Self::CharacterizedRepresentation(i)),
+            EntityKey::CircularRunoutTolerance(i) => Ok(Self::CircularRunoutTolerance(i)),
+            EntityKey::CoaxialityTolerance(i) => Ok(Self::CoaxialityTolerance(i)),
+            EntityKey::CommonDatum(i) => Ok(Self::CommonDatum(i)),
+            EntityKey::ConcentricityTolerance(i) => Ok(Self::ConcentricityTolerance(i)),
             EntityKey::ConfigurationDesign(i) => Ok(Self::ConfigurationDesign(i)),
             EntityKey::ConfigurationEffectivity(i) => Ok(Self::ConfigurationEffectivity(i)),
             EntityKey::ConfigurationItem(i) => Ok(Self::ConfigurationItem(i)),
@@ -14166,20 +14423,49 @@ impl PersonAndOrganizationItemRef {
                 Ok(Self::ConstructiveGeometryRepresentation(i))
             }
             EntityKey::Contract(i) => Ok(Self::Contract(i)),
+            EntityKey::CylindricityTolerance(i) => Ok(Self::CylindricityTolerance(i)),
             EntityKey::DateAndTimeAssignment(i) => Ok(Self::DateAndTimeAssignment(i)),
+            EntityKey::Datum(i) => Ok(Self::Datum(i)),
+            EntityKey::DatumSystem(i) => Ok(Self::DatumSystem(i)),
             EntityKey::DefinitionalRepresentation(i) => Ok(Self::DefinitionalRepresentation(i)),
             EntityKey::DesignContext(i) => Ok(Self::DesignContext(i)),
+            EntityKey::DimensionalLocation(i) => Ok(Self::DimensionalLocation(i)),
+            EntityKey::DimensionalLocationWithPath(i) => Ok(Self::DimensionalLocationWithPath(i)),
+            EntityKey::DimensionalSize(i) => Ok(Self::DimensionalSize(i)),
+            EntityKey::DimensionalSizeWithDatumFeature(i) => {
+                Ok(Self::DimensionalSizeWithDatumFeature(i))
+            }
+            EntityKey::DimensionalSizeWithPath(i) => Ok(Self::DimensionalSizeWithPath(i)),
+            EntityKey::DirectedDimensionalLocation(i) => Ok(Self::DirectedDimensionalLocation(i)),
             EntityKey::DocumentFile(i) => Ok(Self::DocumentFile(i)),
             EntityKey::DocumentType(i) => Ok(Self::DocumentType(i)),
             EntityKey::DraughtingModel(i) => Ok(Self::DraughtingModel(i)),
             EntityKey::Effectivity(i) => Ok(Self::Effectivity(i)),
+            EntityKey::FlatnessTolerance(i) => Ok(Self::FlatnessTolerance(i)),
             EntityKey::GeneralProperty(i) => Ok(Self::GeneralProperty(i)),
+            EntityKey::GeometricTolerance(i) => Ok(Self::GeometricTolerance(i)),
+            EntityKey::GeometricToleranceWithDatumReference(i) => {
+                Ok(Self::GeometricToleranceWithDatumReference(i))
+            }
+            EntityKey::GeometricToleranceWithDefinedAreaUnit(i) => {
+                Ok(Self::GeometricToleranceWithDefinedAreaUnit(i))
+            }
+            EntityKey::GeometricToleranceWithDefinedUnit(i) => {
+                Ok(Self::GeometricToleranceWithDefinedUnit(i))
+            }
+            EntityKey::GeometricToleranceWithMaximumTolerance(i) => {
+                Ok(Self::GeometricToleranceWithMaximumTolerance(i))
+            }
+            EntityKey::GeometricToleranceWithModifiers(i) => {
+                Ok(Self::GeometricToleranceWithModifiers(i))
+            }
             EntityKey::GeometricallyBoundedSurfaceShapeRepresentation(i) => {
                 Ok(Self::GeometricallyBoundedSurfaceShapeRepresentation(i))
             }
             EntityKey::GeometricallyBoundedWireframeShapeRepresentation(i) => {
                 Ok(Self::GeometricallyBoundedWireframeShapeRepresentation(i))
             }
+            EntityKey::LineProfileTolerance(i) => Ok(Self::LineProfileTolerance(i)),
             EntityKey::MakeFromUsageOption(i) => Ok(Self::MakeFromUsageOption(i)),
             EntityKey::ManifoldSurfaceShapeRepresentation(i) => {
                 Ok(Self::ManifoldSurfaceShapeRepresentation(i))
@@ -14193,13 +14479,17 @@ impl PersonAndOrganizationItemRef {
             EntityKey::MechanicalDesignShadedPresentationRepresentation(i) => {
                 Ok(Self::MechanicalDesignShadedPresentationRepresentation(i))
             }
+            EntityKey::ModifiedGeometricTolerance(i) => Ok(Self::ModifiedGeometricTolerance(i)),
             EntityKey::NextAssemblyUsageOccurrence(i) => Ok(Self::NextAssemblyUsageOccurrence(i)),
             EntityKey::Organization(i) => Ok(Self::Organization(i)),
             EntityKey::OrganizationRelationship(i) => Ok(Self::OrganizationRelationship(i)),
             EntityKey::OrganizationalAddress(i) => Ok(Self::OrganizationalAddress(i)),
             EntityKey::OrganizationalProject(i) => Ok(Self::OrganizationalProject(i)),
+            EntityKey::ParallelismTolerance(i) => Ok(Self::ParallelismTolerance(i)),
+            EntityKey::PerpendicularityTolerance(i) => Ok(Self::PerpendicularityTolerance(i)),
             EntityKey::PersonAndOrganization(i) => Ok(Self::PersonAndOrganization(i)),
             EntityKey::PersonAndOrganizationAddress(i) => Ok(Self::PersonAndOrganizationAddress(i)),
+            EntityKey::PositionTolerance(i) => Ok(Self::PositionTolerance(i)),
             EntityKey::PresentationArea(i) => Ok(Self::PresentationArea(i)),
             EntityKey::PresentationRepresentation(i) => Ok(Self::PresentationRepresentation(i)),
             EntityKey::PresentationView(i) => Ok(Self::PresentationView(i)),
@@ -14231,6 +14521,7 @@ impl PersonAndOrganizationItemRef {
             }
             EntityKey::Representation(i) => Ok(Self::Representation(i)),
             EntityKey::ResourceProperty(i) => Ok(Self::ResourceProperty(i)),
+            EntityKey::RoundnessTolerance(i) => Ok(Self::RoundnessTolerance(i)),
             EntityKey::SecurityClassification(i) => Ok(Self::SecurityClassification(i)),
             EntityKey::SecurityClassificationLevel(i) => Ok(Self::SecurityClassificationLevel(i)),
             EntityKey::ShapeDefinitionRepresentation(i) => {
@@ -14243,9 +14534,16 @@ impl PersonAndOrganizationItemRef {
             }
             EntityKey::StateObserved(i) => Ok(Self::StateObserved(i)),
             EntityKey::StateType(i) => Ok(Self::StateType(i)),
+            EntityKey::StraightnessTolerance(i) => Ok(Self::StraightnessTolerance(i)),
+            EntityKey::SurfaceProfileTolerance(i) => Ok(Self::SurfaceProfileTolerance(i)),
             EntityKey::SymbolRepresentation(i) => Ok(Self::SymbolRepresentation(i)),
+            EntityKey::SymmetryTolerance(i) => Ok(Self::SymmetryTolerance(i)),
             EntityKey::TessellatedShapeRepresentation(i) => {
                 Ok(Self::TessellatedShapeRepresentation(i))
+            }
+            EntityKey::TotalRunoutTolerance(i) => Ok(Self::TotalRunoutTolerance(i)),
+            EntityKey::UnequallyDisposedGeometricTolerance(i) => {
+                Ok(Self::UnequallyDisposedGeometricTolerance(i))
             }
             EntityKey::VersionedActionRequest(i) => Ok(Self::VersionedActionRequest(i)),
             EntityKey::ComplexEntity(i) => Ok(Self::Complex(i)),

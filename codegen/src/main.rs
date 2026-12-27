@@ -13,7 +13,7 @@ mod schema;
 use std::collections::BTreeSet;
 use std::process::Command;
 
-use classify::Resolver;
+use classify::{Kind, Resolver};
 use model_ir::{ModelIr, build_closure};
 use schema::Schema;
 
@@ -32,10 +32,7 @@ fn main() {
     )
     .expect("parse coverage.toml");
 
-    let res = Resolver {
-        schema: &schema,
-        narrow: &coverage.narrow,
-    };
+    let res = Resolver { schema: &schema };
 
     // Cover seeds -> single combined closure.
     let mut seeds: Vec<String> = Vec::new();
@@ -43,7 +40,13 @@ fn main() {
         seeds.extend(list.iter().cloned());
     }
     let exclude: BTreeSet<String> = coverage.exclude.iter().cloned().collect();
-    let closure = build_closure(&schema, &res, &seeds, &exclude);
+    for alias in &coverage.no_pull {
+        // All its members are still read for its kind.
+        let refs =
+            res.select_members(alias).is_some() && matches!(res.classify(alias, 0), Kind::Ref(_));
+        assert!(refs, "no_pull: `{alias}` is no SELECT with references");
+    }
+    let closure = build_closure(&schema, &res, &seeds, &exclude, &coverage.no_pull);
     report_closure_change(&format!("{root}/docs/entities.md"), &closure);
 
     // Complex-part entities = closure entities flagged is_complex_part in

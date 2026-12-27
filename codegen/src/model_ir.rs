@@ -181,17 +181,16 @@ pub fn number_base_of(schema: &Schema, ty: &str) -> Option<&'static str> {
 
 /// Build the schema closure from the domain seeds (fixed point).
 ///
-/// A ref-target is expanded to its FULL subtype tree: a `loop`-typed ref can
-/// resolve to any concrete `loop` subtype (edge_loop / poly_loop / vertex_loop),
-/// so all of them must be generated for the discriminated ref enum + read
-/// dispatch to cover every instance real-world input can write.
+/// An entity brings its parents and what its attributes name, but for the
+/// members of the SELECTs `no_pull`. Subtypes are seeded, not followed (see
+/// [`collect_ref_targets`]).
 pub fn build_closure(
     schema: &Schema,
     res: &Resolver,
     seeds: &[String],
     exclude: &BTreeSet<String>,
+    no_pull: &BTreeSet<String>,
 ) -> BTreeSet<String> {
-    let children: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut set: BTreeSet<String> = BTreeSet::new();
     let mut stack: Vec<String> = seeds.to_vec();
     while let Some(name) = stack.pop() {
@@ -215,7 +214,7 @@ pub fn build_closure(
         // reachable via flattened attrs (own + inherited): Ref / SELECT / Vec(Ref).
         for a in schema.flattened_attrs(&name) {
             let (_, inner) = strip_optional(&a.ty);
-            collect_ref_targets(res, &children, inner, 0, &mut stack);
+            collect_ref_targets(res, no_pull, inner, &mut stack);
         }
     }
     set
@@ -232,44 +231,48 @@ pub fn build_closure(
 /// loudly at read (surfaced, not silently dropped).
 fn collect_ref_targets(
     res: &Resolver,
-    _children: &BTreeMap<String, Vec<String>>,
+    no_pull: &BTreeSet<String>,
     ty: &str,
-    depth: u32,
     out: &mut Vec<String>,
 ) {
-    if depth > 64 {
-        return;
-    }
     let k = res.classify(ty, 0);
-    push_kind_targets(res, &k, out);
+    push_kind_targets(res, no_pull, &k, out);
 }
 
-fn push_kind_targets(res: &Resolver, k: &Kind, out: &mut Vec<String>) {
+fn push_kind_targets(res: &Resolver, no_pull: &BTreeSet<String>, k: &Kind, out: &mut Vec<String>) {
     match k {
         Kind::Ref(target) => {
-            for e in concrete_or_self(res, target) {
+            for e in concrete_or_self(res, no_pull, target) {
                 out.push(e);
             }
         }
-        Kind::Vec(inner) => push_kind_targets(res, inner, out),
+        Kind::Vec(inner) => push_kind_targets(res, no_pull, inner, out),
         _ => {}
     }
 }
 
 /// Expand a ref-target ty (entity OR all-entity SELECT) to the entity names it
 /// can name (the SELECT's direct entity members, or the entity itself).
-fn concrete_or_self(res: &Resolver, target: &str) -> Vec<String> {
+fn concrete_or_self(res: &Resolver, no_pull: &BTreeSet<String>, target: &str) -> Vec<String> {
     if res.schema.entity.contains_key(target) {
         return vec![target.to_string()];
     }
     // SELECT alias: gather member entity names (recursing through nested selects).
     let mut out = Vec::new();
-    select_entity_members(res, target, &mut out, 0);
+    select_entity_members(res, no_pull, target, &mut out, 0);
     out
 }
 
-fn select_entity_members(res: &Resolver, alias: &str, out: &mut Vec<String>, depth: u32) {
-    if depth > 32 {
+/// The entities the SELECT `alias` names, nested SELECTs and aggregates
+/// included, but for the members of the SELECTs `skip`.
+fn select_entity_members(
+    res: &Resolver,
+    skip: &BTreeSet<String>,
+    alias: &str,
+    out: &mut Vec<String>,
+    depth: u32,
+) {
+    if depth > 32 || skip.contains(alias) {
         return;
     }
     if !res.schema.types.contains_key(alias) {
@@ -288,10 +291,10 @@ fn select_entity_members(res: &Resolver, alias: &str, out: &mut Vec<String>, dep
                 if res.schema.entity.contains_key(&e) {
                     out.push(e);
                 } else {
-                    select_entity_members(res, &e, out, depth + 1);
+                    select_entity_members(res, skip, &e, out, depth + 1);
                 }
             } else {
-                select_entity_members(res, m, out, depth + 1);
+                select_entity_members(res, skip, m, out, depth + 1);
             }
         }
     }
@@ -375,7 +378,7 @@ fn subtypes_in_closure(
     if schema.entity.contains_key(target) {
         roots.push(target.to_string());
     } else {
-        select_entity_members(res, target, &mut roots, 0);
+        select_entity_members(res, &BTreeSet::new(), target, &mut roots, 0);
     }
     let mut out = BTreeSet::new();
     let mut stack = roots;
