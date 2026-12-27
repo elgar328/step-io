@@ -816,13 +816,88 @@ const LIMITS_SCAFFOLD: &str = "\
 #25=DIMENSIONAL_CHARACTERISTIC_REPRESENTATION(#20,#24);\n";
 
 fn dimension_value(items: &str) -> Option<f64> {
+    let (v, warnings) = dimension_value_and_warnings(items);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    v
+}
+
+fn dimension_value_and_warnings(items: &str) -> (Option<f64>, Vec<String>) {
     let src = format!("{HEADER}{LIMITS_SCAFFOLD}{items}{FOOTER}");
     let (model, rep) = read(src.as_bytes()).expect("read");
     assert!(rep.dropped.is_empty(), "dropped: {:?}", rep.dropped);
     let scene = model.scene();
     let v = scene.all_dimensions().next().expect("a dimension").value();
-    assert!(scene.warnings().is_empty(), "{:?}", scene.warnings());
-    v
+    let warnings = scene.warnings().iter().map(|w| w.message.clone()).collect();
+    (v, warnings)
+}
+
+/// A nominal value given as text is no number: it is reported, and the next
+/// item is read.
+#[test]
+fn a_dimension_value_given_as_text_is_passed_over() {
+    let plain = |id: u32, v: &str| format!("#{id}=MEASURE_REPRESENTATION_ITEM('',{v},#22);\n");
+    let complex = |id: u32, v: &str| {
+        format!(
+            "#{id}=( LENGTH_MEASURE_WITH_UNIT() MEASURE_REPRESENTATION_ITEM() \
+             MEASURE_WITH_UNIT({v},#22) REPRESENTATION_ITEM('') );\n"
+        )
+    };
+    let (text, number) = ("DESCRIPTIVE_MEASURE('wide')", "LENGTH_MEASURE(10.)");
+    let items = |ids: &str| format!("#24=SHAPE_DIMENSION_REPRESENTATION('',({ids}),#21);\n");
+    for given in [plain(30, text), complex(30, text)] {
+        for next in [plain(31, number), complex(31, number)] {
+            let (v, warnings) =
+                dimension_value_and_warnings(&format!("{given}{next}{}", items("#30,#31")));
+            assert_eq!(v, Some(10.0), "{given}{next}");
+            assert_eq!(warnings, ["dimension value is given as text"]);
+        }
+        let (v, warnings) = dimension_value_and_warnings(&format!("{given}{}", items("#30")));
+        assert_eq!(v, None, "{given}");
+        assert_eq!(warnings, ["dimension value is given as text"]);
+    }
+}
+
+/// A tolerance magnitude given as text is reported: as such where the entity
+/// is a length measure, else as no length.
+#[test]
+fn a_tolerance_magnitude_given_as_text_is_reported() {
+    let text = "DESCRIPTIVE_MEASURE('tight')";
+    for (magnitude, said) in [
+        (
+            format!("LENGTH_MEASURE_WITH_UNIT({text},#22)"),
+            "tolerance magnitude is given as text",
+        ),
+        (
+            format!("POSITIVE_LENGTH_MEASURE_WITH_UNIT({text},#22)"),
+            "tolerance magnitude is given as text",
+        ),
+        (
+            format!(
+                "( LENGTH_MEASURE_WITH_UNIT() MEASURE_REPRESENTATION_ITEM() \
+                 MEASURE_WITH_UNIT({text},#22) REPRESENTATION_ITEM('') )"
+            ),
+            "tolerance magnitude is given as text",
+        ),
+        (
+            format!("MEASURE_WITH_UNIT({text},#22)"),
+            "tolerance magnitude is not a length measure",
+        ),
+    ] {
+        let body = TOL_AP214.replace("MEASURE_WITH_UNIT(LENGTH_MEASURE(0.05),#22)", &magnitude);
+        assert_ne!(body, TOL_AP214);
+        let src = format!("{AP214_HEADER}{body}{FOOTER}");
+        let (model, rep) = read(src.as_bytes()).expect("read");
+        assert!(rep.dropped.is_empty(), "dropped: {:?}", rep.dropped);
+        let scene = model.scene();
+        let flat = scene
+            .all_tolerances()
+            .find(|t| t.kind() == ToleranceKind::Flatness)
+            .expect("a flatness tolerance");
+        assert_eq!(flat.magnitude(), None, "{magnitude}");
+        let warnings = scene.warnings();
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert_eq!(warnings[0].message, said, "{magnitude}");
+    }
 }
 
 #[test]

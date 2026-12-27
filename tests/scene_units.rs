@@ -67,6 +67,32 @@ fn reads_a_complex_uncertainty_as_the_precision() {
     assert!((precision - 0.01).abs() < 1e-12, "precision = {precision}");
 }
 
+/// An uncertainty given as text is no precision, and is reported as such, in
+/// a simple entity and in a complex instance.
+#[test]
+fn an_uncertainty_given_as_text_is_reported() {
+    for uncertainty in [
+        "#12=UNCERTAINTY_MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE('fine'),#10,'closure','');",
+        "#12=(LENGTH_MEASURE_WITH_UNIT()MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE('fine'),#10)\
+         UNCERTAINTY_MEASURE_WITH_UNIT('closure',''));",
+    ] {
+        let units = UNITS.replace(
+            "#12=UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(0.01),#10,'closure','');",
+            uncertainty,
+        );
+        let src = format!("{HEADER}{units}{FOOTER}");
+        let (model, report) = read(src.as_bytes()).expect("read");
+        assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
+        let scene = model.scene();
+        let read = scene.units();
+        assert_eq!(read.precision, None);
+        assert!(read.length.is_some() && read.angle.is_some());
+        let warnings = scene.warnings();
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert_eq!(warnings[0].message, "uncertainty is given as text");
+    }
+}
+
 /// An inch whose conversion factor is a complex measure or a positive length
 /// measure: both resolve to 25.4 mm. The complex one is also a measure
 /// representation item, so it has two leaves.
@@ -135,6 +161,29 @@ fn units_with_length(extra: &str) -> (step_io::StepModel, step_io::Report) {
     let (model, report) = read(src.as_bytes()).expect("read");
     assert!(report.dropped.is_empty(), "drops: {:?}", report.dropped);
     (model, report)
+}
+
+/// A conversion-based unit whose factor is given as text is not read, and is
+/// reported as such.
+#[test]
+fn a_conversion_factor_given_as_text_is_reported() {
+    for factor in [
+        "#20=LENGTH_MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE('a thumb'),#10);\n",
+        "#20=(LENGTH_MEASURE_WITH_UNIT()MEASURE_REPRESENTATION_ITEM()\
+         MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE('a thumb'),#10)REPRESENTATION_ITEM('f'));\n",
+    ] {
+        let (model, _) = units_with_length(&format!(
+            "{factor}#21=( CONVERSION_BASED_UNIT('INCH',#20) LENGTH_UNIT() NAMED_UNIT(#22) );\n"
+        ));
+        let scene = model.scene();
+        assert!(scene.units().length.is_none());
+        let warnings = scene.warnings();
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert_eq!(
+            warnings[0].message,
+            "CONVERSION_BASED_UNIT INCH: conversion factor is given as text; not read"
+        );
+    }
 }
 
 /// A conversion-based unit whose factor is expressed in the unit itself stops

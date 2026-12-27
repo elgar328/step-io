@@ -12,10 +12,10 @@ fn at<'m>(entity: &'static str, name: &'static str, value: Value<'m>) -> Attribu
     }
 }
 
-fn scalar(v: &MeasureScalar) -> Value<'static> {
+fn number(v: &Number) -> Value<'static> {
     match v {
-        MeasureScalar::Int(i) => Value::Integer(*i),
-        MeasureScalar::Real(r) => Value::Real(*r),
+        Number::Int(i) => Value::Integer(*i),
+        Number::Real(r) => Value::Real(*r),
     }
 }
 
@@ -24,9 +24,14 @@ fn typed<'m>(name: &'m str, v: Value<'m>) -> Value<'m> {
 }
 
 fn measure<'m>(m: &'m StepModel, v: &MeasureValue) -> Value<'m> {
+    let x = match v.value {
+        MeasureScalar::Int(i) => Value::Integer(i),
+        MeasureScalar::Real(r) => Value::Real(r),
+        MeasureScalar::Text(t) => Value::Text(m.text(t)),
+    };
     match v.type_name {
-        Some(t) => typed(m.text(t), scalar(&v.value)),
-        None => scalar(&v.value),
+        Some(t) => typed(m.text(t), x),
+        None => x,
     }
 }
 
@@ -16346,7 +16351,7 @@ pub(crate) fn attributes_of(m: &StepModel, key: EntityKey) -> Vec<AttributeValue
         }
         EntityKey::LiteralNumber(id) => {
             let it = m.literal_number_arena.get(id.0);
-            vec![at("LITERAL_NUMBER", "the_value", scalar(&it.the_value))]
+            vec![at("LITERAL_NUMBER", "the_value", number(&it.the_value))]
         }
         EntityKey::LocalTime(id) => {
             let it = m.local_time_arena.get(id.0);
@@ -23918,7 +23923,7 @@ pub(crate) fn attributes_of(m: &StepModel, key: EntityKey) -> Vec<AttributeValue
                     }
                     PartialEntity::LineProfileTolerance => {}
                     PartialEntity::LiteralNumber { the_value, .. } => {
-                        out.push(at("LITERAL_NUMBER", "the_value", scalar(the_value)));
+                        out.push(at("LITERAL_NUMBER", "the_value", number(the_value)));
                     }
                     PartialEntity::Loop => {}
                     PartialEntity::MakeFromUsageOption {

@@ -24,7 +24,7 @@ pub enum Kind {
     },
     Real,
     Int,
-    /// NUMBER: an integer or a real, the token kept -> `MeasureScalar`.
+    /// NUMBER: an integer or a real, the token kept -> `Number`.
     Number,
     Bool,
     Logical,
@@ -32,7 +32,7 @@ pub enum Kind {
     Binary,
     /// ENUM type-alias name -> generated Rust enum.
     Enum(String),
-    /// A select-of-named-scalars (all members numeric) -> `MeasureValue`
+    /// A select of named numbers and strings -> `MeasureValue`
     /// (`{type_name: Option<Text>, value: MeasureScalar}`). Carries the alias
     /// name.
     MeasureSelect(String),
@@ -43,8 +43,7 @@ pub enum Kind {
     StringSelect(String),
     /// A select-of-named-integers (all members integer, e.g. SELECT(u_direction
     /// _count, v_direction_count)) -> `IntMeasureValue` (`{type_name: Option<
-    /// String>, value: i64}`). Like MeasureSelect but integer-valued, so counts
-    /// round-trip as Part-21 integers rather than being widened to reals.
+    /// String>, value: i64}`). Like MeasureSelect but always an integer.
     IntSelect(String),
 }
 
@@ -137,7 +136,7 @@ impl<'a> Resolver<'a> {
     /// True when every member of a SELECT resolves to a string — the
     /// select-of-named-strings shape (`StringSelectValue`). Checked before
     /// `is_measure_select` (which also accepts `Str`) so all-string selects do
-    /// not get mis-modeled as a numeric `MeasureValue`.
+    /// not get modeled as a `MeasureValue`.
     pub fn is_string_select(&self, members: &[&str], depth: u32) -> bool {
         if depth >= MAX_DEPTH {
             return false;
@@ -147,9 +146,10 @@ impl<'a> Resolver<'a> {
             .all(|m| matches!(self.classify(m, depth + 1), Kind::Str))
     }
 
-    /// True when every member of a SELECT resolves to a scalar primitive (no
-    /// entity ref, no nested mixed SELECT) — the select-of-scalars / measure
-    /// shape modeled generically as `MeasureValue { type_name, value }`.
+    /// True when every member of a SELECT resolves to a number or a string (no
+    /// entity ref, no nested mixed SELECT), the measure shape modeled as
+    /// `MeasureValue { type_name, value }`. `read()` takes a member that is no
+    /// number as a string, so a SELECT with a BOOLEAN member is none.
     pub fn is_measure_select(&self, members: &[&str], depth: u32) -> bool {
         if depth >= MAX_DEPTH {
             return false;
@@ -157,15 +157,14 @@ impl<'a> Resolver<'a> {
         members.iter().all(|m| {
             matches!(
                 self.classify(m, depth + 1),
-                Kind::Real | Kind::Int | Kind::Number | Kind::Str | Kind::Bool
+                Kind::Real | Kind::Int | Kind::Number | Kind::Str
             )
         })
     }
 
     /// True when every member of a SELECT resolves to `Kind::Int` — an
-    /// integer-only select-of-scalars, modeled as `IntMeasureValue` so the
-    /// integers are preserved (vs the real-valued MeasureSelect which widens to
-    /// f64). Must be checked before `is_measure_select`, which also accepts Int.
+    /// integer-only select-of-scalars, modeled as `IntMeasureValue`. Must be
+    /// checked before `is_measure_select`, which also accepts Int.
     pub fn is_int_select(&self, members: &[&str], depth: u32) -> bool {
         if depth >= MAX_DEPTH {
             return false;
@@ -210,17 +209,16 @@ impl<'a> Resolver<'a> {
             }
             if let Some(members) = self.select_members(t) {
                 // All-string select -> StringSelectValue (checked first, since the
-                // numeric measure check below also accepts Str).
+                // measure check below also accepts Str).
                 if self.is_string_select(&members, depth + 1) {
                     return Kind::StringSelect(t.to_string());
                 }
-                // All-integer select -> IntMeasureValue (preserve integers).
-                // Must precede the measure check, which also accepts Int and
-                // would widen to f64.
+                // All-integer select -> IntMeasureValue. Must precede the
+                // measure check, which also accepts Int.
                 if self.is_int_select(&members, depth + 1) {
                     return Kind::IntSelect(t.to_string());
                 }
-                // All-scalar (numeric) select -> MeasureValue (select-of-scalars).
+                // Select of numbers and strings -> MeasureValue.
                 if self.is_measure_select(&members, depth + 1) {
                     return Kind::MeasureSelect(t.to_string());
                 }

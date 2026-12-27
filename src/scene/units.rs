@@ -17,7 +17,8 @@ use crate::scene::{Ctx, Scene};
 pub struct Units {
     pub length: Option<Unit>,
     pub angle: Option<Unit>,
-    /// Modelling precision (uncertainty), in the length unit.
+    /// Modelling precision (uncertainty), in the length unit; `None` for one
+    /// given as text (`DESCRIPTIVE_MEASURE`).
     pub precision: Option<f64>,
 }
 
@@ -42,8 +43,9 @@ impl Scene<'_> {
     ///
     /// Picks the first unit context found; a model normally has one global
     /// context. Units it cannot classify (or a missing context) come back as
-    /// `None` fields rather than an error; a length or angle unit it cannot
-    /// read is reported in [`Scene::warnings`], naming the unit context.
+    /// `None` fields rather than an error; a length or angle unit or an
+    /// uncertainty it cannot read is reported in [`Scene::warnings`], naming
+    /// the unit context.
     #[must_use]
     pub fn units(&self) -> Units {
         self.ctx().units().clone()
@@ -101,25 +103,26 @@ pub(crate) fn units_of(cx: Ctx<'_>) -> Units {
             })
         })
         .and_then(|u| u.first())
-        .and_then(|u| match u {
-            m::UncertaintyMeasureWithUnitRef::UncertaintyMeasureWithUnit(id) => Some(
-                model
-                    .uncertainty_measure_with_unit_arena
-                    .get(id.0)
-                    .value_component
-                    .value
-                    .as_f64(),
-            ),
-            m::UncertaintyMeasureWithUnitRef::Complex(cuid) => {
-                let value = complex_measure(model, *cuid).map(|(v, _)| v.value.as_f64());
-                if value.is_none() {
-                    cx.warn(
-                        "uncertainty is a complex instance without a MEASURE_WITH_UNIT part"
-                            .to_owned(),
-                    );
+        .and_then(|u| {
+            let value = match u {
+                m::UncertaintyMeasureWithUnitRef::UncertaintyMeasureWithUnit(id) => {
+                    &model
+                        .uncertainty_measure_with_unit_arena
+                        .get(id.0)
+                        .value_component
                 }
-                value
-            }
+                m::UncertaintyMeasureWithUnitRef::Complex(cuid) => {
+                    let Some((value, _)) = complex_measure(model, *cuid) else {
+                        cx.warn(
+                            "uncertainty is a complex instance without a MEASURE_WITH_UNIT part"
+                                .to_owned(),
+                        );
+                        return None;
+                    };
+                    value
+                }
+            };
+            measure_f64(cx, value, "uncertainty")
         });
     out
 }
@@ -271,10 +274,16 @@ fn classify_cbu(
         ));
         return None;
     }
-    let Some((value, base)) = measure_with_unit(cx.model, cbu.factor) else {
+    let Some((value, base)) = measure_parts(cx.model, cbu.factor) else {
         cx.warn(format!(
             "CONVERSION_BASED_UNIT {name}: conversion factor is a complex instance without a \
              MEASURE_WITH_UNIT part; not read"
+        ));
+        return None;
+    };
+    let Some(value) = value.value.as_f64() else {
+        cx.warn(format!(
+            "CONVERSION_BASED_UNIT {name}: conversion factor is given as text; not read"
         ));
         return None;
     };
@@ -298,14 +307,14 @@ fn classify_cbu(
     ))
 }
 
-/// Resolve a `MEASURE_WITH_UNIT` (or a length/angle subtype) to its value and
-/// the unit it is expressed in.
-fn measure_with_unit<'m>(
-    model: &'m StepModel,
-    r: &'m m::MeasureWithUnitRef,
-) -> Option<(f64, &'m m::UnitRef)> {
-    let (value, unit) = measure_parts(model, r)?;
-    Some((value.value.as_f64(), unit))
+/// The number of the measure `value`, `what` it is of; a text
+/// (`DESCRIPTIVE_MEASURE`) is reported and yields `None`.
+pub(crate) fn measure_f64(cx: Ctx<'_>, value: &m::MeasureValue, what: &str) -> Option<f64> {
+    let number = value.value.as_f64();
+    if number.is_none() {
+        cx.warn(format!("{what} is given as text"));
+    }
+    number
 }
 
 /// The value and unit of any `MEASURE_WITH_UNIT`: every subtype holds both,

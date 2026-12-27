@@ -66,7 +66,8 @@ pub enum AuthorError {
     /// edition 4 holding the member's kind of value: `type_name` is `None`
     /// (Part 21 writes such a value typed), names no member as Part 21
     /// writes it (upper case), or names a REAL type with an integer, an
-    /// INTEGER type with a real, a string type with a number.
+    /// INTEGER type with a real, a string type with a number or a numeric
+    /// type with a string.
     SelectValue {
         entity: &'static str,
         attribute: &'static str,
@@ -81,9 +82,10 @@ pub enum AuthorError {
     },
     /// A [`Text`] past the end of this model's text table: a string handle
     /// of another model, given in a complex part, a self-referencing
-    /// constructor's struct or a SELECT value. For a string held in a SELECT
-    /// of references (a `DESCRIPTIVE_MEASURE`), `entity` is the string type
-    /// and `attribute` is `"value"`.
+    /// constructor's struct or a SELECT value (its type name, or the string
+    /// a [`MeasureScalar::Text`] or a [`StringSelectValue`] holds). For a
+    /// string held in a SELECT of references (a `DESCRIPTIVE_MEASURE`),
+    /// `entity` is the string type and `attribute` is `"value"`.
     DanglingText {
         entity: &'static str,
         attribute: &'static str,
@@ -185,13 +187,17 @@ fn member_of(model: &StepModel, type_name: Option<Text>, members: &[(&str, Held)
     members.iter().find(|(m, _)| *m == name).map(|(_, h)| *h)
 }
 
-/// Whether `v` is typed by one of `members` and holds its kind of number.
+/// Whether `v` is typed by one of `members` and holds its kind of value.
 fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -> bool {
     matches!(
         (member_of(model, v.type_name, members), &v.value),
         (Some(Held::Real), MeasureScalar::Real(_))
             | (Some(Held::Int), MeasureScalar::Int(_))
-            | (Some(Held::Num), _)
+            | (
+                Some(Held::Num),
+                MeasureScalar::Int(_) | MeasureScalar::Real(_)
+            )
+            | (Some(Held::Text), MeasureScalar::Text(_))
     )
 }
 
@@ -217,6 +223,16 @@ fn held(model: &StepModel, t: &Text) -> bool {
 /// model's text table.
 fn type_held(model: &StepModel, t: Option<Text>) -> bool {
     t.is_none_or(|t| model.texts.holds(t))
+}
+
+/// Whether a measure's type name and its text, if it has them, are within
+/// this model's text table.
+fn measure_held(model: &StepModel, v: &MeasureValue) -> bool {
+    let text = match &v.value {
+        MeasureScalar::Text(t) => held(model, t),
+        _ => true,
+    };
+    text && type_held(model, v.type_name)
 }
 
 /// A SELECT value's type name as text: two handles may hold one name.
@@ -8555,7 +8571,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "LENGTH_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -8847,7 +8863,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "MASS_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -8959,7 +8975,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "MEASURE_REPRESENTATION_ITEM",
                 attribute: "value_component",
@@ -9001,7 +9017,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -10490,7 +10506,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "PLANE_ANGLE_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -10685,7 +10701,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -10722,7 +10738,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -12161,7 +12177,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "RATIO_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -14508,7 +14524,7 @@ impl Ap242Author {
             }
         }
         for t0 in &characteristics {
-            if !type_held(&self.model, t0.type_name) {
+            if !measure_held(&self.model, t0) {
                 return Err(AuthorError::DanglingText {
                     entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
                     attribute: "characteristics",
@@ -14962,7 +14978,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "UNCERTAINTY_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -15180,7 +15196,7 @@ impl Ap242Author {
                 });
             }
         }
-        if !type_held(&self.model, value_component.type_name) {
+        if !measure_held(&self.model, &value_component) {
             return Err(AuthorError::DanglingText {
                 entity: "VALUE_REPRESENTATION_ITEM",
                 attribute: "value_component",
@@ -22252,7 +22268,7 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 }
             }
             for t0 in tolerances {
-                if !type_held(model, t0.type_name) {
+                if !measure_held(model, t0) {
                     return Err(AuthorError::DanglingText {
                         entity: "APPROXIMATION_TOLERANCE_DEVIATION",
                         attribute: "tolerances",
@@ -22284,7 +22300,7 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 }
             }
             for t0 in tolerances {
-                if !type_held(model, t0.type_name) {
+                if !measure_held(model, t0) {
                     return Err(AuthorError::DanglingText {
                         entity: "APPROXIMATION_TOLERANCE_PARAMETER",
                         attribute: "tolerances",
@@ -23997,7 +24013,7 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
             check_vector_ref(model, dir)?;
         }
         PartialEntity::LiteralNumber { the_value, .. } => {
-            if let MeasureScalar::Real(v) = the_value {
+            if let Number::Real(v) = the_value {
                 if !v.is_finite() {
                     return Err(AuthorError::NonFiniteReal {
                         entity: "LITERAL_NUMBER",
@@ -24043,7 +24059,7 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                     });
                 }
             }
-            if !type_held(model, value_component.type_name) {
+            if !measure_held(model, value_component) {
                 return Err(AuthorError::DanglingText {
                     entity: "MEASURE_WITH_UNIT",
                     attribute: "value_component",
@@ -25403,7 +25419,7 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                 }
             }
             for t0 in characteristics {
-                if !type_held(model, t0.type_name) {
+                if !measure_held(model, t0) {
                     return Err(AuthorError::DanglingText {
                         entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
                         attribute: "characteristics",
@@ -25548,7 +25564,7 @@ fn check_partial_entity(model: &StepModel, p: &PartialEntity) -> Result<(), Auth
                     });
                 }
             }
-            if !type_held(model, value_component.type_name) {
+            if !measure_held(model, value_component) {
                 return Err(AuthorError::DanglingText {
                     entity: "VALUE_REPRESENTATION_ITEM",
                     attribute: "value_component",
@@ -29586,12 +29602,12 @@ fn check_number_narrowings(parts: &[PartialEntity]) -> Result<(), AuthorError> {
     for p in parts {
         match p {
             PartialEntity::LiteralNumber { the_value, .. } => {
-                if has("INT_LITERAL") && !matches!(the_value, MeasureScalar::Int(_)) {
+                if has("INT_LITERAL") && !matches!(the_value, Number::Int(_)) {
                     return Err(AuthorError::InvalidComplex {
                         reason: "LITERAL_NUMBER holds a real beside INT_LITERAL",
                     });
                 }
-                if has("REAL_LITERAL") && !matches!(the_value, MeasureScalar::Real(_)) {
+                if has("REAL_LITERAL") && !matches!(the_value, Number::Real(_)) {
                     return Err(AuthorError::InvalidComplex {
                         reason: "LITERAL_NUMBER holds an integer beside REAL_LITERAL",
                     });

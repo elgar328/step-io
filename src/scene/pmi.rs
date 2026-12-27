@@ -20,6 +20,7 @@ use crate::generated::model as m;
 use crate::scene::geometry::{Curve, Edge, Face, Point, Solid};
 use crate::scene::mesh::Mesh;
 use crate::scene::sets::GeometricSet;
+use crate::scene::units::{complex_is_length_measure, complex_measure, measure_f64};
 use crate::scene::{Ctx, Scene};
 
 /// What a [`Dimension`] measures.
@@ -141,7 +142,8 @@ impl<'m> Dimension<'m> {
     /// MEASURE_WITH_UNIT(…) …)`). A representation may list the limits of the
     /// dimension beside its nominal value, named `'upper limit'` and
     /// `'lower limit'` as the standard names a value range's limits; the value
-    /// is the first measure item with neither name.
+    /// is the first measure item with neither name that is a number; one given
+    /// as text (`DESCRIPTIVE_MEASURE`) is reported and passed over.
     ///
     /// The number is raw, in the unit its measure names (`unit_component`,
     /// not read here), normally the model's length or angle unit as
@@ -178,7 +180,11 @@ impl<'m> Dimension<'m> {
                         if is_limit_name(cx.model.text(mri.name)) {
                             continue;
                         }
-                        return Some(mri.value_component.value.as_f64());
+                        if let Some(value) =
+                            measure_f64(cx, &mri.value_component, "dimension value")
+                        {
+                            return Some(value);
+                        }
                     }
                     // A complex item is a value only with a
                     // `MEASURE_REPRESENTATION_ITEM` part.
@@ -199,15 +205,16 @@ impl<'m> Dimension<'m> {
                         if name.is_some_and(is_limit_name) {
                             continue;
                         }
-                        if let Some((value, _)) =
-                            crate::scene::units::complex_measure(cx.model, *cuid)
-                        {
-                            return Some(value.value.as_f64());
+                        let Some((value, _)) = complex_measure(cx.model, *cuid) else {
+                            cx.warn(
+                                "dimension value is a complex instance without a MEASURE_WITH_UNIT part"
+                                    .to_owned(),
+                            );
+                            continue;
+                        };
+                        if let Some(value) = measure_f64(cx, value, "dimension value") {
+                            return Some(value);
                         }
-                        cx.warn(
-                            "dimension value is a complex instance without a MEASURE_WITH_UNIT part"
-                                .to_owned(),
-                        );
                     }
                     _ => {}
                 }
@@ -400,8 +407,8 @@ impl<'m> Tolerance<'m> {
     /// `MEASURE_WITH_UNIT` part. AP203 and AP214 allow a plain
     /// `MEASURE_WITH_UNIT` here; its value is taken when it is a length
     /// measure. `None` when the tolerance carries no magnitude, or its
-    /// magnitude is not a length or a complex instance without a
-    /// `MEASURE_WITH_UNIT` part (reported via [`Scene::warnings`]).
+    /// magnitude is not a length, is given as text, or is a complex instance
+    /// without a `MEASURE_WITH_UNIT` part (reported via [`Scene::warnings`]).
     pub fn magnitude(&self) -> Option<f64> {
         let this = self.about();
         let (_, mag) = this
@@ -459,6 +466,7 @@ impl<'m> Tolerance<'m> {
 /// length when it has a length-measure part, else by its value's type. A value
 /// of another kind is reported and yields `None`.
 fn tolerance_magnitude_f64(cx: Ctx<'_>, r: &m::MeasureWithUnitRef) -> Option<f64> {
+    const WHAT: &str = "tolerance magnitude";
     let model = cx.model;
     let length = |v: &m::MeasureValue| {
         // Every edition's `measure_value` has these three length members.
@@ -473,28 +481,28 @@ fn tolerance_magnitude_f64(cx: Ctx<'_>, r: &m::MeasureWithUnitRef) -> Option<f64
             .any(|n| t.eq_ignore_ascii_case(n))
         });
         if is_length {
-            Some(v.value.as_f64())
+            v.value.as_f64()
         } else {
             cx.warn("tolerance magnitude is not a length measure".to_owned());
             None
         }
     };
     match r {
-        m::MeasureWithUnitRef::LengthMeasureWithUnit(id) => Some(
-            model
+        m::MeasureWithUnitRef::LengthMeasureWithUnit(id) => measure_f64(
+            cx,
+            &model
                 .length_measure_with_unit_arena
                 .get(id.0)
-                .value_component
-                .value
-                .as_f64(),
+                .value_component,
+            WHAT,
         ),
-        m::MeasureWithUnitRef::PositiveLengthMeasureWithUnit(id) => Some(
-            model
+        m::MeasureWithUnitRef::PositiveLengthMeasureWithUnit(id) => measure_f64(
+            cx,
+            &model
                 .positive_length_measure_with_unit_arena
                 .get(id.0)
-                .value_component
-                .value
-                .as_f64(),
+                .value_component,
+            WHAT,
         ),
         m::MeasureWithUnitRef::MeasureWithUnit(id) => {
             length(&model.measure_with_unit_arena.get(id.0).value_component)
@@ -512,15 +520,15 @@ fn tolerance_magnitude_f64(cx: Ctx<'_>, r: &m::MeasureWithUnitRef) -> Option<f64
                 .value_component,
         ),
         m::MeasureWithUnitRef::Complex(cuid) => {
-            let Some((value, _)) = crate::scene::units::complex_measure(model, *cuid) else {
+            let Some((value, _)) = complex_measure(model, *cuid) else {
                 cx.warn(
                     "tolerance magnitude is a complex instance without a MEASURE_WITH_UNIT part"
                         .to_owned(),
                 );
                 return None;
             };
-            if crate::scene::units::complex_is_length_measure(model, *cuid) {
-                Some(value.value.as_f64())
+            if complex_is_length_measure(model, *cuid) {
+                measure_f64(cx, value, WHAT)
             } else {
                 length(value)
             }

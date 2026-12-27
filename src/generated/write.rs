@@ -30,10 +30,10 @@ fn real(v: f64) -> String {
 fn number_int(i: i64) -> String {
     format!("{i}.")
 }
-fn number(v: &MeasureScalar) -> String {
+fn number(v: &Number) -> String {
     match v {
-        MeasureScalar::Int(i) => number_int(*i),
-        MeasureScalar::Real(r) => real(*r),
+        Number::Int(i) => number_int(*i),
+        Number::Real(r) => real(*r),
     }
 }
 /// An integer of the type `name`: a NUMBER type's as a NUMBER, another's, or
@@ -58,6 +58,7 @@ fn measure(model: &StepModel, m: &MeasureValue) -> String {
         match &m.value {
             MeasureScalar::Int(i) => typed_int(name, *i),
             MeasureScalar::Real(r) => real(*r),
+            MeasureScalar::Text(t) => step_str(model.text(*t)),
         },
     )
 }

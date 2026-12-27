@@ -15,15 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `untyped SELECT value kept without its type`, once per attribute. It is
   kept as before (`type_name: None`); a `$` read as `''` is noted only as
   `missing required text set to empty`.
-- `AuthorError::SelectValue`: `Ap242Author` refuses a value of a SELECT
-  of scalars (`MeasureValue`, `IntMeasureValue`, `StringSelectValue`) that
-  is untyped, typed by a name that is no member of the SELECT in edition 4
-  as Part 21 writes it (upper case), or holds another kind of value than
-  its type: an integer for a REAL type (`LENGTH_MEASURE` with
-  `MeasureScalar::Int(2)`), a number for a string type. Each used to be
-  written as given, a file edition 4 does not allow. `add_complex` refuses
-  a `LITERAL_NUMBER` part holding a real beside `INT_LITERAL`, or an
-  integer beside `REAL_LITERAL`, as `InvalidComplex`.
+- `AuthorError::SelectValue`: `Ap242Author` refuses a value of a SELECT of
+  scalars (`MeasureValue`, `IntMeasureValue`, `StringSelectValue`) that is
+  untyped, typed by a name that is no member of the SELECT in edition 4 as
+  Part 21 writes it (upper case), or holds another kind of value than its
+  type: an integer for a REAL type (`LENGTH_MEASURE` with
+  `MeasureScalar::Int(2)`), a number for a string type, a string for a
+  numeric one. Each used to be written as given, a file edition 4 does not
+  allow. `add_complex` refuses a `LITERAL_NUMBER` part holding a real beside
+  `INT_LITERAL`, or an integer beside `REAL_LITERAL`, as `InvalidComplex`.
 - `StepModel::keys()` lists every entity of a model, and
   `StepModel::references()` the entities one references, in attribute order:
   with `RefGraph::referrers()` they walk a model both ways without naming its
@@ -58,10 +58,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of its text table, a string handle of another model, wherever it is given
   one: a string of a complex instance's part or of a self-referencing
   constructor's struct, the type name of a `MeasureValue` or
-  `IntMeasureValue`, a `StringSelectValue`, a `DESCRIPTIVE_MEASURE`. Such a
-  handle for a string used to be written as `''`; one for a type name was
-  refused as `SelectValue`. One of another model that falls within the
-  table is taken as this model's, as an id is.
+  `IntMeasureValue`, a `MeasureScalar::Text`, a `StringSelectValue`, a
+  `DESCRIPTIVE_MEASURE`. Such a handle for a string used to be written as
+  `''`; one for a type name was refused as `SelectValue`. One of another
+  model that falls within the table is taken as this model's, as an id is.
 - `StepBuilder` writes centimetre and inch files: `LengthUnit::Centimetre`
   (`SI_UNIT(.CENTI.,.METRE.)`) and `LengthUnit::Inch`
   (`CONVERSION_BASED_UNIT('INCH', …)` of 25.4 mm). The uncertainty is in the
@@ -69,6 +69,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `MeasureScalar` has a variant `Text`, a measure given as text
+  (`DESCRIPTIVE_MEASURE('thin')`, see Fixed), and `MeasureScalar::as_f64()`
+  returns an `Option<f64>`, `None` for one. `MeasureScalar`, the new
+  `Number`, `MeasureValue`, `IntMeasureValue` and `StringSelectValue` are
+  `Copy`. The scene takes no such measure for a number: a curve's `width()`
+  is `None`, and the model's precision, a conversion-based unit, a
+  dimension's `value()` and a tolerance's `magnitude()` report it in
+  `Scene::warnings`; a dimension's next item is then read.
 - `StepBuilder::finish`, `Ap242Author::finish` and
   `Ap242Author::finish_with_header` return an `AuthoredModel`, and `write()`
   takes only that, so what is written is always an authored model.
@@ -177,7 +185,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `StringSelectValue`), and the other values `AuthorError::SelectValue`
   names (see Added).
 - `LiteralNumber::the_value` and `PartialEntity::LiteralNumber`'s
-  `the_value` are a `MeasureScalar`, the NUMBER as the file writes it. A simple
+  `the_value` are a `Number` (`Int` or `Real`), as the file writes it. A simple
   `LITERAL_NUMBER(5)` reads as `Int(5)`, no longer noted as converted.
 - A real for a NUMBER a subtype redeclares INTEGER (`INT_LITERAL(3.)`,
   `INTEGER_REPRESENTATION_ITEM('',3.)`, `LITERAL_NUMBER(3.)` beside
@@ -220,6 +228,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (its WR3). A target without a style still gets one of a null style; the
   file's styles are then in a `DRAUGHTING_MODEL` instead. A refused `hide`
   no longer leaves a `PRESENTATION_STYLE_ASSIGNMENT` behind.
+- A measure given as text (`MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE('thin'),#2)`)
+  is read, in every entity with a measure and in a complex instance's part,
+  and `Ap242Author` takes one. Its entity used to be dropped as
+  `unclassified`, though every edition allows it.
 - A BOOLEAN attribute that is neither `.T.` nor `.F.` (`.U.`, `$`, a number)
   read as false; the entity is now dropped as `unclassified`.
 - An entity referencing one that fails to read is dropped as a `cascade`

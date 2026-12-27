@@ -579,7 +579,8 @@ fn curve_style_of(cx: Ctx<'_>, target: m::EntityKey) -> Option<&m::CurveStyle> {
     })
 }
 
-/// The scalar value of a `SIZE_SELECT` (a curve width).
+/// The scalar value of a `SIZE_SELECT` (a curve width); `None` for one given
+/// as text.
 fn size_f64(cx: Ctx<'_>, r: &m::SizeSelectRef) -> Option<f64> {
     let value = match r {
         m::SizeSelectRef::PositiveLengthMeasure(v) => return Some(*v),
@@ -643,7 +644,7 @@ fn size_f64(cx: Ctx<'_>, r: &m::SizeSelectRef) -> Option<f64> {
             value
         }
     };
-    Some(value.value.as_f64())
+    value.value.as_f64()
 }
 
 /// The line-font name of a curve font select (a line pattern like `continuous`).

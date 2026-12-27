@@ -1265,10 +1265,10 @@ fn where_rule_type_restrictions_are_checked() {
     };
 
     // LENGTH_MEASURE_WITH_UNIT.WR1: the unit is a length unit.
-    a.add_length_measure_with_unit(value.clone(), m::Ap242LengthUnitRef::Complex(mm))
+    a.add_length_measure_with_unit(value, m::Ap242LengthUnitRef::Complex(mm))
         .expect("length in millimetres");
     let err = a
-        .add_length_measure_with_unit(value.clone(), m::Ap242LengthUnitRef::Complex(gram))
+        .add_length_measure_with_unit(value, m::Ap242LengthUnitRef::Complex(gram))
         .unwrap_err();
     assert!(
         matches!(
@@ -1287,7 +1287,7 @@ fn where_rule_type_restrictions_are_checked() {
             m::PartialEntity::LengthMeasureWithUnit,
             m::PartialEntity::MeasureRepresentationItem,
             m::PartialEntity::MeasureWithUnit {
-                value_component: value.clone(),
+                value_component: value,
                 unit_component: m::UnitRef::Complex(unit),
             },
             m::PartialEntity::RepresentationItem { name },
@@ -1949,8 +1949,27 @@ fn reads_clean(a: Ap242Author) -> String {
     text
 }
 
+/// Adds a length item holding `value`: a complex instance, the measure its
+/// `MEASURE_WITH_UNIT` part's.
+fn measure_item(
+    a: &mut Ap242Author,
+    value: m::MeasureValue,
+    unit: m::UnitRef,
+) -> Result<m::ComplexEntityId, AuthorError> {
+    let name = a.text("");
+    a.add_complex(vec![
+        m::PartialEntity::LengthMeasureWithUnit,
+        m::PartialEntity::MeasureRepresentationItem,
+        m::PartialEntity::MeasureWithUnit {
+            value_component: value,
+            unit_component: unit,
+        },
+        m::PartialEntity::RepresentationItem { name },
+    ])
+}
+
 /// A measure is typed by a member of `measure_value` in edition 4, written
-/// as Part 21 writes it, holding that member's kind of number, in a simple
+/// as Part 21 writes it, holding that member's kind of value, in a simple
 /// entity and in a complex part. Reading would note any other.
 #[test]
 fn a_measure_is_typed_by_a_member_holding_its_kind() {
@@ -1960,6 +1979,7 @@ fn a_measure_is_typed_by_a_member_holding_its_kind() {
         entity: "MEASURE_WITH_UNIT",
         attribute: "value_component",
     };
+    let text = m::MeasureScalar::Text(a.text("it's thin"));
     for (name, value, ok) in [
         (Some("LENGTH_MEASURE"), m::MeasureScalar::Real(2.0), true),
         (Some("COUNT_MEASURE"), m::MeasureScalar::Int(2), true),
@@ -1973,34 +1993,30 @@ fn a_measure_is_typed_by_a_member_holding_its_kind() {
             false,
         ),
         (None, m::MeasureScalar::Real(2.0), false),
+        (Some("DESCRIPTIVE_MEASURE"), text, true),
+        (Some("LENGTH_MEASURE"), text, false),
+        (Some("COUNT_MEASURE"), text, false),
+        (None, text, false),
     ] {
         let v = m::MeasureValue {
             type_name: name.map(|n| a.text(n)),
-            value: value.clone(),
+            value,
         };
-        let got = a.add_measure_with_unit(v.clone(), unit.clone());
+        let got = a.add_measure_with_unit(v, unit.clone());
+        let part = measure_item(&mut a, v, unit.clone());
         if ok {
             got.unwrap_or_else(|e| panic!("{name:?} {value:?}: {e}"));
+            part.unwrap_or_else(|e| panic!("part {name:?} {value:?}: {e}"));
             continue;
         }
         assert_eq!(got.unwrap_err(), refused, "{name:?} {value:?}");
-        let label = a.text("");
-        let err = a
-            .add_complex(vec![
-                m::PartialEntity::LengthMeasureWithUnit,
-                m::PartialEntity::MeasureRepresentationItem,
-                m::PartialEntity::MeasureWithUnit {
-                    value_component: v,
-                    unit_component: unit.clone(),
-                },
-                m::PartialEntity::RepresentationItem { name: label },
-            ])
-            .unwrap_err();
-        assert_eq!(err, refused, "part {name:?} {value:?}");
+        assert_eq!(part.unwrap_err(), refused, "part {name:?} {value:?}");
     }
     // A NUMBER is written as a real, authored as either.
     let text = reads_clean(a);
-    assert_eq!(text.matches("COUNT_MEASURE(2.)").count(), 2, "{text}");
+    assert_eq!(text.matches("COUNT_MEASURE(2.)").count(), 4, "{text}");
+    let thin = "DESCRIPTIVE_MEASURE('it''s thin')";
+    assert_eq!(text.matches(thin).count(), 2, "{text}");
 }
 
 /// Part 21 writes a NUMBER as a real (12.1.1.7), one a subtype redeclares
@@ -2027,7 +2043,7 @@ fn a_number_is_written_as_a_real() {
     for v in [i64::MAX, i64::MIN, (1 << 53) + 1] {
         a.add_int_literal(v).unwrap();
         a.add_integer_representation_item("", v).unwrap();
-        complex_literal(&mut a, precision, true, m::MeasureScalar::Int(v)).unwrap();
+        complex_literal(&mut a, precision, true, m::Number::Int(v)).unwrap();
         for name in ["COUNT_MEASURE", "NUMERIC_MEASURE"] {
             let measure = m::MeasureValue {
                 type_name: Some(a.text(name)),
@@ -2117,7 +2133,8 @@ fn a_listed_and_a_part_s_select_value_is_typed() {
     let font = a
         .add_text_style_for_defined_font(m::ColourRef::DraughtingPreDefinedColour(colour))
         .expect("font style");
-    let boxed = |a: &mut Ap242Author, name: Option<&str>| {
+    let one = m::MeasureScalar::Real(1.0);
+    let boxed = |a: &mut Ap242Author, name: Option<&str>, value| {
         let width = a.text("BOX_WIDTH");
         let type_name = name.map(|n| a.text(n));
         a.add_text_style_with_box_characteristics(
@@ -2128,18 +2145,22 @@ fn a_listed_and_a_part_s_select_value_is_typed() {
                     type_name: Some(width),
                     value: m::MeasureScalar::Real(2.0),
                 },
-                m::MeasureValue {
-                    type_name,
-                    value: m::MeasureScalar::Real(1.0),
-                },
+                m::MeasureValue { type_name, value },
             ],
         )
     };
-    boxed(&mut a, Some("BOX_HEIGHT")).expect("typed characteristics");
-    for name in [None, Some("LENGTH_MEASURE")] {
+    boxed(&mut a, Some("BOX_HEIGHT"), one).expect("typed characteristics");
+    // None of its members is a string.
+    let text = m::MeasureScalar::Text(a.text("tall"));
+    for (name, value) in [
+        (None, one),
+        (Some("LENGTH_MEASURE"), one),
+        (Some("BOX_HEIGHT"), text),
+        (Some("DESCRIPTIVE_MEASURE"), text),
+    ] {
         assert!(
             matches!(
-                boxed(&mut a, name),
+                boxed(&mut a, name, value),
                 Err(AuthorError::SelectValue {
                     entity: "TEXT_STYLE_WITH_BOX_CHARACTERISTICS",
                     ..
@@ -2191,7 +2212,7 @@ fn complex_literal(
     a: &mut Ap242Author,
     precision: m::PrecisionQualifierId,
     int: bool,
-    value: m::MeasureScalar,
+    value: m::Number,
 ) -> Result<m::ComplexEntityId, AuthorError> {
     let name = a.text("");
     let (kind, item) = if int {
@@ -2228,22 +2249,31 @@ fn complex_literal(
 fn a_literal_holds_its_kind_of_number() {
     let mut a = Ap242Author::new();
     let precision = a.add_precision_qualifier(2).expect("qualifier");
-    complex_literal(&mut a, precision, true, m::MeasureScalar::Int(3)).expect("integer literal");
-    complex_literal(&mut a, precision, false, m::MeasureScalar::Real(3.0)).expect("real literal");
+    complex_literal(&mut a, precision, true, m::Number::Int(3)).expect("integer literal");
+    complex_literal(&mut a, precision, false, m::Number::Real(3.0)).expect("real literal");
     for (int, value, reason) in [
         (
             true,
-            m::MeasureScalar::Real(3.0),
+            m::Number::Real(3.0),
             "LITERAL_NUMBER holds a real beside INT_LITERAL",
         ),
         (
             false,
-            m::MeasureScalar::Int(3),
+            m::Number::Int(3),
             "LITERAL_NUMBER holds an integer beside REAL_LITERAL",
         ),
     ] {
         let err = complex_literal(&mut a, precision, int, value).unwrap_err();
         assert_eq!(err, AuthorError::InvalidComplex { reason });
+    }
+    for v in [f64::NAN, f64::INFINITY] {
+        assert_eq!(
+            complex_literal(&mut a, precision, false, m::Number::Real(v)),
+            Err(AuthorError::NonFiniteReal {
+                entity: "LITERAL_NUMBER",
+                attribute: "the_value",
+            })
+        );
     }
     // Both are written as the NUMBER `LITERAL_NUMBER` declares, a real.
     let text = reads_clean(a);
@@ -2615,6 +2645,33 @@ fn a_foreign_text_is_refused_in_a_part_or_a_select_value() {
     })
     .unwrap();
 
+    reads_clean(a);
+}
+
+/// So is a measure's text, in a simple entity and a complex part, whatever
+/// its type name: before its kind is held to its type.
+#[test]
+fn a_foreign_text_is_refused_as_a_measure() {
+    let foreign = m::MeasureScalar::Text(foreign_text());
+    let mut a = Ap242Author::new();
+    let unit = millimetre(&mut a);
+    for name in [Some("DESCRIPTIVE_MEASURE"), Some("LENGTH_MEASURE"), None] {
+        let v = m::MeasureValue {
+            type_name: name.map(|n| a.text(n)),
+            value: foreign,
+        };
+        let refused = dangling("MEASURE_WITH_UNIT", "value_component");
+        assert_eq!(
+            a.add_measure_with_unit(v, unit.clone()),
+            Err(refused.clone()),
+            "{name:?}"
+        );
+        assert_eq!(
+            measure_item(&mut a, v, unit.clone()),
+            Err(refused),
+            "part {name:?}"
+        );
+    }
     reads_clean(a);
 }
 

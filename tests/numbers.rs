@@ -254,6 +254,107 @@ fn a_typed_value_is_taken_by_its_type() {
     );
 }
 
+/// Every entity with a measure and both parts with one, the measure
+/// written `v`: the attribute holding it and the file's body.
+fn measures(v: &str) -> Vec<(&'static str, String)> {
+    let (with_unit, item) = (
+        "MEASURE_WITH_UNIT.value_component",
+        "VALUE_REPRESENTATION_ITEM.value_component",
+    );
+    let mut bodies: Vec<_> = [
+        "LENGTH_MEASURE_WITH_UNIT",
+        "MASS_MEASURE_WITH_UNIT",
+        "MEASURE_WITH_UNIT",
+        "PLANE_ANGLE_MEASURE_WITH_UNIT",
+        "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
+        "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
+        "RATIO_MEASURE_WITH_UNIT",
+    ]
+    .iter()
+    .map(|e| (with_unit, format!("#1={e}({v},#2);\n{UNIT}")))
+    .collect();
+    let qualified = "QUALIFIED_REPRESENTATION_ITEM((#3))REPRESENTATION_ITEM('')";
+    bodies.extend([
+        (
+            with_unit,
+            format!("#1=UNCERTAINTY_MEASURE_WITH_UNIT({v},#2,'n','');\n{UNIT}"),
+        ),
+        (
+            with_unit,
+            format!("#1=MEASURE_REPRESENTATION_ITEM('n',{v},#2);\n{UNIT}"),
+        ),
+        (item, format!("#1=VALUE_REPRESENTATION_ITEM('n',{v});\n")),
+        (
+            with_unit,
+            format!(
+                "#1=(MEASURE_REPRESENTATION_ITEM()MEASURE_WITH_UNIT({v},#2){qualified});\n\
+                 #3=PRECISION_QUALIFIER(2);\n{UNIT}"
+            ),
+        ),
+        (
+            item,
+            format!(
+                "#1=({qualified}VALUE_REPRESENTATION_ITEM({v}));\n#3=PRECISION_QUALIFIER(2);\n"
+            ),
+        ),
+    ]);
+    bodies
+}
+
+/// A measure given as text is held as the string it is, an empty one too,
+/// with no note.
+#[test]
+fn a_measure_given_as_text_is_read() {
+    for text in ["thin", "it's", ""] {
+        let written = format!("DESCRIPTIVE_MEASURE('{}')", text.replace('\'', "''"));
+        for (attribute, body) in measures(&written) {
+            let (m, r) = read_body(&body);
+            assert!(r.dropped.is_empty(), "{body}: {:?}", r.dropped);
+            assert!(r.normalized.is_empty(), "{body}: {:?}", r.normalized);
+            assert!(r.kept_nonstandard.is_empty(), "{body}");
+            assert_eq!(
+                value(&m, attribute),
+                typed("DESCRIPTIVE_MEASURE", Value::Text(text)),
+                "{body}"
+            );
+        }
+    }
+}
+
+/// A measure's type holds its kind of value only: a string for a REAL or a
+/// NUMBER type, anything else for a string type and a string without a type
+/// drop the entity.
+#[test]
+fn a_measure_of_another_kind_than_its_type_drops_its_entity() {
+    for (written, said) in [
+        ("RATIO_MEASURE('x')", "RATIO_MEASURE holds String(\"x\")"),
+        ("COUNT_MEASURE('x')", "COUNT_MEASURE holds String(\"x\")"),
+        (
+            "DESCRIPTIVE_MEASURE(1.)",
+            "DESCRIPTIVE_MEASURE holds Real(1.0)",
+        ),
+        (
+            "DESCRIPTIVE_MEASURE(1)",
+            "DESCRIPTIVE_MEASURE holds Integer(1)",
+        ),
+        ("DESCRIPTIVE_MEASURE($)", "DESCRIPTIVE_MEASURE holds Unset"),
+        (
+            "DESCRIPTIVE_MEASURE(.T.)",
+            "DESCRIPTIVE_MEASURE holds Enum(\"T\")",
+        ),
+        ("'x'", "expected measure_value, got String(\"x\")"),
+    ] {
+        for (attribute, body) in measures(written) {
+            // A subtype's own name, for an attribute it inherits.
+            let name = attribute.split_once('.').expect("ENTITY.name").1;
+            let (_, r) = read_body(&body);
+            let (kind, detail) = dropped(&r, 1).unwrap_or_else(|| panic!("kept: {body}"));
+            assert_eq!(kind, DropKind::Unclassified, "{body}");
+            assert!(detail.ends_with(&format!(".{name}: {said}")), "{detail}");
+        }
+    }
+}
+
 /// The detail an entity is dropped with for `name`, no member of the SELECT
 /// `attribute` declares.
 fn no_member(attribute: &str, name: &str) -> (DropKind, String) {
@@ -265,8 +366,7 @@ fn no_member(attribute: &str, name: &str) -> (DropKind, String) {
 
 /// A SELECT's value given a type that is no member of it in any edition
 /// drops its entity, whatever the value: a type the schema does not have, one
-/// it has elsewhere, in a simple entity, a complex part or a list. So does a
-/// number given a member that is a string.
+/// it has elsewhere, in a simple entity, a complex part or a list.
 #[test]
 fn a_typed_value_outside_the_select_drops_its_entity() {
     let attribute = "MEASURE_WITH_UNIT.value_component";
@@ -290,17 +390,6 @@ fn a_typed_value_outside_the_select_drops_its_entity() {
             assert_eq!(dropped(&r, 1), Some(no_member(attribute, name)), "{body}");
         }
     }
-    let (_, r) = read_body(&format!(
-        "#1=MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE(1.),#2);\n{UNIT}"
-    ));
-    assert_eq!(
-        dropped(&r, 1),
-        Some((
-            DropKind::Unclassified,
-            format!("{attribute}: DESCRIPTIVE_MEASURE holds Real(1.0)")
-        ))
-    );
-
     let (m, r) = read_body(
         "#1=EXTERNAL_SOURCE(LABEL('x'));\n#2=EXTERNAL_SOURCE(FOO('x'));\n\
          #3=EXTERNAL_SOURCE(MESSAGE('x'));\n",

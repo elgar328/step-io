@@ -256,6 +256,30 @@ fn reads_curve_style() {
     assert!(c2.color().is_none() && c2.width().is_none() && c2.line_font().is_none());
 }
 
+/// A width given as text is no number, straight or in a measure with a unit.
+#[test]
+fn a_curve_width_given_as_text_is_none() {
+    for (width, more) in [
+        ("DESCRIPTIVE_MEASURE('thin')", ""),
+        (
+            "#40",
+            "#40=MEASURE_WITH_UNIT(DESCRIPTIVE_MEASURE('thin'),#41);\n\
+             #41=( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) );\n",
+        ),
+    ] {
+        let style = CURVE_STYLE.replace("POSITIVE_LENGTH_MEASURE(0.5)", width);
+        assert_ne!(style, CURVE_STYLE);
+        let src = format!("{HEADER}{BREP}{style}{more}{FOOTER}");
+        let (model, rep) = read(src.as_bytes()).expect("read");
+        assert!(rep.dropped.is_empty(), "dropped: {:?}", rep.dropped);
+        let scene = model.scene();
+        let curve = scene.all_edges().next().expect("an edge").curve();
+        assert_eq!(curve.width(), None, "{width}");
+        assert_eq!(curve.line_font(), Some("continuous"));
+        assert!(scene.warnings().is_empty(), "{:?}", scene.warnings());
+    }
+}
+
 // A curve style on the topological EDGE_CURVE #21 and a point style on its
 // start point #10.
 const EDGE_POINT_STYLE: &str = "\

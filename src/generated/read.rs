@@ -26,10 +26,10 @@ fn as_int(a: &Attribute, ctx: &str) -> Result<i64, String> {
         other => Err(format!("{ctx}: expected int, got {other:?}")),
     }
 }
-fn as_number(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
+fn as_number(a: &Attribute, ctx: &str) -> Result<Number, String> {
     match a {
-        Attribute::Real(r) => Ok(MeasureScalar::Real(*r)),
-        Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)),
+        Attribute::Real(r) => Ok(Number::Real(*r)),
+        Attribute::Integer(i) => Ok(Number::Int(*i)),
         other => Err(format!("{ctx}: expected number, got {other:?}")),
     }
 }
@@ -91,34 +91,29 @@ fn read_measure_value(
 ) -> Result<MeasureValue, String> {
     // The token as normalize left it: a value of a REAL or INTEGER type, and
     // a bare value where every numeric member shares one, has been taken by
-    // it; a NUMBER and another bare value keep theirs.
-    fn measure_scalar(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
-        match a {
-            Attribute::Real(r) => Ok(MeasureScalar::Real(*r)),
-            Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)),
-            other => Err(format!("{ctx}: expected measure scalar, got {other:?}")),
-        }
-    }
+    // it; a NUMBER and another bare value keep theirs. A member that is no
+    // number is a string.
     match a {
         Attribute::Typed { type_name, value } => {
             check_member(type_name, members, ctx)?;
-            let v = measure_scalar(value, ctx)?;
-            if !matches!(
-                (number_base(type_name), &v),
-                (Some(Nb::Real), MeasureScalar::Real(_))
-                    | (Some(Nb::Int), MeasureScalar::Int(_))
-                    | (Some(Nb::Num), _)
-            ) {
-                return Err(format!("{ctx}: {type_name} holds {v:?}"));
-            }
+            let v = match (number_base(type_name), &**value) {
+                (Some(Nb::Real | Nb::Num), Attribute::Real(r)) => MeasureScalar::Real(*r),
+                (Some(Nb::Int | Nb::Num), Attribute::Integer(i)) => MeasureScalar::Int(*i),
+                (None, Attribute::String(s)) => MeasureScalar::Text(tt.intern(s)),
+                (_, v) => return Err(format!("{ctx}: {type_name} holds {v:?}")),
+            };
             Ok(MeasureValue {
                 type_name: Some(tt.intern(type_name)),
                 value: v,
             })
         }
-        Attribute::Real(_) | Attribute::Integer(_) => Ok(MeasureValue {
+        Attribute::Real(r) => Ok(MeasureValue {
             type_name: None,
-            value: measure_scalar(a, ctx)?,
+            value: MeasureScalar::Real(*r),
+        }),
+        Attribute::Integer(i) => Ok(MeasureValue {
+            type_name: None,
+            value: MeasureScalar::Int(*i),
         }),
         other => Err(format!("{ctx}: expected measure_value, got {other:?}")),
     }

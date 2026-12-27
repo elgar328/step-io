@@ -72,7 +72,7 @@ fn kind_type(ir: &ModelIr, k: &Kind) -> String {
         Kind::Reals3 { .. } => "Reals3".into(),
         Kind::Real => "f64".into(),
         Kind::Int => "i64".into(),
-        Kind::Number => "MeasureScalar".into(),
+        Kind::Number => "Number".into(),
         Kind::Bool => "bool".into(),
         Kind::Logical => "Logical".into(),
         Kind::Str => "Text".into(),
@@ -367,26 +367,35 @@ impl TextDedup {
     }
 }
 
-/// An EXPRESS NUMBER (`count_measure`, a literal's value), an integer or a
-/// real. `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
+/// An EXPRESS NUMBER attribute's value (a literal's), an integer or a real.
+/// `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
 /// [`write()`](crate::write) writes both as a real, as Part 21 does a NUMBER
 /// (`Int(2)` as `2.`), so an authored `Int` reads back as `Real`, but for a
 /// literal's beside `INT_LITERAL`, which makes it an integer.
-#[derive(Debug, Clone, PartialEq)]
-pub enum MeasureScalar { Int(i64), Real(f64) }
-impl MeasureScalar {
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Number { Int(i64), Real(f64) }
+impl Number {
     /// The number as an `f64`.
     pub fn as_f64(&self) -> f64 { match self { Self::Int(i) => *i as f64, Self::Real(r) => *r } }
 }
+/// What a [`MeasureValue`] holds: a number, or the string of a measure given
+/// as text (`DESCRIPTIVE_MEASURE('thin')`). A value of a NUMBER type
+/// (`COUNT_MEASURE`) is `Int` or `Real` as a [`Number`] is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum MeasureScalar { Int(i64), Real(f64), Text(Text) }
+impl MeasureScalar {
+    /// The number as an `f64`; `None` for a text.
+    pub fn as_f64(&self) -> Option<f64> { match self { Self::Int(i) => Some(*i as f64), Self::Real(r) => Some(*r), Self::Text(_) => None } }
+}
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
-/// form `TYPE(v)`, `None` for a bare value (kept without a type and noted in
+/// form `TYPE(v)`, `None` for a bare number (kept without a type and noted in
 /// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). A value of a
 /// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
 /// `Ap242Author` refuses another), and so is a bare value where every
 /// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
 /// type, or a bare integer where the numeric members differ (REAL beside
-/// NUMBER).
-#[derive(Debug, Clone, PartialEq)]
+/// NUMBER). `Text` is a value of a string type, `DESCRIPTIVE_MEASURE`.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MeasureValue { pub type_name: Option<Text>, pub value: MeasureScalar }
 
 /// select-of-named-strings (e.g. SELECT(identifier, message)): `Some(type_name)`
@@ -394,7 +403,7 @@ pub struct MeasureValue { pub type_name: Option<Text>, pub value: MeasureScalar 
 /// typed: `read()` keeps it as written and notes it in
 /// `Report::kept_nonstandard` (a `$` read as `''` is noted only as missing
 /// text), and `Ap242Author` refuses it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StringSelectValue { pub type_name: Option<Text>, pub value: Text }
 
 /// select-of-named-integers (e.g. SELECT(u_direction_count, v_direction_count)):
@@ -402,7 +411,7 @@ pub struct StringSelectValue { pub type_name: Option<Text>, pub value: Text }
 /// as written and noted in `Report::kept_nonstandard` as for a
 /// [`StringSelectValue`], and `Ap242Author` refuses it. Integer-valued so
 /// counts are not widened to reals.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct IntMeasureValue { pub type_name: Option<Text>, pub value: i64 }
 
 "#,
@@ -1066,8 +1075,8 @@ fn as_real(a: &Attribute, ctx: &str) -> Result<f64, String> {
 fn as_int(a: &Attribute, ctx: &str) -> Result<i64, String> {
     match a { Attribute::Integer(i) => Ok(*i), other => Err(format!("{ctx}: expected int, got {other:?}")) }
 }
-fn as_number(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
-    match a { Attribute::Real(r) => Ok(MeasureScalar::Real(*r)), Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)), other => Err(format!("{ctx}: expected number, got {other:?}")) }
+fn as_number(a: &Attribute, ctx: &str) -> Result<Number, String> {
+    match a { Attribute::Real(r) => Ok(Number::Real(*r)), Attribute::Integer(i) => Ok(Number::Int(*i)), other => Err(format!("{ctx}: expected number, got {other:?}")) }
 }
 fn as_str(a: &Attribute, ctx: &str) -> Result<String, String> {
     match a { Attribute::String(s) => Ok(s.clone()), other => Err(format!("{ctx}: expected string, got {other:?}")) }
@@ -1095,20 +1104,21 @@ fn check_member(type_name: &str, members: &[&str], ctx: &str) -> Result<(), Stri
 fn read_measure_value(a: &Attribute, members: &[&str], ctx: &str, tt: &mut TextIn<'_>) -> Result<MeasureValue, String> {
     // The token as normalize left it: a value of a REAL or INTEGER type, and
     // a bare value where every numeric member shares one, has been taken by
-    // it; a NUMBER and another bare value keep theirs.
-    fn measure_scalar(a: &Attribute, ctx: &str) -> Result<MeasureScalar, String> {
-        match a { Attribute::Real(r) => Ok(MeasureScalar::Real(*r)), Attribute::Integer(i) => Ok(MeasureScalar::Int(*i)), other => Err(format!("{ctx}: expected measure scalar, got {other:?}")) }
-    }
+    // it; a NUMBER and another bare value keep theirs. A member that is no
+    // number is a string.
     match a {
         Attribute::Typed { type_name, value } => {
             check_member(type_name, members, ctx)?;
-            let v = measure_scalar(value, ctx)?;
-            if !matches!((number_base(type_name), &v), (Some(Nb::Real), MeasureScalar::Real(_)) | (Some(Nb::Int), MeasureScalar::Int(_)) | (Some(Nb::Num), _)) {
-                return Err(format!("{ctx}: {type_name} holds {v:?}"));
-            }
+            let v = match (number_base(type_name), &**value) {
+                (Some(Nb::Real | Nb::Num), Attribute::Real(r)) => MeasureScalar::Real(*r),
+                (Some(Nb::Int | Nb::Num), Attribute::Integer(i)) => MeasureScalar::Int(*i),
+                (None, Attribute::String(s)) => MeasureScalar::Text(tt.intern(s)),
+                (_, v) => return Err(format!("{ctx}: {type_name} holds {v:?}")),
+            };
             Ok(MeasureValue { type_name: Some(tt.intern(type_name)), value: v })
         }
-        Attribute::Real(_) | Attribute::Integer(_) => Ok(MeasureValue { type_name: None, value: measure_scalar(a, ctx)? }),
+        Attribute::Real(r) => Ok(MeasureValue { type_name: None, value: MeasureScalar::Real(*r) }),
+        Attribute::Integer(i) => Ok(MeasureValue { type_name: None, value: MeasureScalar::Int(*i) }),
         other => Err(format!("{ctx}: expected measure_value, got {other:?}")),
     }
 }
@@ -1832,8 +1842,8 @@ pub fn emit_write(ir: &ModelIr) -> String {
 fn number_int(i: i64) -> String {
     format!("{i}.")
 }
-fn number(v: &MeasureScalar) -> String {
-    match v { MeasureScalar::Int(i) => number_int(*i), MeasureScalar::Real(r) => real(*r) }
+fn number(v: &Number) -> String {
+    match v { Number::Int(i) => number_int(*i), Number::Real(r) => real(*r) }
 }
 /// An integer of the type `name`: a NUMBER type's as a NUMBER, another's, or
 /// one without a type, as an integer.
@@ -1845,7 +1855,7 @@ fn typed(name: Option<&str>, v: String) -> String {
 }
 fn measure(model: &StepModel, m: &MeasureValue) -> String {
     let name = m.type_name.map(|t| model.text(t));
-    typed(name, match &m.value { MeasureScalar::Int(i) => typed_int(name, *i), MeasureScalar::Real(r) => real(*r) })
+    typed(name, match &m.value { MeasureScalar::Int(i) => typed_int(name, *i), MeasureScalar::Real(r) => real(*r), MeasureScalar::Text(t) => step_str(model.text(*t)) })
 }
 fn int_measure(model: &StepModel, m: &IntMeasureValue) -> String {
     let name = m.type_name.map(|t| model.text(t));
@@ -3809,7 +3819,7 @@ fn author_repeat_check(
 
 /// Whether a field of kind `k` holds a string handle the author is given as
 /// a `Text`: the type name of a SELECT value of scalars, the string of a
-/// SELECT of strings, and a STRING where `str_text` (where the author is not
+/// measure or a SELECT of strings, and a STRING where `str_text` (where the author is not
 /// given it as a `&str`). A STRING in a SELECT of references is checked
 /// with the reference.
 fn has_text(k: &Kind, str_text: bool) -> bool {
@@ -3866,7 +3876,10 @@ fn author_text_check(
     }
     match k {
         Kind::Str => format!("        if !held({model}, {amp}{expr}) {{ {err} }}\n"),
-        Kind::MeasureSelect(_) | Kind::IntSelect(_) => {
+        Kind::MeasureSelect(_) => {
+            format!("        if !measure_held({model}, {amp}{expr}) {{ {err} }}\n")
+        }
+        Kind::IntSelect(_) => {
             format!("        if !type_held({model}, {expr}.type_name) {{ {err} }}\n")
         }
         Kind::StringSelect(_) => format!(
@@ -3923,7 +3936,7 @@ fn author_finite_check(
             "        if let MeasureScalar::Real(v) = &{expr}.value {{ if !v.is_finite() {{ {err} }} }}\n"
         ),
         Kind::Number => format!(
-            "        if let MeasureScalar::Real(v) = {amp}{expr} {{ if !v.is_finite() {{ {err} }} }}\n"
+            "        if let Number::Real(v) = {amp}{expr} {{ if !v.is_finite() {{ {err} }} }}\n"
         ),
         Kind::Vec(inner) if matches!(**inner, Kind::Real) => {
             format!("        if {expr}.iter().any(|v| !v.is_finite()) {{ {err} }}\n")
@@ -4069,7 +4082,8 @@ pub enum AuthorError {
     /// edition 4 holding the member's kind of value: `type_name` is `None`
     /// (Part 21 writes such a value typed), names no member as Part 21
     /// writes it (upper case), or names a REAL type with an integer, an
-    /// INTEGER type with a real, a string type with a number.
+    /// INTEGER type with a real, a string type with a number or a numeric
+    /// type with a string.
     SelectValue {
         entity: &'static str,
         attribute: &'static str,
@@ -4084,9 +4098,10 @@ pub enum AuthorError {
     },
     /// A [`Text`] past the end of this model's text table: a string handle
     /// of another model, given in a complex part, a self-referencing
-    /// constructor's struct or a SELECT value. For a string held in a SELECT
-    /// of references (a `DESCRIPTIVE_MEASURE`), `entity` is the string type
-    /// and `attribute` is `"value"`.
+    /// constructor's struct or a SELECT value (its type name, or the string
+    /// a [`MeasureScalar::Text`] or a [`StringSelectValue`] holds). For a
+    /// string held in a SELECT of references (a `DESCRIPTIVE_MEASURE`),
+    /// `entity` is the string type and `attribute` is `"value"`.
     DanglingText {
         entity: &'static str,
         attribute: &'static str,
@@ -4168,13 +4183,14 @@ fn member_of(model: &StepModel, type_name: Option<Text>, members: &[(&str, Held)
     members.iter().find(|(m, _)| *m == name).map(|(_, h)| *h)
 }
 
-/// Whether `v` is typed by one of `members` and holds its kind of number.
+/// Whether `v` is typed by one of `members` and holds its kind of value.
 fn measure_fits(model: &StepModel, v: &MeasureValue, members: &[(&str, Held)]) -> bool {
     matches!(
         (member_of(model, v.type_name, members), &v.value),
         (Some(Held::Real), MeasureScalar::Real(_))
             | (Some(Held::Int), MeasureScalar::Int(_))
-            | (Some(Held::Num), _)
+            | (Some(Held::Num), MeasureScalar::Int(_) | MeasureScalar::Real(_))
+            | (Some(Held::Text), MeasureScalar::Text(_))
     )
 }
 
@@ -4198,6 +4214,13 @@ fn held(model: &StepModel, t: &Text) -> bool {
 /// model's text table.
 fn type_held(model: &StepModel, t: Option<Text>) -> bool {
     t.is_none_or(|t| model.texts.holds(t))
+}
+
+/// Whether a measure's type name and its text, if it has them, are within
+/// this model's text table.
+fn measure_held(model: &StepModel, v: &MeasureValue) -> bool {
+    let text = match &v.value { MeasureScalar::Text(t) => held(model, t), _ => true };
+    text && type_held(model, v.type_name)
 }
 
 /// A SELECT value's type name as text: two handles may hold one name.
@@ -5176,7 +5199,7 @@ fn emit_number_narrowings(ir: &ModelIr, s: &mut String) {
             }
             writeln!(
                 body,
-                "                if has({by:?}) && !matches!({ident}, MeasureScalar::{held}(_)) {{ return Err(AuthorError::InvalidComplex {{ reason: \"{owner} holds {other} beside {by}\" }}); }}"
+                "                if has({by:?}) && !matches!({ident}, Number::{held}(_)) {{ return Err(AuthorError::InvalidComplex {{ reason: \"{owner} holds {other} beside {by}\" }}); }}"
             )
             .unwrap();
         }
@@ -5917,9 +5940,9 @@ pub fn emit_attributes(ir: &ModelIr) -> String {
     s.push_str(
         "use super::model::*;\nuse crate::attributes::{AttributeValue, Value};\n\n\
 fn at<'m>(entity: &'static str, name: &'static str, value: Value<'m>) -> AttributeValue<'m> {\n    AttributeValue { entity, name, value }\n}\n\n\
-fn scalar(v: &MeasureScalar) -> Value<'static> {\n    match v { MeasureScalar::Int(i) => Value::Integer(*i), MeasureScalar::Real(r) => Value::Real(*r) }\n}\n\n\
+fn number(v: &Number) -> Value<'static> {\n    match v { Number::Int(i) => Value::Integer(*i), Number::Real(r) => Value::Real(*r) }\n}\n\n\
 fn typed<'m>(name: &'m str, v: Value<'m>) -> Value<'m> {\n    Value::Typed(name, Box::new(v))\n}\n\n\
-fn measure<'m>(m: &'m StepModel, v: &MeasureValue) -> Value<'m> {\n    match v.type_name { Some(t) => typed(m.text(t), scalar(&v.value)), None => scalar(&v.value) }\n}\n\n\
+fn measure<'m>(m: &'m StepModel, v: &MeasureValue) -> Value<'m> {\n    let x = match v.value { MeasureScalar::Int(i) => Value::Integer(i), MeasureScalar::Real(r) => Value::Real(r), MeasureScalar::Text(t) => Value::Text(m.text(t)) };\n    match v.type_name { Some(t) => typed(m.text(t), x), None => x }\n}\n\n\
 fn int_measure<'m>(m: &'m StepModel, v: &IntMeasureValue) -> Value<'m> {\n    match v.type_name { Some(t) => typed(m.text(t), Value::Integer(v.value)), None => Value::Integer(v.value) }\n}\n\n\
 fn string_select<'m>(m: &'m StepModel, v: &StringSelectValue) -> Value<'m> {\n    let x = Value::Text(m.text(v.value));\n    match v.type_name { Some(t) => typed(m.text(t), x), None => x }\n}\n\n",
     );
@@ -6053,7 +6076,7 @@ fn value_of(ir: &ModelIr, k: &Kind, acc: &str) -> String {
         }
         Kind::Real => format!("Value::Real(*{acc})"),
         Kind::Int => format!("Value::Integer(*{acc})"),
-        Kind::Number => format!("scalar({acc})"),
+        Kind::Number => format!("number({acc})"),
         Kind::Bool => format!("Value::Boolean(*{acc})"),
         Kind::Logical => format!("Value::Logical(*{acc})"),
         Kind::Str => format!("Value::Text(m.text(*{acc}))"),

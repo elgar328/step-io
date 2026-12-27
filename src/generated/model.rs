@@ -270,17 +270,17 @@ impl TextDedup {
     }
 }
 
-/// An EXPRESS NUMBER (`count_measure`, a literal's value), an integer or a
-/// real. `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
+/// An EXPRESS NUMBER attribute's value (a literal's), an integer or a real.
+/// `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
 /// [`write()`](crate::write) writes both as a real, as Part 21 does a NUMBER
 /// (`Int(2)` as `2.`), so an authored `Int` reads back as `Real`, but for a
 /// literal's beside `INT_LITERAL`, which makes it an integer.
-#[derive(Debug, Clone, PartialEq)]
-pub enum MeasureScalar {
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Number {
     Int(i64),
     Real(f64),
 }
-impl MeasureScalar {
+impl Number {
     /// The number as an `f64`.
     pub fn as_f64(&self) -> f64 {
         match self {
@@ -289,15 +289,34 @@ impl MeasureScalar {
         }
     }
 }
+/// What a [`MeasureValue`] holds: a number, or the string of a measure given
+/// as text (`DESCRIPTIVE_MEASURE('thin')`). A value of a NUMBER type
+/// (`COUNT_MEASURE`) is `Int` or `Real` as a [`Number`] is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum MeasureScalar {
+    Int(i64),
+    Real(f64),
+    Text(Text),
+}
+impl MeasureScalar {
+    /// The number as an `f64`; `None` for a text.
+    pub fn as_f64(&self) -> Option<f64> {
+        match self {
+            Self::Int(i) => Some(*i as f64),
+            Self::Real(r) => Some(*r),
+            Self::Text(_) => None,
+        }
+    }
+}
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
-/// form `TYPE(v)`, `None` for a bare value (kept without a type and noted in
+/// form `TYPE(v)`, `None` for a bare number (kept without a type and noted in
 /// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). A value of a
 /// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
 /// `Ap242Author` refuses another), and so is a bare value where every
 /// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
 /// type, or a bare integer where the numeric members differ (REAL beside
-/// NUMBER).
-#[derive(Debug, Clone, PartialEq)]
+/// NUMBER). `Text` is a value of a string type, `DESCRIPTIVE_MEASURE`.
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MeasureValue {
     pub type_name: Option<Text>,
     pub value: MeasureScalar,
@@ -308,7 +327,7 @@ pub struct MeasureValue {
 /// typed: `read()` keeps it as written and notes it in
 /// `Report::kept_nonstandard` (a `$` read as `''` is noted only as missing
 /// text), and `Ap242Author` refuses it.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct StringSelectValue {
     pub type_name: Option<Text>,
     pub value: Text,
@@ -319,7 +338,7 @@ pub struct StringSelectValue {
 /// as written and noted in `Report::kept_nonstandard` as for a
 /// [`StringSelectValue`], and `Ap242Author` refuses it. Integer-valued so
 /// counts are not widened to reals.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct IntMeasureValue {
     pub type_name: Option<Text>,
     pub value: i64,
@@ -23884,7 +23903,7 @@ pub struct LineProfileTolerance {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct LiteralNumber {
-    pub the_value: MeasureScalar,
+    pub the_value: Number,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -26216,7 +26235,7 @@ pub enum PartialEntity {
     },
     LineProfileTolerance,
     LiteralNumber {
-        the_value: MeasureScalar,
+        the_value: Number,
     },
     Loop,
     MakeFromUsageOption {
