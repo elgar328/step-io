@@ -1134,57 +1134,50 @@ fn snap_param(hc: &HomCurve, t: f64) -> f64 {
 /// Extract the segment from `t0` to `t1` — the `trim_1` → `trim_2` (or edge
 /// start → end) direction; `sense` says that direction has increasing
 /// parameter. A closed basis has a double solution at its seam, normalized by
-/// the direction; a genuine mid-curve wrap-around is unsupported. `what` names
-/// the calling entity in warnings.
+/// the direction; a genuine mid-curve wrap-around is unsupported. The error
+/// says how the ends lie on the curve, not why: the caller knows what gave them.
 fn segment_between_params(
-    cx: Ctx<'_>,
     basis: &NurbsCurve,
     hc: &HomCurve,
-    (mut t0, mut t1): (f64, f64),
+    (t0, t1): (f64, f64),
     sense: bool,
-    what: &str,
-) -> Option<NurbsCurve> {
+) -> Result<NurbsCurve, &'static str> {
     let (lo, hi) = hc.domain();
     let eps = 1e-7 * (hi - lo);
-    let closed = {
-        let (a, _) = hc.point_deriv(lo);
-        let (b, _) = hc.point_deriv(hi);
+    let meet = |u: f64, v: f64| {
+        let (a, _) = hc.point_deriv(u);
+        let (b, _) = hc.point_deriv(v);
         let d = sub(a, b);
         let size = 1.0 + dot(a, a).sqrt().max(dot(b, b).sqrt());
         dot(d, d).sqrt() <= 1e-9 * size
     };
+    // The segment runs from `from` up to `to` in the parameter.
+    let (mut from, mut to) = if sense { (t0, t1) } else { (t1, t0) };
+    let closed = from > to && meet(lo, hi);
     // The seam of a closed basis is both `lo` and `hi`; pick the side that
     // makes the direction consistent.
-    if sense {
-        if t0 > t1 && closed {
-            if (t0 - hi).abs() <= eps {
-                t0 = lo;
-            } else if (t1 - lo).abs() <= eps {
-                t1 = hi;
-            }
+    if closed {
+        if (from - hi).abs() <= eps {
+            from = lo;
+        } else if (to - lo).abs() <= eps {
+            to = hi;
         }
-        if t0 >= t1 {
-            cx.warn(format!(
-                "{what}.to_nurbs: wrap-around trim on a B-spline basis"
-            ));
-            return None;
-        }
-        bspline_segment(basis, t0, t1)
+    }
+    let segment = if from < to {
+        bspline_segment(basis, from, to).ok_or("the B-spline curve cannot be cut at the ends")
+    } else if closed {
+        Err("wrap-around trim on a B-spline basis")
     } else {
-        if t0 < t1 && closed {
-            if (t0 - lo).abs() <= eps {
-                t0 = hi;
-            } else if (t1 - hi).abs() <= eps {
-                t1 = lo;
-            }
+        Err("the ends lie against the given direction on an open B-spline curve")
+    };
+    match segment {
+        Ok(c) if sense => Ok(c),
+        Ok(c) => Ok(reverse_curve(&c)),
+        // A whole closed curve also meets at its ends, but has a length.
+        Err(_) if to - from <= eps && meet(from, to) => {
+            Err("both ends fall on the same point of the B-spline curve")
         }
-        if t1 >= t0 {
-            cx.warn(format!(
-                "{what}.to_nurbs: wrap-around trim on a B-spline basis"
-            ));
-            return None;
-        }
-        Some(reverse_curve(&bspline_segment(basis, t1, t0)?))
+        Err(why) => Err(why),
     }
 }
 
@@ -1204,7 +1197,9 @@ fn trimmed_bspline_to_nurbs(
         cx.warn("TRIMMED_CURVE.to_nurbs: no usable trim on a B-spline basis".to_owned());
         return None;
     };
-    segment_between_params(cx, basis, &hc, (t0, t1), t.sense_agreement, "TRIMMED_CURVE")
+    segment_between_params(basis, &hc, (t0, t1), t.sense_agreement)
+        .map_err(|why| cx.warn(format!("TRIMMED_CURVE.to_nurbs: {why}")))
+        .ok()
 }
 
 // --- surface curves (3D-curve + on-surface association containers) ---
@@ -1342,11 +1337,31 @@ pub(crate) fn edge_to_nurbs(
         other => {
             let whole = resolved_curve_to_nurbs(cx, other)?;
             let hc = HomCurve::new(&whole);
-            let (t0, t1) = (
-                snap_param(&hc, hc.invert_point(p0)?),
-                snap_param(&hc, hc.invert_point(p1)?),
-            );
-            segment_between_params(cx, &whole, &hc, (t0, t1), same_sense, "EDGE_CURVE")
+            let param = |p| {
+                let t = hc.invert_point(p).filter(|t| t.is_finite())?;
+                Some(snap_param(&hc, t))
+            };
+            let (Some(t0), Some(t1)) = (param(p0), param(p1)) else {
+                cx.warn(
+                    "EDGE_CURVE.to_nurbs: no position on the B-spline curve computed for a vertex"
+                        .to_owned(),
+                );
+                return None;
+            };
+            segment_between_params(&whole, &hc, (t0, t1), same_sense)
+                .map_err(|why| {
+                    let off = |t: f64, p: [f64; 3]| {
+                        let d = sub(hc.point_deriv(t).0, p);
+                        dot(d, d).sqrt()
+                    };
+                    cx.warn(format!(
+                        "EDGE_CURVE.to_nurbs: {why} (start vertex {:.1e} off the curve, \
+                         end vertex {:.1e})",
+                        off(t0, p0),
+                        off(t1, p1)
+                    ));
+                })
+                .ok()
         }
     }
 }

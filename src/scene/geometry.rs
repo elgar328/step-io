@@ -1213,8 +1213,12 @@ impl<'m> Edge<'m> {
     /// closed edge) the whole closed curve, in the edge's direction but
     /// starting at the curve's parameter origin, which need not be the vertex.
     /// `None` for a closed edge on a line,
-    /// parabola or hyperbola, and for a B-spline whose degree is outside 1–25
-    /// or whose knot multiplicities do not match its control points.
+    /// parabola or hyperbola, for a B-spline whose degree is outside 1–25
+    /// or whose knot multiplicities do not match its control points, and for
+    /// vertices with no segment of the B-spline between them in the edge's
+    /// direction, such as two that are off the curve and nearest to the same
+    /// point of it; [`Scene::warnings`](crate::scene::Scene::warnings) says
+    /// which.
     pub fn to_nurbs(&self) -> Option<crate::scene::nurbs::NurbsCurve> {
         let this = self.about();
         let cx = this.cx;

@@ -224,6 +224,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   time that grows with the square of a B-spline's knot count. A file whose
   edges lie on curves of up to 14,000 control points took 5.6 s to convert
   and takes 0.2 s, with the same result.
+- The warning of an edge or a trimmed curve that has no segment of its
+  B-spline between its ends says how the ends lie: on the same point of the
+  curve, or against the given direction on an open one. Every such case was
+  reported as a `wrap-around trim`, which now means a closed curve only. An
+  edge's warning adds how far its vertices are off the curve, and a vertex
+  whose position on the curve cannot be computed, or a curve that cannot be
+  cut there, is no longer passed over without a warning.
 - `StepBuilder::hide` hides a target through the styled items it has, as the
   MBx-IF recommended practice asks, whichever of `hide` and `style` is called
   first. It used to add a styled item of a null style, even to a coloured

@@ -1472,3 +1472,93 @@ fn a_surface_curve_leads_to_its_3d_curve() {
     assert_eq!(p.focal_dist, 2.0);
     assert!(basis.curve_3d().is_none(), "a parabola is not on a surface");
 }
+
+// Edges on B-splines whose ends give no segment. #4 is open, along x from 0
+// to 2; #9 is a closed square from (0,0) round to (0,0); the weights of #10
+// are all zero, so it has no points. A vertex off its curve is taken at the
+// curve point nearest to it.
+const NO_SEGMENT: &str = "\
+#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(1.,0.,0.));\n\
+#3=CARTESIAN_POINT('',(2.,0.,0.));\n\
+#4=B_SPLINE_CURVE_WITH_KNOTS('',1,(#1,#2,#3),.UNSPECIFIED.,.F.,.F.,(2,1,2),(0.,1.,2.),.UNSPECIFIED.);\n\
+#5=CARTESIAN_POINT('',(1.,1.,0.));\n\
+#6=CARTESIAN_POINT('',(0.,1.,0.));\n\
+#7=CARTESIAN_POINT('',(2.5,0.,0.));\n\
+#8=CARTESIAN_POINT('',(0.5,0.,0.));\n\
+#9=B_SPLINE_CURVE_WITH_KNOTS('',1,(#1,#2,#5,#6,#1),.UNSPECIFIED.,.T.,.F.,(2,1,1,1,2),(0.,1.,2.,3.,4.),.UNSPECIFIED.);\n\
+#10=(BOUNDED_CURVE()B_SPLINE_CURVE(1,(#1,#2,#3),.UNSPECIFIED.,.F.,.F.)B_SPLINE_CURVE_WITH_KNOTS((2,1,2),(0.,1.,2.),.UNSPECIFIED.)CURVE()GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((0.,0.,0.))REPRESENTATION_ITEM(''));\n\
+#11=TRIMMED_CURVE('',#4,(PARAMETER_VALUE(1.5)),(PARAMETER_VALUE(0.5)),.T.,.PARAMETER.);\n\
+#12=TRIMMED_CURVE('',#4,(PARAMETER_VALUE(0.5)),(PARAMETER_VALUE(0.5)),.F.,.PARAMETER.);\n\
+#13=CARTESIAN_POINT('',(1.9999999999,0.,0.));\n\
+#20=VERTEX_POINT('',#3);\n\
+#21=VERTEX_POINT('',#7);\n\
+#22=VERTEX_POINT('',#8);\n\
+#23=VERTEX_POINT('',#5);\n\
+#24=VERTEX_POINT('',#13);\n\
+#30=EDGE_CURVE('',#21,#20,#4,.T.);\n\
+#31=EDGE_CURVE('',#21,#24,#4,.T.);\n\
+#32=EDGE_CURVE('',#20,#22,#4,.T.);\n\
+#33=EDGE_CURVE('',#22,#21,#4,.F.);\n\
+#34=EDGE_CURVE('',#23,#22,#9,.T.);\n\
+#35=EDGE_CURVE('',#22,#20,#10,.T.);\n\
+#36=EDGE_CURVE('',#22,#20,#11,.T.);\n\
+#37=EDGE_CURVE('',#22,#20,#12,.T.);\n\
+#40=ORIENTED_EDGE('',*,*,#30,.T.);\n\
+#41=ORIENTED_EDGE('',*,*,#31,.T.);\n\
+#42=ORIENTED_EDGE('',*,*,#32,.T.);\n\
+#43=ORIENTED_EDGE('',*,*,#33,.T.);\n\
+#44=ORIENTED_EDGE('',*,*,#34,.T.);\n\
+#45=ORIENTED_EDGE('',*,*,#35,.T.);\n\
+#46=ORIENTED_EDGE('',*,*,#36,.T.);\n\
+#47=ORIENTED_EDGE('',*,*,#37,.T.);\n\
+#50=EDGE_LOOP('',(#40,#41,#42,#43,#44,#45,#46,#47));\n\
+#51=FACE_OUTER_BOUND('',#50,.T.);\n\
+#52=DIRECTION('',(0.,0.,1.));\n\
+#53=DIRECTION('',(1.,0.,0.));\n\
+#54=AXIS2_PLACEMENT_3D('',#1,#52,#53);\n\
+#55=PLANE('',#54);\n\
+#56=ADVANCED_FACE('',(#51),#55,.T.);\n\
+#57=CLOSED_SHELL('',(#56));\n\
+#58=MANIFOLD_SOLID_BREP('',#57);\n";
+
+#[test]
+fn an_edge_without_a_segment_says_how_its_ends_lie() {
+    let src = format!("{HEADER}{NO_SEGMENT}{FOOTER}");
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+
+    let same = "both ends fall on the same point of the B-spline curve";
+    let against = "the ends lie against the given direction on an open B-spline curve";
+    let expected = [
+        format!(
+            "EDGE_CURVE.to_nurbs: {same} (start vertex 5.0e-1 off the curve, end vertex 0.0e0)"
+        ),
+        // Not quite one parameter, but one point.
+        format!(
+            "EDGE_CURVE.to_nurbs: {same} (start vertex 5.0e-1 off the curve, end vertex 1.0e-10)"
+        ),
+        format!(
+            "EDGE_CURVE.to_nurbs: {against} (start vertex 0.0e0 off the curve, end vertex 0.0e0)"
+        ),
+        format!(
+            "EDGE_CURVE.to_nurbs: {against} (start vertex 0.0e0 off the curve, end vertex 5.0e-1)"
+        ),
+        "EDGE_CURVE.to_nurbs: wrap-around trim on a B-spline basis \
+         (start vertex 0.0e0 off the curve, end vertex 0.0e0)"
+            .to_owned(),
+        "EDGE_CURVE.to_nurbs: no position on the B-spline curve computed for a vertex".to_owned(),
+        format!("TRIMMED_CURVE.to_nurbs: {against}"),
+        format!("TRIMMED_CURVE.to_nurbs: {same}"),
+    ];
+    let edges: Vec<_> = scene.all_edges().collect();
+    assert_eq!(edges.len(), expected.len());
+    for (edge, expected) in edges.iter().zip(&expected) {
+        let before = scene.warnings().len();
+        let converted = edge.to_nurbs();
+        let warnings = scene.warnings();
+        assert!(converted.is_none(), "{expected}");
+        assert_eq!(warnings.len(), before + 1, "{expected}");
+        assert_eq!(&warnings[before].message, expected);
+    }
+}
