@@ -875,17 +875,16 @@ fn hom_lerp(a: [f64; 4], b: [f64; 4], t: f64) -> [f64; 4] {
 
 /// The knot span containing `t`: the largest non-empty span index `k` with
 /// `knots[k] <= t`, clamped to the domain (in particular `t = domain end` maps
-/// to the last span — the standard de Boor boundary case).
+/// to the last span — the standard de Boor boundary case). A binary search, as
+/// inverting a point asks for a span many times for each one the curve has. In
+/// a file's knots that decrease somewhere the span may be another, never one
+/// out of range.
 fn find_span(knots: &[f64], degree: usize, t: f64) -> usize {
     let n = knots.len() - degree - 1; // number of control points
     if t >= knots[n] {
         return n - 1;
     }
-    let mut k = degree;
-    while k + 1 < n && knots[k + 1] <= t {
-        k += 1;
-    }
-    k
+    degree + knots[degree + 1..n].partition_point(|k| *k <= t)
 }
 
 /// De Boor evaluation of a (homogeneous) B-spline at `t`.
@@ -2381,4 +2380,67 @@ pub(crate) fn revolved_line_segment(
         weights: vec![1.0, 1.0],
         knots: vec![0.0, 0.0, 1.0, 1.0],
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::find_span;
+
+    /// The span by its definition, one knot after another.
+    fn scanned_span(knots: &[f64], degree: usize, t: f64) -> usize {
+        let n = knots.len() - degree - 1;
+        if t >= knots[n] {
+            return n - 1;
+        }
+        let mut k = degree;
+        while k + 1 < n && knots[k + 1] <= t {
+            k += 1;
+        }
+        k
+    }
+
+    /// Clamped and unclamped knots, up to many hundreds, some repeated: at each
+    /// knot, close to it, between two and outside the domain.
+    #[test]
+    fn a_span_is_the_one_a_scan_finds() {
+        for degree in 0..=5 {
+            for distinct in [2, 3, 9, 400] {
+                for end in [1, degree + 1] {
+                    let mut knots = Vec::new();
+                    for i in 0..distinct {
+                        let ends = i == 0 || i == distinct - 1;
+                        let times = if ends { end } else { 1 + i % degree.max(1) };
+                        let knot = f64::from(u32::try_from(i * i).unwrap()) * 0.1;
+                        knots.extend(std::iter::repeat_n(knot, times));
+                    }
+                    if knots.len() < 2 * (degree + 1) {
+                        continue; // fewer control points than the degree needs
+                    }
+                    let near = |k: &f64| [k - 1.0, k - 1e-9, *k, k + 1e-9, k + 0.04, k + 1.0];
+                    for t in knots.iter().flat_map(near) {
+                        assert_eq!(
+                            find_span(&knots, degree, t),
+                            scanned_span(&knots, degree, t),
+                            "degree {degree}, {distinct} distinct, ends {end}, t {t}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /// Knots a file gives in no order find a span of the curve all the same.
+    #[test]
+    fn a_span_of_unordered_knots_is_in_range() {
+        let knots = [1e-17, 0.0, 5.0, 3.0, -2.0, 4.0, 4.0, 0.5];
+        for degree in 0..=3 {
+            for t in [-3.0, 0.0, 1e-17, 1.0, 3.5, 4.0, 9.0, f64::NAN] {
+                let k = find_span(&knots, degree, t);
+                assert!(
+                    (degree..knots.len() - degree - 1).contains(&k),
+                    "{degree} {t}"
+                );
+            }
+        }
+    }
 }

@@ -220,6 +220,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Edge::to_nurbs`, and `Curve::to_nurbs` of a trimmed curve, no longer take
+  time that grows with the square of a B-spline's knot count. A file whose
+  edges lie on curves of up to 14,000 control points took 5.6 s to convert
+  and takes 0.2 s, with the same result.
 - `StepBuilder::hide` hides a target through the styled items it has, as the
   MBx-IF recommended practice asks, whichever of `hide` and `style` is called
   first. It used to add a styled item of a null style, even to a coloured
