@@ -21,8 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Part 21 writes it (upper case), or holds another kind of value than its
   type: an integer for a REAL type (`LENGTH_MEASURE` with
   `MeasureScalar::Int(2)`), a number for a string type, a string for a
-  numeric one. Each used to be written as given, a file edition 4 does not
-  allow. `add_complex` refuses a `LITERAL_NUMBER` part holding a real beside
+  numeric one. So is a value of a type a `WHERE` rule of edition 4 does not
+  allow there: `POSITIVE_LENGTH_MEASURE_WITH_UNIT` takes only a
+  `POSITIVE_LENGTH_MEASURE`, and `POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT` only
+  a `POSITIVE_PLANE_ANGLE_MEASURE`, by their constructors and `add_complex`.
+  Each used to be written as given, a file edition 4 does not allow.
+  `add_complex` refuses a `LITERAL_NUMBER` part holding a real beside
   `INT_LITERAL`, or an integer beside `REAL_LITERAL`, as `InvalidComplex`.
 - `StepModel::keys()` lists every entity of a model, and
   `StepModel::references()` the entities one references, in attribute order:

@@ -267,6 +267,11 @@ pub struct TypeRule {
     /// admitted.
     #[serde(default)]
     pub aggregates: Vec<AggregateRule>,
+    /// For an attribute that is a SELECT of numbers and strings, the members
+    /// (lowercase) a value may be typed by; `admits` is then empty. None for
+    /// a reference attribute.
+    #[serde(default)]
+    pub values: BTreeSet<String>,
 }
 
 /// An aggregate SELECT member a type rule admits.

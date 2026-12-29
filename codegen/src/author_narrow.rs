@@ -11,8 +11,10 @@
 //! `WHERE` rules that limit which types an attribute references (the
 //! profile's `type_rules`, inherited by subtypes) narrow the same way; what
 //! they ask of a complex value's parts together (none of a type, exactly one
-//! of several) is checked at run time. The output edition's aggregate bounds
-//! replace the model's where they differ.
+//! of several) is checked at run time. One on the type of a number or a
+//! string (a rule with `values`) is checked at run time too, in the
+//! constructor and beside the part that makes it. The output edition's
+//! aggregate bounds replace the model's where they differ.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -94,6 +96,22 @@ pub struct ComplexAuthorNarrowing {
     pub check: RuntimeNarrowing,
 }
 
+/// The members of a SELECT of numbers and strings a WHERE rule of part `by`
+/// admits in a complex part's field: applies as [`ComplexAuthorNarrowing`]
+/// does.
+#[derive(Debug, Clone)]
+pub struct ComplexValues {
+    /// Rust variant name of the part declaring the field.
+    pub owner: String,
+    /// The field's position among the owner's own fields.
+    pub idx: usize,
+    pub by: String,
+    pub when: Vec<BTreeSet<String>>,
+    pub unless: BTreeSet<String>,
+    /// The members (lowercase).
+    pub values: BTreeSet<String>,
+}
+
 #[derive(Default)]
 pub struct AuthorNarrowing {
     /// (entity Rust name, field name) → the constructor's reference type.
@@ -126,6 +144,10 @@ pub struct AuthorNarrowing {
     /// constructor, and a complex part only beside a subtype part.
     pub abstract_entities: BTreeSet<String>,
     pub complex: Vec<ComplexAuthorNarrowing>,
+    /// (entity Rust name, field name) → the members (lowercase) of the
+    /// field's SELECT of numbers and strings every WHERE rule admits.
+    pub values: BTreeMap<(String, String), BTreeSet<String>>,
+    pub complex_values: Vec<ComplexValues>,
 }
 
 /// What a type admits: the entities (lowercase) a reference may be, and its
@@ -293,6 +315,22 @@ fn ref_target(k: &Kind) -> Option<&str> {
         },
         _ => None,
     }
+}
+
+/// `field` of `of`, which a WHERE rule restricts to `values`, is a SELECT of
+/// numbers and strings in the model, and some value is left.
+fn assert_values(of: &str, field: &str, k: &Kind, values: &BTreeSet<String>) {
+    assert!(
+        matches!(
+            k,
+            Kind::MeasureSelect(_) | Kind::IntSelect(_) | Kind::StringSelect(_)
+        ),
+        "{of}.{field}: a WHERE rule on a value's type, of a field held as {k:?}"
+    );
+    assert!(
+        !values.is_empty(),
+        "{of}.{field}: the WHERE rules together admit no value"
+    );
 }
 
 impl AuthorNarrowing {
@@ -486,11 +524,26 @@ impl AuthorNarrowing {
                 {
                     out.bounds.insert(key.clone(), b);
                 }
+                let lower = se.name.to_lowercase();
+                let values = target_schema
+                    .type_rules_for(&lower)
+                    .into_iter()
+                    .filter(|(_, r)| {
+                        r.name == f.name
+                            && !r.values.is_empty()
+                            && r.holds_for(target_schema, &lower)
+                    })
+                    .map(|(_, r)| r.values.clone())
+                    .reduce(|acc, v| acc.intersection(&v).cloned().collect());
+                if let Some(values) = values {
+                    assert_values(&se.name, &f.name, &f.kind, &values);
+                    out.values.insert(key, values);
+                    continue;
+                }
                 let Some(ref_ty) = ref_target(&f.kind) else {
                     continue;
                 };
                 let re = &ir.ref_enums[ref_ty];
-                let lower = se.name.to_lowercase();
                 // The rules on this field holding for an instance of `ent`:
                 // SELF's type is fixed, so its conditions are settled here.
                 let rules_for = |ent: &str| -> Vec<(&str, &TypeRule)> {
@@ -716,6 +769,22 @@ impl AuthorNarrowing {
                     continue;
                 }
                 let unless = parts_of(&mut r.unless_self.iter());
+                if !r.values.is_empty() {
+                    let op = ir.parts.iter().find(|o| o.rust == *owner);
+                    let (idx, f) = op
+                        .and_then(|o| o.fields.iter().enumerate().find(|(_, f)| f.name == r.name))
+                        .unwrap_or_else(|| panic!("{owner} has no {}", r.name));
+                    assert_values(owner, &r.name, &f.kind, &r.values);
+                    out.complex_values.push(ComplexValues {
+                        owner: (*owner).to_string(),
+                        idx,
+                        by: p.rust.clone(),
+                        when,
+                        unless,
+                        values: r.values.clone(),
+                    });
+                    continue;
+                }
                 let part_rules = part_rules_of(&mut std::iter::once(r));
                 add(
                     owner,
@@ -899,14 +968,31 @@ impl AuthorNarrowing {
                 hi.map_or("?".into(), |h| h.to_string())
             ));
         }
-        for c in &self.complex {
+        let on = |when: &[BTreeSet<String>], unless: &BTreeSet<String>| {
             let mut on = String::new();
-            for w in &c.when {
+            for w in when {
                 on += &format!(" with one of {w:?}");
             }
-            if !c.unless.is_empty() {
-                on += &format!(" without {:?}", c.unless);
+            if !unless.is_empty() {
+                on += &format!(" without {unless:?}");
             }
+            on
+        };
+        for ((e, f), v) in &self.values {
+            lines.push(format!("values  {e}.{f}: {v:?}"));
+        }
+        for c in &self.complex_values {
+            lines.push(format!(
+                "values  {}#{} by {}{}: {:?}",
+                c.owner,
+                c.idx,
+                c.by,
+                on(&c.when, &c.unless),
+                c.values
+            ));
+        }
+        for c in &self.complex {
+            let on = on(&c.when, &c.unless);
             lines.push(format!(
                 "complex {}#{} by {}{on}: {} to {} arms",
                 c.owner,

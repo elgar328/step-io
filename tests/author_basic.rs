@@ -2019,6 +2019,108 @@ fn a_measure_is_typed_by_a_member_holding_its_kind() {
     assert_eq!(text.matches(thin).count(), 2, "{text}");
 }
 
+/// Adds a positive length, or angle, item holding `value`: a complex
+/// instance, the measure its `MEASURE_WITH_UNIT` part's.
+fn positive_item(
+    a: &mut Ap242Author,
+    length: bool,
+    value: m::MeasureValue,
+    unit: m::ComplexEntityId,
+) -> Result<m::ComplexEntityId, AuthorError> {
+    let (plain, positive) = if length {
+        (
+            m::PartialEntity::LengthMeasureWithUnit,
+            m::PartialEntity::PositiveLengthMeasureWithUnit,
+        )
+    } else {
+        (
+            m::PartialEntity::PlaneAngleMeasureWithUnit,
+            m::PartialEntity::PositivePlaneAngleMeasureWithUnit,
+        )
+    };
+    let name = a.text("");
+    a.add_complex(vec![
+        plain,
+        positive,
+        m::PartialEntity::MeasureRepresentationItem,
+        m::PartialEntity::MeasureWithUnit {
+            value_component: value,
+            unit_component: m::UnitRef::Complex(unit),
+        },
+        m::PartialEntity::RepresentationItem { name },
+    ])
+}
+
+/// A positive length or angle holds a value typed as one, as its WR1 asks,
+/// in a simple entity and as a part of a complex instance; a length holds
+/// any measure.
+#[test]
+fn a_positive_measure_holds_a_value_of_its_type() {
+    let (length, angle) = ("POSITIVE_LENGTH_MEASURE", "POSITIVE_PLANE_ANGLE_MEASURE");
+    let mut a = Ap242Author::new();
+    let mut si = |of, prefix, name| {
+        a.add_complex(vec![
+            of,
+            m::PartialEntity::NamedUnit { dimensions: None },
+            m::PartialEntity::SiUnit { prefix, name },
+        ])
+        .expect("unit")
+    };
+    let mm = si(
+        m::PartialEntity::LengthUnit,
+        Some(m::SiPrefix::Milli),
+        m::SiUnitName::Metre,
+    );
+    let rad = si(
+        m::PartialEntity::PlaneAngleUnit,
+        None,
+        m::SiUnitName::Radian,
+    );
+    let text = m::MeasureScalar::Text(a.text("thin"));
+    let one = m::MeasureScalar::Real(1.0);
+    for (name, value) in [
+        (length, one),
+        (angle, one),
+        ("LENGTH_MEASURE", one),
+        ("PLANE_ANGLE_MEASURE", one),
+        ("NON_NEGATIVE_LENGTH_MEASURE", one),
+        ("COUNT_MEASURE", m::MeasureScalar::Int(1)),
+        ("DESCRIPTIVE_MEASURE", text),
+    ] {
+        let v = m::MeasureValue {
+            type_name: Some(a.text(name)),
+            value,
+        };
+        let got = [
+            a.add_positive_length_measure_with_unit(v, m::Ap242LengthUnitRef::Complex(mm))
+                .err(),
+            positive_item(&mut a, true, v, mm).err(),
+            a.add_positive_plane_angle_measure_with_unit(
+                v,
+                m::Ap242PlaneAngleUnitRef::Complex(rad),
+            )
+            .err(),
+            positive_item(&mut a, false, v, rad).err(),
+        ];
+        let refused = |of, entity| {
+            (name != of).then_some(AuthorError::SelectValue {
+                entity,
+                attribute: "value_component",
+            })
+        };
+        let lengths = refused(length, "POSITIVE_LENGTH_MEASURE_WITH_UNIT");
+        let angles = refused(angle, "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT");
+        assert_eq!(
+            got,
+            [lengths.clone(), lengths, angles.clone(), angles],
+            "{name}"
+        );
+        a.add_length_measure_with_unit(v, m::Ap242LengthUnitRef::Complex(mm))
+            .unwrap_or_else(|e| panic!("a length typed {name}: {e}"));
+    }
+    reads_clean(a);
+}
+
 /// Part 21 writes a NUMBER as a real (12.1.1.7), one a subtype redeclares
 /// INTEGER too (12.2.8), and an INTEGER as an integer.
 #[test]

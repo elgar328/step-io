@@ -67,7 +67,9 @@ pub enum AuthorError {
     /// (Part 21 writes such a value typed), names no member as Part 21
     /// writes it (upper case), or names a REAL type with an integer, an
     /// INTEGER type with a real, a string type with a number or a numeric
-    /// type with a string.
+    /// type with a string. Or a `WHERE` rule of `entity` asks for another
+    /// member: a `POSITIVE_LENGTH_MEASURE_WITH_UNIT` holds no
+    /// `LENGTH_MEASURE`.
     SelectValue {
         entity: &'static str,
         attribute: &'static str,
@@ -153,7 +155,7 @@ impl std::fmt::Display for AuthorError {
             AuthorError::SelectValue { entity, attribute } => {
                 write!(
                     f,
-                    "{entity}.{attribute}: not a typed value of a member of its SELECT"
+                    "{entity}.{attribute}: not a typed value AP242 allows there"
                 )
             }
             AuthorError::RepeatedElement { entity, attribute } => {
@@ -251,7 +253,7 @@ fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
 /// value, every real for being finite, every SET for an element given
 /// twice, every string handle ([`Text`]) given as one for being within this
 /// model's text table, and the `WHERE` rules that limit
-/// which types a reference may be ([the crate
+/// which types a reference or a value of a SELECT may be ([the crate
 /// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id or a `Text` from another
 /// model that is in range here is taken as one of this model's.
@@ -10707,7 +10709,11 @@ impl Ap242Author {
                 attribute: "value_component",
             });
         }
-        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+        if !measure_fits(
+            &self.model,
+            &value_component,
+            &[("POSITIVE_LENGTH_MEASURE", Held::Real)],
+        ) {
             return Err(AuthorError::SelectValue {
                 entity: "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -10744,7 +10750,11 @@ impl Ap242Author {
                 attribute: "value_component",
             });
         }
-        if !measure_fits(&self.model, &value_component, SELECT_MEASURE_VALUE) {
+        if !measure_fits(
+            &self.model,
+            &value_component,
+            &[("POSITIVE_PLANE_ANGLE_MEASURE", Held::Real)],
+        ) {
             return Err(AuthorError::SelectValue {
                 entity: "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
                 attribute: "value_component",
@@ -29588,6 +29598,50 @@ _ => return Err(AuthorError::NarrowedReference { entity: "STYLED_ITEM", attribut
                             });
                         }
                     }
+                }
+            }
+        }
+    }
+    if parts
+        .iter()
+        .any(|p| matches!(p, PartialEntity::PositiveLengthMeasureWithUnit { .. }))
+    {
+        for p in parts {
+            if let PartialEntity::MeasureWithUnit {
+                value_component, ..
+            } = p
+            {
+                if !measure_fits(
+                    model,
+                    value_component,
+                    &[("POSITIVE_LENGTH_MEASURE", Held::Real)],
+                ) {
+                    return Err(AuthorError::SelectValue {
+                        entity: "POSITIVE_LENGTH_MEASURE_WITH_UNIT",
+                        attribute: "value_component",
+                    });
+                }
+            }
+        }
+    }
+    if parts
+        .iter()
+        .any(|p| matches!(p, PartialEntity::PositivePlaneAngleMeasureWithUnit { .. }))
+    {
+        for p in parts {
+            if let PartialEntity::MeasureWithUnit {
+                value_component, ..
+            } = p
+            {
+                if !measure_fits(
+                    model,
+                    value_component,
+                    &[("POSITIVE_PLANE_ANGLE_MEASURE", Held::Real)],
+                ) {
+                    return Err(AuthorError::SelectValue {
+                        entity: "POSITIVE_PLANE_ANGLE_MEASURE_WITH_UNIT",
+                        attribute: "value_component",
+                    });
                 }
             }
         }

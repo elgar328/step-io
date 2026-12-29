@@ -5,7 +5,7 @@
 # own_attrs + parents only (step-io flattens inheritance).
 # ty repr: primitives lowercase; bare token = entity/TYPE-alias ref; LIST/SET/BAG/ARRAY OF, OPTIONAL, SELECT(...), ENUM(...).
 # [[oneof]] = ONEOF exclusivity groups from SUPERTYPE OF clauses; branch = flat name set of one ONEOF child subtree.
-# type_rules = WHERE rules restricting an attribute's types: the attribute (or each element) references only `admits`, and its TYPEOF (for a complex value, the union over its parts) holds `count` of `names`; inherited by subtypes; where `when_self` is given, only for an instance whose TYPEOF holds all of it, and where `unless_self` is, not for one whose TYPEOF holds any of it; `aggregates` = the aggregate-typed SELECT members (a value that is one aggregate, whose TYPEOF is that type and the SELECTs holding it) the rule admits, each with the entities its elements may reference — an aggregate member not listed is not admitted.
+# type_rules = WHERE rules restricting an attribute's types: the attribute (or each element) references only `admits`, and its TYPEOF (for a complex value, the union over its parts) holds `count` of `names`; inherited by subtypes; where `when_self` is given, only for an instance whose TYPEOF holds all of it, and where `unless_self` is, not for one whose TYPEOF holds any of it; `aggregates` = the aggregate-typed SELECT members (a value that is one aggregate, whose TYPEOF is that type and the SELECTs holding it) the rule admits, each with the entities its elements may reference — an aggregate member not listed is not admitted; `values` = for an attribute that is a SELECT of numbers and strings, the members a value may be typed by (`admits` is then empty).
 
 [meta]
 file_schema = ["AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF { 1 0 10303 442 7 1 4 }"]
@@ -27621,10 +27621,30 @@ parents = ["length_measure_with_unit"]
 is_abstract = false
 own_attrs = []
 
+[[entity.positive_length_measure_with_unit.type_rules]]
+name = "value_component"
+owner = "measure_with_unit"
+rule = "wr1"
+type_name = "positive_length_measure"
+admits = []
+count = "at_least_one"
+names = ["positive_length_measure"]
+values = ["positive_length_measure"]
+
 [entity.positive_plane_angle_measure_with_unit]
 parents = ["plane_angle_measure_with_unit"]
 is_abstract = false
 own_attrs = []
+
+[[entity.positive_plane_angle_measure_with_unit.type_rules]]
+name = "value_component"
+owner = "measure_with_unit"
+rule = "wr1"
+type_name = "positive_plane_angle_measure"
+admits = []
+count = "at_least_one"
+names = ["positive_plane_angle_measure"]
+values = ["positive_plane_angle_measure"]
 
 [entity.potting_area]
 parents = ["area_based_llai"]

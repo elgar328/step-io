@@ -3690,6 +3690,7 @@ fn has_real(k: &Kind) -> bool {
 /// Code returning `SelectValue` unless the value(s) of a SELECT of scalars
 /// at `expr` are typed by a member of the SELECT in the output edition,
 /// holding that member's kind of value ([`ModelIr::output_select_members`]).
+/// `admitted`: the only members (lowercase) a WHERE rule admits there.
 /// Nothing for another kind of field, or a SELECT the output edition lacks
 /// (its entity is not written there).
 #[allow(clippy::too_many_arguments)]
@@ -3698,6 +3699,7 @@ fn author_select_check(
     entity_upper: &str,
     attribute: &str,
     k: &Kind,
+    admitted: Option<&std::collections::BTreeSet<String>>,
     expr: &str,
     optional: bool,
     expr_is_ref: bool,
@@ -3714,9 +3716,9 @@ fn author_select_check(
             _ => return String::new(),
         }
     };
-    if !ir.output_select_members.contains_key(alias) {
+    let Some(members) = ir.output_select_members.get(alias) else {
         return String::new();
-    }
+    };
     let amp = if expr_is_ref { "" } else { "&" };
     let err = format!(
         "return Err(AuthorError::SelectValue {{ entity: {entity_upper:?}, attribute: {attribute:?} }});"
@@ -3727,6 +3729,7 @@ fn author_select_check(
             entity_upper,
             attribute,
             k,
+            admitted,
             "x",
             false,
             true,
@@ -3739,7 +3742,16 @@ fn author_select_check(
 "
         );
     }
-    let table = format!("SELECT_{}", alias.to_uppercase());
+    let table = match admitted {
+        None => format!("SELECT_{}", alias.to_uppercase()),
+        Some(names) => {
+            let of = |n: &String| {
+                let found = members.iter().find(|(m, _)| *m == n.to_uppercase());
+                found.unwrap_or_else(|| panic!("{entity_upper}.{attribute}: {alias} has no {n}"))
+            };
+            format!("&[{}]", member_rows(names.iter().map(of)))
+        }
+    };
     match k {
         Kind::MeasureSelect(_) => {
             format!("        if !measure_fits({model}, {amp}{expr}, {table}) {{ {err} }}\n")
@@ -3757,6 +3769,7 @@ fn author_select_check(
                 entity_upper,
                 attribute,
                 inner,
+                admitted,
                 &var,
                 false,
                 true,
@@ -3767,6 +3780,15 @@ fn author_select_check(
         }
         _ => String::new(),
     }
+}
+
+/// Members of a SELECT of scalars as rows of a table `measure_fits` and
+/// `member_of` read.
+fn member_rows<'a>(members: impl Iterator<Item = &'a (String, &'static str)>) -> String {
+    let rows: Vec<String> = members
+        .map(|(m, h)| format!("({m:?}, Held::{h})"))
+        .collect();
+    rows.join(", ")
 }
 
 /// Whether a reference enum names one entity by `entity_key()` (an
@@ -4083,7 +4105,9 @@ pub enum AuthorError {
     /// (Part 21 writes such a value typed), names no member as Part 21
     /// writes it (upper case), or names a REAL type with an integer, an
     /// INTEGER type with a real, a string type with a number or a numeric
-    /// type with a string.
+    /// type with a string. Or a `WHERE` rule of `entity` asks for another
+    /// member: a `POSITIVE_LENGTH_MEASURE_WITH_UNIT` holds no
+    /// `LENGTH_MEASURE`.
     SelectValue {
         entity: &'static str,
         attribute: &'static str,
@@ -4150,7 +4174,7 @@ impl std::fmt::Display for AuthorError {
                 write!(f, "{entity}.{attribute}: nothing derives it here; give it a value")
             }
             AuthorError::SelectValue { entity, attribute } => {
-                write!(f, "{entity}.{attribute}: not a typed value of a member of its SELECT")
+                write!(f, "{entity}.{attribute}: not a typed value AP242 allows there")
             }
             AuthorError::RepeatedElement { entity, attribute } => {
                 write!(f, "{entity}.{attribute}: a SET holds an element twice")
@@ -4239,7 +4263,7 @@ fn type_text(model: &StepModel, t: Option<Text>) -> Option<&str> {
 /// value, every real for being finite, every SET for an element given
 /// twice, every string handle ([`Text`]) given as one for being within this
 /// model's text table, and the `WHERE` rules that limit
-/// which types a reference may be ([the crate
+/// which types a reference or a value of a SELECT may be ([the crate
 /// documentation](crate#writing-step) says which). They do
 /// not check the other `WHERE` rules, and an id or a `Text` from another
 /// model that is in range here is taken as one of this model's.
@@ -4365,6 +4389,7 @@ impl Ap242Author {
                 &se.name,
                 &f.name,
                 &f.kind,
+                narrowing.values.get(&(se.rust.clone(), f.name.clone())),
                 ident,
                 f.optional || f.derivable,
                 false,
@@ -4521,6 +4546,7 @@ impl Ap242Author {
                 &se.name,
                 &f.name,
                 &f.kind,
+                narrowing.values.get(&(se.rust.clone(), f.name.clone())),
                 &expr,
                 f.optional || f.derivable,
                 false,
@@ -4585,11 +4611,7 @@ impl Ap242Author {
             s,
             "/// The members of `{alias}` in AP242 edition 4.\nconst SELECT_{}: &[(&str, Held)] = &[{}];\n",
             alias.to_uppercase(),
-            members
-                .iter()
-                .map(|(m, h)| format!("({m:?}, Held::{h})"))
-                .collect::<Vec<_>>()
-                .join(", ")
+            member_rows(members.iter())
         )
         .unwrap();
     }
@@ -4854,6 +4876,7 @@ pub(crate) fn complex_rule(names: &[&'static str]) -> Result<(), AuthorError> {
                 &p.name,
                 &f.name,
                 &f.kind,
+                None,
                 &ident,
                 f.optional || f.derivable,
                 true,
@@ -5221,21 +5244,25 @@ fn emit_complex_narrowings(
     narrowing: &crate::author_narrow::AuthorNarrowing,
     s: &mut String,
 ) {
+    type Names = std::collections::BTreeSet<String>;
     s.push_str("fn check_complex_narrowings(model: &StepModel, parts: &[PartialEntity]) -> Result<(), AuthorError> {\n");
-    for c in &narrowing.complex {
-        let owner = ir
-            .parts
-            .iter()
-            .find(|p| p.rust == c.owner)
-            .expect("owner part");
-        let by = ir.parts.iter().find(|p| p.rust == c.by).expect("by part");
-        let (ident, f) = idents(&owner.fields)
-            .into_iter()
-            .nth(c.idx)
-            .expect("owner field");
-        let check = narrowed_check(ir, &c.check, f, &ident, true, &by.name);
+    // The field `idx` of part `owner`, and the name of part `by`.
+    let field = |owner: &str, idx: usize, by: &str| {
+        let part = |rust: &str| ir.parts.iter().find(|p| p.rust == rust).expect("part");
+        let field = idents(&part(owner).fields).into_iter().nth(idx);
+        let (ident, f) = field.expect("owner field");
+        (ident, f, part(by).name.as_str())
+    };
+    // `check` of the field `ident` of part `owner`, where the instance holds
+    // part `by` and meets the rule's condition.
+    let mut emit = |owner: &str,
+                    ident: &str,
+                    by: &str,
+                    when: &[Names],
+                    unless: &Names,
+                    check: &str| {
         // A WHERE rule's condition on SELF's type: which parts it holds.
-        let held = |names: &std::collections::BTreeSet<String>| {
+        let held = |names: &Names| {
             let arms = names
                 .iter()
                 .map(|n| {
@@ -5246,22 +5273,39 @@ fn emit_complex_narrowings(
                 .join(" | ");
             format!("parts.iter().any(|p| matches!(p, {arms}))")
         };
-        let mut cond = format!(
-            "parts.iter().any(|p| matches!(p, PartialEntity::{} {{ .. }}))",
-            c.by
-        );
-        for w in &c.when {
+        let mut cond = format!("parts.iter().any(|p| matches!(p, PartialEntity::{by} {{ .. }}))");
+        for w in when {
             cond += &format!(" && {}", held(w));
         }
-        if !c.unless.is_empty() {
-            cond += &format!(" && !{}", held(&c.unless));
+        if !unless.is_empty() {
+            cond += &format!(" && !{}", held(unless));
         }
         writeln!(
             s,
-            "    if {cond} {{\n        for p in parts {{\n            if let PartialEntity::{} {{ {ident}, .. }} = p {{\n{check}            }}\n        }}\n    }}",
-            c.owner
+            "    if {cond} {{\n        for p in parts {{\n            if let PartialEntity::{owner} {{ {ident}, .. }} = p {{\n{check}            }}\n        }}\n    }}"
         )
         .unwrap();
+    };
+    for c in &narrowing.complex {
+        let (ident, f, by) = field(&c.owner, c.idx, &c.by);
+        let check = narrowed_check(ir, &c.check, f, &ident, true, by);
+        emit(&c.owner, &ident, &c.by, &c.when, &c.unless, &check);
+    }
+    for c in &narrowing.complex_values {
+        let (ident, f, by) = field(&c.owner, c.idx, &c.by);
+        let check = author_select_check(
+            ir,
+            by,
+            &f.name,
+            &f.kind,
+            Some(&c.values),
+            &ident,
+            f.optional || f.derivable,
+            true,
+            "model",
+            0,
+        );
+        emit(&c.owner, &ident, &c.by, &c.when, &c.unless, &check);
     }
     s.push_str("    Ok(())\n}\n\n");
 }
