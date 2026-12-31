@@ -228,6 +228,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   time that grows with the square of a B-spline's knot count. A file whose
   edges lie on curves of up to 14,000 control points took 5.6 s to convert
   and takes 0.2 s, with the same result.
+- `Edge::to_nurbs`, and `Curve::to_nurbs` of a curve trimmed by points, find
+  an end on a B-spline curve that winds within one knot span. They could take
+  another place on the curve for it, without a warning, and give the wrong
+  segment. An edge across the seam of a closed curve, which does not convert,
+  could so be given a segment from the seam on; it now has its warning.
 - The warning of an edge or a trimmed curve that has no segment of its
   B-spline between its ends says how the ends lie: on the same point of the
   curve, or against the given direction on an open one. Every such case was

@@ -1562,3 +1562,45 @@ fn an_edge_without_a_segment_says_how_its_ends_lie() {
         assert_eq!(&warnings[before].message, expected);
     }
 }
+
+// One span of degree 10 turning nine times between its ends: the Chebyshev
+// polynomial `y = T10(2x - 1)`, whose Bézier coefficients are
+// `(-1)^(10-i) C(20,2i) / C(10,i)`.
+#[test]
+fn an_edge_on_a_winding_bspline_ends_at_its_vertices() {
+    let choose = |n: u32, k: u32| (0..k).fold(1.0, |c, j| c * f64::from(n - j) / f64::from(j + 1));
+    let points: Vec<String> = (0..=10_u32)
+        .map(|i| {
+            let sign = if i % 2 == 0 { 1.0 } else { -1.0 };
+            let (x, y) = (f64::from(i) / 10.0, choose(20, 2 * i) / choose(10, i));
+            format!(
+                "#{}=CARTESIAN_POINT('',({x:?},{:?},0.));\n",
+                10 + i,
+                sign * y
+            )
+        })
+        .collect();
+    let ids: Vec<String> = (10..=20).map(|i| format!("#{i}")).collect();
+    let defs = format!(
+        "#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=DIRECTION('',(0.,0.,1.));\n\
+#3=DIRECTION('',(1.,0.,0.));\n\
+{}#9=B_SPLINE_CURVE_WITH_KNOTS('',10,({}),.UNSPECIFIED.,.F.,.F.,(11,11),(0.,1.),.UNSPECIFIED.);\n",
+        points.concat(),
+        ids.join(",")
+    );
+    let at = |x: f64| [x, (10.0 * (2.0 * x - 1.0).acos()).cos(), 0.0];
+    for i in 1..25 {
+        let (from, to) = (at(f64::from(i) / 50.0), at(f64::from(50 - i) / 50.0));
+        let src = edge_between(&defs, from, to, true);
+        let (model, _rep) = read(src.as_bytes()).expect("read");
+        let scene = model.scene();
+        let edge = scene.all_edges().next().expect("the edge");
+        let curve = edge.to_nurbs().expect("a segment");
+        let ends = [curve.control_points[0], curve.control_points[10]];
+        for (end, vertex) in ends.iter().zip([from, to]) {
+            let off = (0..3).fold(0.0_f64, |m, k| m.max((end[k] - vertex[k]).abs()));
+            assert!(off < 1e-9, "{off:.1e} from the vertex at {vertex:?}");
+        }
+    }
+}

@@ -1001,7 +1001,83 @@ impl HomCurve {
                 break;
             }
         }
-        Some(t)
+        let size = 1.0 + dot(target, target).sqrt();
+        Some(self.nearer_place(target, t, 1e-9 * size))
+    }
+
+    /// `t`, or where it is more than `tol` off `target`, the place on the curve
+    /// nearest to it if that is ten times as near: on a curve that winds within
+    /// a span, the nearest of a few samples may lie on another turn than the
+    /// point. A point a little off the curve has other places about as near,
+    /// and stays where it was.
+    fn nearer_place(&self, target: [f64; 3], t: f64, tol: f64) -> f64 {
+        // The distance at a parameter, and a number of the sign of its slope.
+        let off = |t: f64| {
+            let (p, dv) = self.point_deriv(t);
+            let d = sub(p, target);
+            (dot(d, d).sqrt(), dot(d, dv))
+        };
+        let first = off(t).0;
+        if first.is_nan() || first <= tol {
+            return t;
+        }
+        let mut best = (0.1 * first, t);
+        // The square of the distance has twice the curve's degree, and the
+        // samples crowd towards the ends of a span as its turns may.
+        let steps = 4 * self.degree;
+        for k in self.degree..self.cps.len() {
+            let (a, b) = (self.knots[k], self.knots[k + 1]);
+            if b - a < 1e-300 || self.span_distance(k, target) >= best.0 {
+                continue;
+            }
+            let (mut before, mut slope) = (a, 0.0);
+            for s in 0..=steps {
+                #[allow(clippy::cast_precision_loss)] // the degree is tiny
+                let angle = std::f64::consts::PI * s as f64 / steps as f64;
+                let u = a + (b - a) * (0.5 - 0.5 * angle.cos());
+                let (d, slope_here) = off(u);
+                if d < best.0 {
+                    best = (d, u);
+                }
+                // A nearest place lies between: halve down to it.
+                if slope < 0.0 && slope_here > 0.0 {
+                    let (mut lo, mut hi) = (before, u);
+                    for _ in 0..60 {
+                        let mid = f64::midpoint(lo, hi);
+                        if off(mid).1 < 0.0 {
+                            lo = mid;
+                        } else {
+                            hi = mid;
+                        }
+                    }
+                    let d = off(lo).0;
+                    if d < best.0 {
+                        best = (d, lo);
+                    }
+                }
+                (before, slope) = (u, slope_here);
+            }
+        }
+        best.1
+    }
+
+    /// A distance `target` is at least from the curve in span `k`: the one to
+    /// the box of the span's control points, which holds the span where every
+    /// weight is positive.
+    fn span_distance(&self, k: usize, target: [f64; 3]) -> f64 {
+        let cps = &self.cps[k - self.degree..=k];
+        if !cps.iter().all(|h| h[3] > 0.0) {
+            return 0.0;
+        }
+        let gap = |x: usize| {
+            let (lo, hi) = cps
+                .iter()
+                .map(|h| h[x] / h[3])
+                .fold((f64::MAX, f64::MIN), |(lo, hi), v| (lo.min(v), hi.max(v)));
+            (lo - target[x]).max(target[x] - hi).max(0.0)
+        };
+        let d = [gap(0), gap(1), gap(2)];
+        dot(d, d).sqrt()
     }
 }
 
