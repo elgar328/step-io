@@ -21,7 +21,8 @@ use crate::scene::Ctx;
 /// `knots.len() == control_points.len() + degree + 1`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NurbsCurve {
-    /// Polynomial degree (order − 1).
+    /// Polynomial degree (order − 1). `to_nurbs` gives one of up to 60; a
+    /// kernel may take less (OCCT at most 25).
     pub degree: usize,
     /// Control points in the representation's own coordinates and the file's
     /// length unit (no placement applied).
@@ -39,7 +40,8 @@ pub struct NurbsCurve {
 /// `knots_v.len() == n_v + degree_v + 1`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NurbsSurface {
-    /// Polynomial degree in u.
+    /// Polynomial degree in u. `to_nurbs` gives one of up to 60 in u and in v;
+    /// a kernel may take less (OCCT at most 25).
     pub degree_u: usize,
     /// Polynomial degree in v.
     pub degree_v: usize,
@@ -346,9 +348,9 @@ pub(crate) fn ellipse_to_nurbs(cx: Ctx<'_>, e: &m::Ellipse) -> Option<NurbsCurve
     Some(conic_nurbs(center, x, y, e.semi_axis_1, e.semi_axis_2))
 }
 
-/// The highest B-spline degree converted — OCCT's
-/// `Geom_BSplineCurve::MaxDegree()`. Evaluation cost grows with its square.
-const MAX_DEGREE: usize = 25;
+/// The highest B-spline degree converted. Files hold surfaces of degree 29;
+/// the bound is for broken ones, as evaluation cost grows with its square.
+const MAX_DEGREE: usize = 60;
 
 /// Check a B-spline's degree and knot multiplicities against its `n` control
 /// points, then expand `(distinct knots, multiplicities)` into the full knot

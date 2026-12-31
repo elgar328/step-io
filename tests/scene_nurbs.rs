@@ -1107,21 +1107,39 @@ fn bspline_with_a_huge_multiplicity_is_refused() {
     );
 }
 
-#[test]
-fn bspline_above_degree_25_is_refused() {
-    // Degree 30 with consistent counts: only the degree bound refuses it.
-    let points: Vec<String> = (1..=31)
-        .map(|i| format!("#{}=CARTESIAN_POINT('',({i}.,0.,0.));\n", 200 + i))
+// A one-span B-spline of `degree` along the x axis from 0 to 1, as `#9`.
+fn straight_bspline(degree: u32) -> String {
+    let points: Vec<String> = (0..=degree)
+        .map(|i| {
+            let x = f64::from(i) / f64::from(degree);
+            format!("#{}=CARTESIAN_POINT('',({x:?},0.,0.));\n", 200 + i)
+        })
         .collect();
-    let ids: Vec<String> = (1..=31).map(|i| format!("#{}", 200 + i)).collect();
-    refused(
-        &format!(
-            "{}#9=B_SPLINE_CURVE_WITH_KNOTS('',30,({}),.UNSPECIFIED.,.F.,.F.,(31,31),(0.,1.),.UNSPECIFIED.);\n",
-            points.concat(),
-            ids.join(",")
-        ),
-        "degree out of range",
-    );
+    let ids: Vec<String> = (0..=degree).map(|i| format!("#{}", 200 + i)).collect();
+    let ends = degree + 1;
+    format!(
+        "{}#9=B_SPLINE_CURVE_WITH_KNOTS('',{degree},({}),.UNSPECIFIED.,.F.,.F.,({ends},{ends}),(0.,1.),.UNSPECIFIED.);\n",
+        points.concat(),
+        ids.join(",")
+    )
+}
+
+#[test]
+fn bspline_of_degree_60_converts() {
+    let src = one_edge(&straight_bspline(60));
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+    let edge = scene.all_edges().next().expect("the edge");
+    let curve = edge.to_nurbs().expect("the edge converts");
+    assert_eq!((curve.degree, curve.control_points.len()), (60, 61));
+    assert_eq!(edge.curve().to_nurbs(), Some(curve));
+    assert!(scene.warnings().is_empty(), "{:?}", scene.warnings());
+}
+
+#[test]
+fn bspline_above_degree_60_is_refused() {
+    // Consistent counts: only the degree bound refuses it.
+    refused(&straight_bspline(61), "degree out of range");
 }
 
 #[test]

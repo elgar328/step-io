@@ -209,6 +209,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `GroupableItemRef`, `ItemIdentifiedRepresentationUsageDefinitionRef` and
   `PersonAndOrganizationItemRef`, with their `…RefView`, gain variants: a
   `match` naming each needs them.
+- `to_nurbs()` converts a B-spline curve or surface of a degree up to 60,
+  where it refused one above 25, the most OCCT takes: files hold surfaces of
+  degree 29. Check the degree before giving the result to a kernel with a
+  lower limit.
 - A value of a SELECT given a type that is no member of it in any edition
   (`MEASURE_WITH_UNIT(LABEL(1.),#2)`, `EXTERNAL_SOURCE(LABEL('x'))`, a
   direction count's `COUNT_MEASURE(3)`), or a number given a string type
