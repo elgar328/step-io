@@ -15,8 +15,8 @@ use crate::parser::{Attribute, RawEntity, SchemaId};
 
 /// The Part 21 HEADER section (`FILE_DESCRIPTION` + `FILE_NAME` +
 /// `FILE_SCHEMA`). Reading decodes it from the source file; a
-/// [`StepBuilder`](crate::StepBuilder) starts one with its timestamp and
-/// preprocessor stamp for the caller to fill
+/// [`StepBuilder`](crate::StepBuilder) starts one with its stamps
+/// ([`header`](crate::StepBuilder::header)) for the caller to fill
 /// ([`header_mut`](crate::StepBuilder::header_mut)). The default is the
 /// customary all-empty header.
 #[derive(Debug, Clone, Default)]

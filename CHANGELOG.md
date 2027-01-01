@@ -228,6 +228,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `StepBuilder::new` and `new_with` no longer panic on WebAssembly without a
+  clock (`wasm32-unknown-unknown`). The header's time stamp starts empty
+  there; in a browser, set it through `header_mut()` from JavaScript's
+  `new Date().toISOString()`.
 - `Edge::to_nurbs`, and `Curve::to_nurbs` of a trimmed curve, no longer take
   time that grows with the square of a B-spline's knot count. A file whose
   edges lie on curves of up to 14,000 control points took 5.6 s to convert

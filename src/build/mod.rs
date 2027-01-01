@@ -184,8 +184,13 @@ fn si_length(
     ])
 }
 
-/// The current time as an ISO 8601 UTC stamp.
+/// The current time as an ISO 8601 UTC stamp, or an empty string on a target
+/// without a clock.
 fn now_iso_utc() -> String {
+    // `SystemTime::now()` panics there.
+    if cfg!(all(target_family = "wasm", target_os = "unknown")) {
+        return String::new();
+    }
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
@@ -876,8 +881,10 @@ impl StepBuilder {
 
     /// The Part 21 HEADER the finished model will carry: as the builder
     /// starts it, the time it was made (UTC) and the preprocessor stamp
-    /// `step-io <version>`, the rest empty. [`finish`](Self::finish) adds to
-    /// it (see [`header_mut`](Self::header_mut)).
+    /// `step-io <version>`, the rest empty. The time is empty too on
+    /// WebAssembly without a clock (`wasm32-unknown-unknown`).
+    /// [`finish`](Self::finish) adds to it (see
+    /// [`header_mut`](Self::header_mut)).
     #[must_use]
     pub fn header(&self) -> &FileHeader {
         &self.header
@@ -885,8 +892,9 @@ impl StepBuilder {
 
     /// The HEADER to fill: file name, descriptions, authors, organizations,
     /// originating system, authorisation. Set `time_stamp` to a fixed value
-    /// for reproducible output, or to `""` to leave it blank. A header read
-    /// from another file can go in whole (`*b.header_mut() =
+    /// for reproducible output, or to `""` to leave it blank; in a browser,
+    /// where it starts blank, to JavaScript's `new Date().toISOString()`. A
+    /// header read from another file can go in whole (`*b.header_mut() =
     /// model.header().clone()`), its preprocessor stamp with it.
     /// [`finish`](Self::finish) stamps `FILE_SCHEMA` with the AP242 identity
     /// whatever `schema` holds, and adds the MBx-IF Recommended Practices it
