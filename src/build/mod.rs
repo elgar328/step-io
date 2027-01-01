@@ -133,6 +133,7 @@
 //! # let _ = model;
 //! ```
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 
 // Shared with the read side (`scene`): the NURBS forms `to_nurbs()` returns are
@@ -685,6 +686,16 @@ struct Paint {
     transparency: Option<f64>,
 }
 
+impl Paint {
+    /// Its numbers as a hash key, the same for two paints that are equal.
+    fn key(&self) -> ([u64; 3], Option<u64>) {
+        let Rgb { red, green, blue } = self.color;
+        // Adding zero turns -0.0 into the 0.0 it equals.
+        let bits = |v: f64| (v + 0.0).to_bits();
+        ([red, green, blue].map(bits), self.transparency.map(bits))
+    }
+}
+
 /// One [`StepBuilder::place`] call: the eagerly-created usage occurrence
 /// plus the wiring deferred to [`StepBuilder::finish`] (the transformation
 /// relationship needs both parts' shape representations, which exist only
@@ -941,7 +952,8 @@ impl StepBuilder {
     /// Practices for Model Styling and Organization (1.10) describe: a face's
     /// over that of its solid (`OVER_RIDING_STYLED_ITEM`), whichever was styled
     /// first, and a part's solid given none with a null style, which leaves its
-    /// look to the reader. To name a target's `STYLED_ITEM` in entities of your
+    /// look to the reader. Targets of one colour and transparency share one
+    /// style. To name a target's `STYLED_ITEM` in entities of your
     /// own, make it through [`author`](Self::author) instead: a face styled
     /// here goes over it. Do not style one target both ways, as readers then
     /// differ in which of the two they show.
@@ -2227,9 +2239,12 @@ struct StyleGroup {
 /// Writes the styled items of [`bind_styles`].
 struct StyleWriter<'a> {
     a: &'a mut Ap242Author,
-    /// The null style, once one is needed.
-    null: Option<m::PresentationStyleAssignmentId>,
+    /// The style of each look written so far, shared by its targets.
+    looks: HashMap<Look, m::PresentationStyleAssignmentId>,
 }
+
+/// The [`Paint::key`] of a paint, or `None` for the null style.
+type Look = Option<([u64; 3], Option<u64>)>;
 
 impl StyleWriter<'_> {
     /// Style `target` as `paint` says, or with the null style if there is
@@ -2241,15 +2256,14 @@ impl StyleWriter<'_> {
         base: Option<Styled>,
         group: &mut StyleGroup,
     ) -> Result<Styled, AuthorError> {
-        let assignment = match (paint, self.null) {
-            (Some(paint), _) => surface_style(self.a, paint)?,
-            (None, Some(null)) => null,
-            (None, None) => {
-                let null = m::PresentationStyleSelectRef::NullStyle(m::NullStyle::Null);
-                *self
-                    .null
-                    .insert(self.a.add_presentation_style_assignment(vec![null])?)
-            }
+        let assignment = match self.looks.entry(paint.map(Paint::key)) {
+            Entry::Occupied(written) => *written.get(),
+            Entry::Vacant(new) => *new.insert(match paint {
+                Some(paint) => surface_style(self.a, paint)?,
+                None => self.a.add_presentation_style_assignment(vec![
+                    m::PresentationStyleSelectRef::NullStyle(m::NullStyle::Null),
+                ])?,
+            }),
         };
         group.null |= paint.is_none();
         let look = vec![m::PresentationStyleAssignmentRef::PresentationStyleAssignment(assignment)];
@@ -2414,7 +2428,10 @@ fn bind_styles(
     let unnamed_taken = has_unnamed_draughting_model(model);
 
     let mut groups = vec![StyleGroup::default(); parts.len() + 1];
-    let mut w = StyleWriter { a, null: None };
+    let mut w = StyleWriter {
+        a,
+        looks: HashMap::new(),
+    };
     let mut bases = Vec::with_capacity(solids.len());
     for (i, &(solid, part)) in solids.iter().enumerate() {
         let paint = paints.get(&solid.key()).copied();

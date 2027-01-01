@@ -446,7 +446,7 @@ fn styling_a_target_again_replaces_its_style() {
     let model = written.model();
     styled(model, &Target::ManifoldSolidBrep(solid));
     styled(model, &Target::AdvancedFace(f));
-    assert_eq!(model.all::<m::ColourRgb>().len(), 2);
+    assert_eq!(model.all::<m::ColourRgb>().len(), 1);
     assert_eq!(
         model.all::<m::SurfaceStyleRenderingWithProperties>().len(),
         0
@@ -466,6 +466,99 @@ fn a_shared_face_is_styled_over_the_first_of_its_solids() {
     let model = written.model();
     let base = styled(model, &Target::ManifoldSolidBrep(solids[0]));
     assert_eq!(styled(model, &Target::AdvancedFace(f)).over, Some(base.id));
+}
+
+/// Targets share a style if they were given one colour and transparency, or
+/// none, in any part and in either kind of representation; -0.0 is 0.0.
+#[test]
+fn targets_of_one_look_share_its_style() {
+    type Look = (Rgb, Option<f64>);
+    const MINUS_ZERO_BLUE: Rgb = Rgb {
+        red: -0.0,
+        green: -0.0,
+        blue: 1.0,
+    };
+    // Each part's solid, then its faces.
+    let parts: [(Option<Rgb>, &[Look]); 3] = [
+        (
+            Some(RED),
+            &[
+                (RED, None),
+                (RED, Some(0.5)),
+                (RED, Some(0.0)),
+                (BLUE, None),
+            ],
+        ),
+        (None, &[(RED, None), (RED, Some(0.5)), (RED, Some(-0.0))]),
+        (None, &[(MINUS_ZERO_BLUE, None)]),
+    ];
+    let mut b = StepBuilder::new();
+    let mut given = Vec::new();
+    for (colour, looks) in parts {
+        let part = b.part("part");
+        let faces: Vec<_> = (0_u8..)
+            .zip(looks)
+            .map(|(z, _)| face(&mut b, f64::from(z)))
+            .collect();
+        let solid = b.solid(part, "body", faces.clone()).expect("solid");
+        if let Some(colour) = colour {
+            b.style(StyleTarget::Solid(solid), colour, None)
+                .expect("solid");
+        }
+        given.push((Target::ManifoldSolidBrep(solid), colour.map(|c| (c, None))));
+        for (f, &(colour, transparency)) in faces.into_iter().zip(looks) {
+            b.style(StyleTarget::Face(f), colour, transparency)
+                .expect("face");
+            given.push((Target::AdvancedFace(f), Some((colour, transparency))));
+        }
+    }
+    let written = b.finish();
+    let model = written.model();
+
+    let styles: Vec<_> = given.iter().map(|(t, _)| styled(model, t).styles).collect();
+    for (style, (_, look)) in styles.iter().zip(&given) {
+        for (other_style, (_, other)) in styles.iter().zip(&given) {
+            assert_eq!(
+                style == other_style,
+                look == other,
+                "{look:?} and {other:?}"
+            );
+        }
+    }
+    assert_eq!(model.all::<m::PresentationStyleAssignment>().len(), 5);
+    assert_eq!(model.all::<m::ColourRgb>().len(), 4);
+
+    // The first part's styles are in its own representation, the others' in
+    // the one for null styles; red is in both.
+    let looks = colours(&written, [1, 1]);
+    assert_eq!(looks.len(), 3);
+    let holds_red = |items: &[m::RepresentationItemRef]| {
+        items.iter().any(|item| match item {
+            m::RepresentationItemRef::StyledItem(s) => model[*s].styles == styles[0],
+            m::RepresentationItemRef::OverRidingStyledItem(s) => model[*s].styles == styles[0],
+            _ => false,
+        })
+    };
+    let mut design = model.all::<m::MechanicalDesignGeometricPresentationRepresentation>();
+    assert!(design.all(|(_, r)| holds_red(&r.items)));
+    let mut draughting = model.all::<m::DraughtingModel>();
+    assert!(draughting.all(|(_, r)| holds_red(&r.items)));
+
+    let (read_back, _) = read(common::text(&written).as_bytes()).expect("re-read");
+    let scene = read_back.scene();
+    let found: Vec<_> = scene
+        .all_solids()
+        .flat_map(|s| {
+            let solid = (s.color(), s.transparency());
+            let faces: Vec<_> = s.faces().map(|f| (f.color(), f.transparency())).collect();
+            std::iter::once(solid).chain(faces)
+        })
+        .collect();
+    let expected: Vec<_> = given
+        .iter()
+        .map(|(_, look)| (look.map(|(c, _)| c), look.and_then(|(_, t)| t)))
+        .collect();
+    assert_eq!(found, expected);
 }
 
 /// The context of the representation that holds `item`, and that of the

@@ -118,6 +118,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unnamed `DRAUGHTING_MODEL` a file may have; several such parts share it, all
   their styles then in one common context. It used to write a `STYLED_ITEM` for
   each target coloured, all in one representation, and nothing for the others.
+- `StepBuilder` writes the style of a colour and transparency once, shared by
+  the targets given them. It used to write seven entities or more for each
+  target.
 - `StepBuilder::style` returns `Result<(), AuthorError>`, not the id of a
   `STYLED_ITEM`: `finish()` writes the styles. To name a target's `STYLED_ITEM`
   in entities of your own, make it through `author()`; faces go over it.
