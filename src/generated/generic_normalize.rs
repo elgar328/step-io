@@ -29,7 +29,7 @@ struct Slot {
     swire: Option<&'static str>,
     r3: u8,
     /// The number base of a bare number here (a list's elements at any
-    /// depth; a numeric SELECT's when its numeric members share one).
+    /// depth; a numeric SELECT's, `Num` for REALs beside NUMBERs).
     n: Option<Nb>,
     /// The slot may hold a typed number (a numeric SELECT, or a SELECT with
     /// a numeric member beside entities, or a list of them).
@@ -156,21 +156,26 @@ fn holds_bare(b: u8, a: &Attribute) -> bool {
 const INT_TO_REAL: u8 = 1;
 /// [`norm_number`] found a real where an integer is declared.
 const REAL_TO_INT: u8 = 2;
+/// [`norm_number`] found an integer where one is declared that Part 21 writes
+/// as a real.
+const INT_FOR_NUMBER: u8 = 4;
 
 /// Take each number of `a` by its declared type: `base` for a bare number
 /// (a list's elements alike), a typed value's own type for its value. An
-/// integer for a REAL becomes a real, an integral real for an INTEGER an
-/// integer, each kind found marked in `found`; a NUMBER keeps its token. A
-/// NUMBER redeclared INTEGER becomes an integer too, unmarked: a real is how
-/// Part 21 writes it. It is marked from 2^53 on, where the real may not be
-/// the integer written. A real for an INTEGER that is fractional or past the
-/// 64-bit range is the reason the entity is dropped.
+/// integer for a REAL or a NUMBER becomes a real, as Part 21 writes both, an
+/// integral real for an INTEGER an integer, each kind found marked in
+/// `found`. A NUMBER redeclared INTEGER is an integer Part 21 writes as a
+/// real: an integer there is marked, a real becomes an integer unmarked, but
+/// for one from 2^53 on, which may not be the integer written. A real for an
+/// INTEGER that is fractional or past the 64-bit range is the reason the
+/// entity is dropped.
 fn norm_number(base: Option<Nb>, a: &mut Attribute, found: &mut u8) -> Result<(), &'static str> {
     match a {
-        Attribute::Integer(i) if base == Some(Nb::Real) => {
+        Attribute::Integer(i) if matches!(base, Some(Nb::Real | Nb::Num)) => {
             *a = Attribute::Real(*i as f64);
             *found |= INT_TO_REAL;
         }
+        Attribute::Integer(_) if base == Some(Nb::NumInt) => *found |= INT_FOR_NUMBER,
         Attribute::Real(r) if matches!(base, Some(Nb::Int | Nb::NumInt)) => {
             if r.fract() != 0.0 {
                 return Err("integer field has a fractional value");
@@ -330,6 +335,9 @@ fn norm_attrs(
                 }
                 if found & REAL_TO_INT != 0 {
                     warns.push("real converted to integer");
+                }
+                if found & INT_FOR_NUMBER != 0 {
+                    warns.push("integer accepted where Part 21 writes a real");
                 }
                 if let Err(w) = r {
                     *drop_out = Some(w);
@@ -14413,7 +14421,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -14971,7 +14979,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -15095,7 +15103,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -15127,7 +15135,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -17805,7 +17813,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -18087,7 +18095,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -18119,7 +18127,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -20342,7 +20350,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -24480,7 +24488,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -24895,7 +24903,7 @@ fn simple_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -30400,7 +30408,7 @@ fn part_slots(n: &str) -> Option<&'static [Slot]> {
                 der: false,
                 swire: None,
                 r3: 0,
-                n: None,
+                n: Some(Nb::Num),
                 t: true,
                 b: BARE_NUMBER,
                 set: false,
@@ -33414,7 +33422,7 @@ fn part_slots(n: &str) -> Option<&'static [Slot]> {
             der: false,
             swire: None,
             r3: 0,
-            n: None,
+            n: Some(Nb::Num),
             t: true,
             b: BARE_NUMBER,
             set: false,

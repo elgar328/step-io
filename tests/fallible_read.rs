@@ -885,7 +885,8 @@ fn id_of(text: &str, needle: &str) -> String {
 /// leaf, inherited attributes first, each supertype once. Such a complex
 /// entity reads as that simple entity, with a note, and references to it
 /// hold: one whose leaf has one supertype chain, a diamond, two supertypes,
-/// and an integer the part form of `LITERAL_NUMBER` would take as a real.
+/// and an integer the part form of `LITERAL_NUMBER` would take as a real
+/// (noted: Part 21 writes it as one).
 #[test]
 fn one_leaf_complex_entities_are_read_as_simple_ones() {
     let body = "#1=(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT($,.METRE.));\n\
@@ -907,7 +908,14 @@ fn one_leaf_complex_entities_are_read_as_simple_ones() {
     let note = "complex entity with one leaf rewritten as a simple entity";
     assert_eq!(
         r.normalized,
-        [(3, note), (4, note), (6, note), (7, note), (8, note)]
+        [
+            (3, note),
+            (4, note),
+            (6, note),
+            (7, note),
+            (8, note),
+            (8, "integer accepted where Part 21 writes a real"),
+        ]
     );
     let (model, _) = read(format!("{HEADER}{body}{FOOTER}").as_bytes()).expect("source parses");
     let text = listing(&model);

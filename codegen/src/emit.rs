@@ -368,10 +368,10 @@ impl TextDedup {
 }
 
 /// An EXPRESS NUMBER attribute's value (a literal's), an integer or a real.
-/// `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
 /// [`write()`](crate::write) writes both as a real, as Part 21 does a NUMBER
-/// (`Int(2)` as `2.`), so an authored `Int` reads back as `Real`, but for a
-/// literal's beside `INT_LITERAL`, which makes it an integer.
+/// (`Int(2)` as `2.`), and `read()` takes both `2.` and a file's `2` as
+/// `Real`, but for a literal's beside `INT_LITERAL`, which makes it an
+/// integer.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Number { Int(i64), Real(f64) }
 impl Number {
@@ -380,7 +380,8 @@ impl Number {
 }
 /// What a [`MeasureValue`] holds: a number, or the string of a measure given
 /// as text (`DESCRIPTIVE_MEASURE('thin')`). A value of a NUMBER type
-/// (`COUNT_MEASURE`) is `Int` or `Real` as a [`Number`] is.
+/// (`COUNT_MEASURE`) may be authored as `Int` or `Real`; `read()` never
+/// gives an `Int`, as Part 21 writes every measure's number as a real.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum MeasureScalar { Int(i64), Real(f64), Text(Text) }
 impl MeasureScalar {
@@ -390,11 +391,9 @@ impl MeasureScalar {
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
 /// form `TYPE(v)`, `None` for a bare number (kept without a type and noted in
 /// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). A value of a
-/// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
-/// `Ap242Author` refuses another), and so is a bare value where every
-/// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
-/// type, or a bare integer where the numeric members differ (REAL beside
-/// NUMBER). `Text` is a value of a string type, `DESCRIPTIVE_MEASURE`.
+/// REAL type is always `MeasureScalar::Real`: `Ap242Author` refuses an `Int`,
+/// which it takes for a NUMBER type only. `Text` is a value of a string type,
+/// `DESCRIPTIVE_MEASURE`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MeasureValue { pub type_name: Option<Text>, pub value: MeasureScalar }
 
@@ -1102,23 +1101,20 @@ fn check_member(type_name: &str, members: &[&str], ctx: &str) -> Result<(), Stri
     if members.contains(&type_name) { Ok(()) } else { Err(format!("{ctx}: {type_name} is no member of its SELECT")) }
 }
 fn read_measure_value(a: &Attribute, members: &[&str], ctx: &str, tt: &mut TextIn<'_>) -> Result<MeasureValue, String> {
-    // The token as normalize left it: a value of a REAL or INTEGER type, and
-    // a bare value where every numeric member shares one, has been taken by
-    // it; a NUMBER and another bare value keep theirs. A member that is no
-    // number is a string.
+    // The number as normalize left it, taken by its type or, bare, by the
+    // types of its SELECT: a real, as no SELECT of measures has an INTEGER.
+    // A member that is no number is a string.
     match a {
         Attribute::Typed { type_name, value } => {
             check_member(type_name, members, ctx)?;
             let v = match (number_base(type_name), &**value) {
                 (Some(Nb::Real | Nb::Num), Attribute::Real(r)) => MeasureScalar::Real(*r),
-                (Some(Nb::Int | Nb::Num), Attribute::Integer(i)) => MeasureScalar::Int(*i),
                 (None, Attribute::String(s)) => MeasureScalar::Text(tt.intern(s)),
                 (_, v) => return Err(format!("{ctx}: {type_name} holds {v:?}")),
             };
             Ok(MeasureValue { type_name: Some(tt.intern(type_name)), value: v })
         }
         Attribute::Real(r) => Ok(MeasureValue { type_name: None, value: MeasureScalar::Real(*r) }),
-        Attribute::Integer(i) => Ok(MeasureValue { type_name: None, value: MeasureScalar::Int(*i) }),
         other => Err(format!("{ctx}: expected measure_value, got {other:?}")),
     }
 }
@@ -1170,7 +1166,7 @@ fn read_int_measure_value(a: &Attribute, members: &[&str], ctx: &str, tt: &mut T
     // ---- the number base of each numeric defined type ----
     s.push_str(
         "/// What a defined type's values are, through defined types: REAL,\n\
-         /// INTEGER or NUMBER (either, its token kept). `NumInt` is no type's: an\n\
+         /// INTEGER or NUMBER (either, a real in Part 21). `NumInt` is no type's: an\n\
          /// attribute declared NUMBER that a subtype redeclares INTEGER, an\n\
          /// integer Part 21 writes as a real (`3.`).\n\
          #[derive(Clone, Copy, Debug, PartialEq, Eq)]\n\
@@ -2877,7 +2873,7 @@ fn emit_ref_field_slots<'a>(
 
 /// The number base of a bare number at a slot of kind `k`, as an
 /// `Option<Nb>` literal: a REAL, INTEGER or NUMBER attribute, a numeric
-/// SELECT whose numeric members share one base, or a list of them at any
+/// SELECT ([`ModelIr::select_number_bases`]), or a list of them at any
 /// depth.
 fn slot_number_base(ir: &ModelIr, k: &Kind) -> String {
     match k {
@@ -3003,7 +2999,7 @@ struct Slot {
     swire: Option<&'static str>,
     r3: u8,
     /// The number base of a bare number here (a list's elements at any
-    /// depth; a numeric SELECT's when its numeric members share one).
+    /// depth; a numeric SELECT's, `Num` for REALs beside NUMBERs).
     n: Option<Nb>,
     /// The slot may hold a typed number (a numeric SELECT, or a SELECT with
     /// a numeric member beside entities, or a list of them).
@@ -3122,21 +3118,26 @@ fn holds_bare(b: u8, a: &Attribute) -> bool {
 const INT_TO_REAL: u8 = 1;
 /// [`norm_number`] found a real where an integer is declared.
 const REAL_TO_INT: u8 = 2;
+/// [`norm_number`] found an integer where one is declared that Part 21 writes
+/// as a real.
+const INT_FOR_NUMBER: u8 = 4;
 
 /// Take each number of `a` by its declared type: `base` for a bare number
 /// (a list's elements alike), a typed value's own type for its value. An
-/// integer for a REAL becomes a real, an integral real for an INTEGER an
-/// integer, each kind found marked in `found`; a NUMBER keeps its token. A
-/// NUMBER redeclared INTEGER becomes an integer too, unmarked: a real is how
-/// Part 21 writes it. It is marked from 2^53 on, where the real may not be
-/// the integer written. A real for an INTEGER that is fractional or past the
-/// 64-bit range is the reason the entity is dropped.
+/// integer for a REAL or a NUMBER becomes a real, as Part 21 writes both, an
+/// integral real for an INTEGER an integer, each kind found marked in
+/// `found`. A NUMBER redeclared INTEGER is an integer Part 21 writes as a
+/// real: an integer there is marked, a real becomes an integer unmarked, but
+/// for one from 2^53 on, which may not be the integer written. A real for an
+/// INTEGER that is fractional or past the 64-bit range is the reason the
+/// entity is dropped.
 fn norm_number(base: Option<Nb>, a: &mut Attribute, found: &mut u8) -> Result<(), &'static str> {
     match a {
-        Attribute::Integer(i) if base == Some(Nb::Real) => {
+        Attribute::Integer(i) if matches!(base, Some(Nb::Real | Nb::Num)) => {
             *a = Attribute::Real(*i as f64);
             *found |= INT_TO_REAL;
         }
+        Attribute::Integer(_) if base == Some(Nb::NumInt) => *found |= INT_FOR_NUMBER,
         Attribute::Real(r) if matches!(base, Some(Nb::Int | Nb::NumInt)) => {
             if r.fract() != 0.0 {
                 return Err("integer field has a fractional value");
@@ -3261,6 +3262,7 @@ fn norm_attrs(
                 let r = norm_number(s.n, a, &mut found);
                 if found & INT_TO_REAL != 0 { warns.push("integer converted to real number"); }
                 if found & REAL_TO_INT != 0 { warns.push("real converted to integer"); }
+                if found & INT_FOR_NUMBER != 0 { warns.push("integer accepted where Part 21 writes a real"); }
                 if let Err(w) = r { *drop_out = Some(w); return false; }
             }
             if too_many_reals(s.r3, a) {

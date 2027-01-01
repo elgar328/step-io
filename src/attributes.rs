@@ -206,8 +206,8 @@ REPRESENTATION('r',(#3),#1));\n#17=SHAPE_REPRESENTATION('s',(#3),#1);\n\
 #18=(CHARACTERIZED_ITEM_WITHIN_REPRESENTATION(#3,#17)CHARACTERIZED_OBJECT('n',$)\
 FEATURE_DEFINITION());\n\
 #19=MEASURE_REPRESENTATION_ITEM('m',LENGTH_MEASURE(2.),#2);\n\
-#21=MEASURE_REPRESENTATION_ITEM('c',COUNT_MEASURE(3),#2);\n\
-#27=MEASURE_WITH_UNIT(17,#2);\n#28=CURVE_STYLE('',$,$,$);\n\
+#21=MEASURE_REPRESENTATION_ITEM('c',COUNT_MEASURE(3.),#2);\n\
+#27=MEASURE_WITH_UNIT(17.,#2);\n#28=CURVE_STYLE('',$,$,$);\n\
 #29=SURFACE_STYLE_PARAMETER_LINE(#28,(U_DIRECTION_COUNT(3),V_DIRECTION_COUNT(4)));\n\
 #30=INT_LITERAL(3.);\n#31=INTEGER_REPRESENTATION_ITEM('',3.);\n\
 #32=(EXPRESSION()GENERIC_EXPRESSION()GENERIC_LITERAL()INT_LITERAL()\
@@ -240,15 +240,23 @@ REPRESENTATION_CONTEXT('',''));\n\
             .unwrap();
         a.add_axis2_placement3d("", m::CartesianPointRef::CartesianPoint(p), None, None)
             .unwrap();
-        a.add_complex(vec![
-            m::PartialEntity::LengthUnit,
-            m::PartialEntity::NamedUnit { dimensions: None },
-            m::PartialEntity::SiUnit {
-                prefix: None,
-                name: m::SiUnitName::Metre,
-            },
-        ])
-        .unwrap();
+        let unit = a
+            .add_complex(vec![
+                m::PartialEntity::LengthUnit,
+                m::PartialEntity::NamedUnit { dimensions: None },
+                m::PartialEntity::SiUnit {
+                    prefix: None,
+                    name: m::SiUnitName::Metre,
+                },
+            ])
+            .unwrap();
+        // An integer given for a NUMBER: written as a real.
+        let count = m::MeasureValue {
+            type_name: Some(a.text("COUNT_MEASURE")),
+            value: m::MeasureScalar::Int(3),
+        };
+        a.add_measure_with_unit(count, m::UnitRef::Complex(unit))
+            .unwrap();
         written_alike(a.finish().model());
     }
 }

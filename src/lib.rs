@@ -248,7 +248,7 @@ pub mod model {
     //! list with more or fewer elements than its schema bounds allow (a face
     //! with no bounds, which would drop the solid it bounds too) and a value
     //! of a SELECT of several types written without its type
-    //! (`MEASURE_WITH_UNIT(17,#2)`); `Ap242Author` builds neither.
+    //! (`MEASURE_WITH_UNIT(17.,#2)`); `Ap242Author` builds neither.
     //!
     //! ```no_run
     //! use step_io::model::{Axis2PlacementRef, CartesianPointRef, Circle};

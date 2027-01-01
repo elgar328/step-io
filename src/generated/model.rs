@@ -271,10 +271,10 @@ impl TextDedup {
 }
 
 /// An EXPRESS NUMBER attribute's value (a literal's), an integer or a real.
-/// `read()` keeps the file's token (`2` is `Int`, `2.` is `Real`);
 /// [`write()`](crate::write) writes both as a real, as Part 21 does a NUMBER
-/// (`Int(2)` as `2.`), so an authored `Int` reads back as `Real`, but for a
-/// literal's beside `INT_LITERAL`, which makes it an integer.
+/// (`Int(2)` as `2.`), and `read()` takes both `2.` and a file's `2` as
+/// `Real`, but for a literal's beside `INT_LITERAL`, which makes it an
+/// integer.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Number {
     Int(i64),
@@ -291,7 +291,8 @@ impl Number {
 }
 /// What a [`MeasureValue`] holds: a number, or the string of a measure given
 /// as text (`DESCRIPTIVE_MEASURE('thin')`). A value of a NUMBER type
-/// (`COUNT_MEASURE`) is `Int` or `Real` as a [`Number`] is.
+/// (`COUNT_MEASURE`) may be authored as `Int` or `Real`; `read()` never
+/// gives an `Int`, as Part 21 writes every measure's number as a real.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum MeasureScalar {
     Int(i64),
@@ -311,11 +312,9 @@ impl MeasureScalar {
 /// A value of a SELECT of measure types: `type_name` is `Some` for the typed
 /// form `TYPE(v)`, `None` for a bare number (kept without a type and noted in
 /// `Report::kept_nonstandard`, as for a [`StringSelectValue`]). A value of a
-/// REAL type is always `MeasureScalar::Real` (`read()` takes it so, and
-/// `Ap242Author` refuses another), and so is a bare value where every
-/// numeric member of the SELECT is a REAL; `Int` is a value of a NUMBER
-/// type, or a bare integer where the numeric members differ (REAL beside
-/// NUMBER). `Text` is a value of a string type, `DESCRIPTIVE_MEASURE`.
+/// REAL type is always `MeasureScalar::Real`: `Ap242Author` refuses an `Int`,
+/// which it takes for a NUMBER type only. `Text` is a value of a string type,
+/// `DESCRIPTIVE_MEASURE`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MeasureValue {
     pub type_name: Option<Text>,

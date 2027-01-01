@@ -89,16 +89,14 @@ fn read_measure_value(
     ctx: &str,
     tt: &mut TextIn<'_>,
 ) -> Result<MeasureValue, String> {
-    // The token as normalize left it: a value of a REAL or INTEGER type, and
-    // a bare value where every numeric member shares one, has been taken by
-    // it; a NUMBER and another bare value keep theirs. A member that is no
-    // number is a string.
+    // The number as normalize left it, taken by its type or, bare, by the
+    // types of its SELECT: a real, as no SELECT of measures has an INTEGER.
+    // A member that is no number is a string.
     match a {
         Attribute::Typed { type_name, value } => {
             check_member(type_name, members, ctx)?;
             let v = match (number_base(type_name), &**value) {
                 (Some(Nb::Real | Nb::Num), Attribute::Real(r)) => MeasureScalar::Real(*r),
-                (Some(Nb::Int | Nb::Num), Attribute::Integer(i)) => MeasureScalar::Int(*i),
                 (None, Attribute::String(s)) => MeasureScalar::Text(tt.intern(s)),
                 (_, v) => return Err(format!("{ctx}: {type_name} holds {v:?}")),
             };
@@ -110,10 +108,6 @@ fn read_measure_value(
         Attribute::Real(r) => Ok(MeasureValue {
             type_name: None,
             value: MeasureScalar::Real(*r),
-        }),
-        Attribute::Integer(i) => Ok(MeasureValue {
-            type_name: None,
-            value: MeasureScalar::Int(*i),
         }),
         other => Err(format!("{ctx}: expected measure_value, got {other:?}")),
     }
@@ -243,7 +237,7 @@ const SELECT_TOLERANCE_PARAMETER_SELECT: &[&str] =
     &["CURVE_TOLERANCE_PARAMETER", "SURFACE_TOLERANCE_PARAMETER"];
 
 /// What a defined type's values are, through defined types: REAL,
-/// INTEGER or NUMBER (either, its token kept). `NumInt` is no type's: an
+/// INTEGER or NUMBER (either, a real in Part 21). `NumInt` is no type's: an
 /// attribute declared NUMBER that a subtype redeclares INTEGER, an
 /// integer Part 21 writes as a real (`3.`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

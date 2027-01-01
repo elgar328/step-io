@@ -1,10 +1,11 @@
 //! A number is taken by its declared type wherever it stands: an attribute,
 //! a list's element, a typed value, an attribute a complex part beside
-//! narrows. An integer for a REAL is the real and an integral real for an
-//! INTEGER the integer, each noted once per attribute; a fractional real or
-//! one past the 64-bit range for an INTEGER drops the entity; a NUMBER keeps
-//! its token. A NUMBER redeclared INTEGER is the integer, and a real there,
-//! which Part 21 (12.2.8) asks for, is not noted.
+//! narrows. An integer for a REAL or a NUMBER, both written as a real (Part
+//! 21, 12.1.1.7), is the real and an integral real for an INTEGER the
+//! integer, each noted once per attribute; a fractional real or one past the
+//! 64-bit range for an INTEGER drops the entity. A NUMBER redeclared INTEGER
+//! is the integer, written as a real too (12.2.8): an integer there is noted,
+//! a real is not.
 
 use step_io::model::Value;
 use step_io::{DropKind, Report, StepModel, read};
@@ -17,6 +18,7 @@ const FOOTER: &str = "ENDSEC;\nEND-ISO-10303-21;\n";
 
 const INT_TO_REAL: &str = "integer converted to real number";
 const REAL_TO_INT: &str = "real converted to integer";
+const INT_FOR_NUMBER: &str = "integer accepted where Part 21 writes a real";
 const DUPLICATE: &str = "duplicate set element removed";
 const TAGGED: &str = "untyped value tagged with its type";
 
@@ -206,10 +208,9 @@ fn an_integer_past_the_64_bit_range_drops_the_entity() {
     );
 }
 
-/// A typed value by its type: a REAL measure's integer is the real, in a
-/// simple entity and in a complex one; a NUMBER keeps its token; a bare
-/// value of a SELECT whose numeric members differ (REAL beside NUMBER)
-/// keeps its token.
+/// A typed value by its type: an integer of a REAL measure is the real, in
+/// a simple entity and in a complex one, as is one of a NUMBER measure and a
+/// bare one of a SELECT of both.
 #[test]
 fn a_typed_value_is_taken_by_its_type() {
     let (m, r) = read_body(&format!(
@@ -233,25 +234,22 @@ fn a_typed_value_is_taken_by_its_type() {
         typed("RATIO_MEASURE", real(17.0))
     );
 
-    for (written, held) in [("17", Value::Integer(17)), ("17.", real(17.0))] {
+    for (written, note) in [("17", vec![INT_TO_REAL]), ("17.", vec![])] {
         let (m, r) = read_body(&format!(
             "#1=MEASURE_WITH_UNIT(COUNT_MEASURE({written}),#2);\n{UNIT}"
         ));
         assert!(r.dropped.is_empty(), "{:?}", r.dropped);
-        assert_eq!(notes(&r, 1), [] as [&str; 0]);
+        assert_eq!(notes(&r, 1), note, "{written}");
         assert_eq!(
             value(&m, "MEASURE_WITH_UNIT.value_component"),
-            typed("COUNT_MEASURE", held)
+            typed("COUNT_MEASURE", real(17.0))
         );
-    }
 
-    let (m, r) = read_body(&format!("#1=MEASURE_WITH_UNIT(17,#2);\n{UNIT}"));
-    assert!(r.dropped.is_empty(), "{:?}", r.dropped);
-    assert_eq!(notes(&r, 1), [] as [&str; 0]);
-    assert_eq!(
-        value(&m, "MEASURE_WITH_UNIT.value_component"),
-        Value::Integer(17)
-    );
+        let (m, r) = read_body(&format!("#1=MEASURE_WITH_UNIT({written},#2);\n{UNIT}"));
+        assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+        assert_eq!(notes(&r, 1), note, "{written}");
+        assert_eq!(value(&m, "MEASURE_WITH_UNIT.value_component"), real(17.0));
+    }
 }
 
 /// Every entity with a measure and both parts with one, the measure
@@ -489,7 +487,7 @@ fn a_direction_count_is_an_integer() {
 
     // A type outside the SELECT, whatever it holds.
     for (count, name, note) in [
-        ("COUNT_MEASURE(3)", "COUNT_MEASURE", vec![]),
+        ("COUNT_MEASURE(3)", "COUNT_MEASURE", vec![INT_TO_REAL]),
         ("COUNT_MEASURE(3.)", "COUNT_MEASURE", vec![]),
         ("LENGTH_MEASURE(3)", "LENGTH_MEASURE", vec![INT_TO_REAL]),
         ("LENGTH_MEASURE(3.)", "LENGTH_MEASURE", vec![]),
@@ -654,20 +652,21 @@ fn a_complex_part_takes_numbers_by_their_type() {
 }
 
 /// `body(v)`, its `#1` holding `v` in `LITERAL_NUMBER.the_value`, a NUMBER
-/// redeclared INTEGER: `3.`, as Part 21 writes it, and `3` are the integer,
-/// neither noted, but a real from 2^53 on is: it may not be the integer
-/// written. A fractional real, or one past the 64-bit range, drops the entity.
+/// redeclared INTEGER: `3.`, as Part 21 writes it, is the integer, as is a
+/// `3`, which is noted. A real from 2^53 on is noted too: it may not be the
+/// integer written. A fractional real, or one past the 64-bit range, drops
+/// the entity.
 fn narrowed_to_an_integer(body: impl Fn(&str) -> String) {
     for (v, held, note) in [
         ("3.", 3, vec![]),
-        ("3", 3, vec![]),
+        ("3", 3, vec![INT_FOR_NUMBER]),
         ("-3.E2", -300, vec![]),
         ("9007199254740991.", (1 << 53) - 1, vec![]),
         ("-9007199254740991.", 1 - (1 << 53), vec![]),
         ("9007199254740992.", 1 << 53, vec![REAL_TO_INT]),
         ("9007199254740993.", 1 << 53, vec![REAL_TO_INT]),
         ("-9007199254740992.", -(1 << 53), vec![REAL_TO_INT]),
-        ("9007199254740993", (1 << 53) + 1, vec![]),
+        ("9007199254740993", (1 << 53) + 1, vec![INT_FOR_NUMBER]),
     ] {
         let (m, r) = read_body(&body(v));
         assert!(r.dropped.is_empty(), "{v}: {:?}", r.dropped);
@@ -700,7 +699,7 @@ fn a_simple_literal_s_number_is_narrowed_to_an_integer() {
 }
 
 /// `LITERAL_NUMBER`'s NUMBER is narrowed by `INT_LITERAL` (an INTEGER) or
-/// `REAL_LITERAL` (a REAL) beside it; alone it keeps its token.
+/// `REAL_LITERAL` (a REAL) beside it; alone it is a real, as a NUMBER is.
 #[test]
 fn a_literal_number_is_narrowed_by_the_part_beside_it() {
     let int = |v: &str| {
@@ -743,8 +742,8 @@ fn a_literal_number_is_narrowed_by_the_part_beside_it() {
 
     // Alone, a NUMBER.
     let (m, r) = read_body("#1=LITERAL_NUMBER(5);\n");
-    assert_eq!(notes(&r, 1), [] as [&str; 0]);
-    assert_eq!(value(&m, "LITERAL_NUMBER.the_value"), Value::Integer(5));
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
+    assert_eq!(value(&m, "LITERAL_NUMBER.the_value"), real(5.0));
 }
 
 /// An untyped value given its SELECT's one type is noted once per
@@ -797,11 +796,9 @@ const UNTYPED: &str = "untyped SELECT value kept without its type";
 fn an_untyped_select_value_is_kept_and_noted() {
     let (m, r) = read_body(&format!("#1=MEASURE_WITH_UNIT(17,#2);\n{UNIT}"));
     assert!(r.dropped.is_empty(), "{:?}", r.dropped);
+    assert_eq!(notes(&r, 1), [INT_TO_REAL]);
     assert_eq!(kept(&r, 1), [UNTYPED]);
-    assert_eq!(
-        value(&m, "MEASURE_WITH_UNIT.value_component"),
-        Value::Integer(17)
-    );
+    assert_eq!(value(&m, "MEASURE_WITH_UNIT.value_component"), real(17.0));
     let (_, r) = read_body(&format!(
         "#1=MEASURE_WITH_UNIT(RATIO_MEASURE(17.),#2);\n{UNIT}"
     ));

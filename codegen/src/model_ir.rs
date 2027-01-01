@@ -148,10 +148,10 @@ pub struct ModelIr {
     /// (`union_safe`): (UPPER owner part, the attribute's position among the
     /// owner's own fields, UPPER redeclaring part, number base). Sorted.
     pub number_narrowings: Vec<(String, usize, String, &'static str)>,
-    /// The number base (`"Real"` or `"Int"`) every numeric leaf member of a
-    /// numeric SELECT a field reads shares, by alias: a bare number there is
-    /// taken by it. A SELECT whose numeric members differ (REAL beside
-    /// NUMBER) is absent.
+    /// The number base a bare number of a numeric SELECT a field reads is
+    /// taken by, by alias: the one its numeric leaf members share, or
+    /// `"Num"` for REALs beside NUMBERs, as Part 21 writes both as a real.
+    /// No SELECT holds INTEGERs beside either.
     pub select_number_bases: BTreeMap<String, &'static str>,
     /// The members of each SELECT of scalars a field reads, in the output
     /// edition, nested SELECTs flattened: (UPPER name, what it holds:
@@ -724,16 +724,25 @@ impl ModelIr {
     pub fn fill_select_number_bases(&mut self, res: &Resolver) {
         let mut out = BTreeMap::new();
         for alias in self.numeric_selects() {
-            let mut bases = res
+            let bases: BTreeSet<_> = res
                 .leaf_members(alias)
                 .unwrap_or_default()
                 .into_iter()
                 .filter(|m| matches!(res.classify(m, 0), Kind::Real | Kind::Int | Kind::Number))
-                .map(|m| self.number_types[&m.to_uppercase()]);
-            let Some(b) = bases.next() else { continue };
-            if b != "Num" && bases.all(|o| o == b) {
-                out.insert(alias.to_owned(), b);
-            }
+                .map(|m| self.number_types[&m.to_uppercase()])
+                .collect();
+            let b = match bases.len() {
+                0 => continue,
+                1 => bases.first().expect("one base"),
+                _ => {
+                    assert!(
+                        !bases.contains("Int"),
+                        "{alias}: a bare integer may be an INTEGER or a real"
+                    );
+                    "Num"
+                }
+            };
+            out.insert(alias.to_owned(), b);
         }
         self.select_number_bases = out;
     }

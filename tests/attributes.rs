@@ -232,7 +232,7 @@ fn enumeration_items_are_named_as_written() {
 fn a_select_value_keeps_its_type_whatever_its_form() {
     let m = model(
         "#1=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));\n\
-#2=MEASURE_REPRESENTATION_ITEM('n',COUNT_MEASURE(3),#1);\n\
+#2=MEASURE_REPRESENTATION_ITEM('n',COUNT_MEASURE(3.),#1);\n\
 #3=PRESENTATION_STYLE_ASSIGNMENT((NULL_STYLE(.NULL.)));\n",
     );
     let item = m
@@ -244,7 +244,7 @@ fn a_select_value_keeps_its_type_whatever_its_form() {
         (
             "MEASURE_WITH_UNIT",
             "value_component",
-            Value::Typed("COUNT_MEASURE", Box::new(Value::Integer(3)))
+            Value::Typed("COUNT_MEASURE", Box::new(Value::Real(3.0)))
         )
     );
     let styles = m

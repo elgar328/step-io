@@ -24,7 +24,7 @@ pub enum Kind {
     },
     Real,
     Int,
-    /// NUMBER: an integer or a real, the token kept -> `Number`.
+    /// NUMBER: an integer or a real -> `Number`.
     Number,
     Bool,
     Logical,

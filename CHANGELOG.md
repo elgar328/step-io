@@ -176,10 +176,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as the integer, noted once per attribute in `Report::normalized`
   (`integer converted to real number`, `real converted to integer`), as a
   top-level attribute already was, but for a real where a NUMBER is
-  redeclared INTEGER (see below). A NUMBER keeps its token as written, as
-  does a bare number in a SELECT whose numeric members differ
-  (`MEASURE_WITH_UNIT(17,#2)`: REAL and NUMBER), which has no one type to
-  take it by.
+  redeclared INTEGER (see below).
+- An integer for a NUMBER, which Part 21 writes as a real, reads as the real
+  with that note too: `COUNT_MEASURE(17)` and a bare
+  `MEASURE_WITH_UNIT(17,#2)` used to read as `MeasureScalar::Int(17)`,
+  unnoted. `read()` no longer gives a `MeasureScalar::Int`. From 2^53 on the
+  real may not be the integer written.
 - An INTEGER value holding a fractional real, or a real past the 64-bit
   range, drops the entity as a `nonstandard value` wherever it stands
   (`integer field has a fractional value`, `integer field value out of
@@ -192,14 +194,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `StringSelectValue`), and the other values `AuthorError::SelectValue`
   names (see Added).
 - `LiteralNumber::the_value` and `PartialEntity::LiteralNumber`'s
-  `the_value` are a `Number` (`Int` or `Real`), as the file writes it. A simple
-  `LITERAL_NUMBER(5)` reads as `Int(5)`, no longer noted as converted.
+  `the_value` are a `Number` (`Int` or `Real`). `read()` gives an `Int` only
+  beside `INT_LITERAL`; a simple `LITERAL_NUMBER(5)` is still converted to a
+  real and noted (`Real(5.0)`).
 - A real for a NUMBER a subtype redeclares INTEGER (`INT_LITERAL(3.)`,
   `INTEGER_REPRESENTATION_ITEM('',3.)`, `LITERAL_NUMBER(3.)` beside
   `INT_LITERAL`) reads as the integer unnoted, since it is how Part 21 writes
   one. The two simple entities' used to be noted as `real converted to
   integer`; any is from 2^53 on, where the real may not be the integer
-  written.
+  written. An integer there (`INT_LITERAL(3)`) reads as the integer too, now
+  noted in `Report::normalized`
+  (`integer accepted where Part 21 writes a real`).
 - The items of an assignment, and the `definition` of an
   `ITEM_IDENTIFIED_REPRESENTATION_USAGE` or a
   `DRAUGHTING_MODEL_ITEM_ASSOCIATION`, take every entity the model has that
@@ -338,8 +343,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as Part 21 requires: `COUNT_MEASURE(2.)`, `NUMERIC_MEASURE(2.)`, and
   `INT_LITERAL(3.)` and `INTEGER_REPRESENTATION_ITEM('',3.)`, which redeclare
   a NUMBER as INTEGER. It used to write each as an integer
-  (`COUNT_MEASURE(2)`), so a measure's `MeasureScalar::Int` now reads back as
-  `Real`. Every digit is written, but `read()` takes a real as an `f64`: from
+  (`COUNT_MEASURE(2)`). Every digit is written, but `read()` takes a real as an `f64`: from
   2^53 on it may give another number, and it drops an `INT_LITERAL` or
   `INTEGER_REPRESENTATION_ITEM` whose value rounds to 2^63.
 - `write()` writes a control character in a string (U+0000 to U+001F,
