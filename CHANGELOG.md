@@ -239,15 +239,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Edge::to_nurbs`, and `Curve::to_nurbs` of a curve trimmed by points, find
   an end on a B-spline curve that winds within one knot span. They could take
   another place on the curve for it, without a warning, and give the wrong
-  segment. An edge across the seam of a closed curve, which does not convert,
-  could so be given a segment from the seam on; it now has its warning.
+  segment.
+- `Edge::to_nurbs`, and `Curve::to_nurbs` of a trimmed curve, convert a part
+  of a closed B-spline that runs across its seam, where the curve starts and
+  ends. Such a part used to give `None`, with a warning, and `Face::to_nurbs`
+  sized an unbounded surface, such as a plane, by the two vertices of such an
+  edge alone, so that the patch could fall short of the face's boundary.
 - The warning of an edge or a trimmed curve that has no segment of its
   B-spline between its ends says how the ends lie: on the same point of the
   curve, or against the given direction on an open one. Every such case was
-  reported as a `wrap-around trim`, which now means a closed curve only. An
-  edge's warning adds how far its vertices are off the curve, and a vertex
-  whose position on the curve cannot be computed, or a curve that cannot be
-  cut there, is no longer passed over without a warning.
+  reported as a `wrap-around trim`. An edge's warning adds how far its
+  vertices are off the curve, and a vertex whose position on the curve cannot
+  be computed, or a curve that cannot be cut there, is no longer passed over
+  without a warning.
 - `StepBuilder::hide` hides a target through the styled items it has, as the
   MBx-IF recommended practice asks, whichever of `hide` and `style` is called
   first. It used to add a styled item of a null style, even to a coloured

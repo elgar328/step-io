@@ -1492,7 +1492,8 @@ fn a_surface_curve_leads_to_its_3d_curve() {
 }
 
 // Edges on B-splines whose ends give no segment. #4 is open, along x from 0
-// to 2; #9 is a closed square from (0,0) round to (0,0); the weights of #10
+// to 2; #9 is a closed square from (0,0) round to (0,0), its two vertices
+// beside one place on it, the second a hair before the first; the weights of #10
 // are all zero, so it has no points. A vertex off its curve is taken at the
 // curve point nearest to it.
 const NO_SEGMENT: &str = "\
@@ -1509,16 +1510,19 @@ const NO_SEGMENT: &str = "\
 #11=TRIMMED_CURVE('',#4,(PARAMETER_VALUE(1.5)),(PARAMETER_VALUE(0.5)),.T.,.PARAMETER.);\n\
 #12=TRIMMED_CURVE('',#4,(PARAMETER_VALUE(0.5)),(PARAMETER_VALUE(0.5)),.F.,.PARAMETER.);\n\
 #13=CARTESIAN_POINT('',(1.9999999999,0.,0.));\n\
+#14=CARTESIAN_POINT('',(1.5,0.5,0.));\n\
+#15=CARTESIAN_POINT('',(1.25,0.4999998,0.));\n\
 #20=VERTEX_POINT('',#3);\n\
 #21=VERTEX_POINT('',#7);\n\
 #22=VERTEX_POINT('',#8);\n\
-#23=VERTEX_POINT('',#5);\n\
 #24=VERTEX_POINT('',#13);\n\
+#25=VERTEX_POINT('',#14);\n\
+#26=VERTEX_POINT('',#15);\n\
 #30=EDGE_CURVE('',#21,#20,#4,.T.);\n\
 #31=EDGE_CURVE('',#21,#24,#4,.T.);\n\
 #32=EDGE_CURVE('',#20,#22,#4,.T.);\n\
 #33=EDGE_CURVE('',#22,#21,#4,.F.);\n\
-#34=EDGE_CURVE('',#23,#22,#9,.T.);\n\
+#34=EDGE_CURVE('',#25,#26,#9,.T.);\n\
 #35=EDGE_CURVE('',#22,#20,#10,.T.);\n\
 #36=EDGE_CURVE('',#22,#20,#11,.T.);\n\
 #37=EDGE_CURVE('',#22,#20,#12,.T.);\n\
@@ -1562,9 +1566,10 @@ fn an_edge_without_a_segment_says_how_its_ends_lie() {
         format!(
             "EDGE_CURVE.to_nurbs: {against} (start vertex 0.0e0 off the curve, end vertex 5.0e-1)"
         ),
-        "EDGE_CURVE.to_nurbs: wrap-around trim on a B-spline basis \
-         (start vertex 0.0e0 off the curve, end vertex 0.0e0)"
-            .to_owned(),
+        // Not the whole of the closed curve.
+        format!(
+            "EDGE_CURVE.to_nurbs: {same} (start vertex 5.0e-1 off the curve, end vertex 2.5e-1)"
+        ),
         "EDGE_CURVE.to_nurbs: no position on the B-spline curve computed for a vertex".to_owned(),
         format!("TRIMMED_CURVE.to_nurbs: {against}"),
         format!("TRIMMED_CURVE.to_nurbs: {same}"),
@@ -1621,4 +1626,282 @@ fn an_edge_on_a_winding_bspline_ends_at_its_vertices() {
             assert!(off < 1e-9, "{off:.1e} from the vertex at {vertex:?}");
         }
     }
+}
+
+// A closed square from (0,0) round to (0,0), one side per unit of its parameter.
+const SQUARE: &str = "\
+#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=DIRECTION('',(0.,0.,1.));\n\
+#3=DIRECTION('',(1.,0.,0.));\n\
+#4=CARTESIAN_POINT('',(1.,0.,0.));\n\
+#5=CARTESIAN_POINT('',(1.,1.,0.));\n\
+#6=CARTESIAN_POINT('',(0.,1.,0.));\n\
+#9=B_SPLINE_CURVE_WITH_KNOTS('',1,(#1,#4,#5,#6,#1),.UNSPECIFIED.,.T.,.F.,(2,1,1,1,2),(0.,1.,2.,3.,4.),.UNSPECIFIED.);\n";
+
+#[test]
+fn an_edge_converts_across_the_seam_of_a_closed_bspline() {
+    // Over the seam at (0,0), or the other way round between the same vertices;
+    // each both ways along.
+    let over = [
+        [0.5, 1., 0.],
+        [0., 1., 0.],
+        [0., 0., 0.],
+        [1., 0., 0.],
+        [1., 0.25, 0.],
+    ];
+    let short = [[0.5, 1., 0.], [1., 1., 0.], [1., 0.25, 0.]];
+    let cases: [(_, _, &[[f64; 3]], &[f64]); 4] = [
+        (false, true, &over, &[2.5, 2.5, 3., 4., 5., 5.25, 5.25]),
+        (
+            true,
+            false,
+            &over,
+            &[2.5, 2.5, 2.75, 3.75, 4.75, 5.25, 5.25],
+        ),
+        (false, false, &short, &[1.25, 1.25, 1.75, 2.5, 2.5]),
+        (true, true, &short, &[1.25, 1.25, 2., 2.5, 2.5]),
+    ];
+    for (back, sense, points, knots) in cases {
+        let mut points = points.to_vec();
+        if back {
+            points.reverse();
+        }
+        let src = edge_between(SQUARE, points[0], points[points.len() - 1], sense);
+        let (model, _rep) = read(src.as_bytes()).expect("read");
+        let scene = model.scene();
+        let edge = scene.all_edges().next().expect("the edge");
+        let curve = edge.to_nurbs().expect("a segment");
+        assert!(approx(&cp_flat(&curve), &points.concat()), "{curve:?}");
+        assert!(approx(&curve.knots, knots), "{curve:?}");
+        assert!(approx(&curve.weights, &vec![1.0; points.len()]));
+        // The face's patch reaches as far as its boundary.
+        let least = |points: &[[f64; 3]]| points.iter().fold(f64::MAX, |m, p| m.min(p[0]));
+        let face = scene.all_faces().next().expect("the face");
+        let patch = face.to_nurbs().expect("a patch").control_points.concat();
+        assert!(least(&patch) <= least(&points) + 1e-12, "{patch:?}");
+        assert!(scene.warnings().is_empty(), "{:?}", scene.warnings());
+    }
+}
+
+/// The curve a trimmed curve over `#8` gives between two parameters, or why none.
+fn trimmed_over(basis: &str, t1: f64, t2: f64, sense: &str) -> Result<NurbsCurve, String> {
+    let src = one_edge(&format!(
+        "{basis}#9=TRIMMED_CURVE('',#8,(PARAMETER_VALUE({t1:?})),(PARAMETER_VALUE({t2:?})),{sense},.PARAMETER.);\n"
+    ));
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+    let curve = scene.all_edges().next().expect("the edge").curve();
+    curve
+        .to_nurbs()
+        .ok_or_else(|| scene.warnings()[0].message.clone())
+}
+
+// A closed cubic loop whose weights at its two ends differ: the weights after
+// the seam are scaled to the one the part before it ends with.
+#[test]
+fn a_rational_bspline_is_trimmed_across_its_seam() {
+    let points = [[0., 0., 0.], [3., 0., 0.], [0., 3., 1.], [0., 0., 0.]];
+    let weights = [1., 2., 1., 4.];
+    let basis = "\
+#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(3.,0.,0.));\n\
+#3=CARTESIAN_POINT('',(0.,3.,1.));\n\
+#8=(BOUNDED_CURVE()B_SPLINE_CURVE(3,(#1,#2,#3,#1),.UNSPECIFIED.,.T.,.F.)B_SPLINE_CURVE_WITH_KNOTS((4,4),(0.,1.),.UNSPECIFIED.)CURVE()GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((1.,2.,1.,4.))REPRESENTATION_ITEM(''));\n";
+    // A rational cubic Bezier piece at `s` of its length.
+    let bezier = |p: &[[f64; 3]], w: &[f64], s: f64| -> [f64; 3] {
+        let r = 1.0 - s;
+        let b = [r * r * r, 3.0 * r * r * s, 3.0 * r * s * s, s * s * s];
+        let whole: f64 = (0..4).map(|i| b[i] * w[i]).sum();
+        [0, 1, 2].map(|k| (0..4).map(|i| b[i] * w[i] * p[i][k]).sum::<f64>() / whole)
+    };
+    let forward = trimmed_over(basis, 0.75, 0.125, ".T.").expect("a segment");
+    let backward = trimmed_over(basis, 0.125, 0.75, ".F.").expect("a segment");
+    for (curve, seam, turned) in [(forward, 1.0, false), (backward, 0.875, true)] {
+        let knots = [[0.75; 4].as_slice(), &[seam; 3], &[1.125; 4]].concat();
+        assert!(approx(&curve.knots, &knots), "{curve:?}");
+        assert_eq!(curve.control_points.len(), 7);
+        for (piece, start, end) in [(0, 0.75, seam), (3, seam, 1.125)] {
+            for i in 0..=8 {
+                let s = f64::from(i) / 8.0;
+                let at = bezier(&curve.control_points[piece..], &curve.weights[piece..], s);
+                let t = start + (end - start) * s;
+                let t = if turned { 1.875 - t } else { t };
+                let t = if t > 1.0 { t - 1.0 } else { t };
+                assert!(approx(&at, &bezier(&points, &weights, t)), "at {t}: {at:?}");
+            }
+        }
+    }
+}
+
+const SQUARE_POINTS: &str = "\
+#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(2.,0.,0.));\n\
+#3=CARTESIAN_POINT('',(2.,2.,0.));\n\
+#4=CARTESIAN_POINT('',(0.,2.,0.));\n";
+
+// Round the corners of a square, periodic: its knots run on past both ends of
+// its domain, 2 to 6, and it is as smooth at its seam, at (1,0), as at any knot.
+// The first and the last knot do not repeat, as in real files; no point of the
+// curve depends on them.
+#[test]
+fn a_periodic_bspline_stays_smooth_across_its_seam() {
+    let basis = format!(
+        "{SQUARE_POINTS}#8=B_SPLINE_CURVE_WITH_KNOTS('',2,(#1,#2,#3,#4,#1,#2),.UNSPECIFIED.,.T.,.F.,(1,1,1,1,1,1,1,1,1),(0.5,1.,2.,3.,4.,5.,6.,7.,7.25),.UNSPECIFIED.);\n"
+    );
+    let mut points = [
+        [0.25, 0.25, 0.],
+        [0.5, 0., 0.],
+        [2., 0., 0.],
+        [2., 2., 0.],
+        [1., 2., 0.],
+    ];
+    let curve = trimmed_over(&basis, 5.5, 4.0, ".T.").expect("a segment");
+    assert!(approx(&cp_flat(&curve), &points.concat()), "{curve:?}");
+    assert!(approx(&curve.knots, &[5.5, 5.5, 5.5, 6., 7., 8., 8., 8.]));
+    assert!(approx(&curve.weights, &[1.0; 5]));
+
+    let curve = trimmed_over(&basis, 4.0, 5.5, ".F.").expect("a segment");
+    points.reverse();
+    assert!(approx(&cp_flat(&curve), &points.concat()), "{curve:?}");
+    assert!(approx(&curve.knots, &[5.5, 5.5, 5.5, 6.5, 7.5, 8., 8., 8.]));
+}
+
+// A periodic cubic of double knots, domain 0 to 3: two of its control points
+// repeat, with twice the weight. The knots repeat but for a rounding, which
+// must not put one before another.
+#[test]
+fn a_periodic_bspline_keeps_a_double_knot_at_its_seam() {
+    let basis = "\
+#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(2.,0.,0.));\n\
+#3=CARTESIAN_POINT('',(4.,2.,0.));\n\
+#4=CARTESIAN_POINT('',(4.,4.,0.));\n\
+#5=CARTESIAN_POINT('',(2.,4.,0.));\n\
+#6=CARTESIAN_POINT('',(0.,2.,0.));\n\
+#8=(BOUNDED_CURVE()B_SPLINE_CURVE(3,(#1,#2,#3,#4,#5,#6,#1,#2),.UNSPECIFIED.,.T.,.F.)B_SPLINE_CURVE_WITH_KNOTS((2,2,2,2,2,2),(-1.0000000001,0.,1.,2.,3.,4.),.UNSPECIFIED.)CURVE()GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((1.,1.,2.,2.,2.,2.,2.,2.))REPRESENTATION_ITEM(''));\n";
+    let curve = trimmed_over(basis, 2.0, 1.0, ".T.").expect("a segment");
+    assert!(approx(
+        &cp_flat(&curve),
+        &[
+            1., 3., 0., 0., 2., 0., 0., 0., 0., 2., 0., 0., 4., 2., 0., 4., 3., 0.
+        ]
+    ));
+    assert!(approx(
+        &curve.knots,
+        &[2., 2., 2., 2., 3., 3., 4., 4., 4., 4.]
+    ));
+    assert!(approx(&curve.weights, &[2., 2., 2., 2., 4., 4.]));
+    let curve = trimmed_over(basis, 1.5, 1.0, ".T.").expect("a segment");
+    assert!(curve.knots.is_sorted(), "{:?}", curve.knots);
+}
+
+// The same control points as the periodic one, but other knots beside its ends:
+// the curve ends where it starts, at (1.6,0), and does not repeat.
+#[test]
+fn an_unclamped_bspline_that_does_not_repeat_is_trimmed_across_its_seam() {
+    let basis = format!(
+        "{SQUARE_POINTS}#8=B_SPLINE_CURVE_WITH_KNOTS('',2,(#1,#2,#3,#4,#1,#2),.UNSPECIFIED.,.T.,.F.,(2,1,1,1,1,1,1,1),(-2.,2.,3.,4.,5.,6.,6.25,8.),.UNSPECIFIED.);\n"
+    );
+    let curve = trimmed_over(&basis, 5.0, 4.0, ".T.").expect("a segment");
+    assert!(approx(
+        &cp_flat(&curve),
+        &[
+            0., 1., 0., 0., 0., 0., 1.6, 0., 0., 2., 0., 0., 2., 2., 0., 1., 2., 0.
+        ]
+    ));
+    assert!(approx(&curve.knots, &[5., 5., 5., 6., 6., 7., 8., 8., 8.]));
+}
+
+// The knots of a periodic curve, but the last control points, or only their
+// weights, are not the first: the seam, where both end, is a corner.
+#[test]
+fn a_bspline_whose_knots_alone_repeat_is_trimmed_across_its_seam() {
+    let points = format!(
+        "{SQUARE_POINTS}#5=CARTESIAN_POINT('',(0.,-1.,0.));\n\
+#6=CARTESIAN_POINT('',(2.,1.,0.));\n\
+#8=UNIFORM_CURVE('',2,(#1,#2,#3,#4,#5,#6),.UNSPECIFIED.,.T.,.F.);\n"
+    );
+    let curve = trimmed_over(&points, 5.0, 4.0, ".T.").expect("a segment");
+    assert!(approx(
+        &cp_flat(&curve),
+        &[
+            0., 0.5, 0., 0., -1., 0., 1., 0., 0., 2., 0., 0., 2., 2., 0., 1., 2., 0.
+        ]
+    ));
+    assert!(approx(&curve.knots, &[5., 5., 5., 6., 6., 7., 8., 8., 8.]));
+
+    let weights = format!(
+        "{SQUARE_POINTS}#8=(BOUNDED_CURVE()B_SPLINE_CURVE(3,(#1,#2,#1,#3,#4,#1,#2,#1),.UNSPECIFIED.,.T.,.F.)B_SPLINE_CURVE_WITH_KNOTS((1,1,1,1,1,1,1,1,1,1,1,1),(0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,10.,11.),.UNSPECIFIED.)CURVE()GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((1.,1.,3.,1.,1.,6.,2.,2.))REPRESENTATION_ITEM(''));\n"
+    );
+    let curve = trimmed_over(&weights, 7.0, 4.0, ".T.").expect("a segment");
+    assert!(approx(
+        &curve.knots,
+        &[7., 7., 7., 7., 8., 8., 8., 9., 9., 9., 9.]
+    ));
+    let [x, y] = [0, 1].map(|k| {
+        curve
+            .control_points
+            .iter()
+            .map(|p| p[k])
+            .collect::<Vec<_>>()
+    });
+    let (a, b) = (2. / 27., 2. / 7.);
+    assert!(approx(&x, &[2. * a, b, 0.8, 1., 0.8, b, b]), "{x:?}");
+    assert!(approx(&y, &[a, 0., 0., 0., 0., 0., b / 2.]), "{y:?}");
+    let thirds = [13.5, 14., 10., 8., 10., 14., 14.].map(|w| w / 3.0);
+    assert!(approx(&curve.weights, &thirds), "{:?}", curve.weights);
+}
+
+// Knots pile up at an end of the domain, 0 to 3: beyond a full end, where the
+// last control point, of no weight, shapes nothing; or a rounding apart, each
+// end its own way.
+#[test]
+fn a_bspline_with_an_empty_span_at_its_seam_is_trimmed_across_it() {
+    let weightless = format!(
+        "{SQUARE_POINTS}#8=(BOUNDED_CURVE()B_SPLINE_CURVE(2,(#1,#2,#3,#4,#1,#1),.UNSPECIFIED.,.T.,.F.)B_SPLINE_CURVE_WITH_KNOTS((3,1,1,4),(0.,1.,2.,3.),.UNSPECIFIED.)CURVE()GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE((1.,1.,1.,1.,1.,0.))REPRESENTATION_ITEM(''));\n"
+    );
+    let curve = trimmed_over(&weightless, 2.5, 0.5, ".T.").expect("a segment");
+    let points = [
+        [0.25, 1.5, 0.],
+        [0., 1., 0.],
+        [0., 0., 0.],
+        [1., 0., 0.],
+        [1.5, 0.25, 0.],
+    ];
+    assert!(approx(&cp_flat(&curve), &points.concat()), "{curve:?}");
+    assert!(approx(
+        &curve.knots,
+        &[2.5, 2.5, 2.5, 3., 3., 3.5, 3.5, 3.5]
+    ));
+    assert!(approx(&curve.weights, &[1.0; 5]));
+
+    let rounded = format!(
+        "{SQUARE_POINTS}#8=B_SPLINE_CURVE_WITH_KNOTS('',2,(#1,#2,#3,#4,#1),.UNSPECIFIED.,.T.,.F.,(3,1,1,1,2),(0.,1.E-10,2.,3.,3.0000000002),.UNSPECIFIED.);\n"
+    );
+    let curve = trimmed_over(&rounded, 2.5, 1.0, ".T.").expect("a segment");
+    assert!(curve.knots.is_sorted(), "{:?}", curve.knots);
+}
+
+// Both trims are at (1,1), where the curve crosses itself, but not at one place
+// on it: the closed curve has a part between them, the open one none this way.
+#[test]
+fn trims_where_a_bspline_crosses_itself_are_two_places() {
+    let points = "\
+#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(2.,2.,0.));\n\
+#3=CARTESIAN_POINT('',(2.,0.,0.));\n\
+#4=CARTESIAN_POINT('',(0.,2.,0.));\n";
+    let closed = format!(
+        "{points}#8=B_SPLINE_CURVE_WITH_KNOTS('',1,(#1,#2,#3,#4,#1),.UNSPECIFIED.,.T.,.F.,(2,1,1,1,2),(0.,1.,2.,3.,4.),.UNSPECIFIED.);\n"
+    );
+    let curve = trimmed_over(&closed, 2.5, 0.5, ".T.").expect("a segment");
+    assert!(approx(
+        &cp_flat(&curve),
+        &[1., 1., 0., 0., 2., 0., 0., 0., 0., 1., 1., 0.]
+    ));
+    let open = format!(
+        "{points}#8=B_SPLINE_CURVE_WITH_KNOTS('',1,(#1,#2,#3,#4),.UNSPECIFIED.,.F.,.F.,(2,1,1,2),(0.,1.,2.,3.),.UNSPECIFIED.);\n"
+    );
+    let why = trimmed_over(&open, 2.5, 0.5, ".T.").expect_err("no segment");
+    assert!(why.contains("against the given direction"), "{why}");
 }

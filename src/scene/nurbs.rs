@@ -1212,8 +1212,8 @@ fn snap_param(hc: &HomCurve, t: f64) -> f64 {
 /// Extract the segment from `t0` to `t1` — the `trim_1` → `trim_2` (or edge
 /// start → end) direction; `sense` says that direction has increasing
 /// parameter. A closed basis has a double solution at its seam, normalized by
-/// the direction; a genuine mid-curve wrap-around is unsupported. The error
-/// says how the ends lie on the curve, not why: the caller knows what gave them.
+/// the direction, and a segment may cross the seam. The error says how the
+/// ends lie on the curve, not why: the caller knows what gave them.
 fn segment_between_params(
     basis: &NurbsCurve,
     hc: &HomCurve,
@@ -1241,22 +1241,66 @@ fn segment_between_params(
             to = hi;
         }
     }
+    // So near that a rounding may have put `from` after `to`.
+    let one_place = (to - from).abs() <= eps;
     let segment = if from < to {
         bspline_segment(basis, from, to).ok_or("the B-spline curve cannot be cut at the ends")
-    } else if closed {
-        Err("wrap-around trim on a B-spline basis")
+    } else if closed && !one_place {
+        two_turns(basis, (lo, hi))
+            .and_then(|c| bspline_segment(&c, from, hi + (to - lo)))
+            .ok_or("the B-spline curve cannot be cut at the ends")
     } else {
         Err("the ends lie against the given direction on an open B-spline curve")
     };
     match segment {
         Ok(c) if sense => Ok(c),
         Ok(c) => Ok(reverse_curve(&c)),
-        // A whole closed curve also meets at its ends, but has a length.
-        Err(_) if to - from <= eps && meet(from, to) => {
-            Err("both ends fall on the same point of the B-spline curve")
-        }
+        Err(_) if one_place => Err("both ends fall on the same point of the B-spline curve"),
         Err(why) => Err(why),
     }
+}
+
+/// A closed curve of domain `lo` to `hi` with a second turn after it, from `hi`
+/// on, so that a part across the seam can be cut out like any other. A periodic
+/// curve stays as smooth at the seam as it is; a clamped one, or one that ends
+/// where it starts but does not repeat, has a knot of multiplicity `degree`
+/// there.
+fn two_turns(c: &NurbsCurve, (lo, hi): (f64, f64)) -> Option<NurbsCurve> {
+    let p = c.degree;
+    let close = |a: f64, b: f64, size: f64| (a - b).abs() <= 1e-9 * size;
+    // The control points the end of a turn has in common with the start of the
+    // next. The outermost knots shape nothing, and files give them any value.
+    let at_seam = c.knots[1..=p].iter().filter(|k| close(**k, lo, hi - lo));
+    let shared = p + 1 - at_seam.count();
+    let turn = c.control_points.len() - shared;
+    let scale = c.weights[turn] / c.weights[0];
+    let repeats = !close(c.knots[p + 1], lo, hi - lo)
+        && !close(c.knots[c.control_points.len() - 1], hi, hi - lo)
+        && (1..p + shared).all(|i| close(c.knots[i] - lo, c.knots[i + turn] - hi, hi - lo))
+        && (0..shared).all(|i| {
+            let (a, b) = (c.control_points[i], c.control_points[i + turn]);
+            let size = 1.0 + dot(a, a).sqrt();
+            let w = c.weights[i + turn];
+            (0..3).all(|k| close(a[k], b[k], size)) && close(c.weights[i] * scale, w, w.abs())
+        });
+    let (c, shared) = if repeats {
+        (c.clone(), shared)
+    } else {
+        (bspline_segment(c, lo, hi)?, 1)
+    };
+    let turn = c.control_points.len() - shared;
+    let scale = c.weights[turn] / c.weights[0];
+    // Joined at the seam knot: the spans beside it are longer than the knots
+    // there are apart, so the knots stay in order.
+    let next = c.knots[p + 1..].iter().map(|k| hi + (k - lo));
+    Some(NurbsCurve {
+        degree: p,
+        control_points: [&c.control_points[..turn], &c.control_points].concat(),
+        weights: (c.weights[..turn].iter().copied())
+            .chain(c.weights.iter().map(|w| w * scale))
+            .collect(),
+        knots: c.knots[..=turn + p].iter().copied().chain(next).collect(),
+    })
 }
 
 /// A trimmed curve over a B-spline-family basis: resolve both trims to

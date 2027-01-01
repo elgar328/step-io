@@ -1212,6 +1212,9 @@ impl<'m> Edge<'m> {
     /// the exact span between them, and an edge whose vertices coincide (a
     /// closed edge) the whole closed curve, in the edge's direction but
     /// starting at the curve's parameter origin, which need not be the vertex.
+    /// An edge across the seam of a closed B-spline, where the B-spline starts
+    /// and ends, converts to one curve, whose knots run on past the end of the
+    /// B-spline's domain.
     /// `None` for a closed edge on a line,
     /// parabola or hyperbola, for a B-spline whose degree is outside 1–60
     /// or whose knot multiplicities do not match its control points, and for
@@ -1424,7 +1427,9 @@ impl<'m> Curve<'m> {
     /// hyperbola; use [`Edge::to_nurbs`] there, or trim it — and for a B-spline
     /// whose degree is outside 1–60 or whose knot multiplicities do not match
     /// its control points, or a bare `B_SPLINE_CURVE` or
-    /// `RATIONAL_B_SPLINE_CURVE` instance, which has no knots. A trimmed parabola or hyperbola converts exactly; a
+    /// `RATIONAL_B_SPLINE_CURVE` instance, which has no knots. A closed
+    /// B-spline may be trimmed across its seam, as in [`Edge::to_nurbs`]. A
+    /// trimmed parabola or hyperbola converts exactly; a
     /// trim given as a point is followed rather than its parameter, which
     /// writers disagree on for a parabola.
     pub fn to_nurbs(&self) -> Option<crate::scene::nurbs::NurbsCurve> {
