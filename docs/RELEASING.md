@@ -51,7 +51,7 @@ throughout.
    cargo fmt --all --check
    cargo clippy --workspace --all-targets -- -D warnings
    cargo test --workspace
-   RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+   RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --document-private-items
    ```
    - Then check the minimum supported Rust version, as CI's `msrv` job does.
      The gates above update `Cargo.lock` to the new version, and this check

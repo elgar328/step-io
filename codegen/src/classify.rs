@@ -14,7 +14,7 @@ pub enum Kind {
     /// Entity ref (incl. all-entity SELECT). Carries the EXPRESS target type
     /// name (entity or SELECT alias) so a discriminated ref enum can be built.
     Ref(String),
-    /// Aggregation -> Vec<inner>.
+    /// Aggregation -> `Vec<inner>`.
     Vec(Box<Kind>),
     /// An aggregation of at most three reals (`LIST [min:max] OF real`,
     /// `max <= 3`) -> `Reals3`, held inline. Carries the schema bounds.

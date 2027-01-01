@@ -1422,10 +1422,10 @@ fn read_int_measure_value(a: &Attribute, members: &[&str], ctx: &str, tt: &mut T
     s
 }
 
-/// pass1 builder fn (fallible): `fn build_{af}(attributes) -> Result<{Ent}, String>`.
+/// pass1 builder fn (fallible): `fn build_{af}(attributes, tt) -> Result<{Ent}, String>`.
 /// Binds non-ref fields from own attributes (ref fields get a placeholder patched
-/// in pass2). A short/off-kind own attribute returns Err(<ctx> reason) so the
-/// caller drops just this entity (no panic). `ctx` = "<ENTITY>.<field>".
+/// in pass2). A short/off-kind own attribute returns `Err("<ctx>: <reason>")` so
+/// the caller drops just this entity (no panic). `ctx` = `"<ENTITY>.<field>"`.
 fn emit_build(s: &mut String, ir: &ModelIr, se: &SimpleEnt) {
     let af = arena_field(&se.rust);
     writeln!(
@@ -1547,7 +1547,7 @@ fn bind_scalar(ir: &ModelIr, k: &Kind, optional: bool, access: &str, ctx: &str) 
 
 /// A `Result<T, String>` expression reading scalar kind `k` from `a` (a
 /// `&Attribute` expr). Used both at field level (caller adds `?`) and as a Vec
-/// element (collected into `Result<Vec<_>, String>`). `ctx` = "<ENTITY>.<field>".
+/// element (collected into `Result<Vec<_>, String>`). `ctx` = `"<ENTITY>.<field>"`.
 fn scalar_fallible(ir: &ModelIr, k: &Kind, a: &str, ctx: &str) -> String {
     match k {
         Kind::Real => format!("as_real({a}, {ctx:?})"),
@@ -1674,7 +1674,7 @@ fn resolve_ref_one(re: &RefEnum, aref: &str, ctx: &str) -> String {
     format!("(|| -> Result<{}, String> {{ Ok({body}) }})()", re.rust)
 }
 
-/// A field-value expression (propagating Err via `?`) resolving a ref / Vec<ref>
+/// A field-value expression (propagating Err via `?`) resolving a ref / `Vec<ref>`
 /// field. `access` evaluates to `&Attribute`, bound once to a local `a`.
 fn resolve_ref_expr(
     ir: &ModelIr,
