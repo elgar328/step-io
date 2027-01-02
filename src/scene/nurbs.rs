@@ -18,7 +18,11 @@ use crate::scene::Ctx;
 ///
 /// The knot vector is fully expanded (each knot repeated by its multiplicity).
 /// Invariants: `weights.len() == control_points.len()` and
-/// `knots.len() == control_points.len() + degree + 1`.
+/// `knots.len() == control_points.len() + degree + 1`. What `to_nurbs` gives
+/// has finite numbers only, and knots that never decrease, over a domain that
+/// is not empty. Weights and the multiplicity of a knot are as the file writes
+/// them: a few files hold a negative weight, or a knot repeated more often than
+/// the degree allows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NurbsCurve {
     /// Polynomial degree (order − 1). `to_nurbs` gives one of up to 60; a
@@ -37,7 +41,8 @@ pub struct NurbsCurve {
 ///
 /// `control_points[i][j]` / `weights[i][j]` are indexed `[u][v]`. Invariants:
 /// the grid is `n_u × n_v`, `knots_u.len() == n_u + degree_u + 1`, and
-/// `knots_v.len() == n_v + degree_v + 1`.
+/// `knots_v.len() == n_v + degree_v + 1`; the numbers, knots and weights
+/// `to_nurbs` gives are as for [`NurbsCurve`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct NurbsSurface {
     /// Polynomial degree in u. `to_nurbs` gives one of up to 60 in u and in v;
@@ -338,13 +343,23 @@ fn conic_nurbs(center: [f64; 3], x: [f64; 3], y: [f64; 3], a: f64, b: f64) -> Nu
     }
 }
 
+/// The frame of a circle or ellipse of semi-axes `ab`, which are lengths
+/// greater than zero.
+fn round_frame(cx: Ctx<'_>, position: &m::Axis2PlacementRef, (a, b): (f64, f64)) -> Option<Frame> {
+    if a > 0.0 && b > 0.0 {
+        return placement_frame_3d(cx, position);
+    }
+    cx.warn("to_nurbs: a circle or ellipse without a positive radius".to_owned());
+    None
+}
+
 pub(crate) fn circle_to_nurbs(cx: Ctx<'_>, c: &m::Circle) -> Option<NurbsCurve> {
-    let (center, x, y, _) = placement_frame_3d(cx, &c.position)?;
+    let (center, x, y, _) = round_frame(cx, &c.position, (c.radius, c.radius))?;
     Some(conic_nurbs(center, x, y, c.radius, c.radius))
 }
 
 pub(crate) fn ellipse_to_nurbs(cx: Ctx<'_>, e: &m::Ellipse) -> Option<NurbsCurve> {
-    let (center, x, y, _) = placement_frame_3d(cx, &e.position)?;
+    let (center, x, y, _) = round_frame(cx, &e.position, (e.semi_axis_1, e.semi_axis_2))?;
     Some(conic_nurbs(center, x, y, e.semi_axis_1, e.semi_axis_2))
 }
 
@@ -354,8 +369,10 @@ const MAX_DEGREE: usize = 60;
 
 /// Check a B-spline's degree and knot multiplicities against its `n` control
 /// points, then expand `(distinct knots, multiplicities)` into the full knot
-/// vector of `n + degree + 1` knots. The multiplicities are summed before
-/// anything is expanded. `Err` carries the reason for the warning.
+/// vector of `n + degree + 1` knots, in order and over a domain that is not
+/// empty. Files hold knots that step back by a rounding error; each takes the
+/// value before it. The multiplicities are summed before anything is expanded.
+/// `Err` carries the reason for the warning.
 fn expanded_knots(
     degree: i64,
     n: usize,
@@ -385,7 +402,53 @@ fn expanded_knots(
     for (k, mult) in knots.iter().zip(mults) {
         out.extend(std::iter::repeat_n(*k, usize::try_from(*mult).unwrap_or(0)));
     }
+    let range = out[n] - out[degree];
+    if !range.is_finite() {
+        return Err("the knots span no finite range");
+    }
+    let rounding = 1e-9 * range.abs();
+    for i in 1..len {
+        if out[i] < out[i - 1] {
+            if out[i - 1] - out[i] > rounding {
+                return Err("the knots are not in increasing order");
+            }
+            out[i] = out[i - 1];
+        }
+    }
+    if out[degree] >= out[n] {
+        return Err("the knots span nothing");
+    }
     Ok((degree, out))
+}
+
+fn all_finite(numbers: &[f64]) -> bool {
+    numbers.iter().all(|v| v.is_finite())
+}
+
+/// A converted curve, unless a number of it is not finite (a cut at a control
+/// point of weight zero, a sum past the range of a real), which is reported.
+pub(crate) fn finite_curve(cx: Ctx<'_>, c: NurbsCurve) -> Option<NurbsCurve> {
+    if all_finite(c.control_points.as_flattened()) && all_finite(&c.weights) && all_finite(&c.knots)
+    {
+        return Some(c);
+    }
+    cx.warn("to_nurbs: the curve has a number that is not finite".to_owned());
+    None
+}
+
+/// As [`finite_curve`], for a surface.
+pub(crate) fn finite_surface(cx: Ctx<'_>, s: NurbsSurface) -> Option<NurbsSurface> {
+    if s.control_points
+        .iter()
+        .all(|r| all_finite(r.as_flattened()))
+        && s.weights.iter().all(|r| all_finite(r))
+        && all_finite(&s.knots_u)
+        && all_finite(&s.knots_v)
+    {
+        return Some(s);
+    }
+    cx.warn("to_nurbs: the surface has a number that is not finite".to_owned());
+    None
 }
 
 /// Assemble a B-spline curve from its raw pieces — shared by the standalone
@@ -593,34 +656,56 @@ pub(crate) fn complex_bspline_curve_to_nurbs(
 
 // --- trimmed curves (bounded arcs / segments) ---
 
-/// The direction vector (orientation × magnitude) of a `VECTOR`.
-fn vector_dir(cx: Ctx<'_>, r: &m::VectorRef) -> Option<[f64; 3]> {
+/// The warning of a `LINE` whose vector gives no direction.
+const ZERO_LINE: &str = "LINE direction is a zero vector";
+/// The warning of an extrusion whose vector gives no direction.
+const ZERO_EXTRUSION: &str = "SURFACE_OF_LINEAR_EXTRUSION face.to_nurbs: degenerate direction";
+
+/// The unit direction and the magnitude of a `VECTOR`: its `orientation` gives
+/// a direction only, whatever the length of the ratios written. `zero` is the
+/// warning for ratios that give none.
+fn vector_parts(cx: Ctx<'_>, r: &m::VectorRef, zero: &str) -> Option<([f64; 3], f64)> {
     let m::VectorRef::Vector(id) = r else {
         cx.warn("vector is a complex instance; not read".to_owned());
         return None;
     };
     let v = cx.model.vector_arena.get(id.0);
-    Some(scale(dir_ratios(cx, &v.orientation)?, v.magnitude))
+    let Some(d) = normalize(dir_ratios(cx, &v.orientation)?) else {
+        cx.warn(zero.to_owned());
+        return None;
+    };
+    Some((d, v.magnitude))
 }
 
-/// The world point of a line trim: a `CARTESIAN_POINT` or a `PARAMETER_VALUE`
-/// `t` (giving `base + t·dir`). The line's vector already carries the scale, so
-/// this is unit-independent.
+/// The world point of a line trim: a `CARTESIAN_POINT`, or a `PARAMETER_VALUE`
+/// `t` (giving `base + t·dir`), the one `master` prefers first. The line's
+/// vector already carries the scale, so this is unit-independent.
 fn line_trim_point(
     cx: Ctx<'_>,
     trim: &[m::TrimmingSelectRef],
     base: [f64; 3],
     dir: [f64; 3],
+    master: m::TrimmingPreference,
 ) -> Option<[f64; 3]> {
-    trim.iter().find_map(|s| match s {
-        m::TrimmingSelectRef::ParameterValue(t) => Some(add(base, scale(dir, *t))),
-        _ => trim_point(cx, s),
-    })
+    let cartesian = || trim.iter().find_map(|s| trim_point(cx, s));
+    let parameter = || {
+        trim.iter().find_map(|s| match s {
+            m::TrimmingSelectRef::ParameterValue(t) => Some(add(base, scale(dir, *t))),
+            _ => None,
+        })
+    };
+    match master {
+        m::TrimmingPreference::Parameter => parameter().or_else(cartesian),
+        _ => cartesian().or_else(parameter),
+    }
 }
 
 /// The angle of a conic trim: from a `CARTESIAN_POINT` on the curve
 /// (unit-independent), or from a `PARAMETER_VALUE` scaled by `factor` to
-/// radians, the one `master` prefers first.
+/// radians, the one `master` prefers first. With it comes what rounding may
+/// leave it off by: for a point `Precision::PConfusion`, as OCCT takes them, for
+/// a parameter more, as `factor` is rounded too (360 degrees of 0.0174533 run
+/// 2.7e-6 past the turn).
 fn conic_trim_angle(
     cx: Ctx<'_>,
     trim: &[m::TrimmingSelectRef],
@@ -628,19 +713,19 @@ fn conic_trim_angle(
     ab: (f64, f64),
     factor: f64,
     master: m::TrimmingPreference,
-) -> Option<f64> {
+) -> Option<(f64, f64)> {
     let (center, x, y) = frame;
     let (a, b) = ab;
     // From a CartesianPoint on the curve — geometric, unit-independent.
     let cartesian = || {
         let p = trim.iter().find_map(|s| trim_point(cx, s))?;
         let d = sub(p, center);
-        Some((dot(d, y) / b).atan2(dot(d, x) / a))
+        Some(((dot(d, y) / b).atan2(dot(d, x) / a), 1e-9))
     };
     // From a ParameterValue (an angle in the model's plane-angle unit).
     let parameter = || {
         trim.iter().find_map(|s| match s {
-            m::TrimmingSelectRef::ParameterValue(v) => Some(*v * factor),
+            m::TrimmingSelectRef::ParameterValue(v) => Some((*v * factor, 1e-5)),
             _ => None,
         })
     };
@@ -709,41 +794,21 @@ fn arc_from_trims(
     // ParameterValue trims are angles in the model's plane-angle unit.
     let factor = cx.angle_to_radians();
     let master = t.master_representation;
-    let theta1 = conic_trim_angle(cx, &t.trim_1, frame, ab, factor, master)?;
-    let mut theta2 = conic_trim_angle(cx, &t.trim_2, frame, ab, factor, master)?;
+    let (theta1, off1) = conic_trim_angle(cx, &t.trim_1, frame, ab, factor, master)?;
+    let (theta2, off2) = conic_trim_angle(cx, &t.trim_2, frame, ab, factor, master)?;
     let diff = theta2 - theta1;
     if !diff.is_finite() {
         cx.warn("TRIMMED_CURVE.to_nurbs: non-finite conic trim angle".to_owned());
         return None;
     }
-    let sense = t.sense_agreement;
-    let ahead = |theta2: f64| {
-        if sense {
-            theta2 > theta1
-        } else {
-            theta2 < theta1
-        }
-    };
-    let mut sweep = None;
-    if diff.abs() <= TAU {
-        for _ in 0..2 {
-            if ahead(theta2) {
-                break;
-            }
-            theta2 += if sense { TAU } else { -TAU };
-        }
-        // Still behind only where a turn is below the angles' precision.
-        if ahead(theta2) {
-            sweep = Some(theta2 - theta1);
-        }
-    }
-    // More than a turn: wind within one, a remainder within
-    // `Precision::PConfusion` (1e-9) being a full turn — as OCCT does.
-    let sweep = sweep.unwrap_or_else(|| {
-        let sign = if sense { 1.0 } else { -1.0 };
-        let r = (sign * diff).rem_euclid(TAU);
-        sign * if r <= 1e-9 { TAU } else { r }
-    });
+    // What the sense leaves to run. Ends on one point of the conic are a full
+    // turn, and so are angles a full turn or more apart but for rounding.
+    let sign = if t.sense_agreement { 1.0 } else { -1.0 };
+    let left = (sign * diff).rem_euclid(TAU);
+    let rounded = off1.max(off2);
+    let full = diff.abs() <= 1e-9
+        || (diff.abs() >= TAU - rounded && (left <= rounded || left >= TAU - rounded));
+    let sweep = sign * if full { TAU } else { left };
     let (center, x, y) = frame;
     let (a, b) = ab;
     Some(arc_nurbs(center, x, y, a, b, theta1, sweep))
@@ -758,9 +823,11 @@ pub(crate) fn trimmed_to_nurbs(cx: Ctx<'_>, t: &m::TrimmedCurve) -> Option<Nurbs
         m::CurveRef::Line(id) => {
             let line = cx.model.line_arena.get(id.0);
             let base = point_coords(cx, &line.pnt)?;
-            let dir = vector_dir(cx, &line.dir)?;
-            let p0 = line_trim_point(cx, &t.trim_1, base, dir)?;
-            let p1 = line_trim_point(cx, &t.trim_2, base, dir)?;
+            let (d, magnitude) = vector_parts(cx, &line.dir, ZERO_LINE)?;
+            let dir = scale(d, magnitude);
+            let master = t.master_representation;
+            let p0 = line_trim_point(cx, &t.trim_1, base, dir, master)?;
+            let p1 = line_trim_point(cx, &t.trim_2, base, dir, master)?;
             Some(NurbsCurve {
                 degree: 1,
                 control_points: vec![p0, p1],
@@ -770,13 +837,15 @@ pub(crate) fn trimmed_to_nurbs(cx: Ctx<'_>, t: &m::TrimmedCurve) -> Option<Nurbs
         }
         m::CurveRef::Circle(id) => {
             let c = cx.model.circle_arena.get(id.0);
-            let (center, x, y, _) = placement_frame_3d(cx, &c.position)?;
-            arc_from_trims(cx, t, (center, x, y), (c.radius, c.radius))
+            let ab = (c.radius, c.radius);
+            let (center, x, y, _) = round_frame(cx, &c.position, ab)?;
+            arc_from_trims(cx, t, (center, x, y), ab)
         }
         m::CurveRef::Ellipse(id) => {
             let e = cx.model.ellipse_arena.get(id.0);
-            let (center, x, y, _) = placement_frame_3d(cx, &e.position)?;
-            arc_from_trims(cx, t, (center, x, y), (e.semi_axis_1, e.semi_axis_2))
+            let ab = (e.semi_axis_1, e.semi_axis_2);
+            let (center, x, y, _) = round_frame(cx, &e.position, ab)?;
+            arc_from_trims(cx, t, (center, x, y), ab)
         }
         r @ (m::CurveRef::Parabola(_) | m::CurveRef::Hyperbola(_)) => {
             let (conic, frame) = OpenConic::of(cx, r)?;
@@ -1381,6 +1450,22 @@ pub(crate) fn surface_curve_3d_to_nurbs(cx: Ctx<'_>, r: &m::CurveRef) -> Option<
     resolved_curve_to_nurbs(cx, resolve_curve_3d(cx, r)?)
 }
 
+/// How far apart, against the length of its control polygon, the ends of a
+/// curve may be that a closed edge takes as closed. Files hold closed curves
+/// whose ends are up to a thousandth of their length apart, and open ones under
+/// a closed edge whose ends are a tenth of it apart or more.
+const CLOSED_GAP: f64 = 1e-2;
+
+fn polygon_length(c: &NurbsCurve) -> f64 {
+    c.control_points
+        .windows(2)
+        .map(|w| {
+            let d = sub(w[1], w[0]);
+            dot(d, d).sqrt()
+        })
+        .sum()
+}
+
 /// The bounded NURBS of a b-rep edge: its geometry between the two vertex
 /// points `p0`/`p1`, in the edge's own direction (start → end). `same_sense`
 /// says the edge direction agrees with the curve's parameter direction.
@@ -1388,7 +1473,8 @@ pub(crate) fn surface_curve_3d_to_nurbs(cx: Ctx<'_>, r: &m::CurveRef) -> Option<
 /// unbounded line becomes the finite segment and a partial arc/span is cut
 /// out; an edge whose two vertices coincide is a closed edge and yields the
 /// whole (closed) curve, reversed when `same_sense` is false, starting at the
-/// curve's parameter origin rather than at the vertex.
+/// curve's parameter origin rather than at the vertex. A curve that does not
+/// close is refused there.
 pub(crate) fn edge_to_nurbs(
     cx: Ctx<'_>,
     geometry: &m::CurveRef,
@@ -1397,12 +1483,7 @@ pub(crate) fn edge_to_nurbs(
     same_sense: bool,
 ) -> Option<NurbsCurve> {
     let r = resolve_curve_3d(cx, geometry)?;
-    let size = 1.0
-        + p0.iter()
-            .chain(p1.iter())
-            .fold(0.0_f64, |m, v| m.max(v.abs()));
-    let d = sub(p1, p0);
-    if dot(d, d).sqrt() <= 1e-9 * size {
+    if is_closed(&[p0, p1]) {
         // A closed edge: the whole (closed) curve.
         if matches!(r, m::CurveRef::Line(_)) {
             cx.warn("EDGE_CURVE.to_nurbs: closed edge on a line".to_owned());
@@ -1416,6 +1497,19 @@ pub(crate) fn edge_to_nurbs(
             return None;
         }
         let whole = resolved_curve_to_nurbs(cx, r)?;
+        let hc = HomCurve::new(&whole);
+        let (lo, hi) = hc.domain();
+        let gap = sub(hc.point_deriv(lo).0, hc.point_deriv(hi).0);
+        let gap = dot(gap, gap).sqrt();
+        // Not finite where an end has weight zero.
+        if !gap.is_finite()
+            || (gap > 1e-9 * coordinate_size(&p0, &p1) && gap > CLOSED_GAP * polygon_length(&whole))
+        {
+            cx.warn(format!(
+                "EDGE_CURVE.to_nurbs: closed edge on a curve whose ends are {gap:.1e} apart"
+            ));
+            return None;
+        }
         return Some(if same_sense {
             whole
         } else {
@@ -1431,25 +1525,15 @@ pub(crate) fn edge_to_nurbs(
         }),
         m::CurveRef::Circle(id) => {
             let c = cx.model.circle_arena.get(id.0);
-            let frame = placement_frame_3d(cx, &c.position)?;
-            Some(conic_edge_arc(
-                frame,
-                (c.radius, c.radius),
-                p0,
-                p1,
-                same_sense,
-            ))
+            let ab = (c.radius, c.radius);
+            let frame = round_frame(cx, &c.position, ab)?;
+            Some(conic_edge_arc(frame, ab, p0, p1, same_sense))
         }
         m::CurveRef::Ellipse(id) => {
             let e = cx.model.ellipse_arena.get(id.0);
-            let frame = placement_frame_3d(cx, &e.position)?;
-            Some(conic_edge_arc(
-                frame,
-                (e.semi_axis_1, e.semi_axis_2),
-                p0,
-                p1,
-                same_sense,
-            ))
+            let ab = (e.semi_axis_1, e.semi_axis_2);
+            let frame = round_frame(cx, &e.position, ab)?;
+            Some(conic_edge_arc(frame, ab, p0, p1, same_sense))
         }
         r @ (m::CurveRef::Parabola(_) | m::CurveRef::Hyperbola(_)) => {
             let (conic, frame) = OpenConic::of(cx, r)?;
@@ -1768,16 +1852,21 @@ fn elevate_once(c: &NurbsCurve) -> Option<NurbsCurve> {
 /// over consecutive unit intervals.
 #[allow(clippy::cast_precision_loss)] // segment indices are tiny
 fn join_segments(cx: Ctx<'_>, parts: &[NurbsCurve]) -> Option<NurbsCurve> {
-    let clamped: Vec<NurbsCurve> = parts
+    let failed = || cx.warn("COMPOSITE_CURVE.to_nurbs: a segment cannot be joined".to_owned());
+    let clamped: Option<Vec<NurbsCurve>> = parts
         .iter()
         .map(|c| {
             let p = c.degree;
             let n = c.knots.len() - p - 1;
             bspline_segment(c, c.knots[p], c.knots[n])
         })
-        .collect::<Option<_>>()?;
+        .collect();
+    let Some(clamped) = clamped else {
+        failed();
+        return None;
+    };
     let target = clamped.iter().map(|c| c.degree).max()?;
-    let elevated: Vec<NurbsCurve> = clamped
+    let elevated: Option<Vec<NurbsCurve>> = clamped
         .into_iter()
         .map(|mut c| {
             while c.degree < target {
@@ -1785,7 +1874,11 @@ fn join_segments(cx: Ctx<'_>, parts: &[NurbsCurve]) -> Option<NurbsCurve> {
             }
             Some(c)
         })
-        .collect::<Option<_>>()?;
+        .collect();
+    let Some(elevated) = elevated else {
+        failed();
+        return None;
+    };
     let size = elevated
         .iter()
         .flat_map(|c| c.control_points.iter())
@@ -1797,6 +1890,7 @@ fn join_segments(cx: Ctx<'_>, parts: &[NurbsCurve]) -> Option<NurbsCurve> {
     for (i, seg) in elevated.iter().enumerate() {
         let (lo, hi) = (seg.knots[p], seg.knots[seg.knots.len() - p - 1]);
         if !(hi - lo).is_finite() || hi - lo <= 0.0 {
+            failed();
             return None;
         }
         let remap = |k: f64| i as f64 + (k - lo) / (hi - lo);
@@ -2216,6 +2310,19 @@ pub(crate) fn offset_patch(
 
 // --- bounded patches from a face ---
 
+/// Whether an edge between these two vertex points is closed.
+pub(crate) fn is_closed(ends: &[[f64; 3]]) -> bool {
+    let [a, b] = ends else { return false };
+    let d = sub(*b, *a);
+    dot(d, d).sqrt() <= 1e-9 * coordinate_size(a, b)
+}
+
+/// One plus the largest coordinate of two points: what a distance between
+/// them is measured against.
+fn coordinate_size(a: &[f64; 3], b: &[f64; 3]) -> f64 {
+    1.0 + a.iter().chain(b).fold(0.0_f64, |m, v| m.max(v.abs()))
+}
+
 /// A finite bilinear patch of a `PLANE` at `position`, moved `offset` along
 /// its normal, sized to the parameter-space bounding box of the face's
 /// boundary points. The result is the *untrimmed* base surface over that box
@@ -2343,25 +2450,8 @@ pub(crate) fn extruded_line_segment(
     points: &[[f64; 3]],
 ) -> Option<NurbsCurve> {
     let base = point_coords(cx, &line.pnt)?;
-    let line_dir = |r: &m::VectorRef, zero: &str| {
-        let m::VectorRef::Vector(id) = r else {
-            cx.warn("vector is a complex instance; not read".to_owned());
-            return None;
-        };
-        let d = normalize(dir_ratios(
-            cx,
-            &cx.model.vector_arena.get(id.0).orientation,
-        )?);
-        if d.is_none() {
-            cx.warn(zero.to_owned());
-        }
-        d
-    };
-    let d = line_dir(&line.dir, "LINE direction is a zero vector")?;
-    let v = line_dir(
-        axis,
-        "SURFACE_OF_LINEAR_EXTRUSION face.to_nurbs: degenerate direction",
-    )?;
+    let (d, _) = vector_parts(cx, &line.dir, ZERO_LINE)?;
+    let (v, _) = vector_parts(cx, axis, ZERO_EXTRUSION)?;
     if points.is_empty() {
         return None;
     }
@@ -2405,15 +2495,7 @@ pub(crate) fn extrude_patch(
     axis: &m::VectorRef,
     points: &[[f64; 3]],
 ) -> Option<NurbsSurface> {
-    let m::VectorRef::Vector(id) = axis else {
-        cx.warn("vector is a complex instance; not read".to_owned());
-        return None;
-    };
-    let v = cx.model.vector_arena.get(id.0);
-    let Some(d) = normalize(dir_ratios(cx, &v.orientation)?) else {
-        cx.warn("SURFACE_OF_LINEAR_EXTRUSION face.to_nurbs: degenerate direction".to_owned());
-        return None;
-    };
+    let (d, _) = vector_parts(cx, axis, ZERO_EXTRUSION)?;
     if points.is_empty() {
         return None;
     }
@@ -2461,15 +2543,7 @@ pub(crate) fn revolved_line_segment(
 ) -> Option<NurbsCurve> {
     let (center, _, _, z) = frame;
     let base = point_coords(cx, &line.pnt)?;
-    let m::VectorRef::Vector(vid) = &line.dir else {
-        cx.warn("vector is a complex instance; not read".to_owned());
-        return None;
-    };
-    let v = cx.model.vector_arena.get(vid.0);
-    let Some(d) = normalize(dir_ratios(cx, &v.orientation)?) else {
-        cx.warn("LINE direction is a zero vector".to_owned());
-        return None;
-    };
+    let (d, _) = vector_parts(cx, &line.dir, ZERO_LINE)?;
     if points.is_empty() {
         return None;
     }

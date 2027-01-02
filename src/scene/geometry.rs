@@ -600,11 +600,12 @@ impl<'m> Face<'m> {
     }
 
     /// The point set used to size a bounded patch for an unbounded surface:
-    /// the control points of every boundary edge's NURBS form. The control
-    /// hull contains the curve, so extents taken from these points are a
-    /// *guaranteed* cover — a curved edge bulging past its vertices is
-    /// included (vertices alone could under-cover). An edge that does not
-    /// convert falls back to its two vertex points.
+    /// the control points of every boundary edge's NURBS form and the vertex
+    /// loops' vertices. The control hull contains the curve, so extents taken
+    /// from these points are a *guaranteed* cover — a curved edge bulging past
+    /// its vertices is included (vertices alone could under-cover). An edge
+    /// that does not convert falls back to its two vertex points, or, closed on
+    /// a curve that does not close, to that curve.
     fn boundary_points(&self) -> Vec<[f64; 3]> {
         let mut points = Vec::new();
         for bound in self.bounds() {
@@ -612,14 +613,12 @@ impl<'m> Face<'m> {
                 points.push(pt.xyz());
             }
             for edge in bound.edges() {
-                if let Some(n) = edge.to_nurbs() {
-                    points.extend(n.control_points);
-                } else {
-                    for v in [edge.start(), edge.end()].into_iter().flatten() {
-                        if let Some(pt) = v.point() {
-                            points.push(pt.xyz());
-                        }
-                    }
+                let ends = edge.vertex_points();
+                let closed = || crate::scene::nurbs::is_closed(&ends);
+                let whole = || closed().then(|| edge.curve().to_nurbs()).flatten();
+                match edge.to_nurbs().or_else(whole) {
+                    Some(n) => points.extend(n.control_points),
+                    None => points.extend(ends),
                 }
             }
         }
@@ -636,11 +635,11 @@ impl<'m> Face<'m> {
     /// convert) is sized to the control points of its boundary edges' NURBS
     /// forms and to the vertices of its vertex loops — a guaranteed cover of
     /// the boundary where every edge converts (one that does not is covered by
-    /// its two vertices only); a cone bounded at one level reaches its apex —
+    /// its two vertices only, or, closed on a curve that is not, by that
+    /// curve); a cone bounded at one level reaches its apex —
     /// and is the untrimmed base patch (the edge loops trim it separately).
     /// `None` if the kind is unsupported or the bounds are degenerate, or for a
-    /// B-spline whose degree is outside 1–60 or whose knot multiplicities do
-    /// not match its control points.
+    /// B-spline [`Surface::to_nurbs`] does not convert.
     pub fn to_nurbs(&self) -> Option<crate::scene::nurbs::NurbsSurface> {
         let this = self.about();
         if let Some(n) = this.surface().to_nurbs() {
@@ -648,7 +647,7 @@ impl<'m> Face<'m> {
         }
         let cx = this.cx;
         let pts = this.boundary_points();
-        match this.surface().kind() {
+        let patch = match this.surface().kind() {
             SurfaceKind::Plane(p) => crate::scene::nurbs::plane_patch(cx, &p.position, 0.0, &pts),
             SurfaceKind::Cylindrical(c) => {
                 crate::scene::nurbs::cylinder_cone_patch(cx, &c.position, c.radius, 0.0, &pts)
@@ -698,7 +697,8 @@ impl<'m> Face<'m> {
             }
             SurfaceKind::Offset(o) => crate::scene::nurbs::offset_patch(cx, o, &pts),
             _ => None,
-        }
+        };
+        crate::scene::nurbs::finite_surface(cx, patch?)
     }
 
     /// This face's global identity (a `Copy` key for maps / deduplication; two
@@ -823,8 +823,10 @@ impl<'m> Surface<'m> {
     /// of the first three) are unbounded and need a face's bounds, so they
     /// return `None` here — use [`Face::to_nurbs`] instead, which has the
     /// bounds. A B-spline whose
-    /// degree is outside 1–60 or whose knot multiplicities do not match its
-    /// control points is `None` too, and so is a bare `B_SPLINE_SURFACE` or
+    /// degree is outside 1–60, whose knots decrease (by more than a rounding
+    /// error, which is evened out) or are all equal, or whose knot
+    /// multiplicities do not match its control points is `None` too, and so is
+    /// a form with a number that is not finite, or a bare `B_SPLINE_SURFACE` or
     /// `RATIONAL_B_SPLINE_SURFACE` instance, which has no knots.
     ///
     /// An offset converts only over a plane, cylinder, cone, sphere or torus,
@@ -836,7 +838,7 @@ impl<'m> Surface<'m> {
     pub fn to_nurbs(&self) -> Option<crate::scene::nurbs::NurbsSurface> {
         let this = self.about();
         let cx = this.cx;
-        match this.r {
+        let converted = match this.r {
             m::SurfaceRef::SphericalSurface(i) => {
                 crate::scene::nurbs::sphere_to_nurbs(cx, cx.model.spherical_surface_arena.get(i.0))
             }
@@ -920,7 +922,8 @@ impl<'m> Surface<'m> {
                 ));
                 None
             }
-        }
+        };
+        crate::scene::nurbs::finite_surface(cx, converted?)
     }
 
     /// The surface an `OFFSET_SURFACE` is offset from (its `basis_surface`);
@@ -1216,8 +1219,9 @@ impl<'m> Edge<'m> {
     /// and ends, converts to one curve, whose knots run on past the end of the
     /// B-spline's domain.
     /// `None` for a closed edge on a line,
-    /// parabola or hyperbola, for a B-spline whose degree is outside 1–60
-    /// or whose knot multiplicities do not match its control points, and for
+    /// parabola or hyperbola or on a curve whose ends are apart, for a B-spline
+    /// [`Curve::to_nurbs`] does not convert, for a circle or ellipse without a
+    /// positive radius, for a form with a number that is not finite, and for
     /// vertices with no segment of the B-spline between them in the edge's
     /// direction, such as two that are off the curve and nearest to the same
     /// point of it; [`Scene::warnings`](crate::scene::Scene::warnings) says
@@ -1231,7 +1235,15 @@ impl<'m> Edge<'m> {
             return None;
         };
         let raw = this.raw();
-        crate::scene::nurbs::edge_to_nurbs(cx, &raw.edge_geometry, p0, p1, raw.same_sense)
+        let curve =
+            crate::scene::nurbs::edge_to_nurbs(cx, &raw.edge_geometry, p0, p1, raw.same_sense)?;
+        crate::scene::nurbs::finite_curve(cx, curve)
+    }
+
+    /// The positions of this edge's vertices that have one.
+    fn vertex_points(&self) -> Vec<[f64; 3]> {
+        let ends = [self.start(), self.end()].into_iter().flatten();
+        ends.filter_map(|v| Some(v.point()?.xyz())).collect()
     }
 }
 
@@ -1425,17 +1437,22 @@ impl<'m> Curve<'m> {
     /// edge that uses this curve is **not** reflected here. `None` for a curve
     /// that needs bounds it alone lacks — an unbounded line, parabola or
     /// hyperbola; use [`Edge::to_nurbs`] there, or trim it — and for a B-spline
-    /// whose degree is outside 1–60 or whose knot multiplicities do not match
-    /// its control points, or a bare `B_SPLINE_CURVE` or
+    /// whose degree is outside 1–60, whose knots decrease (by more than a
+    /// rounding error, which is evened out) or are all equal, or whose knot
+    /// multiplicities do not match its control points, for a circle or ellipse
+    /// without a positive radius, for a form with a number that is not finite,
+    /// or for a bare `B_SPLINE_CURVE` or
     /// `RATIONAL_B_SPLINE_CURVE` instance, which has no knots. A closed
     /// B-spline may be trimmed across its seam, as in [`Edge::to_nurbs`]. A
     /// trimmed parabola or hyperbola converts exactly; a
     /// trim given as a point is followed rather than its parameter, which
-    /// writers disagree on for a parabola.
+    /// writers disagree on for a parabola. A line, circle or ellipse follows
+    /// the one its `master_representation` names, the point where that is
+    /// `.UNSPECIFIED.`.
     pub fn to_nurbs(&self) -> Option<crate::scene::nurbs::NurbsCurve> {
         let this = self.about();
         let cx = this.cx;
-        match this.which {
+        let converted = match this.which {
             CurveImpl::Circle(i) => {
                 crate::scene::nurbs::circle_to_nurbs(cx, cx.model.circle_arena.get(i.0))
             }
@@ -1533,7 +1550,8 @@ impl<'m> Curve<'m> {
                 ));
                 None
             }
-        }
+        };
+        crate::scene::nurbs::finite_curve(cx, converted?)
     }
 
     /// The 3D curve of a curve on a surface — `SURFACE_CURVE`, `SEAM_CURVE`,

@@ -1905,3 +1905,293 @@ fn trims_where_a_bspline_crosses_itself_are_two_places() {
     let why = trimmed_over(&open, 2.5, 0.5, ".T.").expect_err("no segment");
     assert!(why.contains("against the given direction"), "{why}");
 }
+
+// A line through the origin along `direction`, trimmed by `t1` and `t2`.
+fn trimmed_line(direction: &str, magnitude: &str, t1: &str, t2: &str, master: &str) -> String {
+    format!(
+        "#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=DIRECTION('',({direction}));\n\
+#3=VECTOR('',#2,{magnitude});\n\
+#4=LINE('',#1,#3);\n\
+#5=CARTESIAN_POINT('',(1.,0.,0.));\n\
+#6=CARTESIAN_POINT('',(7.,0.,0.));\n\
+#9=TRIMMED_CURVE('',#4,({t1}),({t2}),.T.,{master});\n"
+    )
+}
+
+fn only_curve(defs: &str) -> NurbsCurve {
+    let src = one_edge(defs);
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+    let curve = scene.all_edges().next().expect("the edge").curve();
+    let n = curve.to_nurbs();
+    assert!(
+        scene.warnings().is_empty(),
+        "warnings: {:?}",
+        scene.warnings()
+    );
+    n.expect("the curve converts")
+}
+
+/// A `DIRECTION` gives a direction only: the parameter of a line runs by the
+/// vector's magnitude, whatever the length of the ratios.
+#[test]
+fn a_line_runs_by_its_magnitude_not_its_direction_ratios() {
+    let (t1, t2) = ("PARAMETER_VALUE(0.)", "PARAMETER_VALUE(5.)");
+    for (magnitude, end) in [("1.", [3., 4., 0.]), ("2.", [6., 8., 0.])] {
+        let n = only_curve(&trimmed_line("3.,4.,0.", magnitude, t1, t2, ".PARAMETER."));
+        assert!(approx(&n.control_points[0], &[0., 0., 0.]));
+        assert!(approx(&n.control_points[1], &end), "{n:?}");
+    }
+    refused(
+        &trimmed_line("0.,0.,0.", "1.", t1, t2, ".PARAMETER."),
+        "LINE direction is a zero vector",
+    );
+}
+
+#[test]
+fn line_trims_follow_their_master_representation() {
+    // The parameters say 2 to 5 and the points 1 to 7, in either order.
+    let by = |t1, t2, master| {
+        let n = only_curve(&trimmed_line("1.,0.,0.", "1.", t1, t2, master));
+        [n.control_points[0][0], n.control_points[1][0]]
+    };
+    let (p1, p2) = ("PARAMETER_VALUE(2.),#5", "#6,PARAMETER_VALUE(5.)");
+    assert!(approx(&by(p1, p2, ".PARAMETER."), &[2., 5.]));
+    assert!(approx(&by(p1, p2, ".CARTESIAN."), &[1., 7.]));
+    assert!(approx(&by(p1, p2, ".UNSPECIFIED."), &[1., 7.]));
+}
+
+/// A full turn whose angles do not add up to one exactly is the whole circle,
+/// not the sliver left over; a short arc stays one.
+#[test]
+fn a_rounded_full_turn_is_the_whole_circle() {
+    const DEGREES: &str = "\
+#60=( NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.) );\n\
+#61=PLANE_ANGLE_MEASURE_WITH_UNIT(PLANE_ANGLE_MEASURE(0.0174533),#60);\n\
+#62=DIMENSIONAL_EXPONENTS(0.,0.,0.,0.,0.,0.,0.);\n\
+#63=( CONVERSION_BASED_UNIT('DEGREE',#61) NAMED_UNIT(#62) PLANE_ANGLE_UNIT() );\n\
+#64=( GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNIT_ASSIGNED_CONTEXT((#63)) REPRESENTATION_CONTEXT('','') );\n";
+    let whole = |defs: &str| {
+        let n = only_curve(defs);
+        assert_eq!(n.control_points.len(), 9, "{n:?}");
+        let (a, b) = (n.control_points[0], n.control_points[8]);
+        assert!((0..3).all(|i| (a[i] - b[i]).abs() < 1e-14), "{a:?} {b:?}");
+        n
+    };
+    // A unit that leaves the turn over, and one that leaves it short, run
+    // either way in either sense.
+    for unit in ["0.0174533", "0.01745329"] {
+        for (from, to) in [("0.", "360."), ("360.", "0.")] {
+            for (sense, y) in [(".T.", 1.0), (".F.", -1.0)] {
+                let defs = trimmed_circle(from, to, sense) + DEGREES;
+                let n = whole(&defs.replace("0.0174533", unit));
+                assert!((n.control_points[2][1] - y).abs() < 1e-5, "{n:?}");
+            }
+        }
+    }
+
+    // Two points a rounding error apart, on either side of each other.
+    let points = |y1: &str, y2: &str| {
+        trimmed_circle("0.", "1.", ".T.")
+            .replace("PARAMETER_VALUE(0.)", "#10")
+            .replace("PARAMETER_VALUE(1.)", "#11")
+            .replace(".PARAMETER.", ".CARTESIAN.")
+            + &format!(
+                "#10=CARTESIAN_POINT('',(1.,{y1},0.));\n#11=CARTESIAN_POINT('',(1.,{y2},0.));\n"
+            )
+    };
+    whole(&points("0.", "1.E-12"));
+    whole(&points("1.E-12", "0."));
+    whole(&points("0.", "0."));
+
+    // A short arc between points is one wherever on the circle it is, as is
+    // one that leaves as short a gap.
+    for x in ["1.", "-1."] {
+        for (y1, y2, sense) in [("-4.E-6", "4.E-6", ".T."), ("4.E-6", "-4.E-6", ".F.")] {
+            let arc = |sense: &str| {
+                let defs =
+                    points(y1, y2).replace(",.T.,.CARTESIAN.", &format!(",{sense},.CARTESIAN."));
+                only_curve(&defs.replace("(1.,", &format!("({x},")))
+            };
+            let other = if sense == ".T." { ".F." } else { ".T." };
+            let (near, far) = if x == "1." {
+                (sense, other)
+            } else {
+                (other, sense)
+            };
+            assert_eq!(arc(near).control_points.len(), 3, "{x} {y1}");
+            let n = arc(far);
+            assert_eq!(n.control_points.len(), 9);
+            assert!((n.control_points[0][1] - n.control_points[8][1]).abs() > 7e-6);
+        }
+    }
+
+    // The shortest arcs of real files are 2.5e-4 of a radian.
+    for end in ["2.5E-4", "1.E-6"] {
+        let n = only_curve(&trimmed_circle("0.", end, ".T."));
+        assert_eq!(n.control_points.len(), 3, "{end}");
+    }
+}
+
+fn cubic(knots: &str, mults: &str, points: &str) -> String {
+    format!(
+        "#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(1.,1.,0.));\n\
+#3=CARTESIAN_POINT('',(2.,0.,0.));\n\
+#9=B_SPLINE_CURVE_WITH_KNOTS('',1,({points}),.UNSPECIFIED.,.F.,.F.,({mults}),({knots}),.UNSPECIFIED.);\n"
+    )
+}
+
+#[test]
+fn knots_out_of_order_are_refused_but_a_rounding_step_is_evened_out() {
+    let order = "the knots are not in increasing order";
+    refused(&cubic("0.,2.,1.", "2,1,2", "#1,#2,#3"), order);
+    refused(&cubic("1.,0.", "2,2", "#1,#2"), order);
+    refused(&cubic("1.,1.", "2,2", "#1,#2"), "the knots span nothing");
+    // Rounding is measured against the domain: knots far outside it excuse
+    // nothing. One past the range of a real is refused.
+    let outside = "-1.E10,0.,2.,1.,1.E10";
+    refused(&cubic(outside, "1,1,1,1,1", "#1,#2,#3"), order);
+    let wide = "-1.E308,0.,1.E308";
+    refused(&cubic(wide, "2,1,2", "#1,#2,#3"), "no finite range");
+
+    // Real files step back by 1e-10 of the range at most.
+    let n = only_curve(&cubic("0.,1.,0.9999999999,2.", "2,1,1,2", "#1,#2,#2,#3"));
+    assert_eq!(n.knots, [0., 0., 1., 1., 2., 2.]);
+}
+
+/// Weights pass as written, a negative one too; a cut at a control point of
+/// weight zero has no end point and is refused.
+#[test]
+fn a_form_with_a_number_that_is_not_finite_is_refused() {
+    let rational = |weights: &str| {
+        format!(
+            "#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=CARTESIAN_POINT('',(1.,1.,0.));\n\
+#3=CARTESIAN_POINT('',(2.,0.,0.));\n\
+#8=(BOUNDED_CURVE()B_SPLINE_CURVE(1,(#1,#2,#3),.UNSPECIFIED.,.F.,.F.)B_SPLINE_CURVE_WITH_KNOTS((2,1,2),(0.,1.,2.),.UNSPECIFIED.)CURVE()GEOMETRIC_REPRESENTATION_ITEM()RATIONAL_B_SPLINE_CURVE(({weights}))REPRESENTATION_ITEM(''));\n\
+#9=TRIMMED_CURVE('',#8,(PARAMETER_VALUE(0.5)),(PARAMETER_VALUE(1.)),.T.,.PARAMETER.);\n"
+        )
+    };
+    let why = "a number that is not finite";
+    refused(&rational("1.,0.,1."), why);
+    only_curve(&rational("1.,2.,1."));
+    let whole = rational("1.,-0.5,1.")
+        .replace("#9=", "#10=")
+        .replace("#8=", "#9=");
+    assert!(approx(&only_curve(&whole).weights, &[1., -0.5, 1.]));
+
+    // A closed edge has no start on a curve whose end has weight zero.
+    let src = edge_between(
+        &rational("0.,1.,1.")
+            .replace("#9=", "#10=")
+            .replace("#8=", "#9=")
+            .replace("#1=", "#21=")
+            .replace("#2=", "#22=")
+            .replace("#3=", "#23=")
+            .replace("(#1,#2,#3)", "(#21,#22,#23)"),
+        [0.; 3],
+        [0.; 3],
+        true,
+    );
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+    assert!(
+        scene
+            .all_edges()
+            .next()
+            .expect("the edge")
+            .to_nurbs()
+            .is_none()
+    );
+    let messages: Vec<_> = scene.warnings().into_iter().map(|w| w.message).collect();
+    assert!(
+        messages
+            .iter()
+            .any(|m| m.contains("closed edge on a curve whose ends")),
+        "{messages:?}"
+    );
+}
+
+/// A radius is greater than zero: of a whole circle, of one trimmed and of one
+/// an edge takes part of.
+#[test]
+fn a_circle_without_a_positive_radius_is_refused() {
+    let why = "without a positive radius";
+    for radius in ["0.0", "-1.0"] {
+        let trimmed = trimmed_circle("0.", "1.", ".T.")
+            .replace("CIRCLE('',#7,1.0)", &format!("CIRCLE('',#7,{radius})"));
+        refused(&trimmed, why);
+        let circle = trimmed.replace("#9=", "#10=").replace("#8=", "#9=");
+        refused(&circle, why);
+        for axes in [format!("{radius},1.0"), format!("1.0,{radius}")] {
+            let ellipse = format!("ELLIPSE('',#7,{axes})");
+            let whole = circle.replace(&format!("CIRCLE('',#7,{radius})"), &ellipse);
+            refused(&whole, why);
+        }
+        let src = edge_between(&circle, [1., 1., 0.], [-1., 1., 0.], true);
+        let (model, _rep) = read(src.as_bytes()).expect("read");
+        let scene = model.scene();
+        assert!(
+            scene
+                .all_edges()
+                .next()
+                .expect("the edge")
+                .to_nurbs()
+                .is_none()
+        );
+        assert!(scene.warnings().iter().any(|w| w.message.contains(why)));
+    }
+}
+
+/// A composite curve with a segment that cannot be raised to the others'
+/// degree (it breaks at a knot of its degree plus one) says so.
+#[test]
+fn a_composite_curve_that_cannot_be_joined_is_reported() {
+    let defs = cubic("0.,1.,2.", "2,2,2", "#1,#2,#2,#3").replace("#9=", "#4=")
+        + "#5=CARTESIAN_POINT('',(3.,1.,0.));\n\
+#6=CARTESIAN_POINT('',(4.,0.,0.));\n\
+#7=B_SPLINE_CURVE_WITH_KNOTS('',2,(#3,#5,#6),.UNSPECIFIED.,.F.,.F.,(3,3),(0.,1.),.UNSPECIFIED.);\n\
+#8=COMPOSITE_CURVE_SEGMENT(.CONTINUOUS.,.T.,#4);\n\
+#10=COMPOSITE_CURVE_SEGMENT(.DISCONTINUOUS.,.T.,#7);\n\
+#9=COMPOSITE_CURVE('',(#8,#10),.F.);\n";
+    refused(&defs, "a segment cannot be joined");
+}
+
+/// A closed edge takes the whole of its curve only where that closes: not
+/// exactly, as files leave it, but not open either.
+#[test]
+fn a_closed_edge_on_an_open_curve_is_refused() {
+    // A square of side 10 back to the start, or to 1e-3 or 5 from it.
+    let square = |last: &str| {
+        format!(
+            "#1=CARTESIAN_POINT('',(0.,0.,0.));\n\
+#2=DIRECTION('',(0.,0.,1.));\n\
+#3=DIRECTION('',(1.,0.,0.));\n\
+#4=CARTESIAN_POINT('',(10.,0.,0.));\n\
+#5=CARTESIAN_POINT('',(10.,10.,0.));\n\
+#6=CARTESIAN_POINT('',(0.,10.,0.));\n\
+#7=CARTESIAN_POINT('',(0.,{last},0.));\n\
+#9=B_SPLINE_CURVE_WITH_KNOTS('',1,(#1,#4,#5,#6,#7),.UNSPECIFIED.,.F.,.F.,(2,1,1,1,2),(0.,1.,2.,3.,4.),.UNSPECIFIED.);\n"
+        )
+    };
+    for (last, converts) in [("0.", true), ("1.E-3", true), ("5.", false)] {
+        let src = edge_between(&square(last), [0.; 3], [0.; 3], true);
+        let (model, _rep) = read(src.as_bytes()).expect("read");
+        let scene = model.scene();
+        let edge = scene.all_edges().next().expect("the edge");
+        assert_eq!(edge.to_nurbs().is_some(), converts, "{last}");
+        let expected = ["EDGE_CURVE.to_nurbs: closed edge on a curve whose ends are 5.0e0 apart"];
+        let messages: Vec<_> = scene.warnings().iter().map(|w| w.message.clone()).collect();
+        assert_eq!(messages, expected[usize::from(converts)..]);
+
+        // The face it bounds is still sized to the curve.
+        let face = scene.all_faces().next().expect("the face");
+        let patch = face.to_nurbs().expect("a plane patch");
+        assert!(
+            approx(&patch.control_points[1][1], &[10., 10., 0.]),
+            "{last}"
+        );
+    }
+}

@@ -1227,3 +1227,26 @@ fn a_revolved_line_with_a_zero_direction_is_reported() {
     let messages = messages(&scene);
     assert_eq!(messages, ["LINE direction is a zero vector"]);
 }
+
+/// Knots that decrease, and a sphere whose far side is past the range of a real.
+#[test]
+fn a_surface_that_is_none_is_refused() {
+    let src = format!("{HEADER}{SURFACES}{FOOTER}")
+        .replacen("(0.,1.)", "(1.,0.)", 1)
+        .replacen("(0.,0.,0.)", "(1.E308,0.,0.)", 1)
+        .replacen("#5,2.0)", "#5,1.E308)", 1);
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+    let sphere = find(&scene, |s| matches!(s.kind(), SurfaceKind::Spherical(_)));
+    let bspline = find(&scene, |s| {
+        matches!(s.kind(), SurfaceKind::BSplineWithKnots(_))
+    });
+    for (surface, why) in [
+        (sphere, "the surface has a number that is not finite"),
+        (bspline, "the knots are not in increasing order"),
+    ] {
+        assert!(surface.to_nurbs().is_none());
+        let messages = messages(&scene);
+        assert!(messages.iter().any(|m| m.contains(why)), "{messages:?}");
+    }
+}

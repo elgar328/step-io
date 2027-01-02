@@ -260,6 +260,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vertices are off the curve, and a vertex whose position on the curve cannot
   be computed, or a curve that cannot be cut there, is no longer passed over
   without a warning.
+- `Curve::to_nurbs` of a trimmed line takes the line's direction from its
+  `DIRECTION` and the scale of its parameter from the `VECTOR`'s magnitude
+  alone. Direction ratios of another length than 1 used to scale it again. Of
+  a point and a parameter given for one end, it takes the one
+  `master_representation` names; it took the first written.
+- `Curve::to_nurbs` of a circle or ellipse trimmed by a full turn that
+  rounding leaves short or over (0 to 360 degrees of 0.0174533, or two points
+  1e-12 apart) gives the whole of it, not the sliver left over.
+- `to_nurbs()` gives `None`, with a warning, where it gave a form that is no
+  curve or surface: knots that decrease or are all equal, a circle or ellipse
+  without a positive radius, or a number that is not finite (a cut at a control
+  point of weight zero).
+  Knots that step back by a rounding error are evened out. A `COMPOSITE_CURVE`
+  whose segments cannot be joined now has a warning too.
+- `Edge::to_nurbs` gives `None`, with a warning, for an edge that starts and
+  ends at one place on a curve whose ends are apart. It gave the open curve.
 - `StepBuilder::hide` hides a target through the styled items it has, as the
   MBx-IF recommended practice asks, whichever of `hide` and `style` is called
   first. It used to add a styled item of a null style, even to a coloured
