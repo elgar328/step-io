@@ -276,6 +276,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whose segments cannot be joined now has a warning too.
 - `Edge::to_nurbs` gives `None`, with a warning, for an edge that starts and
   ends at one place on a curve whose ends are apart. It gave the open curve.
+- `Face::to_nurbs` of a cone whose boundary goes round the apex reaches the
+  apex, whatever the boundary's shape, and so does the cone that a line
+  meeting the axis sweeps, or an offset of a cone. Only a boundary at one
+  height along the axis did; under another, such as an ellipse or a slightly
+  tilted circle, the patch left out the tip.
 - `StepBuilder::hide` hides a target through the styled items it has, as the
   MBx-IF recommended practice asks, whichever of `hide` and `style` is called
   first. It used to add a styled item of a null style, even to a coloured

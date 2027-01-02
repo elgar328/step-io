@@ -1228,6 +1228,171 @@ fn a_revolved_line_with_a_zero_direction_is_reported() {
     assert_eq!(messages, ["LINE direction is a zero vector"]);
 }
 
+// The cone of `CONE_TIP` without its VERTEX_LOOP, bounded by `loops` (lines
+// that define `#16` and whatever else), its bounds `bounds`.
+fn cone_bounded(loops: &str, bounds: &str) -> String {
+    let (head, _) = CONE_TIP.split_once("#12=").expect("the cone's head");
+    format!(
+        "{HEADER}{head}{loops}\
+#17=ADVANCED_FACE('',({bounds}),#7,.T.);\n\
+#18=CLOSED_SHELL('',(#17));\n\
+#19=MANIFOLD_SOLID_BREP('',#18);\n{FOOTER}"
+    )
+}
+
+// The heights of a cone face's patch above `z = 0`.
+fn patch_heights(src: &str) -> [f64; 2] {
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+    let face = scene.all_faces().next().expect("the face");
+    let n = face.to_nurbs().expect("the face converts");
+    assert!(
+        scene.warnings().is_empty(),
+        "warnings: {:?}",
+        scene.warnings()
+    );
+    let (a, b) = (n.control_points[0][0][2], n.control_points[0][1][2]);
+    [a.min(b), a.max(b)]
+}
+
+// A rim as one closed edge: definitions `#{n}0`–`#{n}4`, the bound `#{n}4`.
+fn rim(n: u32, curve: &str, start: &str, orientation: &str) -> String {
+    format!(
+        "#{n}5=CARTESIAN_POINT('',({start}));\n\
+#{n}6=VERTEX_POINT('',#{n}5);\n\
+#{n}0={curve};\n\
+#{n}1=EDGE_CURVE('',#{n}6,#{n}6,#{n}0,.T.);\n\
+#{n}2=ORIENTED_EDGE('',*,*,#{n}1,{orientation});\n\
+#{n}3=EDGE_LOOP('',(#{n}2));\n\
+#{n}4=FACE_BOUND('',#{n}3,.T.);\n"
+    )
+}
+
+/// A cone face with one rim round the axis holds the apex and its patch
+/// reaches it, whatever the rim's shape; a face with two rims, or with a loop
+/// beside the axis, does not.
+#[test]
+fn a_cone_tip_reaches_its_apex_under_any_rim() {
+    let apex = -1.0;
+    // The rim at z=0 tilted by 1e-7, and a plane cut at 1/2 through (0,0,1):
+    // an ellipse from z=0 at y=-1... to z=3 at y=4, centred at y=1.5, z=1.5.
+    let tilt = "#40=DIRECTION('',(0.,1.E-7,1.));\n#41=AXIS2_PLACEMENT_3D('',#3,#40,#5);\n";
+    let tilted = format!("{tilt}{}", rim(5, "CIRCLE('',#41,1.0)", "1.,0.,0.", ".T."));
+    let h = patch_heights(&cone_bounded(&tilted, "#54"));
+    assert!((h[0] - apex).abs() < 1e-9, "{h:?}");
+
+    let cut = cone_cut_by_a_slanted_plane();
+    let ellipse = format!("{}{}", cut.0, rim(5, &cut.1, &cut.2, ".T."));
+    let h = patch_heights(&cone_bounded(&ellipse, "#54"));
+    assert!((h[0] - apex).abs() < 1e-9, "{h:?}");
+    assert!(h[1] > 1.0);
+
+    // The frustum under the ellipse, down to the rim of radius 1: both loops,
+    // whichever way each is written to run.
+    for sense in [".T.", ".F."] {
+        let both = format!(
+            "{ellipse}{}",
+            rim(6, "CIRCLE('',#6,1.0)", "1.,0.,0.", sense)
+        );
+        let h = patch_heights(&cone_bounded(&both, "#54,#64"));
+        assert!(h[0].abs() < 1e-9, "{h:?}");
+    }
+
+    // A triangle of chords on one side of the axis: no apex inside.
+    let beside = "\
+#70=CARTESIAN_POINT('',(1.,0.,0.));\n#71=CARTESIAN_POINT('',(2.,0.,1.));\n\
+#72=CARTESIAN_POINT('',(1.2,1.6,1.));\n\
+#73=VERTEX_POINT('',#70);\n#74=VERTEX_POINT('',#71);\n#75=VERTEX_POINT('',#72);\n\
+#76=POLYLINE('',(#70,#71));\n#77=POLYLINE('',(#71,#72));\n#78=POLYLINE('',(#72,#70));\n\
+#79=EDGE_CURVE('',#73,#74,#76,.T.);\n#80=EDGE_CURVE('',#74,#75,#77,.T.);\n\
+#81=EDGE_CURVE('',#75,#73,#78,.T.);\n\
+#82=ORIENTED_EDGE('',*,*,#79,.T.);\n#83=ORIENTED_EDGE('',*,*,#80,.T.);\n\
+#84=ORIENTED_EDGE('',*,*,#81,.T.);\n\
+#85=EDGE_LOOP('',(#82,#83,#84));\n#86=FACE_BOUND('',#85,.T.);\n";
+    let h = patch_heights(&cone_bounded(beside, "#86"));
+    assert!(h[0].abs() < 1e-9 && (h[1] - 1.0).abs() < 1e-9, "{h:?}");
+
+    // A rim that does not convert, on an open curve, may go round the axis.
+    let open = "\
+#90=CARTESIAN_POINT('',(0.,2.,1.));\n#91=CARTESIAN_POINT('',(-3.,0.,2.));\n";
+    let open = open.to_owned() + &rim(5, "POLYLINE('',(#1,#90,#91))", "1.,0.,0.", ".T.");
+    let src = cone_bounded(&open, "#54");
+    let (model, _rep) = read(src.as_bytes()).expect("read");
+    let scene = model.scene();
+    let n = scene.all_faces().next().expect("the face").to_nurbs();
+    let ends = &n.expect("the face converts").control_points[0];
+    assert!(
+        approx(&ends[0], &[0., 0., apex]) && approx(&ends[1], &[3., 0., 2.]),
+        "{ends:?}"
+    );
+    let messages = messages(&scene);
+    assert!(
+        messages
+            .iter()
+            .any(|m| m.contains("closed edge on a curve whose ends")),
+        "{messages:?}"
+    );
+}
+
+// Where the plane through (0,0,1) rising by 1/2 along y cuts the cone
+// x² + y² = (1 + z)²: placement definitions, the ellipse, and a point of it.
+fn cone_cut_by_a_slanted_plane() -> (String, String, String) {
+    // z = 1 + y/2 gives x² + y² = (2 + y/2)²: y from -4/3 to 4, so the centre
+    // is at y = 4/3, z = 5/3, the long semi-axis 8/3·√5/2 along (0, 2, 1)/√5
+    // and the short one 4/√3 along x.
+    let long = 8.0 / 3.0 * 5.0_f64.sqrt() / 2.0;
+    let short = 4.0 / 3.0_f64.sqrt();
+    (
+        format!(
+            "#42=CARTESIAN_POINT('',(0.,{:?},{:?}));\n\
+#43=DIRECTION('',(0.,-1.,2.));\n#44=DIRECTION('',(0.,2.,1.));\n\
+#45=AXIS2_PLACEMENT_3D('',#42,#43,#44);\n",
+            4.0 / 3.0,
+            5.0 / 3.0
+        ),
+        format!("ELLIPSE('',#45,{long:?},{short:?})"),
+        "0.,4.,3.".to_owned(),
+    )
+}
+
+/// The same tip where the cone is an offset of another, or a line revolved.
+#[test]
+fn an_offset_or_revolved_cone_tip_reaches_its_apex() {
+    let cut = cone_cut_by_a_slanted_plane();
+    let rim = format!("{}{}", cut.0, rim(5, &cut.1, &cut.2, ".T."));
+    let cone = cone_bounded(&rim, "#54");
+
+    // The cone of radius 1 at z=0 as the offset of one a hair's breadth inside.
+    let offset = cone
+        .replace(
+            "#7=CONICAL_SURFACE('',#6,1.0,",
+            "#90=CONICAL_SURFACE('',#6,0.5,",
+        )
+        .replace(
+            "#8=",
+            "#7=OFFSET_SURFACE('',#90,0.35355339059327373,.F.);\n#8=",
+        );
+    assert!(offset.contains("OFFSET_SURFACE") && offset.contains("#6,0.5,"));
+    let h = patch_heights(&offset);
+    assert!((h[0] + 1.0).abs() < 1e-9, "{h:?}");
+
+    // The line from (1,0,0) up the cone at 45°, turned about z.
+    let (before, after) = cone.split_once("#7=").expect("the cone");
+    let (_, after) = after.split_once('\n').expect("its line");
+    let revolved = format!(
+        "{before}#90=DIRECTION('',(1.,0.,1.));\n#91=VECTOR('',#90,1.0);\n#92=LINE('',#1,#91);\n\
+#93=AXIS1_PLACEMENT('',#3,#4);\n#7=SURFACE_OF_REVOLUTION('',#92,#93);\n{after}"
+    );
+    let h = patch_heights(&revolved);
+    assert!((h[0] + 1.0).abs() < 1e-9, "{h:?}");
+    // Bounded at one level, it used to have no extent at all.
+    let level = revolved
+        .replace(&cut.1, "CIRCLE('',#6,1.0)")
+        .replace("(0.,4.,3.)", "(1.,0.,0.)");
+    let h = patch_heights(&level);
+    assert!((h[0] + 1.0).abs() < 1e-9 && h[1].abs() < 1e-9, "{h:?}");
+}
+
 /// Knots that decrease, and a sphere whose far side is past the range of a real.
 #[test]
 fn a_surface_that_is_none_is_refused() {

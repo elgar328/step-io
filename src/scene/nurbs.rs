@@ -1035,6 +1035,18 @@ impl HomCurve {
         (point, deriv)
     }
 
+    /// Points along the curve from its start to its end, two steps per degree
+    /// to a span.
+    fn samples(&self) -> impl Iterator<Item = [f64; 3]> + '_ {
+        let spans = (self.degree..self.cps.len()).filter(|k| self.knots[k + 1] > self.knots[*k]);
+        let steps = 2 * u32::try_from(self.degree).unwrap_or(0);
+        spans.flat_map(move |k| {
+            let (a, b) = (self.knots[k], self.knots[k + 1]);
+            let at = move |s| a + (b - a) * (f64::from(s) / f64::from(steps));
+            (0..=steps).map(move |s| self.point_deriv(at(s)).0)
+        })
+    }
+
     /// The curve parameter of a point (assumed on or near the curve): a coarse
     /// per-span sampling picks the nearest start, then a point-projection
     /// iteration refines it to machine precision.
@@ -2281,6 +2293,7 @@ pub(crate) fn offset_patch(
     cx: Ctx<'_>,
     o: &m::OffsetSurface,
     points: &[[f64; 3]],
+    holds: impl Fn([f64; 3], [f64; 3]) -> bool,
 ) -> Option<NurbsSurface> {
     let d = o.distance;
     match &o.basis_surface {
@@ -2293,7 +2306,7 @@ pub(crate) fn offset_patch(
             if r <= 0.0 {
                 return None;
             }
-            cylinder_cone_patch(cx, &c.position, r, 0.0, points)
+            cylinder_cone_patch(cx, &c.position, r, 0.0, points, holds)
         }
         m::SurfaceRef::ConicalSurface(i) => {
             let c = cx.model.conical_surface_arena.get(i.0);
@@ -2302,13 +2315,67 @@ pub(crate) fn offset_patch(
             if c.radius + d * cos < 0.0 {
                 return None;
             }
-            cylinder_cone_patch(cx, &c.position, c.radius + d / cos, c.semi_angle, points)
+            cylinder_cone_patch(
+                cx,
+                &c.position,
+                c.radius + d / cos,
+                c.semi_angle,
+                points,
+                holds,
+            )
         }
         _ => None,
     }
 }
 
 // --- bounded patches from a face ---
+
+/// How many turns a curve makes round the axis through `center` along `z`,
+/// counted from its start to its end; negative against the axis.
+pub(crate) fn turns_about(c: &NurbsCurve, center: [f64; 3], z: [f64; 3]) -> f64 {
+    use std::f64::consts::{PI, TAU};
+    let side = if z[0].abs() < 0.9 {
+        [1.0, 0.0, 0.0]
+    } else {
+        [0.0, 1.0, 0.0]
+    };
+    let Some((x, y, _)) = orthonormal_frame(z, side) else {
+        return 0.0;
+    };
+    let (mut last, mut sum) = (None, 0.0);
+    for p in HomCurve::new(c).samples() {
+        let d = sub(p, center);
+        let angle = dot(d, y).atan2(dot(d, x));
+        let step = angle - last.unwrap_or(angle);
+        sum += if step > PI {
+            step - TAU
+        } else if step < -PI {
+            step + TAU
+        } else {
+            step
+        };
+        last = Some(angle);
+    }
+    sum / TAU
+}
+
+/// The range `lo..=hi` a face's boundary takes up along a cone, within `noise`,
+/// carried on to the `apex` where the face reaches it: where the boundary sits
+/// at one level, as the face closes nowhere else, and where the face `holds`
+/// the apex inside. A cylinder's is not finite.
+fn to_apex(
+    (lo, hi): (f64, f64),
+    apex: f64,
+    noise: f64,
+    holds: impl FnOnce() -> bool,
+) -> (f64, f64) {
+    let outside = || !(lo - noise..=hi + noise).contains(&apex);
+    if apex.is_finite() && (hi - lo <= noise || (outside() && holds())) {
+        (lo.min(apex), hi.max(apex))
+    } else {
+        (lo, hi)
+    }
+}
 
 /// Whether an edge between these two vertex points is closed.
 pub(crate) fn is_closed(ends: &[[f64; 3]]) -> bool {
@@ -2374,15 +2441,16 @@ pub(crate) fn plane_patch(
 /// grows `radius + v·tan(semi_angle)`.
 ///
 /// Exact within the axial span (both surfaces are ruled). The full circle
-/// over-covers a partial face — the edge loops trim it. A cone face whose
-/// boundary sits at one level reaches the apex. `None` if the axial span is
-/// degenerate.
+/// over-covers a partial face — the edge loops trim it. A cone face that holds
+/// the apex inside its boundary — as `holds` tells of an axis, a point of it
+/// and its direction — reaches it. `None` if the axial span is degenerate.
 pub(crate) fn cylinder_cone_patch(
     cx: Ctx<'_>,
     position: &m::Axis2Placement3dRef,
     radius: f64,
     semi_angle: f64,
     points: &[[f64; 3]],
+    holds: impl Fn([f64; 3], [f64; 3]) -> bool,
 ) -> Option<NurbsSurface> {
     let (center, x, y, z) = frame_of_3dref(cx, position)?;
     if points.is_empty() {
@@ -2403,14 +2471,8 @@ pub(crate) fn cylinder_cone_patch(
     }
     // The semi-angle is in the model's plane-angle unit.
     let slope = (semi_angle * cx.angle_to_radians()).tan();
-    if v_hi - v_lo <= 1e-9 * size + 64.0 * f64::EPSILON * magnitude {
-        // A cone face bounded at one level only closes at the apex.
-        let apex = -radius / slope;
-        if apex.is_finite() {
-            v_lo = v_lo.min(apex);
-            v_hi = v_hi.max(apex);
-        }
-    }
+    let noise = 1e-9 * size + 64.0 * f64::EPSILON * magnitude;
+    let (v_lo, v_hi) = to_apex((v_lo, v_hi), -radius / slope, noise, || holds(center, z));
     if v_hi - v_lo < 1e-12 {
         cx.warn("CYLINDRICAL/CONICAL face.to_nurbs: degenerate axial extent".to_owned());
         return None;
@@ -2540,6 +2602,7 @@ pub(crate) fn revolved_line_segment(
     line: &m::Line,
     frame: Frame,
     points: &[[f64; 3]],
+    holds: impl Fn([f64; 3], [f64; 3]) -> bool,
 ) -> Option<NurbsCurve> {
     let (center, _, _, z) = frame;
     let base = point_coords(cx, &line.pnt)?;
@@ -2550,6 +2613,10 @@ pub(crate) fn revolved_line_segment(
     let rel = sub(base, center);
     let h_base = dot(rel, z);
     let dz = dot(d, z);
+    // Perpendicular components of the line's base and direction.
+    let w = sub(rel, scale(z, h_base));
+    let u = sub(d, scale(z, dz));
+    let (uu, wu, ww) = (dot(u, u), dot(w, u), dot(w, w));
     let (mut t_lo, mut t_hi) = (f64::MAX, f64::MIN);
     if dz.abs() >= 1e-7 {
         for p in points {
@@ -2557,11 +2624,15 @@ pub(crate) fn revolved_line_segment(
             t_lo = t_lo.min(t);
             t_hi = t_hi.max(t);
         }
+        // A line that meets the axis sweeps a cone, whose apex a face may hold.
+        let apex = -wu / uu;
+        let off = add(w, scale(u, apex));
+        let size = 1.0 + points.iter().flatten().fold(0.0_f64, |m, c| m.max(c.abs()));
+        if uu >= 1e-12 && dot(off, off).sqrt() <= 1e-9 * size {
+            let noise = 1e-9 * size / dz.abs();
+            (t_lo, t_hi) = to_apex((t_lo, t_hi), apex, noise, || holds(center, z));
+        }
     } else {
-        // Perpendicular components of the line's base and direction.
-        let w = sub(rel, scale(z, h_base));
-        let u = sub(d, scale(z, dz));
-        let (uu, wu, ww) = (dot(u, u), dot(w, u), dot(w, w));
         if uu < 1e-12 {
             return None;
         }

@@ -625,6 +625,27 @@ impl<'m> Face<'m> {
         points
     }
 
+    /// Whether this face, on a surface that closes at a point of the axis
+    /// through `center` along `z`, holds that point inside: its loops run round
+    /// the axis an odd number of times in all. The one rim of a cone's tip
+    /// does; the two rims of a frustum do not, nor does a loop beside the axis.
+    /// True where an edge that does not convert leaves the count open: a patch
+    /// that reaches too far still covers the face.
+    fn holds_point_on_axis(&self, center: [f64; 3], z: [f64; 3]) -> bool {
+        let turns = |bound: Bound<'m>| {
+            let edges = bound.oriented_edges().map(|(edge, orientation)| {
+                let turns = crate::scene::nurbs::turns_about(&edge.to_nurbs()?, center, z);
+                Some(match orientation {
+                    Orientation::Forward => turns,
+                    Orientation::Reversed => -turns,
+                })
+            });
+            Some(edges.sum::<Option<f64>>()?.round().abs())
+        };
+        let turns = self.bounds().map(turns).sum::<Option<f64>>();
+        turns.is_none_or(|n| n % 2.0 != 0.0)
+    }
+
     /// The NURBS ([`NurbsSurface`](crate::scene::NurbsSurface)) form of this
     /// face's geometry. A surface that converts on its own (B-spline, sphere,
     /// torus, degenerate torus, an offset of a sphere or torus, a surface of
@@ -636,7 +657,8 @@ impl<'m> Face<'m> {
     /// forms and to the vertices of its vertex loops — a guaranteed cover of
     /// the boundary where every edge converts (one that does not is covered by
     /// its two vertices only, or, closed on a curve that is not, by that
-    /// curve); a cone bounded at one level reaches its apex —
+    /// curve); a cone, or the cone a line that meets the axis sweeps, reaches
+    /// its apex where the boundary goes round it —
     /// and is the untrimmed base patch (the edge loops trim it separately).
     /// `None` if the kind is unsupported or the bounds are degenerate, or for a
     /// B-spline [`Surface::to_nurbs`] does not convert.
@@ -647,17 +669,24 @@ impl<'m> Face<'m> {
         }
         let cx = this.cx;
         let pts = this.boundary_points();
+        let holds = |center, z| this.holds_point_on_axis(center, z);
         let patch = match this.surface().kind() {
             SurfaceKind::Plane(p) => crate::scene::nurbs::plane_patch(cx, &p.position, 0.0, &pts),
-            SurfaceKind::Cylindrical(c) => {
-                crate::scene::nurbs::cylinder_cone_patch(cx, &c.position, c.radius, 0.0, &pts)
-            }
+            SurfaceKind::Cylindrical(c) => crate::scene::nurbs::cylinder_cone_patch(
+                cx,
+                &c.position,
+                c.radius,
+                0.0,
+                &pts,
+                holds,
+            ),
             SurfaceKind::Conical(c) => crate::scene::nurbs::cylinder_cone_patch(
                 cx,
                 &c.position,
                 c.radius,
                 c.semi_angle,
                 &pts,
+                holds,
             ),
             SurfaceKind::LinearExtrusion(s) => {
                 let curve = Curve::from_curve_ref(cx, &s.swept_curve);
@@ -692,10 +721,10 @@ impl<'m> Face<'m> {
                     return None;
                 };
                 let frame = crate::scene::nurbs::axis1_frame(cx, &s.axis_position)?;
-                let seg = crate::scene::nurbs::revolved_line_segment(cx, line, frame, &pts)?;
+                let seg = crate::scene::nurbs::revolved_line_segment(cx, line, frame, &pts, holds)?;
                 Some(crate::scene::nurbs::revolve_curve(&seg, frame))
             }
-            SurfaceKind::Offset(o) => crate::scene::nurbs::offset_patch(cx, o, &pts),
+            SurfaceKind::Offset(o) => crate::scene::nurbs::offset_patch(cx, o, &pts, holds),
             _ => None,
         };
         crate::scene::nurbs::finite_surface(cx, patch?)
